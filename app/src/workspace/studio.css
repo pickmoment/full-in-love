@@ -328,3 +328,45 @@ dialog .presetPicker select {
     width: 32px;
   }
 }
+.recolorPreview {
+  display: flex;
+  gap: 16px;
+  margin: 12px 0;
+  color: var(--sub);
+  text-align: center;
+  font-size: 12px;
+}
+.recolorPreview > div {
+  flex: 1;
+  min-width: 0;
+}
+.recolorPreview .checker {
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 5px;
+}
+.recolorPreview canvas {
+  width: 100%;
+  height: clamp(80px, 18vh, 145px);
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+dialog .artRow label {
+  display: flex;
+  margin: 0;
+  gap: 6px;
+}
+dialog .artRow input[type='checkbox'] {
+  width: auto;
+}
+.sfxSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--mint);
+  padding: 10px 12px 2px;
+  font-size: 12px;
+}
+.studio .palette select[aria-label='확대율'] {
+  max-width: 98px;
+}

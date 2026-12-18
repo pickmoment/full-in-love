@@ -41,7 +41,15 @@ export function title(p: Project, f: Entry) {
   return f.path
 }
 
-export type Creation = { kind: 'art'; type: Strip['kind']; from?: Entry; convert?: boolean; source?: Strip }
+export type Creation = {
+  preset?: string
+  practicePath?: string
+  kind: 'art'
+  type: Strip['kind']
+  from?: Entry
+  convert?: boolean
+  source?: Strip
+}
 export function NewArt({
   action,
   project,
@@ -54,7 +62,7 @@ export function NewArt({
   const { from, type, convert, source } = action
   const isNew = !from && !source
   const presets = artPresets[type]
-  const [presetId, setPreset] = useState('')
+  const [presetId, setPreset] = useState(action.preset ?? '')
   const [customPath, setPath] = useState<string>()
   const [importPath, setImportPath] = useState<string>()
   const [size, setSize] = useState([32, 32])
@@ -70,7 +78,9 @@ export function NewArt({
   const seedPath = originalPath
     ? originalPath.slice(0, -4) + (source || type === 'pixel' ? '_copy.png' : '_walk.png')
     : (importPath ?? 'assets/' + (selected?.id ?? (type === 'pixel' ? 'pixel' : 'walk')) + '.png')
-  const path = convert ? from!.path : (customPath ?? availableAssetPath(project, seedPath, suffix))
+  const path =
+    action.practicePath ??
+    (convert ? from!.path : (customPath ?? availableAssetPath(project, seedPath, suffix)))
   async function load(file: File) {
     setBusy(true)
     setInvalid(false)
@@ -189,9 +199,17 @@ export function NewArt({
               )}
             </>
           )}
+          {action.practicePath && (
+            <p>수업에서 이 경로로 그림을 불러와요. 다른 프리셋을 골라도 경로는 유지돼요.</p>
+          )}
           <label>
             출력 경로
-            <input required value={path} onChange={(e) => setPath(e.target.value)} />
+            <input
+              required
+              readOnly={!!action.practicePath}
+              value={path}
+              onChange={(e) => setPath(e.target.value)}
+            />
           </label>
         </>
       )}
@@ -230,7 +248,14 @@ export function Studio({
 }) {
   const p = s.project
   const [tools] = useState(() => {
-    if (!cache.has(f.id)) cache.set(f.id, new Tools())
+    if (!cache.has(f.id)) {
+      const initial = new Tools()
+      if (f.path !== scenePath) {
+        const art = readArt(p, f)
+        if (art.kind !== 'scene' && Math.max(art.w, art.h) <= 16) initial.zoom = 0
+      }
+      cache.set(f.id, initial)
+    }
     return cache.get(f.id)!
   })
   const [, refresh] = useReducer((n) => n + 1, 0)

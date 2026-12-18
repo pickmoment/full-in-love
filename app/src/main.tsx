@@ -7,8 +7,24 @@ import { target, template } from './project/model.ts'
 import { restore } from './archive/backup.ts'
 import { Workspace } from './workspace/workspace.tsx'
 import { Modal } from './workspace/panels.tsx'
+import { rainLessons, courseInfo } from './course/rain-lessons.ts'
+import { artPresets, artPresetFrames } from './project/asset-presets.ts'
+import { Picture } from './workspace/paint.tsx'
+import { lessons } from './course/lessons.ts'
 import './style.css'
+import './course/course.css'
 
+const gem = artPresetFrames(artPresets.pixel.find((item) => item.id === 'gem')!)[0]
+function courseLabel(head: Head) {
+  const info = courseInfo(head)
+  if (!info) return ''
+  return (
+    info.title +
+    ' · ' +
+    (info.completed === info.lessons.length ? '과정 완료' : info.completed + 1 + '단계') +
+    ' · '
+  )
+}
 function Home({ enter }: { enter: (s: Session) => void }) {
   const [list, setList] = useState<Head[]>([])
   const [busy, setBusy] = useState(false)
@@ -18,7 +34,7 @@ function Home({ enter }: { enter: (s: Session) => void }) {
   useEffect(() => {
     recent().then(setList, (e) => setError('최근 작업을 읽을 수 없습니다. ' + e))
   }, [])
-  async function open(choice: 'walk' | 'blank' | Head | File) {
+  async function open(choice: 'walk' | 'blank' | 'star' | 'rain' | Head | File) {
     if (busy) return
     setBusy(true)
     try {
@@ -37,6 +53,8 @@ function Home({ enter }: { enter: (s: Session) => void }) {
       setBusy(false)
     }
   }
+  const course = list.find((head) => head.starCourse !== undefined && head.starCourse < lessons.length)
+  const rain = list.find((head) => head.rainCourse !== undefined && head.rainCourse < rainLessons.length)
   async function confirmDelete() {
     if (!deleting || busy) return
     setBusy(true)
@@ -74,6 +92,49 @@ function Home({ enter }: { enter: (s: Session) => void }) {
             {error}
           </p>
         )}
+        <div className="courseCards">
+          <section className="courseLaunch">
+            <div className="starArt" aria-hidden="true">
+              <img src="./templates/star/assets/star.png" alt="" />
+            </div>
+            <div>
+              <strong>처음 배우는 Lua · {lessons.length}단계</strong>
+              <h2>내 첫 게임, 별콩 잡기</h2>
+              <p>숫자 하나부터 바꿔 보세요. 별을 누르면 점수가 오르는 게임을 함께 만들어요.</p>
+            </div>
+            <div className="courseStart">
+              <button className="primary" disabled={busy} onClick={() => open(course ?? 'star')}>
+                {course ? course.starCourse! + 1 + '단계 이어하기' : '첫 게임 만들기'} <ArrowRight />
+              </button>
+              {course && (
+                <button disabled={busy} onClick={() => open('star')}>
+                  새 실습 시작
+                </button>
+              )}
+            </div>
+          </section>
+          <section className="courseLaunch rainLaunch">
+            <div className="starArt" aria-hidden="true">
+              <Picture bytes={gem} />
+            </div>
+            <div>
+              <strong>응용 · 에셋과 Lua · {rainLessons.length}단계</strong>
+              <h2>슬라임과 보석비</h2>
+              <p>그림, 애니메이션, 소리를 만들고 보석을 받는 게임에 연결해요.</p>
+            </div>
+            <div className="courseStart">
+              <button className="primary" disabled={busy} onClick={() => open(rain ?? 'rain')}>
+                {rain ? '보석비 ' + (rain.rainCourse! + 1) + '단계 이어하기' : '에셋 과정 시작'}{' '}
+                <ArrowRight />
+              </button>
+              {rain && (
+                <button disabled={busy} onClick={() => open('rain')}>
+                  새 보석비 실습
+                </button>
+              )}
+            </div>
+          </section>
+        </div>
         <div className="homeGrid">
           <section className="launch">
             <div className="landscape">
@@ -103,6 +164,7 @@ function Home({ enter }: { enter: (s: Session) => void }) {
                       <span>
                         {head.name}
                         <small>
+                          {courseLabel(head)}
                           {new Date(head.savedAt).toLocaleString('ko-KR')} · v{head.revision}
                         </small>
                       </span>

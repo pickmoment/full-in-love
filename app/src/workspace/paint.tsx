@@ -24,7 +24,8 @@ import {
   ArrowRight,
   Download,
 } from 'lucide-react'
-import { frame, indexAt, reorder, type Strip } from '../project/art.ts'
+import { Modal } from './panels.tsx'
+import { frame, indexAt, reorder, recolor, type Strip } from '../project/art.ts'
 import {
   blank,
   brushBounds,
@@ -94,6 +95,10 @@ function pixelColor(r: Raster, p: Point) {
   const offset = 4 * (p.y * r.width + p.x)
   return Array.from(r.data.subarray(offset, offset + 4))
 }
+function imageHasColor({ data }: Raster, color: number[]) {
+  for (let i = 0; i < data.length; i += 4) if (color.every((v, j) => v === data[i + j])) return true
+  return false
+}
 function imageColors(r: Raster) {
   const colors = new Map<number, number[]>()
   const pixels = new Uint32Array(r.data.buffer, r.data.byteOffset, r.width * r.height)
@@ -137,6 +142,87 @@ function Swatches({
     </div>
   )
 }
+const zoomLevels = [1, 2, 4, 8, 12, 16, 24, 32]
+function Recolor({
+  doc,
+  selected,
+  initial,
+  colors,
+  commit,
+  close,
+}: {
+  doc: Strip
+  selected: number
+  initial: number[]
+  colors: number[][]
+  commit: Controls['commit']
+  close: () => void
+}) {
+  const [from, setFrom] = useState(initial)
+  const [hex, setHex] = useState('#ffaf59')
+  const [all, setAll] = useState(false)
+  const rgb = useMemo(
+    () =>
+      hex
+        .slice(1)
+        .match(/../g)!
+        .map((pair) => parseInt(pair, 16)),
+    [hex],
+  )
+  const preview = useMemo(
+    () => recolor({ ...doc, frames: [doc.frames[selected]] }, 0, false, from, rgb).frames[0],
+    [doc, selected, from, rgb],
+  )
+  return (
+    <Modal labelledBy="recolor-title" close={close}>
+      <h2 id="recolor-title">같은 색 바꾸기</h2>
+      <p>
+        선택한 색과 투명도가 같은 픽셀만 바뀌어요. 색 목록에 없으면 그림에서 스포이트로 찍고 다시 열어 주세요.
+      </p>
+      <div className="recolorPreview">
+        <div>
+          <div className="checker">
+            <Picture bytes={doc.frames[selected].bytes} />
+          </div>
+          현재 그림
+        </div>
+        <div>
+          <div className="checker">
+            <Picture bytes={preview.bytes} />
+          </div>
+          변경 미리보기
+        </div>
+      </div>
+      <div className="artRow">
+        <Swatches label="바꿀 색" colors={colors} selected={from} select={setFrom} />
+      </div>
+      <div className="artRow">
+        <label>
+          새 색 <input type="color" value={hex} onChange={(e) => setHex(e.target.value)} />
+        </label>
+        <code>{hex}</code>
+        {doc.kind === 'animation' && (
+          <label>
+            <input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} />
+            모든 프레임 ({doc.frames.length}장)
+          </label>
+        )}
+      </div>
+      <div className="actions">
+        <button onClick={close}>취소</button>
+        <button
+          className="primary"
+          disabled={rgb.every((v, i) => v === from[i])}
+          onClick={() => {
+            if (commit(recolor(doc, selected, all, from, rgb))) close()
+          }}
+        >
+          색 변경 적용
+        </button>
+      </div>
+    </Modal>
+  )
+}
 export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Controls & { doc: Strip }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const stroke = useRef<Stroke | undefined>(undefined)
@@ -156,7 +242,20 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
   )
   const usedColors = useMemo(() => imageColors(frameImage), [frameImage])
   const animation = d.kind === 'animation'
-  const zoom = t.zoom
+  const paper = useRef<HTMLDivElement>(null)
+  const [fit, setFit] = useState(8)
+  const [replace, setReplace] = useState<number[]>()
+  useLayoutEffect(() => {
+    if (t.zoom !== 0) return
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect
+      if (!width || !height || stroke.current) return
+      setFit(zoomLevels.findLast((z) => z * d.w <= width && z * d.h <= height) ?? 1)
+    })
+    observer.observe(paper.current!)
+    return () => observer.disconnect()
+  }, [t.zoom, d.w, d.h])
+  const zoom = t.zoom || fit
   const color =
     '#' +
     t.color
@@ -405,13 +504,14 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
         <select
           className="push"
           aria-label="확대율"
-          value={zoom}
+          value={t.zoom}
           onChange={(e) => {
             t.zoom = +e.target.value
             refresh()
           }}
         >
-          {[1, 2, 4, 8, 12, 16, 24, 32].map((z) => (
+          <option value="0">맞춤 {fit}×</option>
+          {zoomLevels.map((z) => (
             <option key={z} value={z}>
               {z}×
             </option>
@@ -432,8 +532,35 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
       {(usedColors.length > 0 || t.recentColors.length > 0) && (
         <div className="artRow">
           <Swatches label="그림 색상" colors={usedColors} selected={t.color} select={selectColor} />
+          {usedColors.length > 0 && (
+            <button
+              onClick={() => {
+                gesture.current?.()
+                stop()
+                setReplace(
+                  t.color[3] &&
+                    (usedColors.some((c) => sameColor(c, t.color)) ||
+                      (usedColors.length === swatchLimit && imageHasColor(frameImage, t.color)))
+                    ? t.color.slice()
+                    : usedColors[0],
+                )
+              }}
+            >
+              같은 색 바꾸기
+            </button>
+          )}
           <Swatches label="최근 색상" colors={t.recentColors} selected={t.color} select={selectColor} />
         </div>
+      )}
+      {replace && (
+        <Recolor
+          doc={d}
+          selected={selected}
+          initial={replace}
+          colors={usedColors.some((c) => sameColor(c, replace)) ? usedColors : [replace, ...usedColors]}
+          commit={commit}
+          close={() => setReplace(undefined)}
+        />
       )}
       <div className="drawing">
         <div className="brushes" role="group" aria-label="그리기 도구">
@@ -453,7 +580,7 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
             )
           })}
         </div>
-        <div className="paper">
+        <div className="paper" ref={paper}>
           <div className="pixels checker" style={{ width: d.w * zoom, height: d.h * zoom }}>
             {t.onion && preview === undefined && selected > 0 && (
               <Picture bytes={d.frames[selected - 1].bytes} />
@@ -528,6 +655,7 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
               이전 그림 겹치기
             </label>
             <span className="push">
+              {d.loop ? '한 바퀴' : '전체'} {Number((d.frames.length / d.fps).toFixed(3))}초 ·{' '}
               {(preview ?? selected) + 1} / {d.frames.length}
             </span>
           </div>

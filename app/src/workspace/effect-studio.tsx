@@ -21,7 +21,13 @@ import './studio.css'
 
 export const effectNames = { spark: '반짝임', sfx: '효과음', music: '음악' } as const
 const waveNames = { sine: '사인', triangle: '삼각', square: '사각' } as const
-export type EffectCreation = { kind: 'effect'; type: Effect['kind']; source?: Effect }
+export type EffectCreation = {
+  preset?: string
+  practicePath?: string
+  kind: 'effect'
+  type: Effect['kind']
+  source?: Effect
+}
 export type EffectHistory = {
   undo: Effect[]
   redo: Effect[]
@@ -129,13 +135,16 @@ export function NewEffect({
 }) {
   const { type, source } = action
   const [customPath, setPath] = useState<string>()
-  const [preset, setPreset] = useState<string>(type === 'sfx' ? 'coin' : type)
+  const [preset, setPreset] = useState<string>(action.preset ?? (type === 'sfx' ? 'coin' : type))
   const [error, setError] = useState('')
   const extension = type === 'spark' ? '.png' : '.wav'
   const initial = source
     ? source.path.slice(0, -extension.length) + '_copy' + extension
     : 'assets/' + (preset === 'coin' ? 'sfx' : preset) + extension
-  const path = customPath ?? availableAssetPath(project, initial, type === 'spark' ? '.lua' : undefined)
+  const path =
+    action.practicePath ??
+    customPath ??
+    availableAssetPath(project, initial, type === 'spark' ? '.lua' : undefined)
   const preview = useMemo(() => {
     if (source) return source
     if (type === 'spark')
@@ -176,9 +185,18 @@ export function NewEffect({
       <div className="presetEffectPreview">
         {preview.kind === 'spark' ? <SparkPreview doc={preview} /> : <AudioPreview doc={preview} compact />}
       </div>
+      {action.practicePath && (
+        <p>수업에서 이 경로로 소리를 불러와요. 다른 프리셋을 골라도 경로는 유지돼요.</p>
+      )}
       <label>
         출력 경로
-        <input required autoFocus value={path} onChange={(e) => setPath(e.target.value)} />
+        <input
+          required
+          autoFocus
+          readOnly={!!action.practicePath}
+          value={path}
+          onChange={(e) => setPath(e.target.value)}
+        />
       </label>
       {error && (
         <p className="error" role="alert">

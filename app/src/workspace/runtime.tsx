@@ -81,9 +81,13 @@ export class Preview {
     })
   }
 }
-export function usePreview() {
+export function usePreview(initialMetrics = true) {
   const [, refresh] = useReducer((n) => n + 1, 0)
-  const [preview] = useState(() => new Preview())
+  const [preview] = useState(() => {
+    const preview = new Preview()
+    preview.controller.setMetricsEnabled(initialMetrics)
+    return preview
+  })
   useEffect(() => {
     preview.notify = refresh
     const blur = () => preview.controller.blur()
@@ -223,7 +227,11 @@ export function Game({ preview, p, focus, edit, run, visible, height, dismiss }:
     }
   }, [preview, current, outputWidth, outputHeight])
   const active = c.state === 'Running'
-  const stale = current?.projectId === p.projectId && p.revision !== current.revision
+  // Progress-only saves in a course keep the exact same game files.
+  const stale =
+    current?.projectId === p.projectId &&
+    p.revision !== current.revision &&
+    ((p.starCourse === undefined && p.rainCourse === undefined) || current.snapshot.files !== p.files)
   const stalled = c.stalled(document.hidden)
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.nativeEvent.isComposing || e.metaKey || e.ctrlKey || e.altKey) return
@@ -374,6 +382,16 @@ export function Game({ preview, p, focus, edit, run, visible, height, dismiss }:
             <span>{p.name.startsWith('예제 · ') ? '예제 변경 사항 있음' : '변경 사항 있음'}</span>
             <button onClick={run}>다시 실행</button>
           </>
+        ) : p.rainCourse !== undefined ? (
+          <span>좌우 방향키·클릭·터치로 이동 · 성공 후 Space 또는 터치로 새 판</span>
+        ) : p.starCourse !== undefined ? (
+          <span>
+            {p.starCourse < 3
+              ? '실행 후 수업에서 결과를 확인하세요.'
+              : p.starCourse < 7
+                ? '클릭하거나 터치해서 점수를 확인하세요.'
+                : '별콩을 눌러 5점 모으기 · 성공 후 누르면 새 판'}
+          </span>
         ) : p.files.some((f) => f.path === 'game/dialogue.lua') ? (
           <span>방향키·클릭·터치로 이동 · Enter 가기/닫기 · Backspace 남기</span>
         ) : p.files.some((f) => f.path === 'game/move.lua') ? (

@@ -9,8 +9,10 @@ type Size = 'left' | 'right' | 'bottom' | 'top'
 type Preferences = Record<Pane, boolean> & Partial<Record<Size, number>>
 const initial: Preferences = { tree: true, game: true, help: true, console: true }
 
-function read(key: string) {
-  const prefs = { ...initial }
+function read(key: string, course: boolean, artCourse: boolean) {
+  const prefs: Preferences = course
+    ? { ...initial, help: false, console: !artCourse, left: 318 }
+    : { ...initial }
   try {
     const saved = JSON.parse(localStorage.getItem(key) ?? '{}')
     for (const name of Object.keys(names) as Pane[])
@@ -26,12 +28,12 @@ function read(key: string) {
 const grip = 6
 const clamp = (n: number, min: number, max: number) => Math.round(Math.min(max, Math.max(min, n)))
 
-export function useLayout(projectId: string, hasMetrics: boolean) {
+export function useLayout(projectId: string, hasMetrics: boolean, course = false, artCourse = false) {
   const key = 'full-in-love:layout:1:' + projectId
-  const [prefs, setPrefs] = useState(() => read(key))
+  const [prefs, setPrefs] = useState(() => read(key, course, artCourse))
   const [focus, setFocus] = useState<Focus>()
   const [panel, select] = useState<View>('code')
-  const [drawer, setDrawer] = useState(false)
+  const [drawer, setDrawer] = useState(course && innerWidth <= 1120)
   const grid = useRef<HTMLDivElement>(null)
   const [{ width, height }, setBounds] = useState({ width: innerWidth, height: innerHeight - 60 })
   useLayoutEffect(() => {
@@ -123,6 +125,7 @@ export function useLayout(projectId: string, hasMetrics: boolean) {
     visible,
     editing,
     drawer,
+    narrow,
     panel,
     setPanel,
     toggle,

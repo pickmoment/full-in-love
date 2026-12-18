@@ -26,6 +26,7 @@ import {
   checkUserPath,
   luaFiles,
   target,
+  template,
   type Project,
   type Entry,
   type Bytes,
@@ -36,6 +37,8 @@ import { game } from '../build/game.ts'
 import { read } from '../storage/database.ts'
 import { Session } from '../storage/session.ts'
 import { Editors, type Position } from '../editor/code.ts'
+import { Course } from '../course/course.tsx'
+import { courseInfo, materials } from '../course/rain-lessons.ts'
 import { useLayout, ViewMenu } from './layout.tsx'
 import { Console, Game, Compare, usePreview, type Location } from './runtime.tsx'
 import { Asset, EditorPanel, Help, Tree, Icon, Modal, useAnalysis } from './panels.tsx'
@@ -112,9 +115,18 @@ export function Workspace({
   const editing = visibleExample ? document.files.find((f) => f.id === visibleExample.active) : current
   const isLua = editing && extension(editing.path) === 'lua'
   const [pos, setPos] = useState<Position>({ line: 1, column: 1 })
-  const preview = usePreview()
+  const course = courseInfo(p)
+  // The first performance sample would move the target during a learner's first click.
+  const preview = usePreview(!course)
   const ctrl = preview.controller
-  const layout = useLayout(p.projectId, ctrl.metricsStatus === 'reported')
+  const learning = !!course && course.completed < course.lessons.length
+  const [guide, setGuide] = useState(learning)
+  const layout = useLayout(
+    p.projectId,
+    ctrl.metricsStatus === 'reported',
+    learning,
+    course?.key === 'rainCourse',
+  )
   const { drawer, panel, setPanel, toggle, visible } = layout
   const [focus, setFocus] = useState(false)
   const [modal, setModal] = useState<DialogState>()
@@ -145,6 +157,10 @@ export function Workspace({
     setModal(value)
     if (typeof value === 'object' && 'path' in value) setPath(value.path)
     if (value === 'renameProject') setPath(p.name)
+  }
+  function showTree(next: boolean) {
+    if (guide === next || !visible.tree) toggle('tree')
+    setGuide(next)
   }
   function openScene() {
     const old = s.project.files.find((f) => f.path === scenePath)
@@ -408,6 +424,19 @@ export function Workspace({
     exportRequest.current?.abort()
     exportRequest.current = undefined
     setGameExport(undefined)
+  }
+  async function startRain() {
+    if (busy || activeEditors.composing || manipulating()) return
+    setBusy(true)
+    try {
+      const fresh = await template('rain')
+      if ((await s.flush()) && !s.dirty) switchTo(new Session(fresh))
+      else setError('기존 프로젝트를 저장한 뒤 다시 시작하세요.')
+    } catch (e) {
+      setError(String(e))
+    } finally {
+      setBusy(false)
+    }
   }
   function leave() {
     if (busy || activeEditors.composing) return
@@ -839,6 +868,11 @@ export function Workspace({
         <span className={'push input ' + (focus ? 'green' : '')}>
           {focus ? (ctrl.current?.snapshot.name ?? '게임') + ' 입력 중' : '편집 중'}
         </span>
+        {course && !layout.narrow && (!guide || !visible.tree) && (
+          <button className="pink" onClick={() => showTree(true)}>
+            수업 열기
+          </button>
+        )}
         <ViewMenu layout={layout} errors={errors} />
         <button id="run" className="primary" onClick={run}>
           <Play fill="currentColor" />
@@ -942,7 +976,12 @@ export function Workspace({
         </div>
       )}
       <nav className="smallOnly">
-        <button onClick={() => toggle('tree')}>
+        {course && (
+          <button className="pink" onClick={() => showTree(true)}>
+            수업
+          </button>
+        )}
+        <button onClick={() => showTree(false)}>
           <FolderTree />
           파일
         </button>
@@ -967,12 +1006,36 @@ export function Workspace({
           accept=".lua,.png,.wav,.ttf,.txt"
           onChange={(e) => loadFile(e.target)}
         />
+        {course && (
+          <Course
+            course={course}
+            createMaterial={(key) => {
+              if (manipulating()) return
+              const m = materials[key]
+              const { path, name, ...action } = m
+              show({ ...action, practicePath: path })
+            }}
+            nextCourse={() => replaceExample(() => void startRain())}
+            session={s}
+            main={main}
+            editors={editors}
+            visible={visible.tree && guide}
+            narrow={layout.narrow}
+            showFiles={() => setGuide(false)}
+            dismiss={() => toggle('tree')}
+            open={open}
+            preview={preview}
+            run={run}
+            example={!!visibleExample}
+            exportGame={() => show('export')}
+          />
+        )}
         <Tree
           key={visibleExample ? 'example' : 'project'}
           p={document}
           current={editing}
           open={visibleExample ? openExampleFile : (f) => open(f)}
-          visible={visible.tree}
+          visible={visible.tree && !guide}
           dismiss={() => toggle('tree')}
           create={
             visibleExample ? undefined : () => show({ kind: 'new', path: main ? 'game/new.lua' : 'main.lua' })
@@ -1000,6 +1063,11 @@ export function Workspace({
           }
           catalog={
             <div className="bar catalogNav">
+              {course && (
+                <button className="pink" onClick={() => setGuide(true)}>
+                  수업
+                </button>
+              )}
               <button onClick={() => show('recipes')}>레시피</button>
               <button onClick={() => show('packages')}>패키지</button>
               {!!example && !visibleExample && <button onClick={revealExample}>예제로 돌아가기</button>}

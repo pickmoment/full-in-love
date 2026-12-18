@@ -85,7 +85,8 @@ function validate(m: Manifest, packages: Project['packages'], fromBackup: boolea
   const { loveVersion, webRuntimeId } = m.target ?? {}
   const currentTarget = loveVersion === target.loveVersion && webRuntimeId === target.webRuntimeId
   // Local projects can be reopened after the upgrade. Imported backups use the current target.
-  const previousLocalTarget = !fromBackup && loveVersion === '11.4' && webRuntimeId === 'love.js-11.4.1-compat'
+  const previousLocalTarget =
+    !fromBackup && loveVersion === '11.4' && webRuntimeId === 'love.js-11.4.1-compat'
   if (!currentTarget && !previousLocalTarget)
     throw Error(`LÖVE ${target.loveVersion} 대상의 ${fromBackup ? '편집용 백업' : '저장본'}이 필요합니다.`)
   if (
@@ -311,6 +312,8 @@ export async function hydrate(
     )
       throw Error('원본 등록 오류 · ' + f.path)
   const project = {
+    ...(m.rainCourse !== undefined && count(m.rainCourse) ? { rainCourse: m.rainCourse } : {}),
+    ...(m.starCourse !== undefined && count(m.starCourse) ? { starCourse: m.starCourse } : {}),
     projectId: restore ? crypto.randomUUID() : m.projectId,
     name: m.name,
     revision: m.revision,

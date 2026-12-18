@@ -27,7 +27,8 @@ export type Package = {
   license: string
   dependencies: string[]
 }
-export type Project = {
+export type CourseProgress = { starCourse?: number; rainCourse?: number }
+export type Project = CourseProgress & {
   projectId: string
   name: string
   revision: number
@@ -193,7 +194,7 @@ export async function validateFile(path: string, data: Bytes) {
     throw Error('파일 형식을 확인할 수 없습니다 · ' + path + (extension(path) === 'png' ? ' · ' + e : ''))
   }
 }
-export async function template(kind: 'walk' | 'blank') {
+export async function template(kind: 'walk' | 'blank' | 'star' | 'rain') {
   async function load(path: string) {
     const res = await fetch('./' + path)
     if (!res.ok) throw Error('예제 읽기 실패 · ' + path)
@@ -204,12 +205,23 @@ export async function template(kind: 'walk' | 'blank') {
     return story(load)
   }
   const [main, font, license] = await Promise.all([
-    load('templates/blank/main.lua'),
+    load('templates/' + kind + '/main.lua'),
     load('templates/story/assets/ko.ttf'),
     load('templates/story/licenses/NotoSansKR.txt'),
   ])
   const notice = 'licenses/NotoSansKR.txt'
-  const blank = project('빈 프로젝트', [file('main.lua', main), file('assets/ko.ttf', font), file(notice, license)])
-  blank.licenses = [notice]
-  return blank
+  const files = [file('main.lua', main), file('assets/ko.ttf', font), file(notice, license)]
+  if (kind !== 'blank') {
+    const extras = kind === 'star' ? ['sky.lua', 'conf.lua', 'assets/star.png'] : ['rain.lua', 'conf.lua']
+    files.push(
+      ...(await Promise.all(
+        extras.map(async (path) => file(path, await load('templates/' + kind + '/' + path))),
+      )),
+    )
+  }
+  const result = project({ star: '별콩 잡기', rain: '보석비', blank: '빈 프로젝트' }[kind], files)
+  result.licenses = [notice]
+  if (kind === 'star') result.starCourse = 0
+  if (kind === 'rain') result.rainCourse = 0
+  return result
 }

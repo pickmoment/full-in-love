@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Play, RotateCcw, Square } from 'lucide-react'
-import type { AudioEffect, Sfx, Spark } from '../project/effects.ts'
+import { sfxPresets, type AudioEffect, type Sfx, type Spark } from '../project/effects.ts'
 import { requestPCM, type PCM } from '../project/pcm.ts'
 import { EffectAudio, type PreviewStatus } from './effect-audio.ts'
 import './effect-interactions.css'
@@ -113,6 +113,17 @@ export function AudioPreview({
         <button type="button" onClick={() => listen(doc, pcm)}>
           <Play /> 듣기
         </button>
+        {!compact && doc.kind === 'sfx' && (
+          <button
+            type="button"
+            onClick={() => {
+              const preset = sfxPresets[doc.preset]
+              listen({ ...doc, ...preset, shape: preset.shape })
+            }}
+          >
+            기본음 듣기
+          </button>
+        )}
         {previous && (
           <button type="button" onClick={() => listen(previous)}>
             이전 설정 듣기
@@ -130,6 +141,21 @@ export function AudioPreview({
           </span>
         )}
       </div>
+      {!compact && doc.kind === 'sfx' && (
+        <div className="sfxSummary">
+          <span>
+            {doc.pitchHz} → {doc.shape?.endPitchHz ?? doc.pitchHz} Hz
+          </span>
+          <span>
+            {!doc.shape?.endPitchHz || doc.shape.endPitchHz === doc.pitchHz
+              ? '일정한 음'
+              : doc.shape.endPitchHz > doc.pitchHz
+                ? '올라가는 음'
+                : '내려가는 음'}
+          </span>
+          <span>{Number((doc.durationSec * 1000).toFixed(2))} ms</span>
+        </div>
+      )}
       {!compact && <Wave pcm={pcm} />}
       {pcm && (
         <div className="readout">

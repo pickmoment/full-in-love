@@ -1,9 +1,17 @@
 import { describe, hydrate, type Manifest } from '../project/manifest.ts'
-import type { Project, Bytes, Files } from '../project/model.ts'
+import type { Project, Bytes, Files, CourseProgress } from '../project/model.ts'
 
-export type Head = { projectId: string; headId: string; savedAt: number; revision: number; name: string }
+export type Head = CourseProgress & {
+  projectId: string
+  headId: string
+  savedAt: number
+  revision: number
+  name: string
+}
 export class Conflict extends Error {
-  constructor(message = '다른 탭에서 먼저 저장했습니다. 현재 작업을 백업한 뒤 최신 저장본을 열 수 있습니다.') {
+  constructor(
+    message = '다른 탭에서 먼저 저장했습니다. 현재 작업을 백업한 뒤 최신 저장본을 열 수 있습니다.',
+  ) {
     super(message)
   }
 }
@@ -148,6 +156,8 @@ export async function write(p: Project, baseHead?: string): Promise<Head> {
           if (!current && baseHead !== undefined) throw new DeletedProject()
           if (current?.headId !== baseHead) throw new Conflict()
           head = {
+            ...(p.rainCourse !== undefined ? { rainCourse: p.rainCourse } : {}),
+            ...(p.starCourse !== undefined ? { starCourse: p.starCourse } : {}),
             projectId: p.projectId,
             name: p.name,
             revision: p.revision,

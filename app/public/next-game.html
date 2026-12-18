@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>두 번째 게임 · 딱 멈춰! | Full in Love</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          16px/1.8 system-ui,
+          sans-serif;
+        background: #14141c;
+        color: #eeedf7;
+      }
+      body {
+        margin: auto;
+        padding: 40px 6vw 70px;
+        max-width: 680px;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+      }
+      h1,
+      h2 {
+        line-height: 1.4;
+        letter-spacing: -0.04em;
+      }
+      h1 {
+        margin: 10px 0;
+      }
+      h2 {
+        font-size: 21px;
+      }
+      section {
+        border-top: 1px solid #393949;
+        padding: 15px 0 32px;
+      }
+      p,
+      li {
+        color: #cccbdc;
+      }
+      small,
+      a,
+      summary {
+        color: #ffacc7;
+        font-weight: 650;
+      }
+      a {
+        display: inline-block;
+        margin: 0 0 24px;
+      }
+      summary {
+        cursor: pointer;
+        padding: 8px 0;
+      }
+      code,
+      pre {
+        font:
+          14px/1.7 Menlo,
+          Consolas,
+          monospace;
+        color: #ffdaab;
+      }
+      pre {
+        padding: 18px;
+        overflow: auto;
+        background: #0e0e16;
+        border-radius: 10px;
+      }
+      strong {
+        color: #96e1c0;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        margin: 24px auto;
+      }
+    </style>
+  </head>
+  <body>
+    <small>Full in Love · 두 번째 게임</small>
+    <h1>딱 멈춰!</h1>
+    <p>
+      분홍 공이 초록 구역을 지나가요. 공의 중심이 안에 있을 때 화면을 누르면 성공! 한 번 더 눌러 다시 도전하는
+      게임을 만들어 보세요.
+    </p>
+    <svg viewBox="0 0 640 150" role="img" aria-label="가로로 움직이는 분홍 공과 화면 가운데 초록색 목표 구역">
+      <rect width="640" height="150" rx="14" fill="#0b0b12" />
+      <rect x="270" y="25" width="100" height="100" fill="#337f66" />
+      <path
+        d="M48 75H585m-14 -12 14 12-14 12"
+        stroke="#dfdcfa"
+        stroke-dasharray="5 5"
+        fill="none"
+        stroke-width="2"
+      />
+      <circle cx="152" cy="75" r="16" fill="#ff95b7" />
+    </svg>
+    <p>
+      새 탭에서 <b>빈 프로젝트</b>를 열고 이름을 바꾸세요. 별콩 잡기는 그대로 남아요. 숫자를 정하고, 움직임을
+      예상하고, 한 단계씩 실행하세요. 막힐 때만 예시를 펼쳐 보세요.
+    </p>
+    <a href="./" target="_blank" rel="noopener">작업실 새 탭에서 열기 ↗</a>
+    <section>
+      <h2>1. 한 장면부터 그리기</h2>
+      <p>
+        이번에는 기본 화면(800×600)에 직접 그려요. 빈 프로젝트의 main.lua에서 한글 글꼴을 준비하는 love.load는
+        남겨 두세요. 맨 위에 공의 위치 x, 속도 speed, 화면에 쓸 글자 message를 선언하고 기존 love.draw를 바꿔
+        보세요.
+      </p>
+      <p>
+        사각형은 왼쪽 위 좌표와 가로·세로 길이로, 원은 중심 좌표와 반지름으로 그려요. setColor의 세 수는 빨강,
+        초록, 파랑의 양이에요. 각각 0에서 1 사이로 정해요.
+      </p>
+      <details>
+        <summary>첫 화면 예시 · main.lua 전체</summary>
+        <pre>
+local x = 32
+local speed = 220
+local message = "가운데에서 눌러요"
+
+function love.load()
+  love.graphics.setFont(love.graphics.newFont("assets/ko.ttf", 28))
+end
+
+function love.draw()
+  love.graphics.setColor(0.2, 0.5, 0.4)
+  love.graphics.rectangle("fill", 350, 250, 100, 100)
+  love.graphics.setColor(1, 0.6, 0.75)
+  love.graphics.circle("fill", x, 300, 16)
+  love.graphics.print(message, 24, 24)
+end</pre>
+      </details>
+      <p><strong>확인</strong>　x를 400으로 바꾸면 공이 구역 한가운데 있나요? 확인 후 32로 돌려놓으세요.</p>
+    </section>
+    <section>
+      <h2>2. 공이 저절로 움직이게 하기</h2>
+      <p>
+        LÖVE는 화면을 그리기 전에 love.update(dt)를 불러요. dt는 지난번 갱신 후 흐른 초예요. 초당 220픽셀을
+        간다면 0.1초 동안 22픽셀 움직여요. Lua에서 곱셈은 *로 써요.
+      </p>
+      <p>
+        새 함수를 파일 맨 아래에 적으세요. x에 이동 거리를 더하고, 공이 오른쪽 끝을 지나면 왼쪽에서 다시
+        출발하게 하세요. love.graphics.getWidth()는 화면 너비예요. 반지름 16만큼 더 가면 공이 완전히 사라져요.
+      </p>
+      <details>
+        <summary>움직임 예시 · 파일 끝에 추가</summary>
+        <pre>
+function love.update(dt)
+  x = x + speed * dt
+  if x &gt; love.graphics.getWidth() + 16 then
+    x = -16
+  end
+end</pre>
+      </details>
+      <p><strong>확인</strong>　공을 가만히 지켜보세요. 속도를 두 배로 하면 같은 시간에 몇 번 지나갈까요?</p>
+    </section>
+    <section>
+      <h2>3. 멈춘 자리로 성공 판정하기</h2>
+      <p>
+        사각형은 x가 350인 곳에서 시작하고 너비는 100이에요. 두 끝을 포함하려면 어떤 조건 두 개가 필요할까요?
+        and는 양쪽 조건이 모두 참일 때만 참이에요.
+      </p>
+      <p>
+        눌렀을 때 속도를 0으로 바꾸고 결과를 message에 담으세요. 이미 멈췄다면 다음 클릭으로 새 판을
+        시작하세요. 두 값이 같은지 비교할 때는 ==를 써요.
+      </p>
+      <details>
+        <summary>입력 예시 · 파일 끝에 추가</summary>
+        <pre>
+local function stopOrStart()
+  if speed == 0 then
+    x = 32
+    speed = 220
+    message = "가운데에서 눌러요"
+    return
+  end
+  speed = 0
+  if x &gt;= 350 and x &lt;= 450 then
+    message = "성공! 누르면 새 판"
+  else
+    message = "아쉬워요! 누르면 새 판"
+  end
+end
+
+function love.mousepressed(mx, my, button, touch)
+  if not touch then stopOrStart() end
+end
+
+function love.touchpressed()
+  stopOrStart()
+end</pre>
+      </details>
+      <p>
+        <strong>확인</strong>　구역 안과 밖에서 한 번씩 멈추세요. 결과가 다르게 나오고 두 경우 모두 새 판이
+        시작되나요?
+      </p>
+    </section>
+    <section>
+      <h2>4. 내 게임으로 바꾸기</h2>
+      <p>
+        아래에서 하나를 고르거나 직접 규칙을 정하세요. 바꿀 변수, 달라지는 순간, 화면에서 확인할 결과를 먼저
+        적어 보세요.
+      </p>
+      <ul>
+        <li>성공할 때마다 다음 판이 빨라지게 해 보세요. 멈춘 동안에도 원래 속도를 기억할 변수가 필요해요.</li>
+        <li>구역을 좁혀 보세요. 그리는 폭과 성공을 판정하는 범위가 맞도록 같은 변수를 써 보세요.</li>
+        <li>연속 세 번 성공하면 특별한 문구를 띄우세요. 실패하면 몇 점으로 돌아갈까요?</li>
+      </ul>
+      <p>
+        <strong>마지막 테스트</strong>　다른 사람에게 설명 없이 한 판을 부탁하세요. 누르는 순간과 다시
+        시작하는 법이 잘 전달되는지 보고, 문구나 규칙을 한 가지 다듬은 뒤 내보내세요.
+      </p>
+    </section>
+  </body>
+</html>

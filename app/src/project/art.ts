@@ -263,3 +263,29 @@ export async function generateArt(a: Asset, files: Files): Promise<Files> {
   })
   return { [d.path]: png(sheet), [a.outputPaths[1]]: encode(tableLua(d)) }
 }
+
+// Recolor a whole strip as one undoable edit. Preserve per-pixel alpha and untouched frames.
+export function recolor(doc: Strip, selected: number, all: boolean, from: number[], rgb: number[]) {
+  const frames = doc.frames.map((frame, i) => {
+    if (!all && i !== selected) return frame
+    const image = raster(frame.bytes)
+    const { data } = image
+    let changed = false
+    for (let k = 0; k < data.length; k += 4) {
+      if (
+        !data[k + 3] ||
+        data[k] !== from[0] ||
+        data[k + 1] !== from[1] ||
+        data[k + 2] !== from[2] ||
+        data[k + 3] !== from[3]
+      )
+        continue
+      data[k] = rgb[0]
+      data[k + 1] = rgb[1]
+      data[k + 2] = rgb[2]
+      changed = true
+    }
+    return changed ? { ...frame, bytes: png(image) } : frame
+  })
+  return { ...doc, frames }
+}

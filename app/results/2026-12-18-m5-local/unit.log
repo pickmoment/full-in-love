@@ -1,0 +1,338 @@
+
+> full-in-love@0.1.0 test
+> node --test tests/*.test.ts
+
+TAP version 13
+# Subtest: cancel in Building and replace a pending build
+ok 1 - cancel in Building and replace a pending build
+  ---
+  duration_ms: 6.517
+  type: 'test'
+  ...
+# Subtest: coalesce requests, release input and output, discard stale events
+ok 2 - coalesce requests, release input and output, discard stale events
+  ---
+  duration_ms: 5.732041
+  type: 'test'
+  ...
+# Subtest: only an advancing frame counts, hidden time and loader logs do not trigger false progress
+ok 3 - only an advancing frame counts, hidden time and loader logs do not trigger false progress
+  ---
+  duration_ms: 2.977209
+  type: 'test'
+  ...
+# Subtest: creation, transfer and runtime failures return to Idle with the original error
+ok 4 - creation, transfer and runtime failures return to Idle with the original error
+  ---
+  duration_ms: 1126.958458
+  type: 'test'
+  ...
+# Subtest: discard the queued run if the previous worker release is unconfirmed
+ok 5 - discard the queued run if the previous worker release is unconfirmed
+  ---
+  duration_ms: 5.663042
+  type: 'test'
+  ...
+# Subtest: M3-11,12 pinned size, single pointer, cancellation and release across runs
+ok 6 - M3-11,12 pinned size, single pointer, cancellation and release across runs
+  ---
+  duration_ms: 5.610875
+  type: 'test'
+  ...
+# Subtest: a failure with a captured pointer releases it for the next run
+ok 7 - a failure with a captured pointer releases it for the next run
+  ---
+  duration_ms: 4.335458
+  type: 'test'
+  ...
+# Subtest: M5-01 only active epoch and increasing completed frames affect metrics, independent of progress
+ok 8 - M5-01 only active epoch and increasing completed frames affect metrics, independent of progress
+  ---
+  duration_ms: 7.418708
+  type: 'test'
+  ...
+# Subtest: M5-02 reports unsupported capability and rejects invalid graphics values per field
+ok 9 - M5-02 reports unsupported capability and rejects invalid graphics values per field
+  ---
+  duration_ms: 5.385
+  type: 'test'
+  ...
+# Subtest: audition uses the exact mono PCM values and restarts with one connected source
+ok 10 - audition uses the exact mono PCM values and restarts with one connected source
+  ---
+  duration_ms: 0.946916
+  type: 'test'
+  ...
+# Subtest: restarting and stopping invalidate pending PCM and permission responses
+ok 11 - restarting and stopping invalidate pending PCM and permission responses
+  ---
+  duration_ms: 0.24525
+  type: 'test'
+  ...
+# Subtest: a blocked preview displays the permission error and can retry after activation
+ok 12 - a blocked preview displays the permission error and can retry after activation
+  ---
+  duration_ms: 0.266958
+  type: 'test'
+  ...
+# Subtest: M4-11 offers scoped particle callbacks and copies the event for a selected collision branch
+ok 13 - M4-11 offers scoped particle callbacks and copies the event for a selected collision branch
+  ---
+  duration_ms: 4.706875
+  type: 'test'
+  ...
+# Subtest: M4-11 preserves dynamic callbacks and early returns with copyable fragments
+ok 14 - M4-11 preserves dynamic callbacks and early returns with copyable fragments
+  ---
+  duration_ms: 0.997583
+  type: 'test'
+  ...
+# Subtest: M4-11 separates static event playback from game-wide stream initialization
+ok 15 - M4-11 separates static event playback from game-wide stream initialization
+  ---
+  duration_ms: 0.487333
+  type: 'test'
+  ...
+# Subtest: M4-11 reopening a linked effect reuses its applied event binding
+ok 16 - M4-11 reopening a linked effect reuses its applied event binding
+  ---
+  duration_ms: 1.410708
+  type: 'test'
+  ...
+# Subtest: pinned anim8 persists across backup and install is idempotent
+ok 17 - pinned anim8 persists across backup and install is idempotent
+  ---
+  duration_ms: 30.855166
+  type: 'test'
+  ...
+# Subtest: diamond dependencies install once; graph or byte errors leave the project untouched
+ok 18 - diamond dependencies install once; graph or byte errors leave the project untouched
+  ---
+  duration_ms: 3.194625
+  type: 'test'
+  ...
+# Subtest: module aliases and case-folded paths are rejected before committing
+ok 19 - module aliases and case-folded paths are rejected before committing
+  ---
+  duration_ms: 0.646791
+  type: 'test'
+  ...
+# Subtest: walking merge uses real asset path, preserves callbacks, and is idempotent
+ok 20 - walking merge uses real asset path, preserves callbacks, and is idempotent
+  ---
+  duration_ms: 10.07175
+  type: 'test'
+  ...
+# Subtest: install remains a complete recoverable backup on quota failure or another tab save
+ok 21 - install remains a complete recoverable backup on quota failure or another tab save
+  ---
+  duration_ms: 10.940625
+  type: 'test'
+  ...
+# Subtest: M3-02,03 exact RGBA, 4-way fill, transparent and interpolated strokes
+ok 22 - M3-02,03 exact RGBA, 4-way fill, transparent and interpolated strokes
+  ---
+  duration_ms: 3.190708
+  type: 'test'
+  ...
+# Subtest: M3-04 same-ID ownership conversion, path conflict, reservation and restoration during build
+ok 23 - M3-04 same-ID ownership conversion, path conflict, reservation and restoration during build
+  ---
+  duration_ms: 13.357583
+  type: 'test'
+  ...
+# Subtest: M3-05~07 sheet, Lua, duration and limits
+ok 24 - M3-05~07 sheet, Lua, duration and limits
+  ---
+  duration_ms: 6.733292
+  type: 'test'
+  ...
+# Subtest: M3-08 placement is editor-only, rename keeps ID, deletion never reconnects by name
+ok 25 - M3-08 placement is editor-only, rename keeps ID, deletion never reconnects by name
+  ---
+  duration_ms: 21.937292
+  type: 'test'
+  ...
+# Subtest: M3-10 shared vectors and CSS outside content
+ok 26 - M3-10 shared vectors and CSS outside content
+  ---
+  duration_ms: 0.302625
+  type: 'test'
+  ...
+# Subtest: M3-13 failed final output never publishes partial bytes; stale result cannot replace new source or Lua
+ok 27 - M3-13 failed final output never publishes partial bytes; stale result cannot replace new source or Lua
+  ---
+  duration_ms: 4.061834
+  type: 'test'
+  ...
+# Subtest: M3-14,15 pending save, quota, conflict, missing outputs and invalid sources
+ok 28 - M3-14,15 pending save, quota, conflict, missing outputs and invalid sources
+  ---
+  duration_ms: 90.180333
+  type: 'test'
+  ...
+# Subtest: M4-02~05 Spark PNG/Lua and three independent PCM WAV vectors
+ok 29 - M4-02~05 Spark PNG/Lua and three independent PCM WAV vectors
+  ---
+  duration_ms: 19.290042
+  type: 'test'
+  ...
+# Subtest: M4-05 edited preset WAVs retain the new pitch, amplitude and exact length
+ok 30 - M4-05 edited preset WAVs retain the new pitch, amplitude and exact length
+  ---
+  duration_ms: 5.310584
+  type: 'test'
+  ...
+# Subtest: M4-08 absolute sample boundaries, preserved phase and full-measure gain
+ok 31 - M4-08 absolute sample boundaries, preserved phase and full-measure gain
+  ---
+  duration_ms: 26.953875
+  type: 'test'
+  ...
+# Subtest: M4-02,12 no-op, ordered notes, value validation and sibling module reservations
+ok 32 - M4-02,12 no-op, ordered notes, value validation and sibling module reservations
+  ---
+  duration_ms: 1.105375
+  type: 'test'
+  ...
+# Subtest: M4-12 atomic group failures, stale requests, retry, cancellation and fixed game snapshots
+ok 33 - M4-12 atomic group failures, stale requests, retry, cancellation and fixed game snapshots
+  ---
+  duration_ms: 4.114875
+  type: 'test'
+  ...
+# Subtest: M4-12 restore pending and corrupt outputs, verify source values and hashes, keep older format
+ok 34 - M4-12 restore pending and corrupt outputs, verify source values and hashes, keep older format
+  ---
+  duration_ms: 23.967166
+  type: 'test'
+  ...
+# Subtest: M4-12 restore rejects non-string presets and asset IDs shared by art and audio
+ok 35 - M4-12 restore rejects non-string presets and asset IDs shared by art and audio
+  ---
+  duration_ms: 5.404208
+  type: 'test'
+  ...
+# Subtest: M4-12 earlier pending save, late publication and quota recovery preserve the latest editable source
+ok 36 - M4-12 earlier pending save, late publication and quota recovery preserve the latest editable source
+  ---
+  duration_ms: 13.759166
+  type: 'test'
+  ...
+# Subtest: M4-12 a publication after an earlier save persists at the same project revision
+ok 37 - M4-12 a publication after an earlier save persists at the same project revision
+  ---
+  duration_ms: 1.802583
+  type: 'test'
+  ...
+# Subtest: M5-01 FPS, even median and nearest-rank p95 use completed-loop intervals
+ok 38 - M5-01 FPS, even median and nearest-rank p95 use completed-loop intervals
+  ---
+  duration_ms: 0.824708
+  type: 'test'
+  ...
+# Subtest: M5-01 capacity and invalid timing reset without leaking intervals
+ok 39 - M5-01 capacity and invalid timing reset without leaking intervals
+  ---
+  duration_ms: 0.784834
+  type: 'test'
+  ...
+# Subtest: M5-01 only newer epochs change collection and every epoch starts empty
+ok 40 - M5-01 only newer epochs change collection and every epoch starts empty
+  ---
+  duration_ms: 0.092542
+  type: 'test'
+  ...
+# Subtest: M5-02 graphics probe uses the reported frame and handles independent field failures
+ok 41 - M5-02 graphics probe uses the reported frame and handles independent field failures
+  ---
+  duration_ms: 0.138917
+  type: 'test'
+  ...
+# Subtest: M1-01,02 independent templates, revisions and frozen game input
+ok 42 - M1-01,02 independent templates, revisions and frozen game input
+  ---
+  duration_ms: 13.674
+  type: 'test'
+  ...
+# Subtest: M1-03 exact literals, unresolved dynamic paths, stale worker replies and renamed file identity
+ok 43 - M1-03 exact literals, unresolved dynamic paths, stale worker replies and renamed file identity
+  ---
+  duration_ms: 4.161167
+  type: 'test'
+  ...
+# Subtest: M1-04 help covers both templates, parse all snippets and limit path suggestions
+ok 44 - M1-04 help covers both templates, parse all snippets and limit path suggestions
+  ---
+  duration_ms: 7.872583
+  type: 'test'
+  ...
+# Subtest: M1-05 callback insertion is conservative and can combine load and playback
+ok 45 - M1-05 callback insertion is conservative and can combine load and playback
+  ---
+  duration_ms: 3.298375
+  type: 'test'
+  ...
+# Subtest: M1-07 locate only confirmed paths and valid lines, including Unicode and spaces
+ok 46 - M1-07 locate only confirmed paths and valid lines, including Unicode and spaces
+  ---
+  duration_ms: 0.31125
+  type: 'test'
+  ...
+# Subtest: M1-10 delayed save of v5, next write only v6, immutable bytes
+ok 47 - M1-10 delayed save of v5, next write only v6, immutable bytes
+  ---
+  duration_ms: 14.137833
+  type: 'test'
+  ...
+# Subtest: M1-11 equal revisions cannot overwrite a different head; backup uses memory
+ok 48 - M1-11 equal revisions cannot overwrite a different head; backup uses memory
+  ---
+  duration_ms: 16.2235
+  type: 'test'
+  ...
+# Subtest: M1-12 initial quota failure, retry, abort after blob write does not advance head
+ok 49 - M1-12 initial quota failure, retry, abort after blob write does not advance head
+  ---
+  duration_ms: 11.385708
+  type: 'test'
+  ...
+# Subtest: M1-13 simultaneous storage and generator failure, exclude stale output and recover from sources
+ok 50 - M1-13 simultaneous storage and generator failure, exclude stale output and recover from sources
+  ---
+  duration_ms: 6.722875
+  type: 'test'
+  ...
+# Subtest: M1-14 reject unsafe, duplicate, unsupported and damaged backups before registration
+ok 51 - M1-14 reject unsafe, duplicate, unsupported and damaged backups before registration
+  ---
+  duration_ms: 51.419208
+  type: 'test'
+  ...
+# Subtest: M1-15 independent copies; missing generated, pinned and previously unreferenced resources
+ok 52 - M1-15 independent copies; missing generated, pinned and previously unreferenced resources
+  ---
+  duration_ms: 13.161292
+  type: 'test'
+  ...
+# Subtest: M1-16 game and backup are captured independently of later edits
+ok 53 - M1-16 game and backup are captured independently of later edits
+  ---
+  duration_ms: 4.367917
+  type: 'test'
+  ...
+# Subtest: M1-15 missing package paths stay reserved until the matching pinned bytes are supplied
+ok 54 - M1-15 missing package paths stay reserved until the matching pinned bytes are supplied
+  ---
+  duration_ms: 6.004875
+  type: 'test'
+  ...
+1..54
+# tests 54
+# suites 0
+# pass 54
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1274.458417

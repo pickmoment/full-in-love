@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#15151d" />
+    <title>Full in Love · M0</title>
+    <link rel="icon" href="./heart.svg" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+      <symbol id="play" viewBox="0 0 24 24">
+        <path fill="currentColor" stroke="none" d="M6 4q0-2 2-1l13 8q1.5 1 0 2L8 21q-2 1-2-1z" />
+      </symbol>
+      <symbol id="square" viewBox="0 0 24 24">
+        <rect fill="currentColor" stroke="none" x="5" y="5" width="14" height="14" rx="2" />
+      </symbol>
+      <symbol id="again" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6" /></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></symbol>
+      <symbol id="game" viewBox="0 0 24 24">
+        <path d="M7 6h10q3 0 4 5l1 6q0 5-5-1H7q-5 6-5 1l1-6q1-5 4-5Z M6 11h4m-2-2v4m7-1h.1m2.9-2h.1" />
+      </symbol>
+      <symbol id="term" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-1h7" /></symbol>
+      <symbol id="angle" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" /></symbol>
+      <symbol id="info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5m0-9v.4" />
+      </symbol>
+      <symbol id="lua" viewBox="0 0 24 24">
+        <path fill="#91acff" stroke="none" d="M11 4a9 9 0 1 0 .1 0M14 7a3 3 0 1 1-.1 0" fill-rule="evenodd" />
+        <circle fill="#91acff" stroke="none" cx="20" cy="3" r="2.4" />
+      </symbol>
+    </svg>
+    <header>
+      <h1><img src="./heart.svg" alt="" width="29" height="29" />Full in Love <small>M0</small></h1>
+      <div class="tools">
+        <label for="mode">시험 모드</label>
+        <span class="picker">
+          <select id="mode" disabled>
+            <option value="normal">정상 실행</option>
+            <option value="error">오류 발생</option>
+            <option value="hang-load">초기화 무한 반복</option>
+            <option value="hang-update">갱신 무한 반복</option>
+            <option value="hang-draw">그리기 무한 반복</option></select
+          ><svg><use href="#angle" /></svg>
+        </span>
+        <span class="divider"></span>
+        <button id="run" disabled>
+          <svg><use href="#play" /></svg>실행
+        </button>
+        <button id="stop" disabled>
+          <svg><use href="#square" /></svg>정지
+        </button>
+        <button id="restart" disabled>
+          <svg><use href="#again" /></svg>다시 실행
+        </button>
+        <span class="divider"></span>
+        <button id="download" disabled>
+          <svg><use href="#down" /></svg><span>.love 다운로드</span><small id="version"></small>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="editor">
+        <div class="bar">
+          <h2>
+            <svg><use href="#lua" /></svg>main.lua
+          </h2>
+          <span id="modified" hidden>변경 사항 있음</span>
+          <span id="position" class="right numeric">Ln 1, Col 1</span>
+        </div>
+        <div class="code">
+          <pre id="gutter" aria-hidden="true"></pre>
+          <div class="text">
+            <pre id="colors" aria-hidden="true"></pre>
+            <textarea
+              id="source"
+              aria-label="main.lua"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              wrap="off"
+              disabled
+            ></textarea>
+          </div>
+        </div>
+        <div class="editor-foot">
+          <svg><use href="#info" /></svg>새로고침하면 편집 내용이 사라집니다.<span class="right numeric"
+            >Lua &nbsp; UTF-8</span
+          >
+        </div>
+      </section>
+      <section class="preview">
+        <div class="bar">
+          <h2>
+            <svg><use href="#game" /></svg>게임 미리보기
+          </h2>
+          <span class="numeric size">640 × 360</span>
+          <span id="state" class="right" role="status">준비 중</span>
+          <button id="fullscreen" class="icon" title="전체 화면" aria-label="전체 화면">
+            <svg><use href="#expand" /></svg>
+          </button>
+        </div>
+        <div class="stage">
+          <div id="screen">
+            <button id="cover" aria-label="미리보기 실행" disabled>
+              <img id="sky" alt="" src="%BASE_URL%fixture/assets/dusk.png" />
+              <img id="hero" alt="" src="%BASE_URL%fixture/assets/hero.png" />
+              <span
+                ><svg><use href="#play" /></svg>게임 실행</span
+              >
+            </button>
+            <div id="message" hidden></div>
+          </div>
+        </div>
+        <div class="shortcuts">
+          <span><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> 이동</span>
+          <span><kbd>Space</kbd> 효과음</span>
+          <span><kbd>F</kbd> 저장</span>
+          <span><kbd>S</kbd> 반전</span>
+          <span><kbd>L</kbd> 반복음</span>
+        </div>
+      </section>
+      <section class="console">
+        <div class="bar">
+          <h2>
+            <svg><use href="#term" /></svg>실행 로그
+          </h2>
+          <span id="count">0</span>
+          <span id="problem" role="alert" hidden></span>
+          <span class="picker right">
+            <select id="filter" aria-label="실행 로그 필터">
+              <option value="">모든 실행</option>
+            </select>
+            <svg><use href="#angle" /></svg>
+          </span>
+          <button id="collapse" class="icon" aria-label="로그 접기" aria-expanded="true">
+            <svg><use href="#angle" /></svg>
+          </button>
+        </div>
+        <div id="logs" tabindex="0" aria-label="실행 기록"></div>
+      </section>
+    </main>
+    <footer>
+      <span id="engine">LÖVE 11.4 · WebAssembly</span><span class="right" id="focus">편집 중</span>
+    </footer>
+  </body>
+</html>

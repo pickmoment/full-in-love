@@ -1,0 +1,503 @@
+{
+  "browser": "firefox",
+  "version": "159.0",
+  "trials": [
+    {
+      "title": "이동",
+      "packaged": false,
+      "modified": false,
+      "id": "e0f84373-9212-4c74-b70b-02df04c1d1ae",
+      "run": 7,
+      "revision": 3,
+      "hashes": {
+        "main.lua": "3ad794444745bcc4bfd58bb0738819af1caf358ca794f3d96ca720969b1b720d",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+      },
+      "audio": {
+        "starts": [],
+        "stops": 0,
+        "disconnects": 0
+      }
+    },
+    {
+      "title": "이동",
+      "packaged": false,
+      "modified": true,
+      "id": "e0f84373-9212-4c74-b70b-02df04c1d1ae",
+      "run": 8,
+      "revision": 5,
+      "hashes": {
+        "main.lua": "fa8df08170d3c4694b9c7b24bf4737f33d482bb601f3639b0656a0069f783a5d",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+      },
+      "audio": {
+        "starts": [],
+        "stops": 0,
+        "disconnects": 0
+      }
+    },
+    {
+      "title": "장면 전환",
+      "packaged": false,
+      "modified": false,
+      "id": "6521b6bf-6147-4f99-9da2-94e8da7cd58f",
+      "run": 9,
+      "revision": 3,
+      "hashes": {
+        "main.lua": "48ecbe5da24e70d0f02bad4451230014d041e90fe71cde789b5b312cfc245224",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+      },
+      "audio": {
+        "starts": [],
+        "stops": 0,
+        "disconnects": 0
+      }
+    },
+    {
+      "title": "장면 전환",
+      "packaged": false,
+      "modified": true,
+      "id": "6521b6bf-6147-4f99-9da2-94e8da7cd58f",
+      "run": 10,
+      "revision": 5,
+      "hashes": {
+        "main.lua": "8f4a2672d340f5b167332018009c2607715f3e7fc06c94c0cac0dbc139449208",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+      },
+      "audio": {
+        "starts": [],
+        "stops": 0,
+        "disconnects": 0
+      }
+    },
+    {
+      "title": "대화 분기",
+      "packaged": false,
+      "modified": false,
+      "id": "242e7eb3-4a88-4d4d-9bf9-335879b6f93e",
+      "run": 11,
+      "revision": 3,
+      "hashes": {
+        "main.lua": "c15c89b1ecc661ebe48e22b289239dd01b992aa703940b966baaa39789e1c1f1",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/ko.ttf": "02298efaca56839ffdc1e765539e9130493f018a8b099f176b0bee4c2d4f663f",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "audio": {
+        "starts": [],
+        "stops": 0,
+        "disconnects": 0
+      }
+    },
+    {
+      "title": "대화 분기",
+      "packaged": false,
+      "modified": true,
+      "id": "242e7eb3-4a88-4d4d-9bf9-335879b6f93e",
+      "run": 12,
+      "revision": 5,
+      "hashes": {
+        "main.lua": "00719835dca3f97c2c800a8c6bfbf338eb7a2f4f8f8dfbd1eadbaf30c679994c",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/ko.ttf": "02298efaca56839ffdc1e765539e9130493f018a8b099f176b0bee4c2d4f663f",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "audio": {
+        "starts": [],
+        "stops": 0,
+        "disconnects": 0
+      }
+    },
+    {
+      "title": "이미지",
+      "packaged": false,
+      "modified": false,
+      "id": "4431ae92-d90e-4ac0-a999-7d69ea5d7f4c",
+      "run": 13,
+      "revision": 3,
+      "hashes": {
+        "main.lua": "3560bf55babcee1d894462c9cf8c7bb0f04210fc5863b9c8d6dcace91e750888",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6"
+      },
+      "audio": {
+        "starts": [],
+        "stops": 0,
+        "disconnects": 0
+      }
+    },
+    {
+      "title": "이미지",
+      "packaged": false,
+      "modified": true,
+      "id": "4431ae92-d90e-4ac0-a999-7d69ea5d7f4c",
+      "run": 14,
+      "revision": 5,
+      "hashes": {
+        "main.lua": "6db0fb5c950589b894d1d4e5c6bf6eedf29b87ab5d4a01db564af2af82e11099",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6"
+      },
+      "audio": {
+        "starts": [],
+        "stops": 0,
+        "disconnects": 0
+      }
+    },
+    {
+      "title": "걷기 애니메이션",
+      "packaged": false,
+      "modified": false,
+      "id": "f75cbd96-b220-41ba-97a4-db311bd84ca9",
+      "run": 15,
+      "revision": 3,
+      "hashes": {
+        "main.lua": "be10623639440aa0e1d64e4cc6a7f6a14a0d38a8dcf12d135cd443f7a8340900",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/walk.png": "112c7e20164a55412192cfb4352a1ebbc3fc037ce3713c99406bdf17f768cceb"
+      },
+      "audio": {
+        "starts": [],
+        "stops": 0,
+        "disconnects": 0
+      }
+    },
+    {
+      "title": "걷기 애니메이션",
+      "packaged": false,
+      "modified": true,
+      "id": "f75cbd96-b220-41ba-97a4-db311bd84ca9",
+      "run": 16,
+      "revision": 5,
+      "hashes": {
+        "main.lua": "470fcadb06d132a53581452ecec5cf9e1405e4be0f21d0577be776922d107752",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/walk.png": "112c7e20164a55412192cfb4352a1ebbc3fc037ce3713c99406bdf17f768cceb"
+      },
+      "audio": {
+        "starts": [],
+        "stops": 0,
+        "disconnects": 0
+      }
+    },
+    {
+      "title": "걷기 애니메이션",
+      "packaged": true,
+      "modified": false,
+      "id": "2c055eb7-d5ed-45fb-8731-9c1c8a61205f",
+      "run": 17,
+      "revision": 4,
+      "hashes": {
+        "main.lua": "c05c70e57a1cf2e5028f094702e4a7d2a1d684ee6e5b3b3ae49c506e079cfa26",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/walk.png": "112c7e20164a55412192cfb4352a1ebbc3fc037ce3713c99406bdf17f768cceb",
+        "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+        "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1"
+      },
+      "audio": {
+        "starts": [],
+        "stops": 0,
+        "disconnects": 0
+      }
+    },
+    {
+      "title": "걷기 애니메이션",
+      "packaged": true,
+      "modified": true,
+      "id": "2c055eb7-d5ed-45fb-8731-9c1c8a61205f",
+      "run": 18,
+      "revision": 6,
+      "hashes": {
+        "main.lua": "a87774a184687eeb17a6e4b3507a407e7898c3bac75e321aa6ffee03f36c468e",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/walk.png": "112c7e20164a55412192cfb4352a1ebbc3fc037ce3713c99406bdf17f768cceb",
+        "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+        "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1"
+      },
+      "audio": {
+        "starts": [],
+        "stops": 0,
+        "disconnects": 0
+      }
+    },
+    {
+      "title": "화면 크기 대응",
+      "packaged": false,
+      "modified": false,
+      "id": "fa95da50-f615-4ae6-a5cb-146387485f68",
+      "run": 19,
+      "revision": 3,
+      "hashes": {
+        "main.lua": "c9b1ddc508304868e25e0f2f670afb778c30f6a798f29e6ef6cacf77aebc3b60",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+      },
+      "audio": {
+        "starts": [],
+        "stops": 0,
+        "disconnects": 0
+      }
+    },
+    {
+      "title": "화면 크기 대응",
+      "packaged": false,
+      "modified": true,
+      "id": "fa95da50-f615-4ae6-a5cb-146387485f68",
+      "run": 20,
+      "revision": 5,
+      "hashes": {
+        "main.lua": "f8a8223847abb8f8b2d56aa5953a3c4c6e3003795fdb60cf5aef31301e515130",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+      },
+      "audio": {
+        "starts": [],
+        "stops": 0,
+        "disconnects": 0
+      }
+    },
+    {
+      "title": "파티클",
+      "packaged": false,
+      "modified": false,
+      "id": "eff1a1d8-d20c-497f-9028-8c2b163bebea",
+      "run": 21,
+      "revision": 3,
+      "hashes": {
+        "main.lua": "74026ccd6d8eaa8654adf9fb5053fda835e3abbae440cb7e86f0d2c29067108e",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/particle.png": "0755e42d8dd115df962822225d8919cbc3736897872dd38b048daab5d3985880"
+      },
+      "audio": {
+        "starts": [],
+        "stops": 0,
+        "disconnects": 0
+      }
+    },
+    {
+      "title": "파티클",
+      "packaged": false,
+      "modified": true,
+      "id": "eff1a1d8-d20c-497f-9028-8c2b163bebea",
+      "run": 22,
+      "revision": 5,
+      "hashes": {
+        "main.lua": "7ab22739ada6324cc65a2809a6f5371e5e960c99addf08bbcb2a1795fb14a83a",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/particle.png": "0755e42d8dd115df962822225d8919cbc3736897872dd38b048daab5d3985880"
+      },
+      "audio": {
+        "starts": [],
+        "stops": 0,
+        "disconnects": 0
+      }
+    },
+    {
+      "title": "효과음",
+      "packaged": false,
+      "modified": false,
+      "id": "78b5af37-357d-4225-94c1-19b51ae22ab9",
+      "run": 23,
+      "revision": 3,
+      "hashes": {
+        "main.lua": "6f157aafcca637d700abf1f470e95bcfec95d3a3f051f7ea64052d4bc149f198",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/tone.wav": "7b8c30c99897f7f28ccfab3805caa4cebbeea40a9678e36fd5f28d4bd9fb1cd3",
+        "assets/chime.wav": "7e9428a244ff2714cc7e56df6671b319293df5c05bcad5a485455e7307df36e9"
+      },
+      "audio": {
+        "starts": [
+          {
+            "when": 17.61633333333333,
+            "offset": 0,
+            "duration": 0.24997732426303854,
+            "loop": false
+          },
+          {
+            "when": 17.61633333333333,
+            "offset": 0,
+            "duration": 0.24997732426303854,
+            "loop": false
+          }
+        ],
+        "stops": 1,
+        "disconnects": 1
+      }
+    },
+    {
+      "title": "효과음",
+      "packaged": false,
+      "modified": true,
+      "id": "78b5af37-357d-4225-94c1-19b51ae22ab9",
+      "run": 24,
+      "revision": 5,
+      "hashes": {
+        "main.lua": "b0d14e691ba960b4675b54cbd2d34315833cd1af154d04acf72e0363870c445a",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/tone.wav": "7b8c30c99897f7f28ccfab3805caa4cebbeea40a9678e36fd5f28d4bd9fb1cd3",
+        "assets/chime.wav": "7e9428a244ff2714cc7e56df6671b319293df5c05bcad5a485455e7307df36e9"
+      },
+      "audio": {
+        "starts": [
+          {
+            "when": 17.898999999999997,
+            "offset": 0,
+            "duration": 0.5,
+            "loop": false
+          },
+          {
+            "when": 17.9,
+            "offset": 0,
+            "duration": 0.5,
+            "loop": false
+          }
+        ],
+        "stops": 1,
+        "disconnects": 1
+      }
+    },
+    {
+      "title": "음악 반복",
+      "packaged": false,
+      "modified": false,
+      "id": "d28c9906-012a-4739-8059-55ad192bc12c",
+      "run": 25,
+      "revision": 3,
+      "hashes": {
+        "main.lua": "29e299ed0431c2213db2fd849bb2f69f240b5d6e3f596a66d12f10b31e8ec2ea",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/walk.wav": "9ed82cef12892f689779ab556de417ab171214397e770db0011aeb8fcd0733a1"
+      },
+      "audio": {
+        "starts": [
+          {
+            "when": 18.410999999999998,
+            "offset": 0,
+            "duration": 0.37151927437641724,
+            "loop": false
+          },
+          {
+            "when": 18.782519287109373,
+            "offset": 0,
+            "duration": 0.37151927437641724,
+            "loop": false
+          },
+          {
+            "when": 19.15403857421875,
+            "offset": 0,
+            "duration": 0.37151927437641724,
+            "loop": false
+          },
+          {
+            "when": 19.525557861328124,
+            "offset": 0,
+            "duration": 0.37151927437641724,
+            "loop": false
+          },
+          {
+            "when": 19.8970771484375,
+            "offset": 0,
+            "duration": 0.37151927437641724,
+            "loop": false
+          },
+          {
+            "when": 20.268596435546876,
+            "offset": 0,
+            "duration": 0.14240362811791382,
+            "loop": false
+          },
+          {
+            "when": 20.410999999999998,
+            "offset": 0,
+            "duration": 0.37151927437641724,
+            "loop": false
+          },
+          {
+            "when": 20.782519287109373,
+            "offset": 0,
+            "duration": 0.37151927437641724,
+            "loop": false
+          },
+          {
+            "when": 21.15403857421875,
+            "offset": 0,
+            "duration": 0.37151927437641724,
+            "loop": false
+          }
+        ],
+        "stops": 0,
+        "disconnects": 8
+      }
+    },
+    {
+      "title": "음악 반복",
+      "packaged": false,
+      "modified": true,
+      "id": "d28c9906-012a-4739-8059-55ad192bc12c",
+      "run": 26,
+      "revision": 5,
+      "hashes": {
+        "main.lua": "7db0d3c8f84eedf036402ee59b3362e12f381c62a312577c1bc16d6f414e0e98",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/walk.wav": "9ed82cef12892f689779ab556de417ab171214397e770db0011aeb8fcd0733a1"
+      },
+      "audio": {
+        "starts": [
+          {
+            "when": 21.5,
+            "offset": 0,
+            "duration": 0.37151927437641724,
+            "loop": false
+          },
+          {
+            "when": 21.871519287109376,
+            "offset": 0,
+            "duration": 0.37151927437641724,
+            "loop": false
+          },
+          {
+            "when": 22.24303857421875,
+            "offset": 0,
+            "duration": 0.37151927437641724,
+            "loop": false
+          },
+          {
+            "when": 22.614557861328127,
+            "offset": 0,
+            "duration": 0.37151927437641724,
+            "loop": false
+          },
+          {
+            "when": 22.9860771484375,
+            "offset": 0,
+            "duration": 0.37151927437641724,
+            "loop": false
+          },
+          {
+            "when": 23.357596435546874,
+            "offset": 0,
+            "duration": 0.14240362811791382,
+            "loop": false
+          }
+        ],
+        "stops": 0,
+        "disconnects": 6
+      }
+    }
+  ],
+  "verified": [
+    "준비 실패·해시·재시도 및 프로젝트→예제 실행 전환",
+    "프로젝트 백업 격리, 예제 오류 이동 및 닫힌 실행의 읽기 전용 기록",
+    "예제 load·update·draw 무한 반복 강제 정지",
+    "이동 기본값·변경값·초기화",
+    "장면 전환 기본값·변경값·초기화",
+    "대화 분기 기본값·변경값·초기화",
+    "이미지 기본값·변경값·초기화",
+    "걷기 애니메이션 기본값·변경값·초기화",
+    "화면 크기 대응 기본값·변경값·초기화",
+    "파티클 기본값·변경값·초기화",
+    "효과음 기본값·변경값·초기화",
+    "음악 반복 기본값·변경값·초기화",
+    "anim8 설치·삽입·저장·탭 전환·취소·다시 적용 및 출력 바이트 일치",
+    "좁은 화면에서 예제 입력과 Esc 복귀"
+  ],
+  "errors": []
+}

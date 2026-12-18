@@ -1,0 +1,23 @@
+[
+  {
+    "label": "unpacked ZIP",
+    "code": 0,
+    "signal": null,
+    "out": "속도 120\n출력\t640\t360\tfit\n",
+    "err": ""
+  },
+  {
+    "label": "original .love",
+    "code": 0,
+    "signal": null,
+    "out": "속도 120\n출력\t640\t360\tfit\n",
+    "err": ""
+  },
+  {
+    "label": "instrumented copy",
+    "code": 0,
+    "signal": null,
+    "out": "속도 120\n출력\t640\t360\tfit\nstatic\tassets/coin.wav\t5760\nstatic\tassets/jump.wav\t9600\nstatic\tassets/click.wav\t3840\n별\t1\n별\t2\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\nstream position\t114176\twraps\t0\tmusic position\t88509\telapsed\t2.373665375\nM4 desktop verified\t11\t4\t0\tMysterious Mysteries\n",
+    "err": ""
+  }
+]

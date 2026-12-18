@@ -1,0 +1,68 @@
+
+> full-in-love@0.1.0 test:m5:story:desktop
+> node tests/desktop/m5-story.mjs /private/tmp/m0-inspect/love.app/Contents/MacOS/love
+
+original unpacked ZIP 속도 180
+출력	640	360	fit
+ 
+original .love 속도 180
+출력	640	360	fit
+ 
+instrumented unpacked ZIP 속도 180
+출력	640	360	fit
+M5 movement	190	85	180
+별	1
+M5 star	meadow-1	1	24
+별	2
+M5 star	meadow-2	2	48
+별	3
+M5 star	meadow-3	3	72
+숲으로 가자!
+forest
+초원에 남자.
+meadow
+숲으로 가자!
+forest
+초원에 남자.
+meadow
+숲으로 가자!
+forest
+초원에 남자.
+meadow
+M5 audio	5760	96000
+M5 frame	0	A	0	16	32
+M5 frame	0.25	C	32	16	32
+M5 frame	0.5	B	64	16	32
+M5 frame	0.75	D	96	16	32
+M5 frame	1	A	0	16	32
+M5 desktop verified	11	4	0	Mysterious Mysteries
+ 
+instrumented .love 속도 180
+출력	640	360	fit
+M5 movement	190	85	180
+별	1
+M5 star	meadow-1	1	24
+별	2
+M5 star	meadow-2	2	48
+별	3
+M5 star	meadow-3	3	72
+숲으로 가자!
+forest
+초원에 남자.
+meadow
+숲으로 가자!
+forest
+초원에 남자.
+meadow
+숲으로 가자!
+forest
+초원에 남자.
+meadow
+M5 audio	5760	96000
+M5 frame	0	A	0	16	32
+M5 frame	0.25	C	32	16	32
+M5 frame	0.5	B	64	16	32
+M5 frame	0.75	D	96	16	32
+M5 frame	1	A	0	16	32
+M5 desktop verified	11	4	0	Mysterious Mysteries
+ 

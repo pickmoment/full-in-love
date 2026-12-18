@@ -1,0 +1,120 @@
+{
+  "engine": "chrome",
+  "version": "159.0.8154.108",
+  "origin": "http://localhost:4174/m1/",
+  "checks": [
+    {
+      "id": "M4-02/03 반짝임 확정·검증·취소",
+      "edits": 4,
+      "invalidRevision": 5,
+      "lua": "return {\n  colorRGBA = { 0.3411764705882353, 0.8666666666666667, 0.7372549019607844, 0.75 },\n  count = 24,\n  speedPxPerSec = 0,\n  lifetimeSec = 0.5,\n  texturePath = \"assets/spark.png\"\n}\n"
+    },
+    {
+      "id": "M4-06 권한 재시도·재생 교체·탭 전환",
+      "stops": 1,
+      "beforeDelayed": 2
+    },
+    {
+      "id": "M4-05 효과음 WAV와 미리 듣기",
+      "coin": {
+        "frames": 5760,
+        "sampleRate": 48000,
+        "sha256": "3972fa65196449a9334624a2d358178107a27f2a27032ee904cf5c5c50b97f51",
+        "previewPCM": true,
+        "loop": false
+      },
+      "jump": {
+        "frames": 9600,
+        "sampleRate": 48000,
+        "sha256": "7f55222657ed29470826b575dddb30392678dcee99525e166ba7ea3323673243",
+        "previewPCM": true,
+        "loop": false
+      },
+      "click": {
+        "frames": 3840,
+        "sampleRate": 48000,
+        "sha256": "976004d8b069fc35c57fea68b2073be14b1371f0e2ea6d5107b4916ec1eb36e2",
+        "previewPCM": true,
+        "loop": false
+      }
+    },
+    {
+      "id": "M4-11 Lua 제안·적용·한 번 취소",
+      "restoredSha256": "d8b476497b13c384b7981b4a77e2e4144310bd5c6030cdad3430bde1197361fd"
+    },
+    {
+      "id": "M4-07/08 음표·반복 범위·좁은 창",
+      "loop120": {
+        "frames": 48000,
+        "sampleRate": 48000,
+        "sha256": "bfcc819b0b1f39943acffc9bb7ebdbc7e1d8a79a50fbf51e85e2517c7c787e49",
+        "previewPCM": true,
+        "loop": true
+      },
+      "loop60": {
+        "frames": 96000,
+        "sampleRate": 48000,
+        "sha256": "d7be1cc5c17a9f09f2765ce8384c50841cb7df6770b17eb05e77af2ae5080111",
+        "previewPCM": true,
+        "loop": true
+      },
+      "loop137": {
+        "frames": 38627,
+        "sampleRate": 44100,
+        "sha256": "94f714a1003fd614f5a4586fbeff3bb9e1e31681f5203cd8b19973ab60d9a1b9",
+        "previewPCM": true,
+        "loop": true
+      },
+      "beforeDrag": 33
+    },
+    {
+      "id": "M4-12 생성 대기 중 편집·고정 출력·취소",
+      "fixedVersion": 34,
+      "fixedFrames": 38348,
+      "restoredBpm": 137
+    },
+    {
+      "id": "M4-06 게임 음악과 미리 듣기 분리",
+      "audition": 16,
+      "gameRun": 1
+    },
+    {
+      "id": "M4-13 웹 입력·ZIP·.love",
+      "revision": 39,
+      "runId": 1,
+      "files": 17
+    },
+    {
+      "id": "M4-06 합성 대기 중 프로젝트 전환",
+      "startCount": 11,
+      "lateStarts": 0
+    }
+  ],
+  "errors": [],
+  "runs": [
+    {
+      "runId": 1,
+      "revision": 39,
+      "projectId": "a146af09-3865-48d8-8209-0b0cd52938c8",
+      "hashes": {
+        "main.lua": "d8b476497b13c384b7981b4a77e2e4144310bd5c6030cdad3430bde1197361fd",
+        "game/dialogue.lua": "e0ac71855f657025718cdd4a1f2f840851bea8600cabcbe83428fb7101e3122b",
+        "game/viewport.lua": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f",
+        "assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b",
+        "conf.lua": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "assets/hero_walk.png": "10fa31eeec01ff15e8115574bb70ddfab6a32365df4a675f657c7a778c95e3d5",
+        "assets/hero_walk_frames.lua": "dfaddf125945288c8a8b8e5dac9b4ac9c5cdd2c8a7b4b78ac11ddd3cbc616a4d",
+        "assets/spark.png": "f7d1f02890957736a0c0d777f7a905389b0f7468318e5b6a74c18f1ce3a87fcb",
+        "assets/spark.lua": "ec5a38c648b58b7c9b522cd221e0d3af7bee6c807b30c8ea5d6392872bf3564c",
+        "assets/coin.wav": "3972fa65196449a9334624a2d358178107a27f2a27032ee904cf5c5c50b97f51",
+        "assets/jump.wav": "7f55222657ed29470826b575dddb30392678dcee99525e166ba7ea3323673243",
+        "assets/click.wav": "976004d8b069fc35c57fea68b2073be14b1371f0e2ea6d5107b4916ec1eb36e2",
+        "assets/meadow_loop.wav": "94f714a1003fd614f5a4586fbeff3bb9e1e31681f5203cd8b19973ab60d9a1b9"
+      }
+    }
+  ]
+}

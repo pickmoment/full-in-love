@@ -1,0 +1,716 @@
+[
+  {
+    "url": "http://localhost:4174/m1/assets/analyze.worker-CeUgYtVx.js",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "28338",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "text/javascript",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "b9e168e860761cc4f97a31999c46e4af130a64fb000374bca4e2c5a13b980ecc"
+  },
+  {
+    "url": "http://localhost:4174/m1/assets/codemirror-C73ngQ_v.js",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "367253",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "text/javascript",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "adc4123d69df5ee7a403a48078af1e1059e879089df1bb5969e8a672a8111149"
+  },
+  {
+    "url": "http://localhost:4174/m1/assets/index-CA3ePvUv.css",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "19227",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "text/css",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "9a2280f5021417628d4d5c7b103700519efa72b65592f8b90b811c4f1eadf6c8"
+  },
+  {
+    "url": "http://localhost:4174/m1/assets/index-DFJpiWXC.js",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "257445",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "text/javascript",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "e49926ecb8dc87e9ce2becc7625a8ca2c29c9551597bba83620a4bb04c80d055"
+  },
+  {
+    "url": "http://localhost:4174/m1/assets/pcm.worker-d9PpCss8.js",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "5752",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "text/javascript",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "42b4809bdf798ce961ef9a6b3e3a743d0a3d04bef73d6ee339302b80a5e1936c"
+  },
+  {
+    "url": "http://localhost:4174/m1/assets/react-ChnRF927.js",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "221930",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "text/javascript",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "d11e773f9d7ce475fbdc6a26210414ea47f5d2a82c4e0504122dc25af0c8cdd5"
+  },
+  {
+    "url": "http://localhost:4174/m1/assets/story-C6QgHK4U.js",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "1420",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "text/javascript",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "fe8c916161746c1c392ad84bcb605d27ee8f0f1c624b5919402ea587ec696fbf"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/assets/Galmuri.txt",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "4360",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/assets/chime.wav",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "22094",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "audio/wav",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "7e9428a244ff2714cc7e56df6671b319293df5c05bcad5a485455e7307df36e9"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/assets/hero.png",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "490",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "image/png",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/assets/ko.ttf",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "19624",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "font/ttf",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "02298efaca56839ffdc1e765539e9130493f018a8b099f176b0bee4c2d4f663f"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/assets/particle.png",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "101",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "image/png",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "0755e42d8dd115df962822225d8919cbc3736897872dd38b048daab5d3985880"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/assets/tone.wav",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "11068",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "audio/wav",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "7b8c30c99897f7f28ccfab3805caa4cebbeea40a9678e36fd5f28d4bd9fb1cd3"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/assets/walk.png",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "904",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "image/png",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "112c7e20164a55412192cfb4352a1ebbc3fc037ce3713c99406bdf17f768cceb"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/assets/walk.wav",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "88244",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "audio/wav",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "9ed82cef12892f689779ab556de417ab171214397e770db0011aeb8fcd0733a1"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/packages/anim8/MIT.txt",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "1077",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/packages/anim8/anim8.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "8492",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/recipes/animation/anim8.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "578",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "8eec97327990fe5ebfb9111b932f481be093240e3997ce6bfcc1e6e9c44f0352"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/recipes/animation/main.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "555",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "3cb4cc966c48ba7d0d740e22dfc71d5fd76cc5b752197f0c93122db5e40d6d36"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/recipes/conf.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "152",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/recipes/dialogue/main.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "948",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "90b6010a9dd3f58a5ef367c2b1a12598992fd8f92e3398af56687d0f921f84a9"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/recipes/fit/main.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "965",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "124e851eb7ed580dd6d6ed4efc01006332612cfeacb0e283fc7f7740522ef9b0"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/recipes/image/main.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "273",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "46b8e92ad4a2162c0aa0641793b33348c89251e19b3f5c9aeca1c7e9a6ec6098"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/recipes/movement/main.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "424",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "0dcefd9ccd16db34460700677b84791ffcd225c8ca752f6b424ca097bc198500"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/recipes/music/main.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "662",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "08a2b5e5915b044ed17af52752098680df2c07f9da92b379569a4ece0270a61a"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/recipes/particles/main.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "587",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "1d910827d0416e7f418d524b72b68fedf80a7c3cd408df9eeab5b0954475eb4e"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/recipes/scene/main.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "708",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "86aea1d3bf23046b0cbf048592136eace52e50dbdbc0eae6af65cbb5a279ae88"
+  },
+  {
+    "url": "http://localhost:4174/m1/catalog/recipes/sound/main.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "373",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "1fd5fe75d29997deeca1e40e778beccafe7c57a31d589673f334478eba6736e5"
+  },
+  {
+    "url": "http://localhost:4174/m1/heart.svg",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "345",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "image/svg+xml",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "5432119d7a48290f7f8bb244a3b6689186f589edd472c23e2108a6419b461bfb"
+  },
+  {
+    "url": "http://localhost:4174/m1/",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "626",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "848e06a798166470a504121f5a6365a83d15590404a3ea4d2abb613dc333a81c"
+  },
+  {
+    "url": "http://localhost:4174/m1/templates/blank/main.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "111",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "27f2662ba02177990dc3ef2832967e4162724c5864b430f19a68f33fc99c4427"
+  },
+  {
+    "url": "http://localhost:4174/m1/templates/story/assets/ko.ttf",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "13924",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "font/ttf",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b"
+  },
+  {
+    "url": "http://localhost:4174/m1/templates/story/conf.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "501",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848"
+  },
+  {
+    "url": "http://localhost:4174/m1/templates/story/game/dialogue.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "467",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "e0ac71855f657025718cdd4a1f2f840851bea8600cabcbe83428fb7101e3122b"
+  },
+  {
+    "url": "http://localhost:4174/m1/templates/story/game/viewport.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "452",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f"
+  },
+  {
+    "url": "http://localhost:4174/m1/templates/story/main.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "8907",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "d8b476497b13c384b7981b4a77e2e4144310bd5c6030cdad3430bde1197361fd"
+  },
+  {
+    "url": "http://localhost:4174/m1/templates/walk/assets/dusk.png",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "39618",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "image/png",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d"
+  },
+  {
+    "url": "http://localhost:4174/m1/templates/walk/assets/hero.png",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "490",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "image/png",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6"
+  },
+  {
+    "url": "http://localhost:4174/m1/templates/walk/assets/ko.ttf",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "14156",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "font/ttf",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1"
+  },
+  {
+    "url": "http://localhost:4174/m1/templates/walk/assets/tone.wav",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "22094",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "audio/wav",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552"
+  },
+  {
+    "url": "http://localhost:4174/m1/templates/walk/conf.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "161",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759"
+  },
+  {
+    "url": "http://localhost:4174/m1/templates/walk/game/move.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "81",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39"
+  },
+  {
+    "url": "http://localhost:4174/m1/templates/walk/licenses/Galmuri.txt",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "4360",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+  },
+  {
+    "url": "http://localhost:4174/m1/templates/walk/main.lua",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "1709",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "3b106818f4766d0add1a8c96b2c783d2b286c0b1640b8042983f43712eb9ba02"
+  },
+  {
+    "url": "http://localhost:4175/runner/assets/index-Cvyuf5pf.js",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "1963",
+      "content-security-policy": "frame-ancestors http://localhost:4174",
+      "content-type": "text/javascript",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "d8de75880b53ef5b09f55ff3d14a256736eb7b27291f250989bcc4cc4b6f46a1"
+  },
+  {
+    "url": "http://localhost:4175/runner/assets/runner.worker-Bd7quxRO.js",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "7104",
+      "content-security-policy": "frame-ancestors http://localhost:4174",
+      "content-type": "text/javascript",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "cbbf2f7c6b96c17df0df64ca1de059610d621ffcd0ce7396522507488cdda4ed"
+  },
+  {
+    "url": "http://localhost:4175/runner/",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "230",
+      "content-security-policy": "frame-ancestors http://localhost:4174",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "b2c399ddfc5bd44289812f75dda237235d995d7c2895b4c314cf27ac535dc1d9"
+  },
+  {
+    "url": "http://localhost:4175/runner/runtime/love.LICENSE",
+    "status": 200,
+    "headers": {
+      "cache-control": "public, max-age=300",
+      "connection": "keep-alive",
+      "content-length": "67058",
+      "content-security-policy": "frame-ancestors http://localhost:4174",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "4605993b18eb43800ca12ac7fe904c040f9ab39c5e5616dd02eb1ed4ed47deac"
+  },
+  {
+    "url": "http://localhost:4175/runner/runtime/love.js",
+    "status": 200,
+    "headers": {
+      "cache-control": "public, max-age=300",
+      "connection": "keep-alive",
+      "content-length": "325066",
+      "content-security-policy": "frame-ancestors http://localhost:4174",
+      "content-type": "text/javascript",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "9a247e043202f76f6261d937e029ca153acb205f4372498ffaa6912cc85d65e0"
+  },
+  {
+    "url": "http://localhost:4175/runner/runtime/love.js.LICENSE",
+    "status": 200,
+    "headers": {
+      "cache-control": "public, max-age=300",
+      "connection": "keep-alive",
+      "content-length": "1103",
+      "content-security-policy": "frame-ancestors http://localhost:4174",
+      "content-type": "application/octet-stream",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "048a347cd98ed9b362599f7f9e55e6c8cff7f5017037b3a07713cfd447f5d883"
+  },
+  {
+    "url": "http://localhost:4175/runner/runtime/love.wasm",
+    "status": 200,
+    "headers": {
+      "cache-control": "public, max-age=300",
+      "connection": "keep-alive",
+      "content-length": "4720726",
+      "content-security-policy": "frame-ancestors http://localhost:4174",
+      "content-type": "application/wasm",
+      "date": "Fri, 18 Dec 2026 02:26:47 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "sha256": "ecc9e098bb8af918d20fbe3f26d23495c5184ff6b5d203d2e4b27bf17a771d6f"
+  }
+]

@@ -1,0 +1,30 @@
+
+> full-in-love@0.1.0 test:m5:story
+> node tests/e2e/m5-story.mjs
+
+PASS M5 산책 저장·실행·복원·이식 {
+  projectId: '4e9b80cd-2f1f-4ed9-bc34-ee9f6b75197f',
+  revision: 16,
+  ids: [
+    '20dec25a-fcd1-46bf-9f77-a1632724eeb3',
+    '9f9fd3f4-3b3a-4664-9aaf-4c4a82830c88',
+    'c5e8a6e9-c7ea-4bd1-8048-3e90adfe7e6b',
+    'a3232ac2-681c-4432-bed5-6901a5c47e59'
+  ],
+  speed: 180,
+  pitch: 720,
+  bpm: 60,
+  character: {
+    id: '8366e329-bb21-4874-8dbd-4305f0e079a8',
+    assetId: '3f02c421-8c5e-4438-bcc0-b1184c43499c',
+    lastPath: 'assets/hero_walk.png',
+    role: 'character',
+    x: 100,
+    y: 220,
+    pivotX: 16,
+    pivotY: 32,
+    scale: 1
+  },
+  sound: { frames: 5760, sampleRate: 48000, crossings: 87 },
+  loop: { frames: 96000, sampleRate: 48000, crossings: 542 }
+}

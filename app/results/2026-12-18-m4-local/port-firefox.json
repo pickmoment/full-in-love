@@ -1,0 +1,823 @@
+{
+  "browser": "firefox",
+  "version": "159.0",
+  "errors": [],
+  "story": {
+    "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n출력\t640\t360\tfit\nM4 probe music samples 96000\n실행 중 · 첫 화면 194.0 ms\n별\t1\n별\t2\nassets/coin.wav · meadow-2 · main.lua:30: 재생 시작 실패\nM4 probe capped particles and failed coin verified\n별\t3\n초원에 남자.\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\nM4 probe meadow-1 collect=1 emit=1 coin=1\nM4 probe meadow-2 collect=1 emit=1 coin=1\nM4 probe meadow-3 collect=1 emit=1 coin=1\nM4 probe story verified",
+    "audio": {
+      "starts": [
+        {
+          "id": 1,
+          "when": 0.204,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 0.144,
+          "wallTime": 666
+        },
+        {
+          "id": 2,
+          "when": 0.205,
+          "offset": 0,
+          "duration": 0.18,
+          "length": 8640,
+          "sampleRate": 48000,
+          "gain": 1,
+          "now": 0.15466666666666667,
+          "wallTime": 678
+        },
+        {
+          "id": 3,
+          "when": 0.374666748046875,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 0.21866666666666668,
+          "wallTime": 739
+        },
+        {
+          "id": 4,
+          "when": 0.308,
+          "offset": 0,
+          "duration": 0.18,
+          "length": 8640,
+          "sampleRate": 48000,
+          "gain": 1,
+          "now": 0.25066666666666665,
+          "wallTime": 772
+        },
+        {
+          "id": 5,
+          "when": 0.366,
+          "offset": 0,
+          "duration": 0.25,
+          "length": 11025,
+          "sampleRate": 44100,
+          "gain": 1,
+          "now": 0.30933333333333335,
+          "wallTime": 830
+        },
+        {
+          "id": 6,
+          "when": 0.545333251953125,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 0.39466666666666667,
+          "wallTime": 914
+        },
+        {
+          "id": 7,
+          "when": 0.716,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 0.5706666666666667,
+          "wallTime": 1089
+        },
+        {
+          "id": 8,
+          "when": 0.886666748046875,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 0.7413333333333333,
+          "wallTime": 1264
+        },
+        {
+          "id": 9,
+          "when": 1.057333251953125,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 0.9173333333333333,
+          "wallTime": 1439
+        },
+        {
+          "id": 10,
+          "when": 1.228,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 1.072,
+          "wallTime": 1591
+        },
+        {
+          "id": 11,
+          "when": 1.3986667480468749,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 1.248,
+          "wallTime": 1767
+        },
+        {
+          "id": 12,
+          "when": 1.569333251953125,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 1.424,
+          "wallTime": 1942
+        },
+        {
+          "id": 13,
+          "when": 1.74,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 1.5946666666666667,
+          "wallTime": 2118
+        },
+        {
+          "id": 14,
+          "when": 1.9106667480468749,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 1.7706666666666666,
+          "wallTime": 2293
+        },
+        {
+          "id": 15,
+          "when": 2.081333251953125,
+          "offset": 0,
+          "duration": 0.12266666666666666,
+          "length": 5888,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 1.9466666666666668,
+          "wallTime": 2469
+        },
+        {
+          "id": 16,
+          "when": 2.204,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 2.048,
+          "wallTime": 2568
+        },
+        {
+          "id": 17,
+          "when": 2.374666748046875,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 2.224,
+          "wallTime": 2744
+        },
+        {
+          "id": 18,
+          "when": 2.5453332519531253,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 2.4,
+          "wallTime": 2919
+        },
+        {
+          "id": 19,
+          "when": 2.716,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 2.576,
+          "wallTime": 3095
+        },
+        {
+          "id": 20,
+          "when": 2.886666748046875,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 2.752,
+          "wallTime": 3270
+        },
+        {
+          "id": 21,
+          "when": 3.0573332519531253,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 2.9013333333333335,
+          "wallTime": 3420
+        },
+        {
+          "id": 22,
+          "when": 3.228,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 3.0773333333333333,
+          "wallTime": 3595
+        },
+        {
+          "id": 23,
+          "when": 3.398666748046875,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 3.2533333333333334,
+          "wallTime": 3773
+        },
+        {
+          "id": 24,
+          "when": 3.5693332519531253,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 3.424,
+          "wallTime": 3947
+        },
+        {
+          "id": 25,
+          "when": 3.74,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 3.6,
+          "wallTime": 4122
+        },
+        {
+          "id": 26,
+          "when": 3.910666748046875,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 3.776,
+          "wallTime": 4298
+        },
+        {
+          "id": 27,
+          "when": 4.081333251953125,
+          "offset": 0,
+          "duration": 0.12266666666666666,
+          "length": 5888,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 3.925333333333333,
+          "wallTime": 4448
+        },
+        {
+          "id": 28,
+          "when": 4.204,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 4.053333333333334,
+          "wallTime": 4573
+        },
+        {
+          "id": 29,
+          "when": 4.374666748046875,
+          "offset": 0,
+          "duration": 0.17066666666666666,
+          "length": 8192,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 4.229333333333333,
+          "wallTime": 4748
+        }
+      ],
+      "stops": [
+        {
+          "id": 2,
+          "at": 0.24
+        },
+        {
+          "id": 28,
+          "at": 4.256
+        },
+        {
+          "id": 29,
+          "at": 4.256
+        }
+      ],
+      "disconnects": [
+        {
+          "value": 1,
+          "at": 0.25066666666666665
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 0.37866666666666665
+        },
+        {
+          "value": 1,
+          "at": 0.49066666666666664
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 0.5493333333333333
+        },
+        {
+          "value": 1,
+          "at": 0.6186666666666667
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 0.72
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 0.8906666666666667
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 1.0613333333333332
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 1.232
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 1.4026666666666667
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 1.5733333333333333
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 1.744
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 1.9146666666666667
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 2.0853333333333333
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 2.208
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 2.3786666666666667
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 2.5493333333333332
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 2.72
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 2.8906666666666667
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 3.0613333333333332
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 3.232
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 3.4026666666666667
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 3.5733333333333333
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 3.744
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 3.9146666666666667
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 4.085333333333334
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 4.208
+        },
+        {
+          "value": 1,
+          "at": 4.256
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 4.261333333333333
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 4.261333333333333
+        }
+      ]
+    },
+    "timing": {
+      "buffers": 26,
+      "samples": [
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        5888,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        8192,
+        5888,
+        8192,
+        8192
+      ],
+      "firstOffset": 0,
+      "maxOffset": 0,
+      "maxGap": 1.6276041669982533e-7,
+      "coverage": 4.341333414713541
+    }
+  },
+  "short": {
+    "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n출력\t640\t360\tfit\nM4 probe music samples 3000\n실행 중 · 첫 화면 115.0 ms\n별\t1\n별\t2\nassets/coin.wav · meadow-2 · main.lua:30: 재생 시작 실패\nM4 probe capped particles and failed coin verified\n별\t3\n초원에 남자.\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\nM4 probe meadow-1 collect=1 emit=1 coin=1\nM4 probe meadow-2 collect=1 emit=1 coin=1\nM4 probe meadow-3 collect=1 emit=1 coin=1\nM4 probe story verified",
+    "audio": {
+      "starts": [
+        {
+          "id": 1,
+          "when": 0.157,
+          "offset": 0,
+          "duration": 0.0625,
+          "length": 3000,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 0.096,
+          "wallTime": 280
+        },
+        {
+          "id": 2,
+          "when": 0.2195,
+          "offset": 0,
+          "duration": 0.0625,
+          "length": 3000,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 0.096,
+          "wallTime": 280
+        },
+        {
+          "id": 3,
+          "when": 0.157,
+          "offset": 0,
+          "duration": 0.18,
+          "length": 8640,
+          "sampleRate": 48000,
+          "gain": 1,
+          "now": 0.10133333333333333,
+          "wallTime": 288
+        },
+        {
+          "id": 4,
+          "when": 0.28200000000000003,
+          "offset": 0,
+          "duration": 0.0625,
+          "length": 3000,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 0.128,
+          "wallTime": 314
+        },
+        {
+          "id": 5,
+          "when": 0.243,
+          "offset": 0,
+          "duration": 0.18,
+          "length": 8640,
+          "sampleRate": 48000,
+          "gain": 1,
+          "now": 0.18133333333333335,
+          "wallTime": 370
+        },
+        {
+          "id": 6,
+          "when": 0.34450000000000003,
+          "offset": 0,
+          "duration": 0.0625,
+          "length": 3000,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 0.20266666666666666,
+          "wallTime": 390
+        },
+        {
+          "id": 7,
+          "when": 0.303,
+          "offset": 0,
+          "duration": 0.25,
+          "length": 11025,
+          "sampleRate": 44100,
+          "gain": 1,
+          "now": 0.24,
+          "wallTime": 427
+        },
+        {
+          "id": 8,
+          "when": 0.40700000000000003,
+          "offset": 0,
+          "duration": 0.0625,
+          "length": 3000,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 0.25066666666666665,
+          "wallTime": 440
+        }
+      ],
+      "stops": [
+        {
+          "id": 3,
+          "at": 0.176
+        }
+      ],
+      "disconnects": [
+        {
+          "value": 1,
+          "at": 0.18133333333333335
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 0.224
+        }
+      ]
+    },
+    "timing": {
+      "buffers": 5,
+      "samples": [
+        3000,
+        3000,
+        3000,
+        3000,
+        3000
+      ],
+      "firstOffset": 0,
+      "maxOffset": 0,
+      "maxGap": 0,
+      "coverage": 0.3125
+    }
+  },
+  "forced": {
+    "audio": {
+      "starts": [
+        {
+          "id": 1,
+          "when": 0.157,
+          "offset": 0,
+          "duration": 0.0625,
+          "length": 3000,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 0.096,
+          "wallTime": 280
+        },
+        {
+          "id": 2,
+          "when": 0.2195,
+          "offset": 0,
+          "duration": 0.0625,
+          "length": 3000,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 0.096,
+          "wallTime": 280
+        },
+        {
+          "id": 3,
+          "when": 0.157,
+          "offset": 0,
+          "duration": 0.18,
+          "length": 8640,
+          "sampleRate": 48000,
+          "gain": 1,
+          "now": 0.10133333333333333,
+          "wallTime": 288
+        },
+        {
+          "id": 4,
+          "when": 0.28200000000000003,
+          "offset": 0,
+          "duration": 0.0625,
+          "length": 3000,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 0.128,
+          "wallTime": 314
+        },
+        {
+          "id": 5,
+          "when": 0.243,
+          "offset": 0,
+          "duration": 0.18,
+          "length": 8640,
+          "sampleRate": 48000,
+          "gain": 1,
+          "now": 0.18133333333333335,
+          "wallTime": 370
+        },
+        {
+          "id": 6,
+          "when": 0.34450000000000003,
+          "offset": 0,
+          "duration": 0.0625,
+          "length": 3000,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 0.20266666666666666,
+          "wallTime": 390
+        },
+        {
+          "id": 7,
+          "when": 0.303,
+          "offset": 0,
+          "duration": 0.25,
+          "length": 11025,
+          "sampleRate": 44100,
+          "gain": 1,
+          "now": 0.24,
+          "wallTime": 427
+        },
+        {
+          "id": 8,
+          "when": 0.40700000000000003,
+          "offset": 0,
+          "duration": 0.0625,
+          "length": 3000,
+          "sampleRate": 48000,
+          "gain": 0.44999998807907104,
+          "now": 0.25066666666666665,
+          "wallTime": 440
+        },
+        {
+          "id": 9,
+          "when": 0.33499999999999996,
+          "offset": 0,
+          "duration": 0.25,
+          "length": 11025,
+          "sampleRate": 44100,
+          "gain": 1,
+          "now": 0.272,
+          "wallTime": 459
+        }
+      ],
+      "stops": [
+        {
+          "id": 3,
+          "at": 0.176
+        },
+        {
+          "id": 7,
+          "at": 0.272
+        },
+        {
+          "id": 4,
+          "at": 0.31466666666666665
+        },
+        {
+          "id": 5,
+          "at": 0.31466666666666665
+        },
+        {
+          "id": 6,
+          "at": 0.31466666666666665
+        },
+        {
+          "id": 8,
+          "at": 0.31466666666666665
+        },
+        {
+          "id": 9,
+          "at": 0.31466666666666665
+        }
+      ],
+      "disconnects": [
+        {
+          "value": 1,
+          "at": 0.18133333333333335
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 0.224
+        },
+        {
+          "value": 1,
+          "at": 0.2773333333333333
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 0.2826666666666667
+        },
+        {
+          "value": 1,
+          "at": 0.31466666666666665
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 0.3253333333333333
+        },
+        {
+          "value": 1,
+          "at": 0.3253333333333333
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 0.3253333333333333
+        },
+        {
+          "value": 0.44999998807907104,
+          "at": 0.3253333333333333
+        },
+        {
+          "value": 1,
+          "at": 0.3253333333333333
+        }
+      ]
+    },
+    "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n출력\t640\t360\tfit\nM4 probe music samples 3000\n실행 중 · 첫 화면 115.0 ms\n별\t1\n별\t2\nassets/coin.wav · meadow-2 · main.lua:30: 재생 시작 실패\nM4 probe capped particles and failed coin verified\n별\t3\n초원에 남자.\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\nM4 probe meadow-1 collect=1 emit=1 coin=1\nM4 probe meadow-2 collect=1 emit=1 coin=1\nM4 probe meadow-3 collect=1 emit=1 coin=1\nM4 probe story verified\nM4 probe forced\n강제 종료 · 500.0 ms"
+  },
+  "restart": {
+    "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n출력\t640\t360\tfit\nM4 probe music samples 3000\n실행 중 · 첫 화면 117.0 ms\n별\t1\n별\t2\nassets/coin.wav · meadow-2 · main.lua:30: 재생 시작 실패\nM4 probe capped particles and failed coin verified\n별\t3\n초원에 남자.\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\nM4 probe meadow-1 collect=1 emit=1 coin=1\nM4 probe meadow-2 collect=1 emit=1 coin=1\nM4 probe meadow-3 collect=1 emit=1 coin=1\nM4 probe story verified",
+    "timing": {
+      "buffers": 5,
+      "samples": [
+        3000,
+        3000,
+        3000,
+        3000,
+        3000
+      ],
+      "firstOffset": 0,
+      "maxOffset": 0,
+      "maxGap": 0,
+      "coverage": 0.3125
+    }
+  },
+  "unlockLog": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n출력\t640\t360\tfit\nM4 probe music samples 3000\n실행 중 · 첫 화면 110.0 ms\n별\t1\n별\t2\nassets/coin.wav · meadow-2 · main.lua:30: 재생 시작 실패\nM4 probe capped particles and failed coin verified\n별\t3\n초원에 남자.\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\nM4 probe meadow-1 collect=1 emit=1 coin=1\nM4 probe meadow-2 collect=1 emit=1 coin=1\nM4 probe meadow-3 collect=1 emit=1 coin=1\nM4 probe story verified\n실행 오류 · 위치 미확인\n소리 재생 실패 · Error: M4 test permission\n원문과 스택"
+}

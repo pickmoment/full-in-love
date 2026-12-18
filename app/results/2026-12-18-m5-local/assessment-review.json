@@ -1,0 +1,230 @@
+{
+  "python": "3.9.6",
+  "pillow": "11.3.0",
+  "checks": {
+    "story": {
+      "chrome": {
+        "projectId": "78a4ea56-09d1-4400-8800-e5376f2bf9e9",
+        "revision": 12,
+        "runIds": [
+          1,
+          2
+        ],
+        "files": 17,
+        "frameRGBA": {
+          "A": "92392ca5983ad41ecf755716d39cf81a876e5dcc823628fe00ef9ef054955c06",
+          "C": "2e9dccdf8d59db000392bdc20c0379aafb6577295228e5ce1e45eb4c682385a1",
+          "B": "bfee2bf33f709db28ee81110d0924b1b1ceb1886ae99dcacb92266d60ab2562f",
+          "D": "2511cdcd04857d2341be67afb1b996f3ebaa5f28a1cd0924356c2d667d73e007"
+        },
+        "loopFrames": 48000,
+        "coinFrames": 5760,
+        "archives": {
+          "walk.backup.zip": "ccf16d50cfb6daec9e85b75a0d6780c071a6057ca1996213d9baf04f441ab268",
+          "walk.love": "e728c809b10e232efe49321ea87eb6b6959fecfdd8f9a2324681c5f853cc03e6",
+          "walk.zip": "e728c809b10e232efe49321ea87eb6b6959fecfdd8f9a2324681c5f853cc03e6"
+        }
+      },
+      "firefox": {
+        "projectId": "a54f3e53-a378-4f69-832e-da70ced294df",
+        "revision": 16,
+        "runIds": [
+          1,
+          2
+        ],
+        "files": 17,
+        "frameRGBA": {
+          "A": "92392ca5983ad41ecf755716d39cf81a876e5dcc823628fe00ef9ef054955c06",
+          "C": "2e9dccdf8d59db000392bdc20c0379aafb6577295228e5ce1e45eb4c682385a1",
+          "B": "bfee2bf33f709db28ee81110d0924b1b1ceb1886ae99dcacb92266d60ab2562f",
+          "D": "2511cdcd04857d2341be67afb1b996f3ebaa5f28a1cd0924356c2d667d73e007"
+        },
+        "loopFrames": 96000,
+        "coinFrames": 5760,
+        "archives": {
+          "walk.backup.zip": "2419b2c3eaeb5bbb25369f577c70ed4025cc1985c7675e274145dfb51448263d",
+          "walk.love": "171c780cefa7d292431cc711c0325ed98c0d40fd6f0544a0f2c97d292c74f47f",
+          "walk.zip": "171c780cefa7d292431cc711c0325ed98c0d40fd6f0544a0f2c97d292c74f47f"
+        }
+      },
+      "changedGameFiles": [
+        "assets/coin.wav",
+        "assets/meadow_loop.wav",
+        "main.lua"
+      ],
+      "recovery": {
+        "failedBpm": 137,
+        "retainedGameFiles": 16,
+        "regeneratedMusic": "d7be1cc5c17a9f09f2765ce8384c50841cb7df6770b17eb05e77af2ae5080111"
+      },
+      "native": [
+        "original unpacked ZIP",
+        "original .love",
+        "instrumented unpacked ZIP",
+        "instrumented .love"
+      ]
+    },
+    "recipes": {
+      "chrome": {
+        "trials": 40,
+        "bindingsRejected": 13,
+        "catalogRejected": 3
+      },
+      "firefox": {
+        "trials": 40,
+        "bindingsRejected": 13,
+        "catalogRejected": 3
+      },
+      "desktop": {
+        "trials": 40,
+        "bindingsRejected": 13,
+        "catalogRejected": 3
+      },
+      "commonMatrixSHA256": "8b27c39e27384080303ede9220a9bd71d9b4a08d7cb11e06d0a3b084f922fd45"
+    },
+    "reuse": {
+      "story-default": {
+        "runs": 2,
+        "draws": 142,
+        "sheetLoads": 1,
+        "quads": 4
+      },
+      "story-edited": {
+        "runs": 2,
+        "draws": 96,
+        "sheetLoads": 1,
+        "quads": 4
+      },
+      "story-transparent-last": {
+        "runs": 2,
+        "draws": 96,
+        "sheetLoads": 1,
+        "quads": 4
+      },
+      "R05-default": {
+        "runs": 2,
+        "draws": 33,
+        "sheetLoads": 1,
+        "quads": 4
+      }
+    },
+    "chrome": {
+      "visibility": "synthetic editor visibility event with controlled document.hidden",
+      "sample": [
+        {
+          "runId": 1,
+          "enabled": false,
+          "reports": 0,
+          "fps": 59.99820005399391,
+          "median": 16.699999999254942,
+          "p95": 17.599999997764826
+        },
+        {
+          "runId": 2,
+          "enabled": true,
+          "reports": 11,
+          "fps": 60.000600006009,
+          "median": 16.699999999254942,
+          "p95": 17.5
+        },
+        {
+          "runId": 3,
+          "enabled": true,
+          "reports": 11,
+          "fps": 60.0030001500075,
+          "median": 16.699999999254942,
+          "p95": 17.599999997764826
+        },
+        {
+          "runId": 4,
+          "enabled": false,
+          "reports": 0,
+          "fps": 60.0036002160219,
+          "median": 16.699999999254942,
+          "p95": 17.399999998509884
+        },
+        {
+          "runId": 5,
+          "enabled": false,
+          "reports": 0,
+          "fps": 60.008401176178076,
+          "median": 16.699999999254942,
+          "p95": 17.399999998509884
+        },
+        {
+          "runId": 6,
+          "enabled": true,
+          "reports": 11,
+          "fps": 60.001200023996006,
+          "median": 16.699999999254942,
+          "p95": 17.0
+        }
+      ],
+      "reports": 33,
+      "build": {
+        "index-Cvyuf5pf.js": "d8de75880b53ef5b09f55ff3d14a256736eb7b27291f250989bcc4cc4b6f46a1",
+        "runner.worker-Bd7quxRO.js": "cbbf2f7c6b96c17df0df64ca1de059610d621ffcd0ce7396522507488cdda4ed"
+      },
+      "gameFiles": 15
+    },
+    "firefox": {
+      "visibility": "synthetic editor visibility event with controlled document.hidden",
+      "sample": [
+        {
+          "runId": 1,
+          "enabled": false,
+          "reports": 0,
+          "fps": 120.07204322593556,
+          "median": 8.0,
+          "p95": 10
+        },
+        {
+          "runId": 2,
+          "enabled": true,
+          "reports": 5,
+          "fps": 120.0960768614892,
+          "median": 8.0,
+          "p95": 9
+        },
+        {
+          "runId": 3,
+          "enabled": true,
+          "reports": 5,
+          "fps": 120.0,
+          "median": 8.0,
+          "p95": 9
+        },
+        {
+          "runId": 4,
+          "enabled": false,
+          "reports": 0,
+          "fps": 120.0960768614892,
+          "median": 8.0,
+          "p95": 9
+        },
+        {
+          "runId": 5,
+          "enabled": false,
+          "reports": 0,
+          "fps": 120.02400480096018,
+          "median": 8.0,
+          "p95": 10
+        },
+        {
+          "runId": 6,
+          "enabled": true,
+          "reports": 5,
+          "fps": 120.0,
+          "median": 8.0,
+          "p95": 9
+        }
+      ],
+      "reports": 15,
+      "build": {
+        "index-Cvyuf5pf.js": "d8de75880b53ef5b09f55ff3d14a256736eb7b27291f250989bcc4cc4b6f46a1",
+        "runner.worker-Bd7quxRO.js": "cbbf2f7c6b96c17df0df64ca1de059610d621ffcd0ce7396522507488cdda4ed"
+      },
+      "gameFiles": 15
+    }
+  }
+}

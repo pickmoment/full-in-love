@@ -1,0 +1,112 @@
+{
+  "python": "3.9.6",
+  "pillow": "11.3.0",
+  "checks": {
+    "story": {
+      "chrome": {
+        "projectId": "576e89c0-d958-44d7-b57b-24588933665e",
+        "revision": 12,
+        "runIds": [
+          1,
+          2
+        ],
+        "files": 17,
+        "frameRGBA": {
+          "A": "92392ca5983ad41ecf755716d39cf81a876e5dcc823628fe00ef9ef054955c06",
+          "C": "2e9dccdf8d59db000392bdc20c0379aafb6577295228e5ce1e45eb4c682385a1",
+          "B": "bfee2bf33f709db28ee81110d0924b1b1ceb1886ae99dcacb92266d60ab2562f",
+          "D": "2511cdcd04857d2341be67afb1b996f3ebaa5f28a1cd0924356c2d667d73e007"
+        },
+        "loopFrames": 48000,
+        "coinFrames": 5760,
+        "archives": {
+          "walk.backup.zip": "023e632af97024b3be5eb80ea6a873897912be9c5180178f407f88fe1f8b2d0c",
+          "walk.love": "e728c809b10e232efe49321ea87eb6b6959fecfdd8f9a2324681c5f853cc03e6",
+          "walk.zip": "e728c809b10e232efe49321ea87eb6b6959fecfdd8f9a2324681c5f853cc03e6"
+        }
+      },
+      "firefox": {
+        "projectId": "4e9b80cd-2f1f-4ed9-bc34-ee9f6b75197f",
+        "revision": 16,
+        "runIds": [
+          1,
+          2
+        ],
+        "files": 17,
+        "frameRGBA": {
+          "A": "92392ca5983ad41ecf755716d39cf81a876e5dcc823628fe00ef9ef054955c06",
+          "C": "2e9dccdf8d59db000392bdc20c0379aafb6577295228e5ce1e45eb4c682385a1",
+          "B": "bfee2bf33f709db28ee81110d0924b1b1ceb1886ae99dcacb92266d60ab2562f",
+          "D": "2511cdcd04857d2341be67afb1b996f3ebaa5f28a1cd0924356c2d667d73e007"
+        },
+        "loopFrames": 96000,
+        "coinFrames": 5760,
+        "archives": {
+          "walk.backup.zip": "aad5e9b411f1acf7f93ea78a1aad8dab0e33d21cc7668f41a538fb4a4eb64f8e",
+          "walk.love": "171c780cefa7d292431cc711c0325ed98c0d40fd6f0544a0f2c97d292c74f47f",
+          "walk.zip": "171c780cefa7d292431cc711c0325ed98c0d40fd6f0544a0f2c97d292c74f47f"
+        }
+      },
+      "changedGameFiles": [
+        "assets/coin.wav",
+        "assets/meadow_loop.wav",
+        "main.lua"
+      ],
+      "recovery": {
+        "failedBpm": 137,
+        "retainedGameFiles": 16,
+        "regeneratedMusic": "d7be1cc5c17a9f09f2765ce8384c50841cb7df6770b17eb05e77af2ae5080111"
+      },
+      "native": [
+        "original unpacked ZIP",
+        "original .love",
+        "instrumented unpacked ZIP",
+        "instrumented .love"
+      ]
+    },
+    "recipes": {
+      "chrome": {
+        "trials": 40,
+        "bindingsRejected": 11,
+        "catalogRejected": 3
+      },
+      "firefox": {
+        "trials": 40,
+        "bindingsRejected": 11,
+        "catalogRejected": 3
+      },
+      "desktop": {
+        "trials": 40,
+        "bindingsRejected": 11,
+        "catalogRejected": 3
+      },
+      "commonMatrixSHA256": "8b27c39e27384080303ede9220a9bd71d9b4a08d7cb11e06d0a3b084f922fd45"
+    },
+    "reuse": {
+      "story-default": {
+        "runs": 2,
+        "draws": 142,
+        "sheetLoads": 1,
+        "quads": 4
+      },
+      "story-edited": {
+        "runs": 2,
+        "draws": 96,
+        "sheetLoads": 1,
+        "quads": 4
+      },
+      "story-transparent-last": {
+        "runs": 2,
+        "draws": 96,
+        "sheetLoads": 1,
+        "quads": 4
+      },
+      "R05-default": {
+        "runs": 2,
+        "draws": 33,
+        "sheetLoads": 1,
+        "quads": 4
+      }
+    }
+  }
+}

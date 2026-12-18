@@ -1,0 +1,32 @@
+
+> full-in-love@0.1.0 test:m4:desktop
+> node tests/desktop/m4.mjs /private/tmp/m0-inspect/love.app/Contents/MacOS/love
+
+unpacked ZIP 속도 120
+출력	640	360	fit
+ 
+original .love 속도 120
+출력	640	360	fit
+ 
+instrumented copy 속도 120
+출력	640	360	fit
+static	assets/coin.wav	5760
+static	assets/jump.wav	9600
+static	assets/click.wav	3840
+별	1
+별	2
+숲으로 가자!
+forest
+초원으로 가자!
+meadow
+숲으로 가자!
+forest
+초원으로 가자!
+meadow
+숲으로 가자!
+forest
+초원으로 가자!
+meadow
+stream position	84480	wraps	0	music position	77611	elapsed	1.757593875
+M4 desktop verified	11	4	0	Mysterious Mysteries
+ 

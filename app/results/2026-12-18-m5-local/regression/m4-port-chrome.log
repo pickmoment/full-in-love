@@ -1,0 +1,5 @@
+
+> full-in-love@0.1.0 test:m4:port
+> node tests/e2e/m4-port.mjs
+
+{"story":{"buffers":26,"samples":[8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,5888,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,5888,8192,8192],"firstOffset":0,"maxOffset":0,"maxGap":1.6276041669982533e-7,"coverage":4.341333414713541},"short":{"buffers":8,"samples":[3000,3000,3000,3000,3000,3000,3000,3000],"firstOffset":0,"maxOffset":0,"maxGap":0,"coverage":0.49999999999999994},"restart":{"buffers":7,"samples":[3000,3000,3000,3000,3000,3000,3000],"firstOffset":0,"maxOffset":0,"maxGap":0,"coverage":0.4375}}

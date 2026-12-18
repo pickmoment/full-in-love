@@ -1,0 +1,1508 @@
+{
+  "engine": "chrome",
+  "version": "159.0.8154.108",
+  "platform": [
+    "darwin",
+    "25.5.0",
+    "arm64"
+  ],
+  "node": "v22.23.1",
+  "url": "http://localhost:4174/m1/",
+  "runnerUrl": "http://localhost:4175/runner/",
+  "display": {
+    "width": 1420,
+    "height": 960
+  },
+  "checks": {
+    "editorOutputs": {
+      "projectId": "b0e96e51-1790-4334-9d05-7d991bc64c0d",
+      "runId": 1,
+      "revision": 28,
+      "width": 640,
+      "height": 360,
+      "hashes": {
+        "main.lua": "27f2662ba02177990dc3ef2832967e4162724c5864b430f19a68f33fc99c4427",
+        "assets/m5-hero.png": "39bd76e86f92a9bbaca0ab3b6b859aeed0399cbe0c168bcee613005bd077f421",
+        "assets/m5-sheet.png": "1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8",
+        "assets/m5-sheet_frames.lua": "6cf164876d6b305bb89ecf74fdb832f5ef8a0e0b9092215f8eced3dafb5f73a0",
+        "assets/m5-spark.png": "f7d1f02890957736a0c0d777f7a905389b0f7468318e5b6a74c18f1ce3a87fcb",
+        "assets/m5-spark.lua": "94a04bcbe531633bb823755f9aa954b7415105742a4c81b214934fd330f935e3",
+        "assets/m5-coin.wav": "3972fa65196449a9334624a2d358178107a27f2a27032ee904cf5c5c50b97f51",
+        "assets/m5-click.wav": "976004d8b069fc35c57fea68b2073be14b1371f0e2ea6d5107b4916ec1eb36e2",
+        "assets/m5-music.wav": "4d97556693d998a8c8d78eefbe60a4d0effbb33558f458659c92f7e98b191882"
+      },
+      "restoredSourceProjectId": "b9c70d17-d64e-40f3-8691-e29ae285d093",
+      "hero": [
+        35,
+        160,
+        210,
+        160
+      ],
+      "sheetPixels": [
+        [
+          225,
+          45,
+          75,
+          255
+        ],
+        [
+          63,
+          105,
+          226,
+          200
+        ],
+        [
+          33,
+          195,
+          96,
+          255
+        ],
+        [
+          252,
+          197,
+          49,
+          255
+        ]
+      ],
+      "sparkCross": true,
+      "waves": {
+        "assets/m5-coin.wav": {
+          "channels": 1,
+          "sampleRate": 48000,
+          "bits": 16,
+          "blockAlign": 2,
+          "frames": 5760,
+          "pcmSha256": "2049a95955ee920add115a6f49d7a5445ae42bfe985e9b93386ce3e9053aeb2c",
+          "sha256": "3972fa65196449a9334624a2d358178107a27f2a27032ee904cf5c5c50b97f51"
+        },
+        "assets/m5-click.wav": {
+          "channels": 1,
+          "sampleRate": 48000,
+          "bits": 16,
+          "blockAlign": 2,
+          "frames": 3840,
+          "pcmSha256": "c0729adf5079b6389697f3fab038fcce98d9ed3dee98483be6ced8d76d2d15d6",
+          "sha256": "976004d8b069fc35c57fea68b2073be14b1371f0e2ea6d5107b4916ec1eb36e2"
+        },
+        "assets/m5-music.wav": {
+          "channels": 1,
+          "sampleRate": 48000,
+          "bits": 16,
+          "blockAlign": 2,
+          "frames": 96000,
+          "pcmSha256": "990f436c81e0ca79b77dce75ff9d6d9a0e902a53b740c0644e26bde5e88e7c71",
+          "sha256": "4d97556693d998a8c8d78eefbe60a4d0effbb33558f458659c92f7e98b191882"
+        }
+      },
+      "archiveSha256": "7a0de1f0c33d24feb81942dded9cc795fc529b1e2e007d9845cd8e1cae8aed72"
+    },
+    "applyUndo": {
+      "before": 29,
+      "applied": {
+        "projectId": "b0e96e51-1790-4334-9d05-7d991bc64c0d",
+        "runId": 2,
+        "revision": 30,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "5d5934e98da4ea72f59fcb913304a9223c72c164f558f95cade25f82849cc2e7",
+          "assets/m5-hero.png": "39bd76e86f92a9bbaca0ab3b6b859aeed0399cbe0c168bcee613005bd077f421",
+          "assets/m5-sheet.png": "1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8",
+          "assets/m5-sheet_frames.lua": "6cf164876d6b305bb89ecf74fdb832f5ef8a0e0b9092215f8eced3dafb5f73a0",
+          "assets/m5-spark.png": "f7d1f02890957736a0c0d777f7a905389b0f7468318e5b6a74c18f1ce3a87fcb",
+          "assets/m5-spark.lua": "94a04bcbe531633bb823755f9aa954b7415105742a4c81b214934fd330f935e3",
+          "assets/m5-coin.wav": "3972fa65196449a9334624a2d358178107a27f2a27032ee904cf5c5c50b97f51",
+          "assets/m5-click.wav": "976004d8b069fc35c57fea68b2073be14b1371f0e2ea6d5107b4916ec1eb36e2",
+          "assets/m5-music.wav": "4d97556693d998a8c8d78eefbe60a4d0effbb33558f458659c92f7e98b191882",
+          "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+          "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1"
+        }
+      },
+      "undoLuaSha256": "27f2662ba02177990dc3ef2832967e4162724c5864b430f19a68f33fc99c4427",
+      "redoLuaSha256": "5d5934e98da4ea72f59fcb913304a9223c72c164f558f95cade25f82849cc2e7"
+    },
+    "catalogFailures": [
+      {
+        "name": "changed catalog /assets/hero.png",
+        "error": "Error: 카탈로그 해시 불일치 · assets/hero.png"
+      },
+      {
+        "name": "changed catalog /assets/Galmuri.txt",
+        "error": "Error: 카탈로그 해시 불일치 · assets/Galmuri.txt"
+      },
+      {
+        "name": "changed catalog /packages/anim8/anim8.lua",
+        "error": "Error: 카탈로그 해시 불일치 · packages/anim8/anim8.lua"
+      }
+    ],
+    "bindingFailures": [
+      {
+        "name": "R05 32×32 instead of 128×32",
+        "bindings": [
+          {
+            "slotPath": "assets/walk.png",
+            "sourcePath": "assets/m5-hero.png",
+            "sha256": "39bd76e86f92a9bbaca0ab3b6b859aeed0399cbe0c168bcee613005bd077f421"
+          }
+        ],
+        "error": "Error: assets/m5-hero.png · 128 × 32 PNG가 필요합니다."
+      },
+      {
+        "name": "R05 invalid path",
+        "bindings": [
+          {
+            "slotPath": "assets/walk.png",
+            "sourcePath": "assets/../m5-sheet.png",
+            "sha256": "1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8"
+          }
+        ],
+        "error": "Error: 잘못된 경로 · assets/../m5-sheet.png"
+      },
+      {
+        "name": "R05 SHA mismatch",
+        "bindings": [
+          {
+            "slotPath": "assets/walk.png",
+            "sourcePath": "assets/m5-sheet.png",
+            "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+          }
+        ],
+        "error": "AssertionError [ERR_ASSERTION]: source SHA-256 · assets/m5-sheet.png\n+ actual - expected\n\n+ '1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8'\n- '0000000000000000000000000000000000000000000000000000000000000000'\n"
+      },
+      {
+        "name": "R05 duplicate slot",
+        "bindings": [
+          {
+            "slotPath": "assets/walk.png",
+            "sourcePath": "assets/m5-sheet.png",
+            "sha256": "1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8"
+          },
+          {
+            "slotPath": "assets/walk.png",
+            "sourcePath": "assets/m5-sheet.png",
+            "sha256": "1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8"
+          }
+        ],
+        "error": "AssertionError [ERR_ASSERTION]: R05 resource slots\n+ actual - expected\n\n  [\n    'assets/walk.png',\n+   'assets/walk.png'\n  ]\n"
+      },
+      {
+        "name": "R08 wrong asset format",
+        "bindings": [
+          {
+            "slotPath": "assets/tone.wav",
+            "sourcePath": "assets/m5-hero.png",
+            "sha256": "39bd76e86f92a9bbaca0ab3b6b859aeed0399cbe0c168bcee613005bd077f421"
+          }
+        ],
+        "error": "Error: 파일 형식 불일치 · assets/m5-hero.png"
+      },
+      {
+        "name": "R08 matching extension with non-PCM WAV",
+        "bindings": [
+          {
+            "slotPath": "assets/tone.wav",
+            "sourcePath": "assets/non-pcm.wav",
+            "sha256": "69c174ca6a3bf4260c102db2d412e8dcaced54822aac8f54a488f73353c38e4a"
+          }
+        ],
+        "error": "Error: assets/non-pcm.wav · PCM WAV가 필요합니다."
+      },
+      {
+        "name": "R08 invalid PCM alignment",
+        "bindings": [
+          {
+            "slotPath": "assets/tone.wav",
+            "sourcePath": "assets/wrong-alignment.wav",
+            "sha256": "0332b644cc32637ccfcd4775e9bd83d76629bace35f1c2798db83d3e0b87658d"
+          }
+        ],
+        "error": "AssertionError [ERR_ASSERTION]: PCM block alignment\n\n4 !== 2\n"
+      },
+      {
+        "name": "R08 previous slot with edited slot selected",
+        "bindings": [
+          {
+            "slotPath": "assets/tone.wav",
+            "sourcePath": "assets/m5-coin.wav",
+            "sha256": "3972fa65196449a9334624a2d358178107a27f2a27032ee904cf5c5c50b97f51"
+          }
+        ],
+        "error": "AssertionError [ERR_ASSERTION]: R08 resource slots\n+ actual - expected\n\n  [\n+   'assets/tone.wav'\n-   'assets/chime.wav'\n  ]\n"
+      },
+      {
+        "name": "R09 missing game file",
+        "bindings": [
+          {
+            "slotPath": "assets/walk.wav",
+            "sourcePath": "assets/missing.wav",
+            "sha256": "4d97556693d998a8c8d78eefbe60a4d0effbb33558f458659c92f7e98b191882"
+          }
+        ],
+        "error": "AssertionError [ERR_ASSERTION]: prepared source missing · assets/missing.wav"
+      },
+      {
+        "name": "R09 missing binding",
+        "bindings": [],
+        "error": "AssertionError [ERR_ASSERTION]: R09 resource slots\n+ actual - expected\n\n+ []\n- [\n-   'assets/walk.wav'\n- ]\n"
+      },
+      {
+        "name": "R09 generation failure",
+        "bindings": [
+          {
+            "slotPath": "assets/walk.wav",
+            "sourcePath": "assets/m5-music.wav",
+            "sha256": "4d97556693d998a8c8d78eefbe60a4d0effbb33558f458659c92f7e98b191882"
+          }
+        ],
+        "error": "Error: 생성 필요 · assets/m5-music.wav · Error: M5 injected music generation failure"
+      }
+    ]
+  },
+  "trials": [
+    {
+      "name": "pinned-R01-basic-initial",
+      "settings": {
+        "speed": 120
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "3ad794444745bcc4bfd58bb0738819af1caf358ca794f3d96ca720969b1b720d",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+      },
+      "uninstrumentedLuaSha256": "0dcefd9ccd16db34460700677b84791ffcd225c8ca752f6b424ca097bc198500",
+      "started": {
+        "projectId": "2d13253b-46cf-47e2-a593-7cde9a2d56c6",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "3ad794444745bcc4bfd58bb0738819af1caf358ca794f3d96ca720969b1b720d",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 82.9 ms\nM2 probe OK"
+    },
+    {
+      "name": "pinned-R01-basic-changed",
+      "settings": {
+        "speed": 240
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "fa8df08170d3c4694b9c7b24bf4737f33d482bb601f3639b0656a0069f783a5d",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+      },
+      "uninstrumentedLuaSha256": "c9de133944cd0881258b1d0eda52115c9b8a7e4f6bbe7f12cd13077d8a3a434a",
+      "started": {
+        "projectId": "ecbd702e-1aad-4788-8ab8-7751efe3708d",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "fa8df08170d3c4694b9c7b24bf4737f33d482bb601f3639b0656a0069f783a5d",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 83.1 ms\nM2 probe OK"
+    },
+    {
+      "name": "pinned-R02-basic-initial",
+      "settings": {
+        "delay": 0.25
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "48ecbe5da24e70d0f02bad4451230014d041e90fe71cde789b5b312cfc245224",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+      },
+      "uninstrumentedLuaSha256": "86aea1d3bf23046b0cbf048592136eace52e50dbdbc0eae6af65cbb5a279ae88",
+      "started": {
+        "projectId": "b0f5716d-b628-4caa-9f47-9c1944ab07a0",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "48ecbe5da24e70d0f02bad4451230014d041e90fe71cde789b5b312cfc245224",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 90.4 ms\nM2 probe OK"
+    },
+    {
+      "name": "pinned-R02-basic-changed",
+      "settings": {
+        "delay": 1
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "8f4a2672d340f5b167332018009c2607715f3e7fc06c94c0cac0dbc139449208",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+      },
+      "uninstrumentedLuaSha256": "ea0d445b50578e4dc4a742e775fd9696f351d6d84f64c0e7001268f31eaa27c1",
+      "started": {
+        "projectId": "f6da404e-7b62-4b72-9719-862e4ef11ede",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "8f4a2672d340f5b167332018009c2607715f3e7fc06c94c0cac0dbc139449208",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 87.5 ms\nM2 probe OK"
+    },
+    {
+      "name": "pinned-R03-basic-initial",
+      "settings": {
+        "requiredStars": 3
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "c15c89b1ecc661ebe48e22b289239dd01b992aa703940b966baaa39789e1c1f1",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/ko.ttf": "02298efaca56839ffdc1e765539e9130493f018a8b099f176b0bee4c2d4f663f",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "uninstrumentedLuaSha256": "90b6010a9dd3f58a5ef367c2b1a12598992fd8f92e3398af56687d0f921f84a9",
+      "started": {
+        "projectId": "16c5c6b0-0246-4b74-b550-d87559b7a46f",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "c15c89b1ecc661ebe48e22b289239dd01b992aa703940b966baaa39789e1c1f1",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/ko.ttf": "02298efaca56839ffdc1e765539e9130493f018a8b099f176b0bee4c2d4f663f",
+          "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 87.3 ms\nM2 probe OK"
+    },
+    {
+      "name": "pinned-R03-basic-changed",
+      "settings": {
+        "requiredStars": 4
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "00719835dca3f97c2c800a8c6bfbf338eb7a2f4f8f8dfbd1eadbaf30c679994c",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/ko.ttf": "02298efaca56839ffdc1e765539e9130493f018a8b099f176b0bee4c2d4f663f",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "uninstrumentedLuaSha256": "be8ecec2775118eeb297ecd382553400183844fcab1a5f5c4959f04246cb5949",
+      "started": {
+        "projectId": "41a9cb84-6201-4940-8512-4279e2bcf8c2",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "00719835dca3f97c2c800a8c6bfbf338eb7a2f4f8f8dfbd1eadbaf30c679994c",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/ko.ttf": "02298efaca56839ffdc1e765539e9130493f018a8b099f176b0bee4c2d4f663f",
+          "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 91.1 ms\nM2 probe OK"
+    },
+    {
+      "name": "pinned-R04-basic-initial",
+      "settings": {
+        "scale": 1
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "3560bf55babcee1d894462c9cf8c7bb0f04210fc5863b9c8d6dcace91e750888",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6"
+      },
+      "uninstrumentedLuaSha256": "46b8e92ad4a2162c0aa0641793b33348c89251e19b3f5c9aeca1c7e9a6ec6098",
+      "started": {
+        "projectId": "dd6c7d21-947b-45eb-9f1f-5260bd3bc4e9",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "3560bf55babcee1d894462c9cf8c7bb0f04210fc5863b9c8d6dcace91e750888",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 92.6 ms\nM2 probe OK"
+    },
+    {
+      "name": "pinned-R04-basic-changed",
+      "settings": {
+        "scale": 2
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "6db0fb5c950589b894d1d4e5c6bf6eedf29b87ab5d4a01db564af2af82e11099",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6"
+      },
+      "uninstrumentedLuaSha256": "68a9a0cbffb4a234ed334692bc70571dda9d7b574882dde6d5bb5e551cc5f958",
+      "started": {
+        "projectId": "b2d236cb-d402-485a-a7e8-c552b0a2b3f5",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "6db0fb5c950589b894d1d4e5c6bf6eedf29b87ab5d4a01db564af2af82e11099",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 85.7 ms\nM2 probe OK"
+    },
+    {
+      "name": "pinned-R05-basic-initial",
+      "settings": {
+        "fps": 4
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "be10623639440aa0e1d64e4cc6a7f6a14a0d38a8dcf12d135cd443f7a8340900",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/walk.png": "112c7e20164a55412192cfb4352a1ebbc3fc037ce3713c99406bdf17f768cceb"
+      },
+      "uninstrumentedLuaSha256": "3cb4cc966c48ba7d0d740e22dfc71d5fd76cc5b752197f0c93122db5e40d6d36",
+      "started": {
+        "projectId": "e8705ea3-010a-4c40-8e5b-c28e8cf08163",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "be10623639440aa0e1d64e4cc6a7f6a14a0d38a8dcf12d135cd443f7a8340900",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/walk.png": "112c7e20164a55412192cfb4352a1ebbc3fc037ce3713c99406bdf17f768cceb"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 95.8 ms\nM2 probe OK"
+    },
+    {
+      "name": "pinned-R05-basic-changed",
+      "settings": {
+        "fps": 8
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "470fcadb06d132a53581452ecec5cf9e1405e4be0f21d0577be776922d107752",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/walk.png": "112c7e20164a55412192cfb4352a1ebbc3fc037ce3713c99406bdf17f768cceb"
+      },
+      "uninstrumentedLuaSha256": "8641aec6176a910bbb490d288f12a9f5ef9914c754fb19c48ac691de588daf36",
+      "started": {
+        "projectId": "20ed19b8-b081-4726-9429-0dbfec4c2164",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "470fcadb06d132a53581452ecec5cf9e1405e4be0f21d0577be776922d107752",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/walk.png": "112c7e20164a55412192cfb4352a1ebbc3fc037ce3713c99406bdf17f768cceb"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 97.1 ms\nM2 probe OK"
+    },
+    {
+      "name": "pinned-R05-package-initial",
+      "settings": {
+        "fps": 4
+      },
+      "bindings": [],
+      "locked": [
+        {
+          "name": "anim8",
+          "version": "2.3.0",
+          "url": "https://github.com/kikito/anim8/tree/539cc26fee6517a37448ee70ee830e56921137be",
+          "files": {
+            "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+            "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1"
+          },
+          "license": "licenses/anim8.txt",
+          "dependencies": []
+        }
+      ],
+      "hashes": {
+        "main.lua": "c05c70e57a1cf2e5028f094702e4a7d2a1d684ee6e5b3b3ae49c506e079cfa26",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/walk.png": "112c7e20164a55412192cfb4352a1ebbc3fc037ce3713c99406bdf17f768cceb",
+        "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+        "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1"
+      },
+      "uninstrumentedLuaSha256": "8eec97327990fe5ebfb9111b932f481be093240e3997ce6bfcc1e6e9c44f0352",
+      "started": {
+        "projectId": "f7d67ae1-077f-457c-b42d-d36094bb9118",
+        "runId": 1,
+        "revision": 4,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "c05c70e57a1cf2e5028f094702e4a7d2a1d684ee6e5b3b3ae49c506e079cfa26",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/walk.png": "112c7e20164a55412192cfb4352a1ebbc3fc037ce3713c99406bdf17f768cceb",
+          "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+          "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 86.1 ms\nM2 probe OK"
+    },
+    {
+      "name": "pinned-R05-package-changed",
+      "settings": {
+        "fps": 8
+      },
+      "bindings": [],
+      "locked": [
+        {
+          "name": "anim8",
+          "version": "2.3.0",
+          "url": "https://github.com/kikito/anim8/tree/539cc26fee6517a37448ee70ee830e56921137be",
+          "files": {
+            "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+            "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1"
+          },
+          "license": "licenses/anim8.txt",
+          "dependencies": []
+        }
+      ],
+      "hashes": {
+        "main.lua": "a87774a184687eeb17a6e4b3507a407e7898c3bac75e321aa6ffee03f36c468e",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/walk.png": "112c7e20164a55412192cfb4352a1ebbc3fc037ce3713c99406bdf17f768cceb",
+        "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+        "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1"
+      },
+      "uninstrumentedLuaSha256": "bdd91144bcddd2d16a4faf3412ee414deccb45431b04d71224cdadec4ad2e807",
+      "started": {
+        "projectId": "cd408dc4-4f56-4f86-8219-1f50e20e1e81",
+        "runId": 1,
+        "revision": 4,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "a87774a184687eeb17a6e4b3507a407e7898c3bac75e321aa6ffee03f36c468e",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/walk.png": "112c7e20164a55412192cfb4352a1ebbc3fc037ce3713c99406bdf17f768cceb",
+          "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+          "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 87.6 ms\nM2 probe OK"
+    },
+    {
+      "name": "pinned-R06-basic-initial",
+      "settings": {
+        "outputWidth": 1280,
+        "outputHeight": 720
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "c9b1ddc508304868e25e0f2f670afb778c30f6a798f29e6ef6cacf77aebc3b60",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+      },
+      "uninstrumentedLuaSha256": "124e851eb7ed580dd6d6ed4efc01006332612cfeacb0e283fc7f7740522ef9b0",
+      "started": {
+        "projectId": "875c5d4b-25ea-4cd1-9bc6-219c0af73cad",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "c9b1ddc508304868e25e0f2f670afb778c30f6a798f29e6ef6cacf77aebc3b60",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 81.9 ms\nM2 probe OK"
+    },
+    {
+      "name": "pinned-R06-basic-changed",
+      "settings": {
+        "outputWidth": 1024,
+        "outputHeight": 768
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "f8a8223847abb8f8b2d56aa5953a3c4c6e3003795fdb60cf5aef31301e515130",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+      },
+      "uninstrumentedLuaSha256": "390c2c9652235ef1110c4f99d825d07be3e9d095a549cc65a351fa8f8cea8121",
+      "started": {
+        "projectId": "67752e27-9078-4504-a1af-ae8aad12d444",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "f8a8223847abb8f8b2d56aa5953a3c4c6e3003795fdb60cf5aef31301e515130",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 82.8 ms\nM2 probe OK"
+    },
+    {
+      "name": "pinned-R07-basic-initial",
+      "settings": {
+        "count": 8
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "74026ccd6d8eaa8654adf9fb5053fda835e3abbae440cb7e86f0d2c29067108e",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/particle.png": "0755e42d8dd115df962822225d8919cbc3736897872dd38b048daab5d3985880"
+      },
+      "uninstrumentedLuaSha256": "1d910827d0416e7f418d524b72b68fedf80a7c3cd408df9eeab5b0954475eb4e",
+      "started": {
+        "projectId": "3ccc1d04-2289-4735-8fb5-edc47e3edfdf",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "74026ccd6d8eaa8654adf9fb5053fda835e3abbae440cb7e86f0d2c29067108e",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/particle.png": "0755e42d8dd115df962822225d8919cbc3736897872dd38b048daab5d3985880"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 82.3 ms\nM2 probe OK"
+    },
+    {
+      "name": "pinned-R07-basic-changed",
+      "settings": {
+        "count": 16
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "7ab22739ada6324cc65a2809a6f5371e5e960c99addf08bbcb2a1795fb14a83a",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/particle.png": "0755e42d8dd115df962822225d8919cbc3736897872dd38b048daab5d3985880"
+      },
+      "uninstrumentedLuaSha256": "8d47ae40b0405896b6b0d2e6ebbb4ac962b3a8c7513d7d20ec56530d6d67aa91",
+      "started": {
+        "projectId": "76498753-924b-4731-b65b-25e127f18289",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "7ab22739ada6324cc65a2809a6f5371e5e960c99addf08bbcb2a1795fb14a83a",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/particle.png": "0755e42d8dd115df962822225d8919cbc3736897872dd38b048daab5d3985880"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 85.6 ms\nM2 probe OK"
+    },
+    {
+      "name": "pinned-R08-basic-initial",
+      "settings": {
+        "soundPath": "assets/tone.wav"
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "6f157aafcca637d700abf1f470e95bcfec95d3a3f051f7ea64052d4bc149f198",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/tone.wav": "7b8c30c99897f7f28ccfab3805caa4cebbeea40a9678e36fd5f28d4bd9fb1cd3",
+        "assets/chime.wav": "7e9428a244ff2714cc7e56df6671b319293df5c05bcad5a485455e7307df36e9"
+      },
+      "uninstrumentedLuaSha256": "1fd5fe75d29997deeca1e40e778beccafe7c57a31d589673f334478eba6736e5",
+      "started": {
+        "projectId": "bbdfe3e2-b040-479d-b57b-a0c505ecc3ec",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "6f157aafcca637d700abf1f470e95bcfec95d3a3f051f7ea64052d4bc149f198",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/tone.wav": "7b8c30c99897f7f28ccfab3805caa4cebbeea40a9678e36fd5f28d4bd9fb1cd3",
+          "assets/chime.wav": "7e9428a244ff2714cc7e56df6671b319293df5c05bcad5a485455e7307df36e9"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 84.7 ms\nM2 probe OK",
+      "audio": [
+        {
+          "when": 0.1449334309895833,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 5512,
+          "loop": false
+        },
+        {
+          "when": 0.14513338216145832,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 5512,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "pinned-R08-basic-changed",
+      "settings": {
+        "soundPath": "assets/chime.wav"
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "b0d14e691ba960b4675b54cbd2d34315833cd1af154d04acf72e0363870c445a",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/tone.wav": "7b8c30c99897f7f28ccfab3805caa4cebbeea40a9678e36fd5f28d4bd9fb1cd3",
+        "assets/chime.wav": "7e9428a244ff2714cc7e56df6671b319293df5c05bcad5a485455e7307df36e9"
+      },
+      "uninstrumentedLuaSha256": "a2fead235089d6d60495f74b46ee3b219a0d1b57ee515fe6a83442eae9af2f04",
+      "started": {
+        "projectId": "5a46c4de-e481-4a15-b72a-e9e78f11e835",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "b0d14e691ba960b4675b54cbd2d34315833cd1af154d04acf72e0363870c445a",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/tone.wav": "7b8c30c99897f7f28ccfab3805caa4cebbeea40a9678e36fd5f28d4bd9fb1cd3",
+          "assets/chime.wav": "7e9428a244ff2714cc7e56df6671b319293df5c05bcad5a485455e7307df36e9"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 81.7 ms\nM2 probe OK",
+      "audio": [
+        {
+          "when": 0.13989990234375002,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 11025,
+          "loop": false
+        },
+        {
+          "when": 0.140099853515625,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 11025,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "pinned-R09-basic-initial",
+      "settings": {
+        "looping": true
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "29e299ed0431c2213db2fd849bb2f69f240b5d6e3f596a66d12f10b31e8ec2ea",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/walk.wav": "9ed82cef12892f689779ab556de417ab171214397e770db0011aeb8fcd0733a1"
+      },
+      "uninstrumentedLuaSha256": "08a2b5e5915b044ed17af52752098680df2c07f9da92b379569a4ece0270a61a",
+      "started": {
+        "projectId": "d59bf8b5-fe31-4a61-a404-fb303929bfda",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "29e299ed0431c2213db2fd849bb2f69f240b5d6e3f596a66d12f10b31e8ec2ea",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/walk.wav": "9ed82cef12892f689779ab556de417ab171214397e770db0011aeb8fcd0733a1"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 86.9 ms\nM2 probe OK",
+      "audio": [
+        {
+          "when": 0.1450330403645833,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 8192,
+          "loop": false
+        },
+        {
+          "when": 0.5165523274739583,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 8192,
+          "loop": false
+        },
+        {
+          "when": 0.8880716145833333,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 8192,
+          "loop": false
+        },
+        {
+          "when": 1.2595909016927083,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 8192,
+          "loop": false
+        },
+        {
+          "when": 1.6311101888020834,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 8192,
+          "loop": false
+        },
+        {
+          "when": 2.0026294759114585,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 3140,
+          "loop": false
+        },
+        {
+          "when": 2.1450330403645834,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 8192,
+          "loop": false
+        },
+        {
+          "when": 2.5165523274739585,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 8192,
+          "loop": false
+        },
+        {
+          "when": 2.888071614583333,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 8192,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "pinned-R09-basic-changed",
+      "settings": {
+        "looping": false
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "7db0d3c8f84eedf036402ee59b3362e12f381c62a312577c1bc16d6f414e0e98",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/walk.wav": "9ed82cef12892f689779ab556de417ab171214397e770db0011aeb8fcd0733a1"
+      },
+      "uninstrumentedLuaSha256": "b78ee61aadfcd24f1da736ff5c92cc5906ecf24e258cc639ffe79d9717d73463",
+      "started": {
+        "projectId": "3279480a-cf94-4e42-b73c-f6c256a94472",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "7db0d3c8f84eedf036402ee59b3362e12f381c62a312577c1bc16d6f414e0e98",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/walk.wav": "9ed82cef12892f689779ab556de417ab171214397e770db0011aeb8fcd0733a1"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 87.0 ms\nM2 probe OK",
+      "audio": [
+        {
+          "when": 0.1450332845052083,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 8192,
+          "loop": false
+        },
+        {
+          "when": 0.5165525716145833,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 8192,
+          "loop": false
+        },
+        {
+          "when": 0.8880718587239583,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 8192,
+          "loop": false
+        },
+        {
+          "when": 1.2595911458333333,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 8192,
+          "loop": false
+        },
+        {
+          "when": 1.6311104329427084,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 8192,
+          "loop": false
+        },
+        {
+          "when": 2.0026297200520835,
+          "offset": 0,
+          "sampleRate": 22050,
+          "samples": 3140,
+          "loop": false
+        }
+      ]
+    },
+    {
+      "name": "editor-R01-basic-initial",
+      "settings": {
+        "speed": 120
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "a2dd576a9a9350ca518f5bd922c213f9007486222b3a4f6942f73c45b6ceb753",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+      },
+      "uninstrumentedLuaSha256": "0dcefd9ccd16db34460700677b84791ffcd225c8ca752f6b424ca097bc198500",
+      "started": {
+        "projectId": "326dc8b1-8184-4285-975d-6d6caa285f95",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "a2dd576a9a9350ca518f5bd922c213f9007486222b3a4f6942f73c45b6ceb753",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 82.9 ms\nM5 recipe observation\tx\t100\t160\t160\nM5 recipe OK"
+    },
+    {
+      "name": "editor-R01-basic-changed",
+      "settings": {
+        "speed": 240
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "6bb69f13c4b441aa3b51a21de1d9765a0195cdd67e6ec6df544d0475dc578a54",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+      },
+      "uninstrumentedLuaSha256": "c9de133944cd0881258b1d0eda52115c9b8a7e4f6bbe7f12cd13077d8a3a434a",
+      "started": {
+        "projectId": "2c169b8a-6f13-4795-99f5-3679d702a7e3",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "6bb69f13c4b441aa3b51a21de1d9765a0195cdd67e6ec6df544d0475dc578a54",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 82.6 ms\nM5 recipe observation\tx\t100\t220\t220\nM5 recipe OK"
+    },
+    {
+      "name": "editor-R02-basic-initial",
+      "settings": {
+        "delay": 0.25
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "e029be007d342a8309b2fc9c60de4cbfd524c353acc1df859dddc077f347b919",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+      },
+      "uninstrumentedLuaSha256": "86aea1d3bf23046b0cbf048592136eace52e50dbdbc0eae6af65cbb5a279ae88",
+      "started": {
+        "projectId": "9f5b4a68-c7b9-4e40-8081-9e84c9f1b0ce",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "e029be007d342a8309b2fc9c60de4cbfd524c353acc1df859dddc077f347b919",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 85.1 ms\nM5 recipe observation\tscenes\tMeadow\tForest\tForest\nM5 recipe OK"
+    },
+    {
+      "name": "editor-R02-basic-changed",
+      "settings": {
+        "delay": 1
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "c568cbe1273595eabff6b584ad9fce1c257a24b0bf8e936e7de6bc9694dce182",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+      },
+      "uninstrumentedLuaSha256": "ea0d445b50578e4dc4a742e775fd9696f351d6d84f64c0e7001268f31eaa27c1",
+      "started": {
+        "projectId": "1eaff6ba-1fbd-4d85-a873-a77787399a98",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "c568cbe1273595eabff6b584ad9fce1c257a24b0bf8e936e7de6bc9694dce182",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 88.3 ms\nM5 recipe observation\tscenes\tMeadow\tMeadow\tForest\nM5 recipe OK"
+    },
+    {
+      "name": "editor-R03-basic-initial",
+      "settings": {
+        "requiredStars": 3
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "dd35c8c5fb47eb2cc21901642bbd35e2eceb3e42fc5c6d100d65a92b4696eca7",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/ko.ttf": "02298efaca56839ffdc1e765539e9130493f018a8b099f176b0bee4c2d4f663f",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "uninstrumentedLuaSha256": "90b6010a9dd3f58a5ef367c2b1a12598992fd8f92e3398af56687d0f921f84a9",
+      "started": {
+        "projectId": "2a7b57a1-a92f-47d4-b334-c052b1071182",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "dd35c8c5fb47eb2cc21901642bbd35e2eceb3e42fc5c6d100d65a92b4696eca7",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/ko.ttf": "02298efaca56839ffdc1e765539e9130493f018a8b099f176b0bee4c2d4f663f",
+          "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 87.1 ms\nM5 recipe observation\tdialogue\t숲으로 가자!\t숲\t초원에 남자.\t초원\ttrue\nM5 recipe OK"
+    },
+    {
+      "name": "editor-R03-basic-changed",
+      "settings": {
+        "requiredStars": 4
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "5dd78839de655e6d581a43dfeaa3dab73ecb8b158660b2a33598a919d609dd4e",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/ko.ttf": "02298efaca56839ffdc1e765539e9130493f018a8b099f176b0bee4c2d4f663f",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "uninstrumentedLuaSha256": "be8ecec2775118eeb297ecd382553400183844fcab1a5f5c4959f04246cb5949",
+      "started": {
+        "projectId": "5b4a8a9b-b130-4001-96cc-d6d2a4445995",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "5dd78839de655e6d581a43dfeaa3dab73ecb8b158660b2a33598a919d609dd4e",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/ko.ttf": "02298efaca56839ffdc1e765539e9130493f018a8b099f176b0bee4c2d4f663f",
+          "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 87.6 ms\nM5 recipe observation\tdialogue\t조금 더 걸어 볼까?\t초원\t초원에 남자.\t초원\ttrue\nM5 recipe OK"
+    },
+    {
+      "name": "editor-R04-basic-initial",
+      "settings": {
+        "scale": 1
+      },
+      "bindings": [
+        {
+          "slotPath": "assets/hero.png",
+          "sourcePath": "assets/m5-hero.png",
+          "sha256": "39bd76e86f92a9bbaca0ab3b6b859aeed0399cbe0c168bcee613005bd077f421"
+        }
+      ],
+      "locked": [],
+      "hashes": {
+        "main.lua": "8af3daa578ebdbde21dbbc6465823bb5d783314d8d13a01927f042dd98d91aeb",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/hero.png": "39bd76e86f92a9bbaca0ab3b6b859aeed0399cbe0c168bcee613005bd077f421"
+      },
+      "uninstrumentedLuaSha256": "46b8e92ad4a2162c0aa0641793b33348c89251e19b3f5c9aeca1c7e9a6ec6098",
+      "started": {
+        "projectId": "12e6f67a-b312-49a3-ab7a-d3fef2b01f5b",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "8af3daa578ebdbde21dbbc6465823bb5d783314d8d13a01927f042dd98d91aeb",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/hero.png": "39bd76e86f92a9bbaca0ab3b6b859aeed0399cbe0c168bcee613005bd077f421"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 85.0 ms\nM5 recipe observation\timage draw\tassets/hero.png\t100\t100\t32\t32\nM5 recipe OK"
+    },
+    {
+      "name": "editor-R04-basic-changed",
+      "settings": {
+        "scale": 2
+      },
+      "bindings": [
+        {
+          "slotPath": "assets/hero.png",
+          "sourcePath": "assets/m5-hero.png",
+          "sha256": "39bd76e86f92a9bbaca0ab3b6b859aeed0399cbe0c168bcee613005bd077f421"
+        }
+      ],
+      "locked": [],
+      "hashes": {
+        "main.lua": "044af7199a08243e4d520baf85ceaf007a47a7285f50877a00f1fdc14ecc58b9",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/hero.png": "39bd76e86f92a9bbaca0ab3b6b859aeed0399cbe0c168bcee613005bd077f421"
+      },
+      "uninstrumentedLuaSha256": "68a9a0cbffb4a234ed334692bc70571dda9d7b574882dde6d5bb5e551cc5f958",
+      "started": {
+        "projectId": "99df8573-c37d-4337-9f7b-05acb28e95f3",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "044af7199a08243e4d520baf85ceaf007a47a7285f50877a00f1fdc14ecc58b9",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/hero.png": "39bd76e86f92a9bbaca0ab3b6b859aeed0399cbe0c168bcee613005bd077f421"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 87.2 ms\nM5 recipe observation\timage draw\tassets/hero.png\t100\t100\t64\t64\nM5 recipe OK"
+    },
+    {
+      "name": "editor-R05-basic-initial",
+      "settings": {
+        "fps": 4
+      },
+      "bindings": [
+        {
+          "slotPath": "assets/walk.png",
+          "sourcePath": "assets/m5-sheet.png",
+          "sha256": "1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8"
+        }
+      ],
+      "locked": [],
+      "hashes": {
+        "main.lua": "cfdeaefe502fae23cf94fcb0ade37b45066df32869b6384f299e8288d1d614d5",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/walk.png": "1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8"
+      },
+      "uninstrumentedLuaSha256": "3cb4cc966c48ba7d0d740e22dfc71d5fd76cc5b752197f0c93122db5e40d6d36",
+      "started": {
+        "projectId": "83f966c4-2f0b-4620-b061-c9e051dfdc3a",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "cfdeaefe502fae23cf94fcb0ade37b45066df32869b6384f299e8288d1d614d5",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/walk.png": "1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 90.0 ms\nM5 recipe observation\tanimation\tbasic\t1\t2\t1\t1\t4\t11\nM5 recipe OK"
+    },
+    {
+      "name": "editor-R05-basic-changed",
+      "settings": {
+        "fps": 8
+      },
+      "bindings": [
+        {
+          "slotPath": "assets/walk.png",
+          "sourcePath": "assets/m5-sheet.png",
+          "sha256": "1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8"
+        }
+      ],
+      "locked": [],
+      "hashes": {
+        "main.lua": "759eea47e344a04f448a2fa5678f23cf536440641b4de481c150daa62c087147",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/walk.png": "1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8"
+      },
+      "uninstrumentedLuaSha256": "8641aec6176a910bbb490d288f12a9f5ef9914c754fb19c48ac691de588daf36",
+      "started": {
+        "projectId": "40318570-c419-4976-a44a-d70bbc3391cf",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "759eea47e344a04f448a2fa5678f23cf536440641b4de481c150daa62c087147",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/walk.png": "1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 93.9 ms\nM5 recipe observation\tanimation\tbasic\t1\t3\t1\t1\t4\t11\nM5 recipe OK"
+    },
+    {
+      "name": "editor-R05-package-initial",
+      "settings": {
+        "fps": 4
+      },
+      "bindings": [
+        {
+          "slotPath": "assets/walk.png",
+          "sourcePath": "assets/m5-sheet.png",
+          "sha256": "1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8"
+        }
+      ],
+      "locked": [
+        {
+          "name": "anim8",
+          "version": "2.3.0",
+          "url": "https://github.com/kikito/anim8/tree/539cc26fee6517a37448ee70ee830e56921137be",
+          "files": {
+            "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+            "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1"
+          },
+          "license": "licenses/anim8.txt",
+          "dependencies": []
+        }
+      ],
+      "hashes": {
+        "main.lua": "1e553508ed55d30bc93ef2cf5a4eca6f8a48ffa8ed2d0b3b9781cf4ba20f90b2",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/walk.png": "1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8",
+        "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+        "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1"
+      },
+      "uninstrumentedLuaSha256": "8eec97327990fe5ebfb9111b932f481be093240e3997ce6bfcc1e6e9c44f0352",
+      "started": {
+        "projectId": "b8129671-956f-417b-972a-873f97000e13",
+        "runId": 1,
+        "revision": 4,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "1e553508ed55d30bc93ef2cf5a4eca6f8a48ffa8ed2d0b3b9781cf4ba20f90b2",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/walk.png": "1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8",
+          "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+          "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 89.5 ms\nM5 recipe observation\tanimation\tpackage\t1\t2\t1\t1\t4\t11\nM5 recipe OK"
+    },
+    {
+      "name": "editor-R05-package-changed",
+      "settings": {
+        "fps": 8
+      },
+      "bindings": [
+        {
+          "slotPath": "assets/walk.png",
+          "sourcePath": "assets/m5-sheet.png",
+          "sha256": "1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8"
+        }
+      ],
+      "locked": [
+        {
+          "name": "anim8",
+          "version": "2.3.0",
+          "url": "https://github.com/kikito/anim8/tree/539cc26fee6517a37448ee70ee830e56921137be",
+          "files": {
+            "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+            "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1"
+          },
+          "license": "licenses/anim8.txt",
+          "dependencies": []
+        }
+      ],
+      "hashes": {
+        "main.lua": "163b037d980e97902217c6a5c78a362f7dc0606b16bd4ae169fd67c08bc7bb33",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/walk.png": "1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8",
+        "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+        "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1"
+      },
+      "uninstrumentedLuaSha256": "bdd91144bcddd2d16a4faf3412ee414deccb45431b04d71224cdadec4ad2e807",
+      "started": {
+        "projectId": "b3ea4ca3-e6b7-4c30-8a07-3fc4fae3ea74",
+        "runId": 1,
+        "revision": 4,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "163b037d980e97902217c6a5c78a362f7dc0606b16bd4ae169fd67c08bc7bb33",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/walk.png": "1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8",
+          "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+          "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 86.2 ms\nM5 recipe observation\tanimation\tpackage\t1\t3\t1\t1\t4\t11\nM5 recipe OK"
+    },
+    {
+      "name": "editor-R06-basic-initial",
+      "settings": {
+        "outputWidth": 1280,
+        "outputHeight": 720
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "c6c80ee965cbfee0abaafe9b1fa2bd8f4874b8146846e84dc5ac8595dbf35b9e",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+      },
+      "uninstrumentedLuaSha256": "124e851eb7ed580dd6d6ed4efc01006332612cfeacb0e283fc7f7740522ef9b0",
+      "started": {
+        "projectId": "8cfb7bf7-b907-48b0-80f1-c9dd309c296c",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "c6c80ee965cbfee0abaafe9b1fa2bd8f4874b8146846e84dc5ac8595dbf35b9e",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 90.4 ms\nM5 recipe observation\tfit\t1280\t720\t2\t0\t0\t1280\t720\nM5 recipe OK"
+    },
+    {
+      "name": "editor-R06-basic-changed",
+      "settings": {
+        "outputWidth": 1024,
+        "outputHeight": 768
+      },
+      "bindings": [],
+      "locked": [],
+      "hashes": {
+        "main.lua": "ef509d936fd6679d587bfb8c15ae65220c97376f9207034fcf4c552e859c0bc3",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+      },
+      "uninstrumentedLuaSha256": "390c2c9652235ef1110c4f99d825d07be3e9d095a549cc65a351fa8f8cea8121",
+      "started": {
+        "projectId": "dfe743ec-1080-4919-ad83-bcdbfe6108f1",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "ef509d936fd6679d587bfb8c15ae65220c97376f9207034fcf4c552e859c0bc3",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 89.0 ms\nM5 recipe observation\tfit\t1024\t768\t1.6\t0\t96\t1024\t576\nM5 recipe OK"
+    },
+    {
+      "name": "editor-R07-basic-initial",
+      "settings": {
+        "count": 8
+      },
+      "bindings": [
+        {
+          "slotPath": "assets/particle.png",
+          "sourcePath": "assets/m5-spark.png",
+          "sha256": "f7d1f02890957736a0c0d777f7a905389b0f7468318e5b6a74c18f1ce3a87fcb"
+        }
+      ],
+      "locked": [],
+      "hashes": {
+        "main.lua": "5854975b3e7e9abbd35cf5e0f78d5646116bf235f0ebbf4f0eb33f65ed602607",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/particle.png": "f7d1f02890957736a0c0d777f7a905389b0f7468318e5b6a74c18f1ce3a87fcb"
+      },
+      "uninstrumentedLuaSha256": "1d910827d0416e7f418d524b72b68fedf80a7c3cd408df9eeab5b0954475eb4e",
+      "started": {
+        "projectId": "adb9db7e-aab1-40b5-ad01-14764059fd3b",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "5854975b3e7e9abbd35cf5e0f78d5646116bf235f0ebbf4f0eb33f65ed602607",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/particle.png": "f7d1f02890957736a0c0d777f7a905389b0f7468318e5b6a74c18f1ce3a87fcb"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 97.1 ms\nM5 recipe observation\tparticles\tassets/particle.png\t8\t0\nM5 recipe OK"
+    },
+    {
+      "name": "editor-R07-basic-changed",
+      "settings": {
+        "count": 16
+      },
+      "bindings": [
+        {
+          "slotPath": "assets/particle.png",
+          "sourcePath": "assets/m5-spark.png",
+          "sha256": "f7d1f02890957736a0c0d777f7a905389b0f7468318e5b6a74c18f1ce3a87fcb"
+        }
+      ],
+      "locked": [],
+      "hashes": {
+        "main.lua": "7b0cceafb1ba38f38d9327347843c79e5517ca913c5b7fea3465b5fc270f24fc",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/particle.png": "f7d1f02890957736a0c0d777f7a905389b0f7468318e5b6a74c18f1ce3a87fcb"
+      },
+      "uninstrumentedLuaSha256": "8d47ae40b0405896b6b0d2e6ebbb4ac962b3a8c7513d7d20ec56530d6d67aa91",
+      "started": {
+        "projectId": "baf9a50a-bc7e-4294-9f31-3c0a16b0bbe4",
+        "runId": 1,
+        "revision": 3,
+        "width": 640,
+        "height": 360,
+        "hashes": {
+          "main.lua": "7b0cceafb1ba38f38d9327347843c79e5517ca913c5b7fea3465b5fc270f24fc",
+          "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+          "assets/particle.png": "f7d1f02890957736a0c0d777f7a905389b0f7468318e5b6a74c18f1ce3a87fcb"
+        }
+      },
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 90.6 ms\nM5 recipe observation\tparticles\tassets/particle.png\t16\t0\nM5 recipe OK"
+    },
+    {
+      "name": "editor-R08-basic-initial",
+      "settings": {
+        "soundPath": "assets/tone.wav"
+      },
+      "bindings": [
+        {
+          "slotPath": "assets/tone.wav",
+          "sourcePath": "assets/m5-coin.wav",
+          "sha256": "3972fa65196449a9334624a2d358178107a27f2a27032ee904cf5c5c50b97f51"
+        }
+      ],
+      "locked": [],
+      "hashes": {
+        "main.lua": "0cf8e239a18a2e1490386c067eb2727c9369ede677ba77a3aa61823de152652f",
+        "conf.lua": "8d2f162a6efa58a0837d660ca1d7c04f53470b3f1b80ae1c432753eee616eb36",
+        "assets/tone.wav": "3972fa65196449a9334624a2d358178107a27f2a27032ee904cf5c5c50b97f51",
+        "assets/chime.wav": "7e9428a244ff2714cc7e56df6671b319293df5c05bcad5a485455e7307df36e9"
+      },
+      "uninstrumentedLuaSha256": "1fd5fe75d29997deeca1e40e778beccafe7c57a31d589673f334478eba6736e5"
+    }
+  ],
+  "errors": [],
+  "failure": {
+    "check": "editor-R08-basic-initial",
+    "error": "TimeoutError: locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.rows').getByText('M5 recipe OK', { exact: true }) to be visible\u001b[22m\n",
+    "console": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 85.4 ms\n실행 오류 · 위치 미확인\nTypeError: Cannot read properties of undefined (reading 'length')\n원문과 스택\n정지 완료 · 1.8 ms",
+    "page": "Full in Love\n예제 · 효과음\n로컬 저장됨 · 11:18:03\n편집 중\n다시 실행\n정지\n내보내기\n파일\n에셋\n레시피\n패키지\nmain.lua\nconf.lua\nassets\n4개 파일\nmain.lua\n콜백 삽입\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\n34\n35\n36\nlocal soundPath = \"assets/tone.wav\"\nlocal tone\n\n\nfunction love.load()\n  tone = love.audio.newSource(soundPath, \"static\")\nend\n\n\nfunction love.keypressed(key, scancode, isrepeat)\n  if key == \"space\" and not isrepeat then\n    tone:stop()\n    tone:play()\n  end\nend\n\n\nfunction love.draw()\n  love.graphics.setColor(1, 1, 1)\n  love.graphics.print(\"Space: \" .. soundPath, 32, 32)\nend\n\n\nlocal start, step, draw = love.load, love.update, love.draw\nlocal checked = false\nlocal function observe(...)\n  print(\"M5 recipe observation\", ...)\n  io.flush()\nend\nlocal newSource = love.audio.newSource\nlocal sources, sourcePath, sourceType = 0\nlove.audio.newSource = function(path, kind, ...)\n  sources, sourcePath, sourceType = sources + 1, path, kind\n  return newSource(path, kind, ...)\nend\nfunction love.update(dt)\n  if checked and step then step(dt) end\nend\nfunction love.draw()\n  if checked then return draw() end\nLua · 1행 1열\nv3\n게임\nLÖVE 11.4\n편집기로\nEsc\n다음 실행\n640×360\n1280×720\n1024×768\n3440×1440\n360×800\nFit\n정수 Fit\n게임 실행\n성능 측정\n실행 후 측정\n실행 후 게임 화면을 클릭하면 키를 입력할 수 있어요.\nAPI 도움말\nlove.conf\nlove.load\nlove.update\nlove.draw\nlove.keypressed\nlove.graphics.setDefaultFilter\nlove.graphics.newImage\nlove.graphics.draw\nlove.graphics.newFont\nlove.graphics.setFont\nlove.graphics.print\nlove.graphics.setColor\nlove.graphics.rectangle\nlove.keyboard.isDown\nlove.audio.newSource\nSource:play\nSource:stop\nlove.graphics.newQuad\nTexture:getDimensions\nTexture:setFilter\nlove.graphics.push\nlove.graphics.pop\nlove.graphics.translate\nlove.graphics.scale\nlove.graphics.newParticleSystem\nParticleSystem:setParticleLifetime\nParticleSystem:setEmissionArea\nParticleSystem:setLinearAcceleration\nParticleSystem:emit\nParticleSystem:setPosition\nParticleSystem:reset\nParticleSystem:update\nSource:setLooping\nSource:isPlaying\nanim8.newGrid\nanim8.newAnimation\nAnimation:update\nAnimation:draw\nlove.mousepressed\nlove.touchpressed\nlove.mousereleased\nlove.touchreleased\nlove.focus\nlove.graphics.getWidth\nlove.graphics.getHeight\nlove.graphics.setScissor\nlove.graphics.printf\nlove.graphics.polygon\nlove.window.setMode\nlove.graphics.getDimensions\nlove.system.getOS\nlove.update(dt)\n\n프레임마다 지난 시간(초)을 받아 위치나 상태를 갱신합니다. 반환값 · 없음\n\nlocal x = 0\nfunction love.update(dt)\n  x = x + 120 * dt\nend\nfunction love.draw()\n  love.graphics.print(\"Star\", x, 30)\nend\n공식 문서\n콘솔\n문제 1\n예제 · 효과음 · 실행 #1 · v3\n실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 85.4 ms\n실행 오류 · 위치 미확인\nTypeError: Cannot read properties of undefined (reading 'length')\n원문과 스택\n정지 완료 · 1.8 ms"
+  }
+}

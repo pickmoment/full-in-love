@@ -1,0 +1,819 @@
+{
+  "startedUTC": "2026-12-18T02:26:44.511Z",
+  "node": "v24.21.0",
+  "arch": "arm64",
+  "kernel": "25.5.0",
+  "expectedSHA256": {
+    "assets/runner.worker-Bd7quxRO.js": "cbbf2f7c6b96c17df0df64ca1de059610d621ffcd0ce7396522507488cdda4ed",
+    "runtime/love.js": "9a247e043202f76f6261d937e029ca153acb205f4372498ffaa6912cc85d65e0",
+    "runtime/love.wasm": "ecc9e098bb8af918d20fbe3f26d23495c5184ff6b5d203d2e4b27bf17a771d6f"
+  },
+  "lovejs": "11.4.1 src/compat",
+  "exports": [
+    {
+      "name": "__wasm_call_ctors",
+      "kind": "function"
+    },
+    {
+      "name": "main",
+      "kind": "function"
+    },
+    {
+      "name": "memcpy",
+      "kind": "function"
+    },
+    {
+      "name": "realloc",
+      "kind": "function"
+    },
+    {
+      "name": "malloc",
+      "kind": "function"
+    },
+    {
+      "name": "free",
+      "kind": "function"
+    },
+    {
+      "name": "strstr",
+      "kind": "function"
+    },
+    {
+      "name": "__errno_location",
+      "kind": "function"
+    },
+    {
+      "name": "testSetjmp",
+      "kind": "function"
+    },
+    {
+      "name": "saveSetjmp",
+      "kind": "function"
+    },
+    {
+      "name": "htons",
+      "kind": "function"
+    },
+    {
+      "name": "htonl",
+      "kind": "function"
+    },
+    {
+      "name": "ntohs",
+      "kind": "function"
+    },
+    {
+      "name": "emscripten_GetProcAddress",
+      "kind": "function"
+    },
+    {
+      "name": "_get_tzname",
+      "kind": "function"
+    },
+    {
+      "name": "_get_daylight",
+      "kind": "function"
+    },
+    {
+      "name": "_get_timezone",
+      "kind": "function"
+    },
+    {
+      "name": "setThrew",
+      "kind": "function"
+    },
+    {
+      "name": "stackSave",
+      "kind": "function"
+    },
+    {
+      "name": "stackRestore",
+      "kind": "function"
+    },
+    {
+      "name": "stackAlloc",
+      "kind": "function"
+    },
+    {
+      "name": "__data_end",
+      "kind": "global"
+    },
+    {
+      "name": "dynCall_iiiiij",
+      "kind": "function"
+    },
+    {
+      "name": "dynCall_jiiii",
+      "kind": "function"
+    },
+    {
+      "name": "dynCall_viiiji",
+      "kind": "function"
+    },
+    {
+      "name": "dynCall_ji",
+      "kind": "function"
+    },
+    {
+      "name": "dynCall_iij",
+      "kind": "function"
+    },
+    {
+      "name": "dynCall_jiij",
+      "kind": "function"
+    },
+    {
+      "name": "dynCall_iiij",
+      "kind": "function"
+    },
+    {
+      "name": "dynCall_viiij",
+      "kind": "function"
+    },
+    {
+      "name": "dynCall_viijii",
+      "kind": "function"
+    },
+    {
+      "name": "dynCall_iiji",
+      "kind": "function"
+    },
+    {
+      "name": "dynCall_jiji",
+      "kind": "function"
+    },
+    {
+      "name": "dynCall_jij",
+      "kind": "function"
+    },
+    {
+      "name": "dynCall_ij",
+      "kind": "function"
+    },
+    {
+      "name": "dynCall_iiiiijj",
+      "kind": "function"
+    },
+    {
+      "name": "dynCall_iiiiiijj",
+      "kind": "function"
+    },
+    {
+      "name": "__growWasmMemory",
+      "kind": "function"
+    }
+  ],
+  "fixtureSHA256": {
+    "main.lua": "ef431a8453ce5d21c59c40e463f461ed6fa4a2e6314587018aeae8565eeafc4a",
+    "conf.lua": "6a055bf27b35d63df24b2477806802b474dd0ac163976bb981762a68b982dc7e"
+  },
+  "resolution": "640x360",
+  "runner": "http://localhost:4175/runner/",
+  "runs": {
+    "chrome": {
+      "errors": [],
+      "version": "159.0.8154.108",
+      "data": {
+        "sha256": {
+          "assets/runner.worker-Bd7quxRO.js": "cbbf2f7c6b96c17df0df64ca1de059610d621ffcd0ce7396522507488cdda4ed",
+          "runtime/love.js": "9a247e043202f76f6261d937e029ca153acb205f4372498ffaa6912cc85d65e0",
+          "runtime/love.wasm": "ecc9e098bb8af918d20fbe3f26d23495c5184ff6b5d203d2e4b27bf17a771d6f"
+        },
+        "id": {
+          "projectId": "m5-graphics-assessment",
+          "revision": 1,
+          "runId": 1
+        },
+        "observe": false,
+        "hidden": false,
+        "events": [
+          {
+            "type": "Log",
+            "text": "love.js 로드"
+          },
+          {
+            "type": "Log",
+            "text": "WASM 초기화"
+          },
+          {
+            "type": "Log",
+            "text": "게임 초기화"
+          },
+          {
+            "type": "Log",
+            "text": "VERSION|11.4.0"
+          },
+          {
+            "type": "Size"
+          },
+          {
+            "type": "Ready",
+            "frame": 1,
+            "capabilities": [
+              "WebGL",
+              "OpenAL PCM",
+              "MEMFS",
+              "metrics-v1"
+            ]
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|1|start|0|0|0"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|1|before-present|0|0|0"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|1|after-present|0|0|0"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|start|0|0|0"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|allocated|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|eight-draws|1|7|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|flushed|1|7|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|before-present|1|7|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|after-present|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|3|start|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|3|one-draw|1|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|3|before-present|1|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|3|after-present|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|4|start|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|4|released|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|4|before-present|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|4|after-present|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE-DONE"
+          }
+        ]
+      },
+      "lines": [
+        "love.js 로드",
+        "WASM 초기화",
+        "게임 초기화",
+        "VERSION|11.4.0",
+        "PROBE|1|start|0|0|0",
+        "PROBE|1|before-present|0|0|0",
+        "PROBE|1|after-present|0|0|0",
+        "PROBE|2|start|0|0|0",
+        "PROBE|2|allocated|0|0|512",
+        "PROBE|2|eight-draws|1|7|512",
+        "PROBE|2|flushed|1|7|512",
+        "PROBE|2|before-present|1|7|512",
+        "PROBE|2|after-present|0|0|512",
+        "PROBE|3|start|0|0|512",
+        "PROBE|3|one-draw|1|0|512",
+        "PROBE|3|before-present|1|0|512",
+        "PROBE|3|after-present|0|0|512",
+        "PROBE|4|start|0|0|512",
+        "PROBE|4|released|0|0|512",
+        "PROBE|4|before-present|0|0|512",
+        "PROBE|4|after-present|0|0|512",
+        "PROBE-DONE"
+      ],
+      "passed": true
+    },
+    "firefox": {
+      "errors": [],
+      "version": "159.0",
+      "data": {
+        "sha256": {
+          "assets/runner.worker-Bd7quxRO.js": "cbbf2f7c6b96c17df0df64ca1de059610d621ffcd0ce7396522507488cdda4ed",
+          "runtime/love.js": "9a247e043202f76f6261d937e029ca153acb205f4372498ffaa6912cc85d65e0",
+          "runtime/love.wasm": "ecc9e098bb8af918d20fbe3f26d23495c5184ff6b5d203d2e4b27bf17a771d6f"
+        },
+        "id": {
+          "projectId": "m5-graphics-assessment",
+          "revision": 1,
+          "runId": 1
+        },
+        "observe": false,
+        "hidden": false,
+        "events": [
+          {
+            "type": "Log",
+            "text": "love.js 로드"
+          },
+          {
+            "type": "Log",
+            "text": "WASM 초기화"
+          },
+          {
+            "type": "Log",
+            "text": "게임 초기화"
+          },
+          {
+            "type": "Log",
+            "text": "VERSION|11.4.0"
+          },
+          {
+            "type": "Size"
+          },
+          {
+            "type": "Ready",
+            "frame": 1,
+            "capabilities": [
+              "WebGL",
+              "OpenAL PCM",
+              "MEMFS",
+              "metrics-v1"
+            ]
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|1|start|0|0|0"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|1|before-present|0|0|0"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|1|after-present|0|0|0"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|start|0|0|0"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|allocated|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|eight-draws|1|7|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|flushed|1|7|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|before-present|1|7|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|after-present|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|3|start|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|3|one-draw|1|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|3|before-present|1|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|3|after-present|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|4|start|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|4|released|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|4|before-present|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|4|after-present|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE-DONE"
+          }
+        ]
+      },
+      "lines": [
+        "love.js 로드",
+        "WASM 초기화",
+        "게임 초기화",
+        "VERSION|11.4.0",
+        "PROBE|1|start|0|0|0",
+        "PROBE|1|before-present|0|0|0",
+        "PROBE|1|after-present|0|0|0",
+        "PROBE|2|start|0|0|0",
+        "PROBE|2|allocated|0|0|512",
+        "PROBE|2|eight-draws|1|7|512",
+        "PROBE|2|flushed|1|7|512",
+        "PROBE|2|before-present|1|7|512",
+        "PROBE|2|after-present|0|0|512",
+        "PROBE|3|start|0|0|512",
+        "PROBE|3|one-draw|1|0|512",
+        "PROBE|3|before-present|1|0|512",
+        "PROBE|3|after-present|0|0|512",
+        "PROBE|4|start|0|0|512",
+        "PROBE|4|released|0|0|512",
+        "PROBE|4|before-present|0|0|512",
+        "PROBE|4|after-present|0|0|512",
+        "PROBE-DONE"
+      ],
+      "passed": true
+    },
+    "desktop": {
+      "executable": "/private/tmp/m0-inspect/love.app/Contents/MacOS/love",
+      "code": 0,
+      "signal": null,
+      "stderr": "",
+      "lines": [
+        "VERSION|11.4.0",
+        "PROBE|1|start|0|0|0",
+        "PROBE|1|before-present|0|0|0",
+        "PROBE|1|after-present|0|0|0",
+        "PROBE|2|start|0|0|0",
+        "PROBE|2|allocated|0|0|512",
+        "PROBE|2|eight-draws|1|7|512",
+        "PROBE|2|flushed|1|7|512",
+        "PROBE|2|before-present|1|7|512",
+        "PROBE|2|after-present|0|0|512",
+        "PROBE|3|start|0|0|512",
+        "PROBE|3|one-draw|1|0|512",
+        "PROBE|3|before-present|1|0|512",
+        "PROBE|3|after-present|0|0|512",
+        "PROBE|4|start|0|0|512",
+        "PROBE|4|released|0|0|512",
+        "PROBE|4|before-present|0|0|512",
+        "PROBE|4|after-present|0|0|512",
+        "PROBE-DONE"
+      ],
+      "passed": true
+    },
+    "chrome-observed": {
+      "errors": [],
+      "version": "159.0.8154.108",
+      "data": {
+        "sha256": {
+          "assets/runner.worker-Bd7quxRO.js": "cbbf2f7c6b96c17df0df64ca1de059610d621ffcd0ce7396522507488cdda4ed",
+          "runtime/love.js": "9a247e043202f76f6261d937e029ca153acb205f4372498ffaa6912cc85d65e0",
+          "runtime/love.wasm": "ecc9e098bb8af918d20fbe3f26d23495c5184ff6b5d203d2e4b27bf17a771d6f"
+        },
+        "id": {
+          "projectId": "m5-graphics-assessment",
+          "revision": 1,
+          "runId": 2
+        },
+        "observe": true,
+        "hidden": false,
+        "events": [
+          {
+            "type": "Log",
+            "text": "love.js 로드"
+          },
+          {
+            "type": "Log",
+            "text": "WASM 초기화"
+          },
+          {
+            "type": "Log",
+            "text": "게임 초기화"
+          },
+          {
+            "type": "Log",
+            "text": "VERSION|11.4.0"
+          },
+          {
+            "type": "ObservedPostMainLoop",
+            "frame": 1
+          },
+          {
+            "type": "Size"
+          },
+          {
+            "type": "Ready",
+            "frame": 1,
+            "capabilities": [
+              "WebGL",
+              "OpenAL PCM",
+              "MEMFS",
+              "metrics-v1"
+            ]
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|1|start|0|0|0"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|1|before-present|0|0|0"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|1|after-present|0|0|0"
+          },
+          {
+            "type": "ObservedPostMainLoop",
+            "frame": 2
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|start|0|0|0"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|allocated|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|eight-draws|1|7|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|flushed|1|7|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|before-present|1|7|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|after-present|0|0|512"
+          },
+          {
+            "type": "ObservedPostMainLoop",
+            "frame": 3
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|3|start|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|3|one-draw|1|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|3|before-present|1|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|3|after-present|0|0|512"
+          },
+          {
+            "type": "ObservedPostMainLoop",
+            "frame": 4
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|4|start|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|4|released|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|4|before-present|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|4|after-present|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE-DONE"
+          }
+        ]
+      },
+      "lines": [
+        "love.js 로드",
+        "WASM 초기화",
+        "게임 초기화",
+        "VERSION|11.4.0",
+        "PROBE|1|start|0|0|0",
+        "PROBE|1|before-present|0|0|0",
+        "PROBE|1|after-present|0|0|0",
+        "PROBE|2|start|0|0|0",
+        "PROBE|2|allocated|0|0|512",
+        "PROBE|2|eight-draws|1|7|512",
+        "PROBE|2|flushed|1|7|512",
+        "PROBE|2|before-present|1|7|512",
+        "PROBE|2|after-present|0|0|512",
+        "PROBE|3|start|0|0|512",
+        "PROBE|3|one-draw|1|0|512",
+        "PROBE|3|before-present|1|0|512",
+        "PROBE|3|after-present|0|0|512",
+        "PROBE|4|start|0|0|512",
+        "PROBE|4|released|0|0|512",
+        "PROBE|4|before-present|0|0|512",
+        "PROBE|4|after-present|0|0|512",
+        "PROBE-DONE"
+      ],
+      "passed": true
+    },
+    "firefox-observed": {
+      "errors": [],
+      "version": "159.0",
+      "data": {
+        "sha256": {
+          "assets/runner.worker-Bd7quxRO.js": "cbbf2f7c6b96c17df0df64ca1de059610d621ffcd0ce7396522507488cdda4ed",
+          "runtime/love.js": "9a247e043202f76f6261d937e029ca153acb205f4372498ffaa6912cc85d65e0",
+          "runtime/love.wasm": "ecc9e098bb8af918d20fbe3f26d23495c5184ff6b5d203d2e4b27bf17a771d6f"
+        },
+        "id": {
+          "projectId": "m5-graphics-assessment",
+          "revision": 1,
+          "runId": 2
+        },
+        "observe": true,
+        "hidden": false,
+        "events": [
+          {
+            "type": "Log",
+            "text": "love.js 로드"
+          },
+          {
+            "type": "Log",
+            "text": "WASM 초기화"
+          },
+          {
+            "type": "Log",
+            "text": "게임 초기화"
+          },
+          {
+            "type": "Log",
+            "text": "VERSION|11.4.0"
+          },
+          {
+            "type": "ObservedPostMainLoop",
+            "frame": 1
+          },
+          {
+            "type": "Size"
+          },
+          {
+            "type": "Ready",
+            "frame": 1,
+            "capabilities": [
+              "WebGL",
+              "OpenAL PCM",
+              "MEMFS",
+              "metrics-v1"
+            ]
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|1|start|0|0|0"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|1|before-present|0|0|0"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|1|after-present|0|0|0"
+          },
+          {
+            "type": "ObservedPostMainLoop",
+            "frame": 2
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|start|0|0|0"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|allocated|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|eight-draws|1|7|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|flushed|1|7|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|before-present|1|7|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|2|after-present|0|0|512"
+          },
+          {
+            "type": "ObservedPostMainLoop",
+            "frame": 3
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|3|start|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|3|one-draw|1|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|3|before-present|1|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|3|after-present|0|0|512"
+          },
+          {
+            "type": "ObservedPostMainLoop",
+            "frame": 4
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|4|start|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|4|released|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|4|before-present|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE|4|after-present|0|0|512"
+          },
+          {
+            "type": "Log",
+            "text": "PROBE-DONE"
+          }
+        ]
+      },
+      "lines": [
+        "love.js 로드",
+        "WASM 초기화",
+        "게임 초기화",
+        "VERSION|11.4.0",
+        "PROBE|1|start|0|0|0",
+        "PROBE|1|before-present|0|0|0",
+        "PROBE|1|after-present|0|0|0",
+        "PROBE|2|start|0|0|0",
+        "PROBE|2|allocated|0|0|512",
+        "PROBE|2|eight-draws|1|7|512",
+        "PROBE|2|flushed|1|7|512",
+        "PROBE|2|before-present|1|7|512",
+        "PROBE|2|after-present|0|0|512",
+        "PROBE|3|start|0|0|512",
+        "PROBE|3|one-draw|1|0|512",
+        "PROBE|3|before-present|1|0|512",
+        "PROBE|3|after-present|0|0|512",
+        "PROBE|4|start|0|0|512",
+        "PROBE|4|released|0|0|512",
+        "PROBE|4|before-present|0|0|512",
+        "PROBE|4|after-present|0|0|512",
+        "PROBE-DONE"
+      ],
+      "passed": true
+    }
+  },
+  "finishedUTC": "2026-12-18T02:26:53.496Z"
+}

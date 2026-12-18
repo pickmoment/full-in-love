@@ -1,0 +1,116 @@
+
+> full-in-love@0.1.0 test
+> node --test tests/*.test.ts
+
+TAP version 13
+# Subtest: cancel in Building and replace a pending build
+ok 1 - cancel in Building and replace a pending build
+  ---
+  duration_ms: 4.566584
+  type: 'test'
+  ...
+# Subtest: coalesce requests, release input and output, discard stale events
+ok 2 - coalesce requests, release input and output, discard stale events
+  ---
+  duration_ms: 4.178958
+  type: 'test'
+  ...
+# Subtest: only an advancing frame counts, hidden time and loader logs do not trigger false progress
+ok 3 - only an advancing frame counts, hidden time and loader logs do not trigger false progress
+  ---
+  duration_ms: 1.737
+  type: 'test'
+  ...
+# Subtest: creation, transfer and runtime failures return to Idle with the original error
+ok 4 - creation, transfer and runtime failures return to Idle with the original error
+  ---
+  duration_ms: 1127.783958
+  type: 'test'
+  ...
+# Subtest: M1-01,02 independent templates, revisions and frozen game input
+ok 5 - M1-01,02 independent templates, revisions and frozen game input
+  ---
+  duration_ms: 9.214375
+  type: 'test'
+  ...
+# Subtest: M1-03 exact literals, unresolved dynamic paths, stale worker replies and renamed file identity
+ok 6 - M1-03 exact literals, unresolved dynamic paths, stale worker replies and renamed file identity
+  ---
+  duration_ms: 3.088917
+  type: 'test'
+  ...
+# Subtest: M1-04 help covers both templates, parse all snippets and limit path suggestions
+ok 7 - M1-04 help covers both templates, parse all snippets and limit path suggestions
+  ---
+  duration_ms: 5.222459
+  type: 'test'
+  ...
+# Subtest: M1-05 callback insertion is conservative and can combine load and playback
+ok 8 - M1-05 callback insertion is conservative and can combine load and playback
+  ---
+  duration_ms: 2.989125
+  type: 'test'
+  ...
+# Subtest: M1-07 locate only confirmed paths and valid lines, including Unicode and spaces
+ok 9 - M1-07 locate only confirmed paths and valid lines, including Unicode and spaces
+  ---
+  duration_ms: 0.404375
+  type: 'test'
+  ...
+# Subtest: M1-10 delayed save of v5, next write only v6, immutable bytes
+ok 10 - M1-10 delayed save of v5, next write only v6, immutable bytes
+  ---
+  duration_ms: 9.347625
+  type: 'test'
+  ...
+# Subtest: M1-11 equal revisions cannot overwrite a different head; backup uses memory
+ok 11 - M1-11 equal revisions cannot overwrite a different head; backup uses memory
+  ---
+  duration_ms: 10.828875
+  type: 'test'
+  ...
+# Subtest: M1-12 initial quota failure, retry, abort after blob write does not advance head
+ok 12 - M1-12 initial quota failure, retry, abort after blob write does not advance head
+  ---
+  duration_ms: 6.012125
+  type: 'test'
+  ...
+# Subtest: M1-13 simultaneous storage and generator failure, exclude stale output and recover from sources
+ok 13 - M1-13 simultaneous storage and generator failure, exclude stale output and recover from sources
+  ---
+  duration_ms: 4.748042
+  type: 'test'
+  ...
+# Subtest: M1-14 reject unsafe, duplicate, unsupported and damaged backups before registration
+ok 14 - M1-14 reject unsafe, duplicate, unsupported and damaged backups before registration
+  ---
+  duration_ms: 42.693125
+  type: 'test'
+  ...
+# Subtest: M1-15 independent copies; missing generated, pinned and previously unreferenced resources
+ok 15 - M1-15 independent copies; missing generated, pinned and previously unreferenced resources
+  ---
+  duration_ms: 11.03475
+  type: 'test'
+  ...
+# Subtest: M1-16 game and backup are captured independently of later edits
+ok 16 - M1-16 game and backup are captured independently of later edits
+  ---
+  duration_ms: 4.22475
+  type: 'test'
+  ...
+# Subtest: M1-15 missing package paths stay reserved until the matching pinned bytes are supplied
+ok 17 - M1-15 missing package paths stay reserved until the matching pinned bytes are supplied
+  ---
+  duration_ms: 5.1005
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1215.154458

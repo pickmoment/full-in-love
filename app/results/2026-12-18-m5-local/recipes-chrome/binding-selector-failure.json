@@ -1,0 +1,108 @@
+{
+  "engine": "chrome",
+  "version": "159.0.8154.108",
+  "platform": [
+    "darwin",
+    "25.5.0",
+    "arm64"
+  ],
+  "node": "v22.23.1",
+  "url": "http://localhost:4174/m1/",
+  "runnerUrl": "http://localhost:4175/runner/",
+  "display": {
+    "width": 1420,
+    "height": 960
+  },
+  "checks": {
+    "editorOutputs": {
+      "projectId": "3e9ad244-46bb-4da6-ac14-8a7cfb6b0bc0",
+      "runId": 1,
+      "revision": 28,
+      "width": 640,
+      "height": 360,
+      "hashes": {
+        "main.lua": "27f2662ba02177990dc3ef2832967e4162724c5864b430f19a68f33fc99c4427",
+        "assets/m5-hero.png": "39bd76e86f92a9bbaca0ab3b6b859aeed0399cbe0c168bcee613005bd077f421",
+        "assets/m5-sheet.png": "1243903bab573053fbb600aaea786ad57f3738443abccdb59a14e6f588b04fa8",
+        "assets/m5-sheet_frames.lua": "6cf164876d6b305bb89ecf74fdb832f5ef8a0e0b9092215f8eced3dafb5f73a0",
+        "assets/m5-spark.png": "f7d1f02890957736a0c0d777f7a905389b0f7468318e5b6a74c18f1ce3a87fcb",
+        "assets/m5-spark.lua": "94a04bcbe531633bb823755f9aa954b7415105742a4c81b214934fd330f935e3",
+        "assets/m5-coin.wav": "3972fa65196449a9334624a2d358178107a27f2a27032ee904cf5c5c50b97f51",
+        "assets/m5-click.wav": "976004d8b069fc35c57fea68b2073be14b1371f0e2ea6d5107b4916ec1eb36e2",
+        "assets/m5-music.wav": "4d97556693d998a8c8d78eefbe60a4d0effbb33558f458659c92f7e98b191882"
+      },
+      "restoredSourceProjectId": "7d6e86a4-f8bc-4e09-a26a-2563d5367c6b",
+      "hero": [
+        35,
+        160,
+        210,
+        160
+      ],
+      "sheetPixels": [
+        [
+          225,
+          45,
+          75,
+          255
+        ],
+        [
+          63,
+          105,
+          226,
+          200
+        ],
+        [
+          33,
+          195,
+          96,
+          255
+        ],
+        [
+          252,
+          197,
+          49,
+          255
+        ]
+      ],
+      "sparkCross": true,
+      "waves": {
+        "assets/m5-coin.wav": {
+          "channels": 1,
+          "sampleRate": 48000,
+          "bits": 16,
+          "blockAlign": 2,
+          "frames": 5760,
+          "pcmSha256": "2049a95955ee920add115a6f49d7a5445ae42bfe985e9b93386ce3e9053aeb2c",
+          "sha256": "3972fa65196449a9334624a2d358178107a27f2a27032ee904cf5c5c50b97f51"
+        },
+        "assets/m5-click.wav": {
+          "channels": 1,
+          "sampleRate": 48000,
+          "bits": 16,
+          "blockAlign": 2,
+          "frames": 3840,
+          "pcmSha256": "c0729adf5079b6389697f3fab038fcce98d9ed3dee98483be6ced8d76d2d15d6",
+          "sha256": "976004d8b069fc35c57fea68b2073be14b1371f0e2ea6d5107b4916ec1eb36e2"
+        },
+        "assets/m5-music.wav": {
+          "channels": 1,
+          "sampleRate": 48000,
+          "bits": 16,
+          "blockAlign": 2,
+          "frames": 96000,
+          "pcmSha256": "990f436c81e0ca79b77dce75ff9d6d9a0e902a53b740c0644e26bde5e88e7c71",
+          "sha256": "4d97556693d998a8c8d78eefbe60a4d0effbb33558f458659c92f7e98b191882"
+        }
+      },
+      "archiveSha256": "927ba95149a9ca68bcd4ed5aedc46a5794a23741bbedae37ab8cb21d975577ba"
+    }
+  },
+  "trials": [],
+  "errors": [],
+  "failure": {
+    "check": "web apply and undo",
+    "error": "TimeoutError: locator.selectOption: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('dialog').getByLabel('예제 · assets/walk.png', { exact: true })\u001b[22m\n",
+    "console": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 92.5 ms\n정지 완료 · 15.4 ms",
+    "page": "Full in Love\n빈 프로젝트\n로컬 저장됨 · 11:17:17\n편집 중\n다시 실행\n정지\n내보내기\n이 브라우저에 저장됨 · 브라우저 데이터를 삭제하면 작업이 사라집니다. 내보내기에서 백업하세요.\n파일\n에셋\n레시피\n패키지\n예제로 돌아가기\nmain.lua\nassets\nlibs\nlicenses\n11개 파일\nmain.lua\n픽셀 · m5-hero.png\n애니메이션 · m5-sheet.png\n반짝임 · m5-spark.png\n효과음 · m5-coin.wav\n효과음 · m5-click.wav\n음악 · m5-music.wav\n콜백 삽입\n1\n2\n3\n4\n5\nfunction love.draw()\n  love.graphics.setColor(1, 0.6, 0.75)\n  love.graphics.print(\"Hello, LÖVE!\", 32, 32)\nend\n\n\nLua · 1행 1열\nv29\n게임\nLÖVE 11.4\n편집기로\nEsc\n다음 실행\n640×360\n1280×720\n1024×768\n3440×1440\n360×800\nFit\n정수 Fit\n게임 실행\n성능 측정\n실행 후 측정\n실행 후 게임 화면을 클릭하면 키를 입력할 수 있어요.\nAPI 도움말\nlove.conf\nlove.load\nlove.update\nlove.draw\nlove.keypressed\nlove.graphics.setDefaultFilter\nlove.graphics.newImage\nlove.graphics.draw\nlove.graphics.newFont\nlove.graphics.setFont\nlove.graphics.print\nlove.graphics.setColor\nlove.graphics.rectangle\nlove.keyboard.isDown\nlove.audio.newSource\nSource:play\nSource:stop\nlove.graphics.newQuad\nTexture:getDimensions\nTexture:setFilter\nlove.graphics.push\nlove.graphics.pop\nlove.graphics.translate\nlove.graphics.scale\nlove.graphics.newParticleSystem\nParticleSystem:setParticleLifetime\nParticleSystem:setEmissionArea\nParticleSystem:setLinearAcceleration\nParticleSystem:emit\nParticleSystem:setPosition\nParticleSystem:reset\nParticleSystem:update\nSource:setLooping\nSource:isPlaying\nanim8.newGrid\nanim8.newAnimation\nAnimation:update\nAnimation:draw\nlove.mousepressed\nlove.touchpressed\nlove.mousereleased\nlove.touchreleased\nlove.focus\nlove.graphics.getWidth\nlove.graphics.getHeight\nlove.graphics.setScissor\nlove.graphics.printf\nlove.graphics.polygon\nlove.window.setMode\nlove.graphics.getDimensions\nlove.system.getOS\nlove.update(dt)\n\n프레임마다 지난 시간(초)을 받아 위치나 상태를 갱신합니다. 반환값 · 없음\n\nlocal x = 0\nfunction love.update(dt)\n  x = x + 120 * dt\nend\nfunction love.draw()\n  love.graphics.print(\"Star\", x, 30)\nend\n공식 문서\n콘솔\n문제\n빈 프로젝트 · 실행 #1 · v28\n실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 92.5 ms\n정지 완료 · 15.4 ms\n내 프로젝트에서 사용\n\n예제 · 걷기 애니메이션 → 빈 프로젝트 · main.lua\n\n예제 · assets/walk.png\n프로젝트 파일 선택\nassets/m5-hero.png\nassets/m5-sheet.png\nassets/m5-spark.png\n예제 파일 받기\n\n필요한 파일은 받은 뒤 탐색기의 파일 추가에서 원하는 경로를 지정하세요.\n\n예제로 돌아가기\n변경 검토"
+  }
+}

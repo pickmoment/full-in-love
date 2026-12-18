@@ -1,0 +1,26 @@
+{
+  "name": "full-in-love-m0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "prepare:runtime": "node scripts/prepare.mjs",
+    "test": "node --test tests/*.test.ts",
+    "prebuild": "npm run prepare:runtime",
+    "build": "tsc --noEmit && vite build",
+    "serve:static": "node scripts/serve.mjs",
+    "test:e2e": "node tests/browser.mjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.3"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "playwright": "1.65.2",
+    "pngjs": "5.0.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}

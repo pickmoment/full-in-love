@@ -1,0 +1,23 @@
+
+> full-in-love@0.1.0 test:e2e
+> node tests/e2e/browser.mjs
+
+PASS M1-06
+PASS M1-03,07
+PASS M1-05
+PASS M1-10
+PASS M1-01
+PASS M1-07 syntax and ordinary print
+PASS M1-02
+PASS M1-04 CDP composition
+PASS M1-09
+PASS M1-08 load
+PASS M1-08 update
+PASS M1-08 draw
+PASS M1-08 restart, audio, stop during startup
+PASS M1-11
+PASS M1-12
+PASS M1-14 registration rollback
+PASS M1-15
+PASS M1-16 web vs zip vs love
+PASS M0 fixture: cold x3, warm x5, forced x9

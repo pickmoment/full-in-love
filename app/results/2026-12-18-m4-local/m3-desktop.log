@@ -1,0 +1,72 @@
+
+> full-in-love@0.1.0 test:m3:desktop
+> node tests/desktop/m3.mjs /private/tmp/m0-inspect/love.app/Contents/MacOS/love
+
+ 속도 120
+출력	640	360	fit 
+ 속도 120
+출력	640	360	fit 
+1280 720 fit 속도 120
+출력	1280	720	fit
+actual	1280	720	texture	16384
+초원에 남자.
+meadow
+숲으로 가자!
+forest
+M3 verified 
+1280 720 integer 속도 120
+출력	1280	720	integer
+actual	1280	720	texture	16384
+초원에 남자.
+meadow
+숲으로 가자!
+forest
+M3 verified 
+1024 768 fit 속도 120
+출력	1024	768	fit
+actual	1024	768	texture	16384
+초원에 남자.
+meadow
+숲으로 가자!
+forest
+M3 verified 
+1024 768 integer 속도 120
+출력	1024	768	integer
+actual	1024	768	texture	16384
+초원에 남자.
+meadow
+숲으로 가자!
+forest
+M3 verified 
+3440 1440 fit 속도 120
+출력	3440	1440	fit
+actual	3440	1440	texture	16384
+초원에 남자.
+meadow
+숲으로 가자!
+forest
+M3 verified 
+3440 1440 integer 속도 120
+출력	3440	1440	integer
+actual	3440	1440	texture	16384
+초원에 남자.
+meadow
+숲으로 가자!
+forest
+M3 verified 
+360 800 fit 속도 120
+출력	360	800	fit
+actual	360	800	texture	16384
+초원에 남자.
+meadow
+숲으로 가자!
+forest
+M3 verified 
+360 800 integer 속도 120
+출력	360	800	integer
+actual	360	800	texture	16384
+초원에 남자.
+meadow
+숲으로 가자!
+forest
+M3 verified 

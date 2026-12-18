@@ -1,0 +1,265 @@
+import {
+  checkUserPath,
+  decode,
+  encode,
+  file,
+  scenePath,
+  type Project,
+  type Asset,
+  type Bytes,
+  type Files,
+  type Entry,
+} from './model.ts'
+import { blank, dimensions, png, raster } from './png.ts'
+import { assetSourceRoot as base, putGroup, sourceFiles } from './asset.ts'
+export { sourceFiles } from './asset.ts'
+export { buildGroup, built, publish } from './generation.ts'
+export const version = 'fullinlove-rgba-1/fast-png-8.0.0'
+export { scenePath }
+export type Frame = { id: string; bytes: Bytes }
+export type Strip = {
+  id: string
+  kind: 'pixel' | 'animation'
+  path: string
+  w: number
+  h: number
+  fps: number
+  loop: boolean
+  frames: Frame[]
+}
+export type Item = {
+  id: string
+  assetId: string
+  lastPath: string
+  role: 'background' | 'character'
+  x: number
+  y: number
+  pivotX: number
+  pivotY: number
+  scale: number
+}
+export type Scene = { kind: 'scene'; items: Item[] }
+export type Art = Strip | Scene
+export const frame = (bytes: Bytes): Frame => ({ id: crypto.randomUUID(), bytes })
+const validId = (s: string) => typeof s === 'string' && /^[a-zA-Z0-9_-]+$/.test(s)
+const unique = (ids: string[]) => ids.every(validId) && new Set(ids).size === ids.length
+export function strip(kind: Strip['kind'], path: string, bytes = png(blank())): Strip {
+  const { width: w, height: h } = raster(bytes)
+  return { id: crypto.randomUUID(), kind, path, w, h, fps: 12, loop: true, frames: [frame(bytes)] }
+}
+export function outputs(d: Strip) {
+  checkUserPath(d.path)
+  if (!/\.png$/i.test(d.path)) throw Error('출력 경로는 .png로 끝나야 합니다.')
+  if (d.kind === 'pixel') return [d.path]
+  const stem = d.path.slice(0, -4)
+  if (stem.includes('.')) throw Error('Lua 모듈 경로에는 확장자 외에 점을 쓸 수 없습니다.')
+  return [d.path, stem + '_frames.lua']
+}
+export function indexAt(d: Strip, seconds: number) {
+  const i = Math.floor(seconds * d.fps),
+    n = d.frames.length
+  return d.loop ? i % n : Math.min(n - 1, i)
+}
+export function reorder(d: Strip, id: string, to: number) {
+  const frames = d.frames.slice(),
+    from = frames.findIndex((f) => f.id === id)
+  if (from < 0 || from === to || to < 0 || to >= frames.length) return d
+  frames.splice(to, 0, frames.splice(from, 1)[0])
+  return { ...d, frames }
+}
+// Source buffers are immutable. A stroke only invalidates its own frame.
+const validated = new WeakMap<Bytes, { width: number; height: number }>()
+export function validateStrip(d: Strip) {
+  dimensions(d.w, d.h, d.frames.length)
+  if (
+    !validId(d.id) ||
+    !unique(d.frames.map((f) => f.id)) ||
+    !Number.isFinite(d.fps) ||
+    !(d.fps > 0) ||
+    !Number.isFinite(1 / d.fps) ||
+    typeof d.loop !== 'boolean' ||
+    (d.kind === 'pixel' && d.frames.length !== 1)
+  )
+    throw Error('프레임 ID 또는 FPS 오류 · FPS는 유한한 양수여야 합니다.')
+  for (const f of d.frames) {
+    const { width, height } = validated.get(f.bytes) ?? raster(f.bytes)
+    validated.set(f.bytes, { width, height })
+    if (width !== d.w || height !== d.h) throw Error(`필요한 크기 ${d.w}×${d.h} · 실제 ${width}×${height}`)
+  }
+}
+export function scene(p: Project): Scene {
+  const entry = p.files.find((f) => f.path === scenePath)
+  if (!entry) return { kind: 'scene', items: [] }
+  try {
+    const { schemaVersion, logicalW, logicalH, items } = JSON.parse(decode(entry.data))
+    if (
+      entry.owner !== 'source' ||
+      schemaVersion !== 1 ||
+      logicalW !== 640 ||
+      logicalH !== 360 ||
+      !Array.isArray(items) ||
+      !unique(items.map((i) => i.id))
+    )
+      throw Error()
+    for (const i of items) {
+      if (
+        !validId(i.assetId) ||
+        typeof i.lastPath !== 'string' ||
+        !/\.png$/i.test(i.lastPath) ||
+        !['background', 'character'].includes(i.role) ||
+        ![i.x, i.y, i.pivotX, i.pivotY, i.scale].every(Number.isFinite) ||
+        i.scale <= 0
+      )
+        throw Error()
+    }
+    return { kind: 'scene', items }
+  } catch {
+    throw Error(scenePath + ' · 장면 원본 오류')
+  }
+}
+export function bounds(i: Item, w: number, h: number) {
+  return {
+    left: i.x - i.pivotX * i.scale,
+    top: i.y - i.pivotY * i.scale,
+    width: w * i.scale,
+    height: h * i.scale,
+  }
+}
+function sources(d: Strip): Files {
+  const root = base + d.id + '/'
+  if (d.kind === 'pixel') {
+    const rgbaPath = root + 'rgba.png'
+    return {
+      [root + 'pixel.json']: encode(JSON.stringify({ schemaVersion: 1, width: d.w, height: d.h, rgbaPath })),
+      [rgbaPath]: d.frames[0].bytes,
+    }
+  }
+  const frames = d.frames.map((f) => ({ id: f.id, pngPath: root + f.id + '.png' }))
+  return {
+    [root + 'animation.json']: encode(
+      JSON.stringify({
+        schemaVersion: 1,
+        cellW: d.w,
+        cellH: d.h,
+        pivotX: d.w / 2,
+        pivotY: d.h,
+        frames,
+        fps: d.fps,
+        loop: d.loop,
+      }),
+    ),
+    ...Object.fromEntries(frames.map((f, i) => [f.pngPath, d.frames[i].bytes])),
+  }
+}
+export function readStrip(a: Asset, files: Files, verify = true): Strip {
+  const source = a.sourcePaths[0]
+  try {
+    const id = source.split('/')[2],
+      j = JSON.parse(decode(files[source])),
+      pixel = source.endsWith('/pixel.json')
+    const d: Strip = {
+      id,
+      kind: pixel ? 'pixel' : 'animation',
+      path: a.outputPaths[0],
+      w: pixel ? j.width : j.cellW,
+      h: pixel ? j.height : j.cellH,
+      fps: pixel ? 12 : j.fps,
+      loop: pixel ? true : j.loop,
+      frames: pixel
+        ? [{ id: 'rgba', bytes: files[j.rgbaPath] }]
+        : j.frames.map((f: { id: string; pngPath: string }) => ({ id: f.id, bytes: files[f.pngPath] })),
+    }
+    if (verify) {
+      if (
+        j.schemaVersion !== 1 ||
+        a.generatorVersion !== version ||
+        JSON.stringify(outputs(d)) !== JSON.stringify(a.outputPaths) ||
+        (!pixel && (j.pivotX !== d.w / 2 || j.pivotY !== d.h))
+      )
+        throw Error('버전·경로·기준점 오류')
+      validateStrip(d)
+      const expected = Object.keys(sources(d))
+      if (
+        expected.length !== a.sourcePaths.length ||
+        expected.some(
+          (s, i) => s !== a.sourcePaths[i] || (i > 0 && s !== (pixel ? j.rgbaPath : j.frames[i - 1].pngPath)),
+        )
+      )
+        throw Error('원본 경로 불일치')
+    }
+    return d
+  } catch (e) {
+    throw Error(source + ' · ' + String(e))
+  }
+}
+export function groupFor(p: Project, path: string) {
+  return p.assets.find((a) => a.generatorVersion === version && a.outputPaths[0] === path)
+}
+export function artEntry(p: Project, a: Asset) {
+  return p.files.find((f) => f.path === a.sourcePaths[0])!
+}
+export function readArt(p: Project, f: Entry): Art {
+  if (f.path === scenePath) return scene(p)
+  const a = p.assets.find((a) => a.sourcePaths[0] === f.path)!
+  return readStrip(a, sourceFiles(p, a), false)
+}
+export function putArt(p: Project, d: Art, convert?: Entry): Project {
+  const changed = (path: string, data: Bytes) => {
+    const old = p.files.find((f) => f.path === path && f.owner === 'source')
+    return old
+      ? old.data === data
+        ? old
+        : { ...old, data, version: old.version + 1 }
+      : file(path, data, 'source')
+  }
+  if (d.kind === 'scene') {
+    const items = d.items.map((i) => ({
+      ...i,
+      lastPath: p.files.find((f) => f.id === i.assetId)?.path ?? i.lastPath,
+    }))
+    const data = encode(JSON.stringify({ schemaVersion: 1, logicalW: 640, logicalH: 360, items }))
+    const next = {
+      ...p,
+      revision: p.revision + 1,
+      pathsVersion: p.pathsVersion + Number(!p.files.some((f) => f.path === scenePath)),
+      files: [...p.files.filter((f) => f.path !== scenePath), changed(scenePath, data)],
+    }
+    scene(next)
+    return next
+  }
+  validateStrip(d)
+  if (
+    convert &&
+    (!p.files.includes(convert) ||
+      convert.path !== d.path ||
+      convert.owner !== 'user' ||
+      d.kind !== 'pixel' ||
+      d.frames[0].bytes !== convert.data)
+  )
+    throw Error('전환할 PNG를 다시 선택하세요.')
+  return putGroup(p, version, sources(d), outputs(d), convert)
+}
+export function tableLua(d: Strip) {
+  const { w, h } = d
+  return `return {
+  pages = { ${JSON.stringify(d.path)} },
+  frames = {
+${d.frames.map((_, i) => `    { page = 1, x = ${i * w}, y = 0, w = ${w}, h = ${h}, originalW = ${w}, originalH = ${h}, trimX = 0, trimY = 0, pivotX = ${w / 2}, pivotY = ${h} },`).join('\n')}
+  },
+  clips = { walk = { loop = ${d.loop}, fps = ${d.fps}, frames = {
+${d.frames.map((_, i) => `    { frame = ${i + 1}, duration = ${1 / d.fps} },`).join('\n')}
+  } } }
+}
+`
+}
+export async function generateArt(a: Asset, files: Files): Promise<Files> {
+  const d = readStrip(a, files)
+  if (d.kind === 'pixel') return { [d.path]: png(raster(d.frames[0].bytes)) }
+  const sheet = blank(d.w * d.frames.length, d.h)
+  d.frames.forEach((f, i) => {
+    const r = raster(f.bytes)
+    for (let y = 0; y < d.h; y++)
+      sheet.data.set(r.data.subarray(4 * y * d.w, 4 * (y + 1) * d.w), 4 * (y * sheet.width + i * d.w))
+  })
+  return { [d.path]: png(sheet), [a.outputPaths[1]]: encode(tableLua(d)) }
+}

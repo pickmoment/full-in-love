@@ -1,0 +1,5 @@
+vendor/** -text
+templates/** -text
+*.love -text
+*.zip -text
+catalog/** -text

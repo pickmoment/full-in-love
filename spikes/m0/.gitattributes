@@ -1,0 +1,4 @@
+# Keep pinned upstream bytes and portable game snapshots intact.
+vendor/** -text
+fixture/** -text
+*.love -text

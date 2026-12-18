@@ -1,0 +1,43 @@
+
+> full-in-love@0.1.0 prebuild
+> npm run prepare:runtime && npm run prepare:catalog
+
+
+> full-in-love@0.1.0 prepare:runtime
+> node scripts/prepare.mjs
+
+Verified love.js compat, WASM, font and licenses. Static assets ready.
+
+> full-in-love@0.1.0 prepare:catalog
+> node scripts/prepare-catalog.mjs
+
+Verified nine recipes, pinned anim8, media, and notices. Static catalog ready.
+
+> full-in-love@0.1.0 build
+> tsc --noEmit && vite build && vite build --config vite.runner.ts
+
+vite v7.3.8 building client environment for production...
+transforming...
+node_modules/lucide-react/dist/esm/context.mjs (2:0): Module level directives cause errors when bundled, "use client" in "node_modules/lucide-react/dist/esm/context.mjs" was ignored.
+node_modules/lucide-react/dist/esm/Icon.mjs (2:0): Module level directives cause errors when bundled, "use client" in "node_modules/lucide-react/dist/esm/Icon.mjs" was ignored.
+✓ 2318 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/editor/index.html                           0.63 kB │ gzip:   0.37 kB
+dist/editor/assets/pcm.worker-d9PpCss8.js        5.75 kB
+dist/editor/assets/analyze.worker-CeUgYtVx.js   28.34 kB
+dist/editor/assets/index-CA3ePvUv.css           19.23 kB │ gzip:   5.66 kB
+dist/editor/assets/story-C6QgHK4U.js             1.42 kB │ gzip:   0.86 kB
+dist/editor/assets/react-ChnRF927.js           221.93 kB │ gzip:  69.05 kB
+dist/editor/assets/index-DFJpiWXC.js           257.45 kB │ gzip:  92.59 kB
+dist/editor/assets/codemirror-C73ngQ_v.js      367.25 kB │ gzip: 119.45 kB
+✓ built in 1.17s
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 3 modules transformed.
+rendering chunks...
+computing gzip size...
+../dist/runner/index.html                        0.23 kB │ gzip: 0.20 kB
+../dist/runner/assets/runner.worker-Bd7quxRO.js  7.10 kB
+../dist/runner/assets/index-Cvyuf5pf.js          1.96 kB │ gzip: 1.02 kB
+✓ built in 62ms

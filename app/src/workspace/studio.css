@@ -1,0 +1,249 @@
+.assetNav,
+.artRow,
+.dimensions,
+.timeline,
+.drawing,
+.brushes,
+.paper,
+.stage,
+.artRow label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.assetNav,
+.artRow {
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+.assetNav {
+  max-height: 34vh;
+  overflow: auto;
+  flex: none;
+}
+.assetNav button,
+.artRow button,
+.importFrame {
+  padding: 6px 8px;
+  background: var(--raised);
+  border-radius: 6px;
+  gap: 5px;
+}
+.assetNav .assetLink {
+  width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  justify-content: start;
+  background: transparent;
+  color: var(--mint);
+  text-align: left;
+}
+.studio {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: auto;
+  min-height: 0;
+  font-size: 12px;
+  outline: none;
+}
+.studio > * {
+  flex-shrink: 0;
+}
+.studio button:hover,
+.assetNav button:hover,
+.importFrame:hover {
+  background: #363345;
+}
+.artRow .playClip,
+.studio [aria-pressed='true'] {
+  color: var(--pink);
+  background: #402c40;
+}
+.artRow input[type='number'] {
+  appearance: textfield;
+  width: 60px;
+  background: var(--bg);
+  padding: 5px 3px;
+  text-align: center;
+  border: 1px solid #414150;
+  font: 12px var(--mono);
+}
+.artRow input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.artRow input[type='checkbox'] {
+  accent-color: var(--pink);
+  margin: 0;
+}
+.artRow input[type='color'] {
+  width: 32px;
+  height: 28px;
+  padding: 0;
+  cursor: pointer;
+}
+.palette input[type='number'] {
+  width: 34px;
+}
+.artRow input[aria-invalid='true'] {
+  border-color: var(--pink);
+}
+.drawing,
+.stage {
+  flex: 1 0 185px;
+  align-items: stretch;
+  background: #101017;
+  gap: 0;
+  min-height: 0;
+}
+.brushes {
+  padding: 8px 4px;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+}
+.paper {
+  flex: 1;
+  overflow: auto;
+  padding: 12px;
+}
+.pixels {
+  flex: none;
+  position: relative;
+  margin: auto;
+  isolation: isolate;
+  box-shadow: 0 2px 8px #0005;
+}
+.studio canvas {
+  display: block;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+.pixels canvas,
+.pixelGrid {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+}
+.pixels canvas[aria-hidden] {
+  opacity: 0.28;
+}
+.pixelGrid {
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, #0002 1px, transparent 1px),
+    linear-gradient(to bottom, #0002 1px, transparent 1px);
+}
+.timeline {
+  overflow-x: auto;
+  padding: 6px 10px;
+  background: #13131a;
+}
+.timeline button {
+  flex: none;
+  flex-direction: column;
+  gap: 1px;
+  border: 1px solid var(--line);
+  color: var(--sub);
+  padding: 4px 8px;
+  font: 11px var(--mono);
+}
+.timeline button[aria-pressed='true'] {
+  border-color: var(--pink);
+}
+.timeline button[data-playing='true'] {
+  box-shadow: inset 0 0 0 2px var(--mint);
+}
+.timeline canvas {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  pointer-events: none;
+}
+.importFrame {
+  position: relative;
+  cursor: pointer;
+  overflow: hidden;
+}
+.importFrame input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+}
+.importFrame:focus-within {
+  outline: 2px solid var(--pink);
+}
+.readout,
+.studio code,
+.studio > .error,
+.studio > .warning {
+  padding: 6px 12px;
+  overflow-wrap: anywhere;
+}
+.readout {
+  color: var(--sub);
+  font-size: 12px;
+}
+.effectProperties label {
+  flex-wrap: wrap;
+}
+.effectProperties input[aria-invalid='true'] + .warning {
+  flex-basis: 100%;
+}
+.effectOutputs > div {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+}
+.effectOutputs code {
+  padding-left: 0;
+}
+.effectFragment pre {
+  overflow: auto;
+  max-height: 40vh;
+}
+.studio code {
+  color: var(--mint);
+  user-select: all;
+}
+.stage {
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+}
+.stage canvas {
+  max-width: 100%;
+  max-height: 100%;
+  height: auto;
+  width: auto;
+  cursor: move;
+  box-shadow: 0 0 0 1px var(--line);
+}
+@media (max-width: 600px) {
+  .artRow {
+    gap: 4px;
+    padding: 5px;
+  }
+  .artRow button,
+  .importFrame {
+    padding: 6px;
+  }
+  .drawing {
+    flex-basis: 282px;
+  }
+  .stage {
+    flex-basis: 220px;
+  }
+  .palette label {
+    gap: 2px;
+  }
+  .palette input[type='number'] {
+    width: 32px;
+  }
+}

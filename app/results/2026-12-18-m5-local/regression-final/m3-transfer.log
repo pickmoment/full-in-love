@@ -1,0 +1,12 @@
+
+> full-in-love@0.1.0 test:m3:transfer
+> node tests/e2e/m3-transfer.mjs
+
+PASS 640×360
+[JavaScript Warning: "Layout was forced before the page was fully loaded. If stylesheets are not yet loaded this may cause a flash of unstyled content." {file: "http://localhost:4175/runner/" line: 0}]
+PASS 1280×720
+PASS 1024×768
+PASS 3440×1440
+[JavaScript Warning: "Layout was forced before the page was fully loaded. If stylesheets are not yet loaded this may cause a flash of unstyled content." {file: "http://localhost:4175/runner/" line: 0}]
+PASS 360×800
+PASS Firefox 복원·재편집·재실행 159.0

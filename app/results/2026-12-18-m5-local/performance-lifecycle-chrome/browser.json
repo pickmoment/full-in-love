@@ -1,0 +1,3080 @@
+{
+  "engine": "chrome",
+  "url": "http://localhost:4174/m1/",
+  "runner": "http://localhost:4175/runner/",
+  "smoke": "lifecycle",
+  "arch": "arm64",
+  "kernel": "25.5.0",
+  "node": "v22.23.1",
+  "startedUTC": "2026-12-18T02:26:35.821Z",
+  "build": {
+    "editor": {
+      "analyze.worker-CeUgYtVx.js": "b9e168e860761cc4f97a31999c46e4af130a64fb000374bca4e2c5a13b980ecc",
+      "codemirror-C73ngQ_v.js": "adc4123d69df5ee7a403a48078af1e1059e879089df1bb5969e8a672a8111149",
+      "index-CA3ePvUv.css": "9a2280f5021417628d4d5c7b103700519efa72b65592f8b90b811c4f1eadf6c8",
+      "index-DFJpiWXC.js": "e49926ecb8dc87e9ce2becc7625a8ca2c29c9551597bba83620a4bb04c80d055",
+      "pcm.worker-d9PpCss8.js": "42b4809bdf798ce961ef9a6b3e3a743d0a3d04bef73d6ee339302b80a5e1936c",
+      "react-ChnRF927.js": "d11e773f9d7ce475fbdc6a26210414ea47f5d2a82c4e0504122dc25af0c8cdd5",
+      "story-C6QgHK4U.js": "fe8c916161746c1c392ad84bcb605d27ee8f0f1c624b5919402ea587ec696fbf"
+    },
+    "runner": {
+      "index-Cvyuf5pf.js": "d8de75880b53ef5b09f55ff3d14a256736eb7b27291f250989bcc4cc4b6f46a1",
+      "runner.worker-Bd7quxRO.js": "cbbf2f7c6b96c17df0df64ca1de059610d621ffcd0ce7396522507488cdda4ed"
+    },
+    "runtime": {
+      "name": "love.js",
+      "version": "11.4.1",
+      "variant": "src/compat",
+      "love": "11.4",
+      "url": "https://registry.npmjs.org/love.js/-/love.js-11.4.1.tgz",
+      "gitHead": "8f9a7b85da9149b6d4d0af46442ead1e71f76477",
+      "license": "MIT (love.js), zlib (LÖVE), see vendor notices",
+      "build": "emcmake cmake ${MEGASOURCE} -DLOVE_JIT=0 -DCMAKE_BUILD_TYPE=Release -DLOVEJS_COMPAT=1 -DSEXPORT_ALL=1 -DSMAIN_MODULE=1 -DSERROR_ON_UNDEFINED_SYMBOLS=0 && emmake make -j 6",
+      "toolchain": "Upstream README specifies emsdk 2.0.0. Actual compiler and native source commit unverified.",
+      "desktop": {
+        "url": "https://github.com/love2d/love/releases/download/11.4/love-11.4-macos.zip",
+        "sha256": "04896021cbe5f1f8548f26d2ab9251128699510d2676a6ef3d544a3d99d6f7c0"
+      },
+      "font": {
+        "url": "https://registry.npmjs.org/galmuri/-/galmuri-2.40.3.tgz",
+        "file": "package/dist/Galmuri11.ttf",
+        "license": "OFL-1.1",
+        "change": "../spikes/m0/scripts/subset.py, renamed FullInLoveM0",
+        "sourceSha256": "2c709890595668f7bdb6df408420fda957dde0288e95b31a1cc17a2ab98b4b4f"
+      },
+      "sha256": {
+        "vendor/love.js": "12db012a5cf4e0661f9eaf154c4c10c3cba7a7db31e6a36856028bbaf5f942f0",
+        "vendor/love.wasm": "ecc9e098bb8af918d20fbe3f26d23495c5184ff6b5d203d2e4b27bf17a771d6f",
+        "vendor/love.js.LICENSE": "048a347cd98ed9b362599f7f9e55e6c8cff7f5017037b3a07713cfd447f5d883",
+        "vendor/love.LICENSE": "4605993b18eb43800ca12ac7fe904c040f9ab39c5e5616dd02eb1ed4ed47deac",
+        "templates/walk/assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "templates/walk/licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "templates/story/assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b"
+      },
+      "archiveSha256": "9eb2db1f789254faed8e5cf7eeeded46a7e56ecbc931c88be809526c448d25fb",
+      "preparedLoaderSha256": "9a247e043202f76f6261d937e029ca153acb205f4372498ffaa6912cc85d65e0",
+      "licenseURL": "https://raw.githubusercontent.com/love2d/love/11.4/license.txt",
+      "portURL": "https://github.com/Davidobot/love.js/tree/8f9a7b85da9149b6d4d0af46442ead1e71f76477"
+    }
+  },
+  "methodology": {
+    "game": "default story, stationary opening meadow, no input or random effects",
+    "clock": "same test-only independent performance.now bracket around each static postMainLoop callback in both modes",
+    "warmupAfterFirst": 120,
+    "measureIntervals": 600,
+    "repetitionsPerMode": 0,
+    "viewport": {
+      "width": 1400,
+      "height": 900
+    },
+    "output": "640×360 Fit, logical 640×360",
+    "refresh": "headless browser loop cadence recorded; physical monitor refresh not measured"
+  },
+  "attempts": [],
+  "lifecycle": {
+    "visibility": "synthetic editor visibility event with controlled document.hidden",
+    "resize": "Lua love.window.setMode; real adapter Size message",
+    "old": {
+      "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+      "runId": 1,
+      "revision": 2,
+      "width": 640,
+      "height": 360,
+      "integer": false,
+      "events": [
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Size",
+          "width": 640,
+          "height": 360
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Ready",
+          "frame": 1,
+          "capabilities": [
+            "WebGL",
+            "OpenAL PCM",
+            "MEMFS",
+            "metrics-v1"
+          ]
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 18,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 33,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 49,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Performance",
+          "epoch": 2,
+          "lastFrame": 64,
+          "intervals": 61,
+          "elapsedMs": 1015.2000000029802,
+          "fps": {
+            "status": "measured",
+            "value": 60.08668242693157,
+            "source": "postMainLoop"
+          },
+          "frameMs": {
+            "status": "measured",
+            "value": {
+              "median": 16.600000001490116,
+              "p95": 17.300000000745058
+            },
+            "source": "postMainLoop"
+          },
+          "drawCalls": {
+            "status": "unavailable",
+            "reason": "unsupported"
+          },
+          "textureBytes": {
+            "status": "unavailable",
+            "reason": "unsupported"
+          }
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 65,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 80,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 96,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 111,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Performance",
+          "epoch": 2,
+          "lastFrame": 124,
+          "intervals": 60,
+          "elapsedMs": 1000.1999999992549,
+          "fps": {
+            "status": "measured",
+            "value": 59.988002399564785,
+            "source": "postMainLoop"
+          },
+          "frameMs": {
+            "status": "measured",
+            "value": {
+              "median": 16.699999999254942,
+              "p95": 17.399999998509884
+            },
+            "source": "postMainLoop"
+          },
+          "drawCalls": {
+            "status": "unavailable",
+            "reason": "unsupported"
+          },
+          "textureBytes": {
+            "status": "unavailable",
+            "reason": "unsupported"
+          }
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 126,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 132,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 148,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 164,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 179,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 194,
+          "phase": "draw"
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Performance",
+          "epoch": 4,
+          "lastFrame": 194,
+          "intervals": 60,
+          "elapsedMs": 1000,
+          "fps": {
+            "status": "measured",
+            "value": 60,
+            "source": "postMainLoop"
+          },
+          "frameMs": {
+            "status": "measured",
+            "value": {
+              "median": 16.699999999254942,
+              "p95": 17.399999998509884
+            },
+            "source": "postMainLoop"
+          },
+          "drawCalls": {
+            "status": "unavailable",
+            "reason": "unsupported"
+          },
+          "textureBytes": {
+            "status": "unavailable",
+            "reason": "unsupported"
+          }
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 209,
+          "phase": "draw"
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Size",
+          "width": 800,
+          "height": 600
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 223,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 239,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 255,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 270,
+          "phase": "draw"
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Performance",
+          "epoch": 5,
+          "lastFrame": 274,
+          "intervals": 61,
+          "elapsedMs": 1015.6999999992549,
+          "fps": {
+            "status": "measured",
+            "value": 60.057103475479714,
+            "source": "postMainLoop"
+          },
+          "frameMs": {
+            "status": "measured",
+            "value": {
+              "median": 16.600000001490116,
+              "p95": 17.5
+            },
+            "source": "postMainLoop"
+          },
+          "drawCalls": {
+            "status": "unavailable",
+            "reason": "unsupported"
+          },
+          "textureBytes": {
+            "status": "unavailable",
+            "reason": "unsupported"
+          }
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 285,
+          "phase": "draw"
+        }
+      ],
+      "commands": [
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "seq": 1,
+          "type": "SetMetrics",
+          "enabled": true,
+          "epoch": 2
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "seq": 2,
+          "type": "SetMetrics",
+          "enabled": false,
+          "epoch": 3
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "seq": 3,
+          "type": "SetMetrics",
+          "enabled": true,
+          "epoch": 4
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "seq": 4,
+          "type": "Input",
+          "key": "r",
+          "down": true
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "seq": 5,
+          "type": "Input",
+          "key": "r",
+          "down": false
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 1,
+          "revision": 2,
+          "seq": 6,
+          "type": "SetMetrics",
+          "enabled": true,
+          "epoch": 5
+        }
+      ],
+      "frames": [
+        {
+          "frame": 1,
+          "before": 94.59999999776483,
+          "after": 94.59999999776483
+        },
+        {
+          "frame": 2,
+          "before": 98.69999999925494,
+          "after": 98.69999999925494
+        },
+        {
+          "frame": 3,
+          "before": 100.09999999776483,
+          "after": 100.09999999776483
+        },
+        {
+          "frame": 4,
+          "before": 115.19999999925494,
+          "after": 115.19999999925494
+        },
+        {
+          "frame": 5,
+          "before": 132.19999999925494,
+          "after": 132.19999999925494
+        },
+        {
+          "frame": 6,
+          "before": 149.09999999776483,
+          "after": 149.09999999776483
+        },
+        {
+          "frame": 7,
+          "before": 165.80000000074506,
+          "after": 165.80000000074506
+        },
+        {
+          "frame": 8,
+          "before": 182.09999999776483,
+          "after": 182.09999999776483
+        },
+        {
+          "frame": 9,
+          "before": 199.19999999925494,
+          "after": 199.19999999925494
+        },
+        {
+          "frame": 10,
+          "before": 215.39999999850988,
+          "after": 215.39999999850988
+        },
+        {
+          "frame": 11,
+          "before": 232.19999999925494,
+          "after": 232.19999999925494
+        },
+        {
+          "frame": 12,
+          "before": 249,
+          "after": 249
+        },
+        {
+          "frame": 13,
+          "before": 265.5999999977648,
+          "after": 265.5999999977648
+        },
+        {
+          "frame": 14,
+          "before": 282.19999999925494,
+          "after": 282.19999999925494
+        },
+        {
+          "frame": 15,
+          "before": 298.69999999925494,
+          "after": 298.69999999925494
+        },
+        {
+          "frame": 16,
+          "before": 315.30000000074506,
+          "after": 315.30000000074506
+        },
+        {
+          "frame": 17,
+          "before": 331.3999999985099,
+          "after": 331.3999999985099
+        },
+        {
+          "frame": 18,
+          "before": 348.3999999985099,
+          "after": 348.3999999985099
+        },
+        {
+          "frame": 19,
+          "before": 365.69999999925494,
+          "after": 365.69999999925494
+        },
+        {
+          "frame": 20,
+          "before": 381.8999999985099,
+          "after": 381.8999999985099
+        },
+        {
+          "frame": 21,
+          "before": 399,
+          "after": 399
+        },
+        {
+          "frame": 22,
+          "before": 415.69999999925494,
+          "after": 415.69999999925494
+        },
+        {
+          "frame": 23,
+          "before": 432.30000000074506,
+          "after": 432.30000000074506
+        },
+        {
+          "frame": 24,
+          "before": 448.5,
+          "after": 448.5
+        },
+        {
+          "frame": 25,
+          "before": 465.5999999977648,
+          "after": 465.5999999977648
+        },
+        {
+          "frame": 26,
+          "before": 482.30000000074506,
+          "after": 482.30000000074506
+        },
+        {
+          "frame": 27,
+          "before": 499,
+          "after": 499
+        },
+        {
+          "frame": 28,
+          "before": 515.3999999985099,
+          "after": 515.3999999985099
+        },
+        {
+          "frame": 29,
+          "before": 532,
+          "after": 532
+        },
+        {
+          "frame": 30,
+          "before": 548.3000000007451,
+          "after": 548.3000000007451
+        },
+        {
+          "frame": 31,
+          "before": 565,
+          "after": 565
+        },
+        {
+          "frame": 32,
+          "before": 581.5999999977648,
+          "after": 581.5999999977648
+        },
+        {
+          "frame": 33,
+          "before": 599,
+          "after": 599
+        },
+        {
+          "frame": 34,
+          "before": 615,
+          "after": 615
+        },
+        {
+          "frame": 35,
+          "before": 632,
+          "after": 632
+        },
+        {
+          "frame": 36,
+          "before": 648.5999999977648,
+          "after": 648.5999999977648
+        },
+        {
+          "frame": 37,
+          "before": 665.5999999977648,
+          "after": 665.5999999977648
+        },
+        {
+          "frame": 38,
+          "before": 682.3999999985099,
+          "after": 682.3999999985099
+        },
+        {
+          "frame": 39,
+          "before": 698.8999999985099,
+          "after": 698.8999999985099
+        },
+        {
+          "frame": 40,
+          "before": 715.5999999977648,
+          "after": 715.5999999977648
+        },
+        {
+          "frame": 41,
+          "before": 732.3000000007451,
+          "after": 732.3000000007451
+        },
+        {
+          "frame": 42,
+          "before": 748.8999999985099,
+          "after": 748.8999999985099
+        },
+        {
+          "frame": 43,
+          "before": 765.0999999977648,
+          "after": 765.0999999977648
+        },
+        {
+          "frame": 44,
+          "before": 782.1999999992549,
+          "after": 782.1999999992549
+        },
+        {
+          "frame": 45,
+          "before": 798.6999999992549,
+          "after": 798.6999999992549
+        },
+        {
+          "frame": 46,
+          "before": 815.8999999985099,
+          "after": 815.8999999985099
+        },
+        {
+          "frame": 47,
+          "before": 832.3000000007451,
+          "after": 832.3000000007451
+        },
+        {
+          "frame": 48,
+          "before": 848.8000000007451,
+          "after": 848.8000000007451
+        },
+        {
+          "frame": 49,
+          "before": 865.6999999992549,
+          "after": 865.6999999992549
+        },
+        {
+          "frame": 50,
+          "before": 882.3000000007451,
+          "after": 882.3000000007451
+        },
+        {
+          "frame": 51,
+          "before": 898.5999999977648,
+          "after": 898.5999999977648
+        },
+        {
+          "frame": 52,
+          "before": 915.6999999992549,
+          "after": 915.6999999992549
+        },
+        {
+          "frame": 53,
+          "before": 932.0999999977648,
+          "after": 932.0999999977648
+        },
+        {
+          "frame": 54,
+          "before": 948.0999999977648,
+          "after": 948.0999999977648
+        },
+        {
+          "frame": 55,
+          "before": 965.6999999992549,
+          "after": 965.6999999992549
+        },
+        {
+          "frame": 56,
+          "before": 982.0999999977648,
+          "after": 982.0999999977648
+        },
+        {
+          "frame": 57,
+          "before": 998,
+          "after": 998
+        },
+        {
+          "frame": 58,
+          "before": 1015.5,
+          "after": 1015.5
+        },
+        {
+          "frame": 59,
+          "before": 1031.8999999985099,
+          "after": 1031.8999999985099
+        },
+        {
+          "frame": 60,
+          "before": 1048.699999999255,
+          "after": 1048.699999999255
+        },
+        {
+          "frame": 61,
+          "before": 1065.0999999977648,
+          "after": 1065.0999999977648
+        },
+        {
+          "frame": 62,
+          "before": 1082.300000000745,
+          "after": 1082.300000000745
+        },
+        {
+          "frame": 63,
+          "before": 1099,
+          "after": 1099
+        },
+        {
+          "frame": 64,
+          "before": 1115.300000000745,
+          "after": 1115.300000000745
+        },
+        {
+          "frame": 65,
+          "before": 1132.300000000745,
+          "after": 1132.300000000745
+        },
+        {
+          "frame": 66,
+          "before": 1149,
+          "after": 1149
+        },
+        {
+          "frame": 67,
+          "before": 1165.5999999977648,
+          "after": 1165.5999999977648
+        },
+        {
+          "frame": 68,
+          "before": 1181.800000000745,
+          "after": 1181.800000000745
+        },
+        {
+          "frame": 69,
+          "before": 1198,
+          "after": 1198
+        },
+        {
+          "frame": 70,
+          "before": 1215,
+          "after": 1215
+        },
+        {
+          "frame": 71,
+          "before": 1232.300000000745,
+          "after": 1232.300000000745
+        },
+        {
+          "frame": 72,
+          "before": 1249,
+          "after": 1249
+        },
+        {
+          "frame": 73,
+          "before": 1265.800000000745,
+          "after": 1265.800000000745
+        },
+        {
+          "frame": 74,
+          "before": 1282.300000000745,
+          "after": 1282.300000000745
+        },
+        {
+          "frame": 75,
+          "before": 1299,
+          "after": 1299
+        },
+        {
+          "frame": 76,
+          "before": 1315.699999999255,
+          "after": 1315.699999999255
+        },
+        {
+          "frame": 77,
+          "before": 1332.300000000745,
+          "after": 1332.300000000745
+        },
+        {
+          "frame": 78,
+          "before": 1348.800000000745,
+          "after": 1348.800000000745
+        },
+        {
+          "frame": 79,
+          "before": 1365.5999999977648,
+          "after": 1365.5999999977648
+        },
+        {
+          "frame": 80,
+          "before": 1382.3999999985099,
+          "after": 1382.3999999985099
+        },
+        {
+          "frame": 81,
+          "before": 1398.5999999977648,
+          "after": 1398.5999999977648
+        },
+        {
+          "frame": 82,
+          "before": 1414.5999999977648,
+          "after": 1414.5999999977648
+        },
+        {
+          "frame": 83,
+          "before": 1431.5999999977648,
+          "after": 1431.5999999977648
+        },
+        {
+          "frame": 84,
+          "before": 1448.699999999255,
+          "after": 1448.699999999255
+        },
+        {
+          "frame": 85,
+          "before": 1465.5999999977648,
+          "after": 1465.5999999977648
+        },
+        {
+          "frame": 86,
+          "before": 1482.300000000745,
+          "after": 1482.300000000745
+        },
+        {
+          "frame": 87,
+          "before": 1498.8999999985099,
+          "after": 1498.8999999985099
+        },
+        {
+          "frame": 88,
+          "before": 1515.5,
+          "after": 1515.5
+        },
+        {
+          "frame": 89,
+          "before": 1532.3999999985099,
+          "after": 1532.3999999985099
+        },
+        {
+          "frame": 90,
+          "before": 1548.3999999985099,
+          "after": 1548.3999999985099
+        },
+        {
+          "frame": 91,
+          "before": 1565.0999999977648,
+          "after": 1565.0999999977648
+        },
+        {
+          "frame": 92,
+          "before": 1581.800000000745,
+          "after": 1581.800000000745
+        },
+        {
+          "frame": 93,
+          "before": 1599,
+          "after": 1599
+        },
+        {
+          "frame": 94,
+          "before": 1614.699999999255,
+          "after": 1614.699999999255
+        },
+        {
+          "frame": 95,
+          "before": 1631.5999999977648,
+          "after": 1631.5999999977648
+        },
+        {
+          "frame": 96,
+          "before": 1648.199999999255,
+          "after": 1648.199999999255
+        },
+        {
+          "frame": 97,
+          "before": 1665.5999999977648,
+          "after": 1665.5999999977648
+        },
+        {
+          "frame": 98,
+          "before": 1682.0999999977648,
+          "after": 1682.0999999977648
+        },
+        {
+          "frame": 99,
+          "before": 1698.199999999255,
+          "after": 1698.199999999255
+        },
+        {
+          "frame": 100,
+          "before": 1715.5999999977648,
+          "after": 1715.5999999977648
+        },
+        {
+          "frame": 101,
+          "before": 1731.5999999977648,
+          "after": 1731.5999999977648
+        },
+        {
+          "frame": 102,
+          "before": 1749.0999999977648,
+          "after": 1749.0999999977648
+        },
+        {
+          "frame": 103,
+          "before": 1765.5999999977648,
+          "after": 1765.5999999977648
+        },
+        {
+          "frame": 104,
+          "before": 1782,
+          "after": 1782
+        },
+        {
+          "frame": 105,
+          "before": 1799,
+          "after": 1799
+        },
+        {
+          "frame": 106,
+          "before": 1815.699999999255,
+          "after": 1815.699999999255
+        },
+        {
+          "frame": 107,
+          "before": 1831.699999999255,
+          "after": 1831.699999999255
+        },
+        {
+          "frame": 108,
+          "before": 1848.8999999985099,
+          "after": 1848.8999999985099
+        },
+        {
+          "frame": 109,
+          "before": 1865.199999999255,
+          "after": 1865.199999999255
+        },
+        {
+          "frame": 110,
+          "before": 1881.699999999255,
+          "after": 1881.699999999255
+        },
+        {
+          "frame": 111,
+          "before": 1898.800000000745,
+          "after": 1898.800000000745
+        },
+        {
+          "frame": 112,
+          "before": 1914.8999999985099,
+          "after": 1914.8999999985099
+        },
+        {
+          "frame": 113,
+          "before": 1932.300000000745,
+          "after": 1932.300000000745
+        },
+        {
+          "frame": 114,
+          "before": 1948,
+          "after": 1948
+        },
+        {
+          "frame": 115,
+          "before": 1964.8999999985099,
+          "after": 1964.8999999985099
+        },
+        {
+          "frame": 116,
+          "before": 1982,
+          "after": 1982
+        },
+        {
+          "frame": 117,
+          "before": 1998.8999999985099,
+          "after": 1998.8999999985099
+        },
+        {
+          "frame": 118,
+          "before": 2015,
+          "after": 2015
+        },
+        {
+          "frame": 119,
+          "before": 2032.300000000745,
+          "after": 2032.300000000745
+        },
+        {
+          "frame": 120,
+          "before": 2049,
+          "after": 2049
+        },
+        {
+          "frame": 121,
+          "before": 2065.099999997765,
+          "after": 2065.099999997765
+        },
+        {
+          "frame": 122,
+          "before": 2082.099999997765,
+          "after": 2082.099999997765
+        },
+        {
+          "frame": 123,
+          "before": 2098.599999997765,
+          "after": 2098.599999997765
+        },
+        {
+          "frame": 124,
+          "before": 2115.5,
+          "after": 2115.5
+        },
+        {
+          "frame": 125,
+          "before": 2132.300000000745,
+          "after": 2132.300000000745
+        },
+        {
+          "frame": 126,
+          "before": 2165.5,
+          "after": 2165.5
+        },
+        {
+          "frame": 127,
+          "before": 2182.300000000745,
+          "after": 2182.300000000745
+        },
+        {
+          "frame": 128,
+          "before": 2199,
+          "after": 2199
+        },
+        {
+          "frame": 129,
+          "before": 2214.599999997765,
+          "after": 2214.599999997765
+        },
+        {
+          "frame": 130,
+          "before": 2227.300000000745,
+          "after": 2227.300000000745
+        },
+        {
+          "frame": 131,
+          "before": 2244.099999997765,
+          "after": 2244.099999997765
+        },
+        {
+          "frame": 132,
+          "before": 2491.099999997765,
+          "after": 2491.099999997765
+        },
+        {
+          "frame": 133,
+          "before": 2498.099999997765,
+          "after": 2498.099999997765
+        },
+        {
+          "frame": 134,
+          "before": 2515.599999997765,
+          "after": 2515.699999999255
+        },
+        {
+          "frame": 135,
+          "before": 2532.300000000745,
+          "after": 2532.300000000745
+        },
+        {
+          "frame": 136,
+          "before": 2548.89999999851,
+          "after": 2548.89999999851
+        },
+        {
+          "frame": 137,
+          "before": 2564.800000000745,
+          "after": 2564.800000000745
+        },
+        {
+          "frame": 138,
+          "before": 2582,
+          "after": 2582
+        },
+        {
+          "frame": 139,
+          "before": 2599,
+          "after": 2599
+        },
+        {
+          "frame": 140,
+          "before": 2615.599999997765,
+          "after": 2615.599999997765
+        },
+        {
+          "frame": 141,
+          "before": 2632.300000000745,
+          "after": 2632.300000000745
+        },
+        {
+          "frame": 142,
+          "before": 2648.800000000745,
+          "after": 2648.800000000745
+        },
+        {
+          "frame": 143,
+          "before": 2665.099999997765,
+          "after": 2665.099999997765
+        },
+        {
+          "frame": 144,
+          "before": 2681.800000000745,
+          "after": 2681.800000000745
+        },
+        {
+          "frame": 145,
+          "before": 2698.89999999851,
+          "after": 2698.89999999851
+        },
+        {
+          "frame": 146,
+          "before": 2714.599999997765,
+          "after": 2714.599999997765
+        },
+        {
+          "frame": 147,
+          "before": 2732,
+          "after": 2732
+        },
+        {
+          "frame": 148,
+          "before": 2748.89999999851,
+          "after": 2748.89999999851
+        },
+        {
+          "frame": 149,
+          "before": 2765.5,
+          "after": 2765.5
+        },
+        {
+          "frame": 150,
+          "before": 2782.39999999851,
+          "after": 2782.39999999851
+        },
+        {
+          "frame": 151,
+          "before": 2798.699999999255,
+          "after": 2798.699999999255
+        },
+        {
+          "frame": 152,
+          "before": 2814.599999997765,
+          "after": 2814.599999997765
+        },
+        {
+          "frame": 153,
+          "before": 2832.199999999255,
+          "after": 2832.199999999255
+        },
+        {
+          "frame": 154,
+          "before": 2848.800000000745,
+          "after": 2848.800000000745
+        },
+        {
+          "frame": 155,
+          "before": 2865.5,
+          "after": 2865.5
+        },
+        {
+          "frame": 156,
+          "before": 2882,
+          "after": 2882
+        },
+        {
+          "frame": 157,
+          "before": 2898,
+          "after": 2898
+        },
+        {
+          "frame": 158,
+          "before": 2914.699999999255,
+          "after": 2914.699999999255
+        },
+        {
+          "frame": 159,
+          "before": 2932.099999997765,
+          "after": 2932.099999997765
+        },
+        {
+          "frame": 160,
+          "before": 2948.89999999851,
+          "after": 2948.89999999851
+        },
+        {
+          "frame": 161,
+          "before": 2965.5,
+          "after": 2965.5
+        },
+        {
+          "frame": 162,
+          "before": 2982.300000000745,
+          "after": 2982.300000000745
+        },
+        {
+          "frame": 163,
+          "before": 2998.599999997765,
+          "after": 2998.599999997765
+        },
+        {
+          "frame": 164,
+          "before": 3015.5,
+          "after": 3015.5
+        },
+        {
+          "frame": 165,
+          "before": 3031.300000000745,
+          "after": 3031.300000000745
+        },
+        {
+          "frame": 166,
+          "before": 3048.099999997765,
+          "after": 3048.099999997765
+        },
+        {
+          "frame": 167,
+          "before": 3065.5,
+          "after": 3065.5
+        },
+        {
+          "frame": 168,
+          "before": 3082,
+          "after": 3082
+        },
+        {
+          "frame": 169,
+          "before": 3098.89999999851,
+          "after": 3098.89999999851
+        },
+        {
+          "frame": 170,
+          "before": 3115.599999997765,
+          "after": 3115.599999997765
+        },
+        {
+          "frame": 171,
+          "before": 3132,
+          "after": 3132
+        },
+        {
+          "frame": 172,
+          "before": 3148.599999997765,
+          "after": 3148.599999997765
+        },
+        {
+          "frame": 173,
+          "before": 3165.599999997765,
+          "after": 3165.599999997765
+        },
+        {
+          "frame": 174,
+          "before": 3181.300000000745,
+          "after": 3181.300000000745
+        },
+        {
+          "frame": 175,
+          "before": 3198.699999999255,
+          "after": 3198.699999999255
+        },
+        {
+          "frame": 176,
+          "before": 3215,
+          "after": 3215
+        },
+        {
+          "frame": 177,
+          "before": 3232,
+          "after": 3232
+        },
+        {
+          "frame": 178,
+          "before": 3248.300000000745,
+          "after": 3248.300000000745
+        },
+        {
+          "frame": 179,
+          "before": 3265.5,
+          "after": 3265.5
+        },
+        {
+          "frame": 180,
+          "before": 3282.099999997765,
+          "after": 3282.099999997765
+        },
+        {
+          "frame": 181,
+          "before": 3298.89999999851,
+          "after": 3298.89999999851
+        },
+        {
+          "frame": 182,
+          "before": 3315.199999999255,
+          "after": 3315.199999999255
+        },
+        {
+          "frame": 183,
+          "before": 3332.199999999255,
+          "after": 3332.199999999255
+        },
+        {
+          "frame": 184,
+          "before": 3348.89999999851,
+          "after": 3348.89999999851
+        },
+        {
+          "frame": 185,
+          "before": 3364.800000000745,
+          "after": 3364.800000000745
+        },
+        {
+          "frame": 186,
+          "before": 3382.199999999255,
+          "after": 3382.199999999255
+        },
+        {
+          "frame": 187,
+          "before": 3398.199999999255,
+          "after": 3398.199999999255
+        },
+        {
+          "frame": 188,
+          "before": 3415.300000000745,
+          "after": 3415.300000000745
+        },
+        {
+          "frame": 189,
+          "before": 3431.5,
+          "after": 3431.5
+        },
+        {
+          "frame": 190,
+          "before": 3448.300000000745,
+          "after": 3448.300000000745
+        },
+        {
+          "frame": 191,
+          "before": 3465.599999997765,
+          "after": 3465.599999997765
+        },
+        {
+          "frame": 192,
+          "before": 3482.099999997765,
+          "after": 3482.099999997765
+        },
+        {
+          "frame": 193,
+          "before": 3498.699999999255,
+          "after": 3498.699999999255
+        },
+        {
+          "frame": 194,
+          "before": 3515.599999997765,
+          "after": 3515.699999999255
+        },
+        {
+          "frame": 195,
+          "before": 3532.5,
+          "after": 3532.5
+        },
+        {
+          "frame": 196,
+          "before": 3548.599999997765,
+          "after": 3548.599999997765
+        },
+        {
+          "frame": 197,
+          "before": 3565.099999997765,
+          "after": 3565.099999997765
+        },
+        {
+          "frame": 198,
+          "before": 3582.300000000745,
+          "after": 3582.300000000745
+        },
+        {
+          "frame": 199,
+          "before": 3598.699999999255,
+          "after": 3598.699999999255
+        },
+        {
+          "frame": 200,
+          "before": 3615.599999997765,
+          "after": 3615.599999997765
+        },
+        {
+          "frame": 201,
+          "before": 3631.300000000745,
+          "after": 3631.300000000745
+        },
+        {
+          "frame": 202,
+          "before": 3648.199999999255,
+          "after": 3648.199999999255
+        },
+        {
+          "frame": 203,
+          "before": 3665,
+          "after": 3665
+        },
+        {
+          "frame": 204,
+          "before": 3682.199999999255,
+          "after": 3682.199999999255
+        },
+        {
+          "frame": 205,
+          "before": 3698.300000000745,
+          "after": 3698.300000000745
+        },
+        {
+          "frame": 206,
+          "before": 3715.5,
+          "after": 3715.5
+        },
+        {
+          "frame": 207,
+          "before": 3732.099999997765,
+          "after": 3732.099999997765
+        },
+        {
+          "frame": 208,
+          "before": 3748.699999999255,
+          "after": 3748.699999999255
+        },
+        {
+          "frame": 209,
+          "before": 3765.599999997765,
+          "after": 3765.599999997765
+        },
+        {
+          "frame": 210,
+          "before": 3782,
+          "after": 3782
+        },
+        {
+          "frame": 211,
+          "before": 3798.599999997765,
+          "after": 3798.599999997765
+        },
+        {
+          "frame": 212,
+          "before": 3842.5,
+          "after": 3842.5
+        },
+        {
+          "frame": 213,
+          "before": 3849,
+          "after": 3849
+        },
+        {
+          "frame": 214,
+          "before": 3864.599999997765,
+          "after": 3864.599999997765
+        },
+        {
+          "frame": 215,
+          "before": 3882,
+          "after": 3882
+        },
+        {
+          "frame": 216,
+          "before": 3898.599999997765,
+          "after": 3898.599999997765
+        },
+        {
+          "frame": 217,
+          "before": 3915.5,
+          "after": 3915.5
+        },
+        {
+          "frame": 218,
+          "before": 3931.199999999255,
+          "after": 3931.199999999255
+        },
+        {
+          "frame": 219,
+          "before": 3948.5,
+          "after": 3948.5
+        },
+        {
+          "frame": 220,
+          "before": 3965.599999997765,
+          "after": 3965.599999997765
+        },
+        {
+          "frame": 221,
+          "before": 3981.5,
+          "after": 3981.5
+        },
+        {
+          "frame": 222,
+          "before": 3998.89999999851,
+          "after": 3998.89999999851
+        },
+        {
+          "frame": 223,
+          "before": 4015.599999997765,
+          "after": 4015.599999997765
+        },
+        {
+          "frame": 224,
+          "before": 4031.699999999255,
+          "after": 4031.699999999255
+        },
+        {
+          "frame": 225,
+          "before": 4048.89999999851,
+          "after": 4048.89999999851
+        },
+        {
+          "frame": 226,
+          "before": 4065.300000000745,
+          "after": 4065.300000000745
+        },
+        {
+          "frame": 227,
+          "before": 4081.89999999851,
+          "after": 4081.89999999851
+        },
+        {
+          "frame": 228,
+          "before": 4098,
+          "after": 4098
+        },
+        {
+          "frame": 229,
+          "before": 4115.5,
+          "after": 4115.5
+        },
+        {
+          "frame": 230,
+          "before": 4132.300000000745,
+          "after": 4132.300000000745
+        },
+        {
+          "frame": 231,
+          "before": 4148.5,
+          "after": 4148.5
+        },
+        {
+          "frame": 232,
+          "before": 4164.5,
+          "after": 4164.5
+        },
+        {
+          "frame": 233,
+          "before": 4182.099999997765,
+          "after": 4182.099999997765
+        },
+        {
+          "frame": 234,
+          "before": 4198.699999999255,
+          "after": 4198.699999999255
+        },
+        {
+          "frame": 235,
+          "before": 4215.599999997765,
+          "after": 4215.599999997765
+        },
+        {
+          "frame": 236,
+          "before": 4232.199999999255,
+          "after": 4232.199999999255
+        },
+        {
+          "frame": 237,
+          "before": 4248.800000000745,
+          "after": 4248.800000000745
+        },
+        {
+          "frame": 238,
+          "before": 4265.5,
+          "after": 4265.5
+        },
+        {
+          "frame": 239,
+          "before": 4282.300000000745,
+          "after": 4282.300000000745
+        },
+        {
+          "frame": 240,
+          "before": 4298.5,
+          "after": 4298.5
+        },
+        {
+          "frame": 241,
+          "before": 4315.599999997765,
+          "after": 4315.599999997765
+        },
+        {
+          "frame": 242,
+          "before": 4332.099999997765,
+          "after": 4332.099999997765
+        },
+        {
+          "frame": 243,
+          "before": 4348.099999997765,
+          "after": 4348.099999997765
+        },
+        {
+          "frame": 244,
+          "before": 4365.599999997765,
+          "after": 4365.599999997765
+        },
+        {
+          "frame": 245,
+          "before": 4382.199999999255,
+          "after": 4382.199999999255
+        },
+        {
+          "frame": 246,
+          "before": 4398.89999999851,
+          "after": 4398.89999999851
+        },
+        {
+          "frame": 247,
+          "before": 4415.599999997765,
+          "after": 4415.599999997765
+        },
+        {
+          "frame": 248,
+          "before": 4432.199999999255,
+          "after": 4432.199999999255
+        },
+        {
+          "frame": 249,
+          "before": 4448.099999997765,
+          "after": 4448.099999997765
+        },
+        {
+          "frame": 250,
+          "before": 4465.5,
+          "after": 4465.5
+        },
+        {
+          "frame": 251,
+          "before": 4482.39999999851,
+          "after": 4482.39999999851
+        },
+        {
+          "frame": 252,
+          "before": 4498,
+          "after": 4498
+        },
+        {
+          "frame": 253,
+          "before": 4515.300000000745,
+          "after": 4515.300000000745
+        },
+        {
+          "frame": 254,
+          "before": 4531.699999999255,
+          "after": 4531.699999999255
+        },
+        {
+          "frame": 255,
+          "before": 4547.89999999851,
+          "after": 4547.89999999851
+        },
+        {
+          "frame": 256,
+          "before": 4565.599999997765,
+          "after": 4565.599999997765
+        },
+        {
+          "frame": 257,
+          "before": 4582.199999999255,
+          "after": 4582.199999999255
+        },
+        {
+          "frame": 258,
+          "before": 4598,
+          "after": 4598
+        },
+        {
+          "frame": 259,
+          "before": 4615.300000000745,
+          "after": 4615.300000000745
+        },
+        {
+          "frame": 260,
+          "before": 4632.099999997765,
+          "after": 4632.099999997765
+        },
+        {
+          "frame": 261,
+          "before": 4648.599999997765,
+          "after": 4648.599999997765
+        },
+        {
+          "frame": 262,
+          "before": 4665.199999999255,
+          "after": 4665.199999999255
+        },
+        {
+          "frame": 263,
+          "before": 4682.199999999255,
+          "after": 4682.199999999255
+        },
+        {
+          "frame": 264,
+          "before": 4698.699999999255,
+          "after": 4698.699999999255
+        },
+        {
+          "frame": 265,
+          "before": 4715.5,
+          "after": 4715.5
+        },
+        {
+          "frame": 266,
+          "before": 4732,
+          "after": 4732
+        },
+        {
+          "frame": 267,
+          "before": 4748.699999999255,
+          "after": 4748.699999999255
+        },
+        {
+          "frame": 268,
+          "before": 4765.5,
+          "after": 4765.5
+        },
+        {
+          "frame": 269,
+          "before": 4782.199999999255,
+          "after": 4782.199999999255
+        },
+        {
+          "frame": 270,
+          "before": 4798.099999997765,
+          "after": 4798.099999997765
+        }
+      ],
+      "files": {
+        "assets/coin.wav": "b500aa0a1cc46ad0c20d89a51efe00baf30048ad6c56a4b4774de3f559007138",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero_walk.png": "10fa31eeec01ff15e8115574bb70ddfab6a32365df4a675f657c7a778c95e3d5",
+        "assets/hero_walk_frames.lua": "dfaddf125945288c8a8b8e5dac9b4ac9c5cdd2c8a7b4b78ac11ddd3cbc616a4d",
+        "assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b",
+        "assets/meadow_loop.wav": "c0005fb8cd15e731b87055c4175f841be4469eda25c9792bc70de87e6cd90ad8",
+        "assets/spark.lua": "daacf21d847afc01ed267addc123f61bb9a2cf91e9e96c8ec60b86c922b07e9c",
+        "assets/spark.png": "f7d1f02890957736a0c0d777f7a905389b0f7468318e5b6a74c18f1ce3a87fcb",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "conf.lua": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848",
+        "game/dialogue.lua": "e0ac71855f657025718cdd4a1f2f840851bea8600cabcbe83428fb7101e3122b",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "game/viewport.lua": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "main.lua": "a90763f2fbae0889cc490b4bddabeeef59bf5dd3fef49df66548120413df5639"
+      }
+    },
+    "injectedGraphicsFields": "synthetic reports exercised drawCalls 0 and textureBytes 0, then invalid textureBytes NaN",
+    "error": {
+      "errorLog": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n{\"type\":\"Performance\",\"drawCalls\":{\"status\":\"measured\",\"value\":999,\"source\":\"love.graphics.getStats\"}}\nError: M5 ordinary print\n속도 120\n출력\t1024\t768\tfit\n실행 중 · 첫 화면 118.1 ms\n실행 오류 · main.lua:265 · 해당 줄 열기\nError: main.lua:265: M5 lifecycle failure\n원문과 스택\n정지 완료 · 2.7 ms",
+      "audio": [
+        {
+          "type": "start",
+          "runId": 2
+        },
+        {
+          "type": "start",
+          "runId": 2
+        },
+        {
+          "type": "start",
+          "runId": 2
+        },
+        {
+          "type": "start",
+          "runId": 2
+        },
+        {
+          "type": "start",
+          "runId": 2
+        },
+        {
+          "type": "start",
+          "runId": 2
+        },
+        {
+          "type": "start",
+          "runId": 2
+        },
+        {
+          "type": "start",
+          "runId": 2
+        },
+        {
+          "type": "start",
+          "runId": 2
+        },
+        {
+          "type": "stop",
+          "runId": 2
+        }
+      ],
+      "errors": [
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 2,
+          "revision": 2,
+          "type": "Error",
+          "raw": "Error: main.lua:265: M5 lifecycle failure\nstack traceback:\n\t[love \"boot.lua\"]:345: in function <[love \"boot.lua\"]:341>\n\t[C]: in function 'error'\n\tmain.lua:265: in function <main.lua:261>\n\t(tail call): ?\n\t[love \"callbacks.lua\"]:154: in function <[love \"callbacks.lua\"]:144>\n\t[C]: in function 'xpcall'\nexception thrown: TypeError: Cannot read properties of undefined (reading 'length'),TypeError: Cannot read properties of undefined (reading 'length')\n    at Object.setSourceState (http://localhost:4175/runner/runtime/love.js:9:148007)\n    at _alSourceStopv (http://localhost:4175/runner/runtime/love.js:9:175126)\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[1393]:0x5af92\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[1396]:0x5b2e9\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[1462]:0x5d8db\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[1507]:0x5f88a\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[6765]:0x29403b\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[7093]:0x2aa50a\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[6767]:0x294211\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[6755]:0x29333c"
+        }
+      ]
+    },
+    "pointerAfterFailure": "held pointer cleared when failing run released; next run accepted down and up",
+    "narrow": {
+      "width": 360,
+      "scrollWidth": 360,
+      "canvas": 202.5
+    },
+    "restarted": {
+      "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+      "runId": 2,
+      "revision": 2,
+      "width": 1024,
+      "height": 768,
+      "integer": false,
+      "events": [
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 2,
+          "revision": 2,
+          "type": "Size",
+          "width": 1024,
+          "height": 768
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 2,
+          "revision": 2,
+          "type": "Ready",
+          "frame": 1,
+          "capabilities": [
+            "WebGL",
+            "OpenAL PCM",
+            "MEMFS",
+            "metrics-v1"
+          ]
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 2,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 18,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 2,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 33,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 2,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 49,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 2,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 64,
+          "phase": "draw"
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 2,
+          "revision": 2,
+          "type": "Performance",
+          "epoch": 8,
+          "lastFrame": 64,
+          "intervals": 61,
+          "elapsedMs": 1017.2999999970198,
+          "fps": {
+            "status": "measured",
+            "value": 59.96264622056297,
+            "source": "postMainLoop"
+          },
+          "frameMs": {
+            "status": "measured",
+            "value": {
+              "median": 16.699999999254942,
+              "p95": 17.400000002235174
+            },
+            "source": "postMainLoop"
+          },
+          "drawCalls": {
+            "status": "unavailable",
+            "reason": "unsupported"
+          },
+          "textureBytes": {
+            "status": "unavailable",
+            "reason": "unsupported"
+          }
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 2,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 80,
+          "phase": "draw"
+        }
+      ],
+      "commands": [
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 2,
+          "revision": 2,
+          "seq": 1,
+          "type": "SetMetrics",
+          "enabled": true,
+          "epoch": 8
+        }
+      ],
+      "frames": [
+        {
+          "frame": 1,
+          "before": 100,
+          "after": 100
+        },
+        {
+          "frame": 2,
+          "before": 104.60000000149012,
+          "after": 104.60000000149012
+        },
+        {
+          "frame": 3,
+          "before": 113.40000000223517,
+          "after": 113.40000000223517
+        },
+        {
+          "frame": 4,
+          "before": 130.69999999925494,
+          "after": 130.69999999925494
+        },
+        {
+          "frame": 5,
+          "before": 147.40000000223517,
+          "after": 147.40000000223517
+        },
+        {
+          "frame": 6,
+          "before": 163.10000000149012,
+          "after": 163.10000000149012
+        },
+        {
+          "frame": 7,
+          "before": 179.90000000223517,
+          "after": 179.90000000223517
+        },
+        {
+          "frame": 8,
+          "before": 197,
+          "after": 197
+        },
+        {
+          "frame": 9,
+          "before": 213.90000000223517,
+          "after": 213.90000000223517
+        },
+        {
+          "frame": 10,
+          "before": 230.10000000149012,
+          "after": 230.10000000149012
+        },
+        {
+          "frame": 11,
+          "before": 247.40000000223517,
+          "after": 247.40000000223517
+        },
+        {
+          "frame": 12,
+          "before": 264,
+          "after": 264
+        },
+        {
+          "frame": 13,
+          "before": 280.30000000074506,
+          "after": 280.30000000074506
+        },
+        {
+          "frame": 14,
+          "before": 297.6000000014901,
+          "after": 297.6000000014901
+        },
+        {
+          "frame": 15,
+          "before": 314.1000000014901,
+          "after": 314.1000000014901
+        },
+        {
+          "frame": 16,
+          "before": 329.9000000022352,
+          "after": 329.9000000022352
+        },
+        {
+          "frame": 17,
+          "before": 346.9000000022352,
+          "after": 346.9000000022352
+        },
+        {
+          "frame": 18,
+          "before": 364,
+          "after": 364.1000000014901
+        },
+        {
+          "frame": 19,
+          "before": 380.80000000074506,
+          "after": 380.80000000074506
+        },
+        {
+          "frame": 20,
+          "before": 397.4000000022352,
+          "after": 397.4000000022352
+        },
+        {
+          "frame": 21,
+          "before": 414.1000000014901,
+          "after": 414.1000000014901
+        },
+        {
+          "frame": 22,
+          "before": 429.9000000022352,
+          "after": 429.9000000022352
+        },
+        {
+          "frame": 23,
+          "before": 446.69999999925494,
+          "after": 446.69999999925494
+        },
+        {
+          "frame": 24,
+          "before": 464.1000000014901,
+          "after": 464.1000000014901
+        },
+        {
+          "frame": 25,
+          "before": 480.6000000014901,
+          "after": 480.6000000014901
+        },
+        {
+          "frame": 26,
+          "before": 497.4000000022352,
+          "after": 497.4000000022352
+        },
+        {
+          "frame": 27,
+          "before": 514.1000000014901,
+          "after": 514.1000000014901
+        },
+        {
+          "frame": 28,
+          "before": 530.1000000014901,
+          "after": 530.1000000014901
+        },
+        {
+          "frame": 29,
+          "before": 547.4000000022352,
+          "after": 547.4000000022352
+        },
+        {
+          "frame": 30,
+          "before": 564.1000000014901,
+          "after": 564.1000000014901
+        },
+        {
+          "frame": 31,
+          "before": 580.6999999992549,
+          "after": 580.6999999992549
+        },
+        {
+          "frame": 32,
+          "before": 597.3000000007451,
+          "after": 597.3000000007451
+        },
+        {
+          "frame": 33,
+          "before": 614.1000000014901,
+          "after": 614.1000000014901
+        },
+        {
+          "frame": 34,
+          "before": 630.9000000022352,
+          "after": 630.9000000022352
+        },
+        {
+          "frame": 35,
+          "before": 647.4000000022352,
+          "after": 647.4000000022352
+        },
+        {
+          "frame": 36,
+          "before": 664,
+          "after": 664
+        },
+        {
+          "frame": 37,
+          "before": 680.4000000022352,
+          "after": 680.4000000022352
+        },
+        {
+          "frame": 38,
+          "before": 697.3000000007451,
+          "after": 697.3000000007451
+        },
+        {
+          "frame": 39,
+          "before": 714.1000000014901,
+          "after": 714.1000000014901
+        },
+        {
+          "frame": 40,
+          "before": 730.5,
+          "after": 730.5
+        },
+        {
+          "frame": 41,
+          "before": 747.4000000022352,
+          "after": 747.4000000022352
+        },
+        {
+          "frame": 42,
+          "before": 764,
+          "after": 764.1000000014901
+        },
+        {
+          "frame": 43,
+          "before": 780.6000000014901,
+          "after": 780.6000000014901
+        },
+        {
+          "frame": 44,
+          "before": 797.5,
+          "after": 797.5
+        },
+        {
+          "frame": 45,
+          "before": 813.3000000007451,
+          "after": 813.3000000007451
+        },
+        {
+          "frame": 46,
+          "before": 830.6999999992549,
+          "after": 830.6999999992549
+        },
+        {
+          "frame": 47,
+          "before": 846.9000000022352,
+          "after": 846.9000000022352
+        },
+        {
+          "frame": 48,
+          "before": 863.4000000022352,
+          "after": 863.4000000022352
+        },
+        {
+          "frame": 49,
+          "before": 880,
+          "after": 880
+        },
+        {
+          "frame": 50,
+          "before": 897.4000000022352,
+          "after": 897.4000000022352
+        },
+        {
+          "frame": 51,
+          "before": 914.1000000014901,
+          "after": 914.1000000014901
+        },
+        {
+          "frame": 52,
+          "before": 930.1999999992549,
+          "after": 930.1999999992549
+        },
+        {
+          "frame": 53,
+          "before": 947.1999999992549,
+          "after": 947.1999999992549
+        },
+        {
+          "frame": 54,
+          "before": 963.6999999992549,
+          "after": 963.6999999992549
+        },
+        {
+          "frame": 55,
+          "before": 980.8000000007451,
+          "after": 980.8000000007451
+        },
+        {
+          "frame": 56,
+          "before": 997.4000000022352,
+          "after": 997.4000000022352
+        },
+        {
+          "frame": 57,
+          "before": 1013.8000000007451,
+          "after": 1013.8000000007451
+        },
+        {
+          "frame": 58,
+          "before": 1030.5,
+          "after": 1030.5
+        },
+        {
+          "frame": 59,
+          "before": 1046.4000000022352,
+          "after": 1046.4000000022352
+        },
+        {
+          "frame": 60,
+          "before": 1064,
+          "after": 1064
+        }
+      ],
+      "files": {
+        "assets/coin.wav": "b500aa0a1cc46ad0c20d89a51efe00baf30048ad6c56a4b4774de3f559007138",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero_walk.png": "10fa31eeec01ff15e8115574bb70ddfab6a32365df4a675f657c7a778c95e3d5",
+        "assets/hero_walk_frames.lua": "dfaddf125945288c8a8b8e5dac9b4ac9c5cdd2c8a7b4b78ac11ddd3cbc616a4d",
+        "assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b",
+        "assets/meadow_loop.wav": "c0005fb8cd15e731b87055c4175f841be4469eda25c9792bc70de87e6cd90ad8",
+        "assets/spark.lua": "daacf21d847afc01ed267addc123f61bb9a2cf91e9e96c8ec60b86c922b07e9c",
+        "assets/spark.png": "f7d1f02890957736a0c0d777f7a905389b0f7468318e5b6a74c18f1ce3a87fcb",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "conf.lua": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848",
+        "game/dialogue.lua": "e0ac71855f657025718cdd4a1f2f840851bea8600cabcbe83428fb7101e3122b",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "game/viewport.lua": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "main.lua": "a90763f2fbae0889cc490b4bddabeeef59bf5dd3fef49df66548120413df5639"
+      }
+    },
+    "force": {
+      "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+      "runId": 3,
+      "revision": 2,
+      "width": 1024,
+      "height": 768,
+      "integer": false,
+      "events": [
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 3,
+          "revision": 2,
+          "type": "Size",
+          "width": 1024,
+          "height": 768
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 3,
+          "revision": 2,
+          "type": "Ready",
+          "frame": 1,
+          "capabilities": [
+            "WebGL",
+            "OpenAL PCM",
+            "MEMFS",
+            "metrics-v1"
+          ]
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 3,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 18,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 3,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 33,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 3,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 49,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 3,
+          "revision": 2,
+          "type": "Performance",
+          "epoch": 12,
+          "lastFrame": 64,
+          "intervals": 61,
+          "elapsedMs": 1016,
+          "fps": {
+            "status": "measured",
+            "value": 60.039370078740156,
+            "source": "postMainLoop"
+          },
+          "frameMs": {
+            "status": "measured",
+            "value": {
+              "median": 16.600000001490116,
+              "p95": 17.400000002235174
+            },
+            "source": "postMainLoop"
+          },
+          "drawCalls": {
+            "status": "unavailable",
+            "reason": "unsupported"
+          },
+          "textureBytes": {
+            "status": "unavailable",
+            "reason": "unsupported"
+          }
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 3,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 65,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 3,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 80,
+          "phase": "draw"
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "revision": 2,
+          "runId": 3,
+          "type": "Stopped",
+          "released": true,
+          "forced": true
+        }
+      ],
+      "commands": [
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 3,
+          "revision": 2,
+          "seq": 1,
+          "type": "SetMetrics",
+          "enabled": true,
+          "epoch": 12
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 3,
+          "revision": 2,
+          "seq": 2,
+          "type": "Pointer",
+          "phase": "down",
+          "x": 512,
+          "y": 384,
+          "touch": false
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 3,
+          "revision": 2,
+          "seq": 3,
+          "type": "Pointer",
+          "phase": "up",
+          "x": 512,
+          "y": 384,
+          "touch": false
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 3,
+          "revision": 2,
+          "seq": 4,
+          "type": "Input",
+          "key": "q",
+          "down": true
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 3,
+          "revision": 2,
+          "seq": 5,
+          "type": "Input",
+          "key": "q",
+          "down": false
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 3,
+          "revision": 2,
+          "seq": 6,
+          "type": "Stop"
+        },
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 3,
+          "revision": 2,
+          "seq": 7,
+          "type": "Terminate"
+        }
+      ],
+      "frames": [
+        {
+          "frame": 1,
+          "before": 90.79999999701977,
+          "after": 90.89999999850988
+        },
+        {
+          "frame": 2,
+          "before": 94.5,
+          "after": 94.5
+        },
+        {
+          "frame": 3,
+          "before": 97.79999999701977,
+          "after": 97.79999999701977
+        },
+        {
+          "frame": 4,
+          "before": 113.89999999850988,
+          "after": 113.89999999850988
+        },
+        {
+          "frame": 5,
+          "before": 131.19999999925494,
+          "after": 131.19999999925494
+        },
+        {
+          "frame": 6,
+          "before": 147.79999999701977,
+          "after": 147.79999999701977
+        },
+        {
+          "frame": 7,
+          "before": 164.5,
+          "after": 164.5
+        },
+        {
+          "frame": 8,
+          "before": 180.5,
+          "after": 180.5
+        },
+        {
+          "frame": 9,
+          "before": 197.79999999701977,
+          "after": 197.79999999701977
+        },
+        {
+          "frame": 10,
+          "before": 213.5,
+          "after": 213.5
+        },
+        {
+          "frame": 11,
+          "before": 231.19999999925494,
+          "after": 231.19999999925494
+        },
+        {
+          "frame": 12,
+          "before": 246.89999999850988,
+          "after": 246.89999999850988
+        },
+        {
+          "frame": 13,
+          "before": 264.29999999701977,
+          "after": 264.29999999701977
+        },
+        {
+          "frame": 14,
+          "before": 280.3999999985099,
+          "after": 280.3999999985099
+        },
+        {
+          "frame": 15,
+          "before": 296.8999999985099,
+          "after": 296.8999999985099
+        },
+        {
+          "frame": 16,
+          "before": 314.5,
+          "after": 314.5
+        },
+        {
+          "frame": 17,
+          "before": 330.0999999977648,
+          "after": 330.0999999977648
+        },
+        {
+          "frame": 18,
+          "before": 347.0999999977648,
+          "after": 347.0999999977648
+        },
+        {
+          "frame": 19,
+          "before": 363.69999999925494,
+          "after": 363.69999999925494
+        },
+        {
+          "frame": 20,
+          "before": 380.3999999985099,
+          "after": 380.3999999985099
+        },
+        {
+          "frame": 21,
+          "before": 397.69999999925494,
+          "after": 397.69999999925494
+        },
+        {
+          "frame": 22,
+          "before": 413.5999999977648,
+          "after": 413.5999999977648
+        },
+        {
+          "frame": 23,
+          "before": 431,
+          "after": 431
+        },
+        {
+          "frame": 24,
+          "before": 447.5,
+          "after": 447.5
+        },
+        {
+          "frame": 25,
+          "before": 464.3999999985099,
+          "after": 464.3999999985099
+        },
+        {
+          "frame": 26,
+          "before": 480.19999999925494,
+          "after": 480.19999999925494
+        },
+        {
+          "frame": 27,
+          "before": 497.29999999701977,
+          "after": 497.29999999701977
+        },
+        {
+          "frame": 28,
+          "before": 514.3999999985099,
+          "after": 514.3999999985099
+        },
+        {
+          "frame": 29,
+          "before": 531.0999999977648,
+          "after": 531.0999999977648
+        },
+        {
+          "frame": 30,
+          "before": 547.6999999992549,
+          "after": 547.6999999992549
+        },
+        {
+          "frame": 31,
+          "before": 564.3999999985099,
+          "after": 564.3999999985099
+        },
+        {
+          "frame": 32,
+          "before": 581.0999999977648,
+          "after": 581.0999999977648
+        },
+        {
+          "frame": 33,
+          "before": 597.6999999992549,
+          "after": 597.6999999992549
+        },
+        {
+          "frame": 34,
+          "before": 614.5,
+          "after": 614.5
+        },
+        {
+          "frame": 35,
+          "before": 631.2999999970198,
+          "after": 631.2999999970198
+        },
+        {
+          "frame": 36,
+          "before": 647.7999999970198,
+          "after": 647.7999999970198
+        },
+        {
+          "frame": 37,
+          "before": 664.5,
+          "after": 664.5
+        },
+        {
+          "frame": 38,
+          "before": 680.3999999985099,
+          "after": 680.3999999985099
+        },
+        {
+          "frame": 39,
+          "before": 697.2999999970198,
+          "after": 697.2999999970198
+        },
+        {
+          "frame": 40,
+          "before": 714.5,
+          "after": 714.5
+        },
+        {
+          "frame": 41,
+          "before": 730.2999999970198,
+          "after": 730.2999999970198
+        },
+        {
+          "frame": 42,
+          "before": 747.6999999992549,
+          "after": 747.6999999992549
+        },
+        {
+          "frame": 43,
+          "before": 764.2999999970198,
+          "after": 764.2999999970198
+        },
+        {
+          "frame": 44,
+          "before": 780.8999999985099,
+          "after": 780.8999999985099
+        },
+        {
+          "frame": 45,
+          "before": 797.8999999985099,
+          "after": 797.8999999985099
+        },
+        {
+          "frame": 46,
+          "before": 814.5,
+          "after": 814.5
+        },
+        {
+          "frame": 47,
+          "before": 830.5,
+          "after": 830.5
+        },
+        {
+          "frame": 48,
+          "before": 846.8999999985099,
+          "after": 846.8999999985099
+        },
+        {
+          "frame": 49,
+          "before": 864.2999999970198,
+          "after": 864.2999999970198
+        },
+        {
+          "frame": 50,
+          "before": 881.0999999977648,
+          "after": 881.0999999977648
+        },
+        {
+          "frame": 51,
+          "before": 897.6999999992549,
+          "after": 897.6999999992549
+        },
+        {
+          "frame": 52,
+          "before": 914.1999999992549,
+          "after": 914.1999999992549
+        },
+        {
+          "frame": 53,
+          "before": 930.5,
+          "after": 930.5
+        },
+        {
+          "frame": 54,
+          "before": 947,
+          "after": 947
+        },
+        {
+          "frame": 55,
+          "before": 964.3999999985099,
+          "after": 964.3999999985099
+        },
+        {
+          "frame": 56,
+          "before": 980.6999999992549,
+          "after": 980.6999999992549
+        },
+        {
+          "frame": 57,
+          "before": 997.6999999992549,
+          "after": 997.6999999992549
+        },
+        {
+          "frame": 58,
+          "before": 1014.1999999992549,
+          "after": 1014.1999999992549
+        },
+        {
+          "frame": 59,
+          "before": 1031.0999999977648,
+          "after": 1031.0999999977648
+        },
+        {
+          "frame": 60,
+          "before": 1047.5999999977648,
+          "after": 1047.5999999977648
+        }
+      ],
+      "files": {
+        "assets/coin.wav": "b500aa0a1cc46ad0c20d89a51efe00baf30048ad6c56a4b4774de3f559007138",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero_walk.png": "10fa31eeec01ff15e8115574bb70ddfab6a32365df4a675f657c7a778c95e3d5",
+        "assets/hero_walk_frames.lua": "dfaddf125945288c8a8b8e5dac9b4ac9c5cdd2c8a7b4b78ac11ddd3cbc616a4d",
+        "assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b",
+        "assets/meadow_loop.wav": "c0005fb8cd15e731b87055c4175f841be4469eda25c9792bc70de87e6cd90ad8",
+        "assets/spark.lua": "daacf21d847afc01ed267addc123f61bb9a2cf91e9e96c8ec60b86c922b07e9c",
+        "assets/spark.png": "f7d1f02890957736a0c0d777f7a905389b0f7468318e5b6a74c18f1ce3a87fcb",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "conf.lua": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848",
+        "game/dialogue.lua": "e0ac71855f657025718cdd4a1f2f840851bea8600cabcbe83428fb7101e3122b",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "game/viewport.lua": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "main.lua": "a90763f2fbae0889cc490b4bddabeeef59bf5dd3fef49df66548120413df5639"
+      }
+    },
+    "errorWithCollectionDisabled": {
+      "errors": [
+        {
+          "projectId": "cf3d890b-e245-493a-b0c0-32b493e1ef36",
+          "runId": 4,
+          "revision": 2,
+          "type": "Error",
+          "raw": "Error: main.lua:265: M5 lifecycle failure\nstack traceback:\n\t[love \"boot.lua\"]:345: in function <[love \"boot.lua\"]:341>\n\t[C]: in function 'error'\n\tmain.lua:265: in function <main.lua:261>\n\t(tail call): ?\n\t[love \"callbacks.lua\"]:154: in function <[love \"callbacks.lua\"]:144>\n\t[C]: in function 'xpcall'\nexception thrown: TypeError: Cannot read properties of undefined (reading 'length'),TypeError: Cannot read properties of undefined (reading 'length')\n    at Object.setSourceState (http://localhost:4175/runner/runtime/love.js:9:148007)\n    at _alSourceStopv (http://localhost:4175/runner/runtime/love.js:9:175126)\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[1393]:0x5af92\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[1396]:0x5b2e9\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[1462]:0x5d8db\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[1507]:0x5f88a\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[6765]:0x29403b\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[7093]:0x2aa50a\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[6767]:0x294211\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[6755]:0x29333c"
+        }
+      ],
+      "errorLog": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n{\"type\":\"Performance\",\"drawCalls\":{\"status\":\"measured\",\"value\":999,\"source\":\"love.graphics.getStats\"}}\nError: M5 ordinary print\n속도 120\n출력\t1024\t768\tfit\n실행 중 · 첫 화면 107.7 ms\n실행 오류 · main.lua:265 · 해당 줄 열기\nError: main.lua:265: M5 lifecycle failure\n원문과 스택\n정지 완료 · 2.5 ms"
+    },
+    "plainLuaError": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 74.6 ms\n실행 오류 · main.lua:3 · 해당 줄 열기\nError: main.lua:3: M5 plain Lua failure\n원문과 스택\n정지 완료 · 3.0 ms"
+  },
+  "errors": [],
+  "version": "159.0.8154.108",
+  "browserContext": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "headless": true,
+    "viewport": [
+      1400,
+      900
+    ],
+    "screen": [
+      1400,
+      900
+    ],
+    "devicePixelRatio": 1
+  },
+  "passed": true,
+  "finishedUTC": "2026-12-18T02:26:50.559Z"
+}

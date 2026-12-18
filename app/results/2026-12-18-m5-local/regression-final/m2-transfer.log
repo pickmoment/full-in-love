@@ -1,0 +1,5 @@
+
+> full-in-love@0.1.0 test:recipes
+> node tests/e2e/m2.mjs
+
+PASS 다른 브라우저에서 설치 프로젝트 복원·수정·실행·출력

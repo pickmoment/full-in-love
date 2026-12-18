@@ -1,0 +1,86 @@
+{
+  "assets/Galmuri.txt": {
+    "sha256": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+    "size": 4360
+  },
+  "assets/chime.wav": {
+    "sha256": "7e9428a244ff2714cc7e56df6671b319293df5c05bcad5a485455e7307df36e9",
+    "size": 22094
+  },
+  "assets/hero.png": {
+    "sha256": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+    "size": 490
+  },
+  "assets/ko.ttf": {
+    "sha256": "a46ebc12b72e29a79c0b265d98124911b46374a91dc33ce735eb98f4508cd9fa",
+    "size": 1745180
+  },
+  "assets/particle.png": {
+    "sha256": "0755e42d8dd115df962822225d8919cbc3736897872dd38b048daab5d3985880",
+    "size": 101
+  },
+  "assets/tone.wav": {
+    "sha256": "7b8c30c99897f7f28ccfab3805caa4cebbeea40a9678e36fd5f28d4bd9fb1cd3",
+    "size": 11068
+  },
+  "assets/walk.png": {
+    "sha256": "112c7e20164a55412192cfb4352a1ebbc3fc037ce3713c99406bdf17f768cceb",
+    "size": 904
+  },
+  "assets/walk.wav": {
+    "sha256": "9ed82cef12892f689779ab556de417ab171214397e770db0011aeb8fcd0733a1",
+    "size": 88244
+  },
+  "packages/anim8/MIT.txt": {
+    "sha256": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1",
+    "size": 1077
+  },
+  "packages/anim8/anim8.lua": {
+    "sha256": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+    "size": 8492
+  },
+  "recipes/animation/anim8.lua": {
+    "sha256": "8eec97327990fe5ebfb9111b932f481be093240e3997ce6bfcc1e6e9c44f0352",
+    "size": 578
+  },
+  "recipes/animation/main.lua": {
+    "sha256": "3cb4cc966c48ba7d0d740e22dfc71d5fd76cc5b752197f0c93122db5e40d6d36",
+    "size": 555
+  },
+  "recipes/conf.lua": {
+    "sha256": "e2381210426422a1e98515b0f887354e788ab7172909c864ccf96cfed714d023",
+    "size": 152
+  },
+  "recipes/dialogue/main.lua": {
+    "sha256": "90b6010a9dd3f58a5ef367c2b1a12598992fd8f92e3398af56687d0f921f84a9",
+    "size": 948
+  },
+  "recipes/fit/main.lua": {
+    "sha256": "124e851eb7ed580dd6d6ed4efc01006332612cfeacb0e283fc7f7740522ef9b0",
+    "size": 965
+  },
+  "recipes/image/main.lua": {
+    "sha256": "46b8e92ad4a2162c0aa0641793b33348c89251e19b3f5c9aeca1c7e9a6ec6098",
+    "size": 273
+  },
+  "recipes/movement/main.lua": {
+    "sha256": "0dcefd9ccd16db34460700677b84791ffcd225c8ca752f6b424ca097bc198500",
+    "size": 424
+  },
+  "recipes/music/main.lua": {
+    "sha256": "08a2b5e5915b044ed17af52752098680df2c07f9da92b379569a4ece0270a61a",
+    "size": 662
+  },
+  "recipes/particles/main.lua": {
+    "sha256": "1d910827d0416e7f418d524b72b68fedf80a7c3cd408df9eeab5b0954475eb4e",
+    "size": 587
+  },
+  "recipes/scene/main.lua": {
+    "sha256": "86aea1d3bf23046b0cbf048592136eace52e50dbdbc0eae6af65cbb5a279ae88",
+    "size": 708
+  },
+  "recipes/sound/main.lua": {
+    "sha256": "1fd5fe75d29997deeca1e40e778beccafe7c57a31d589673f334478eba6736e5",
+    "size": 373
+  }
+}

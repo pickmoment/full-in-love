@@ -1,0 +1,56 @@
+
+> full-in-love@0.1.0 test:port
+> node tests/e2e/port.mjs
+
+1024×768 실행본 준비 중
+love.js 로드
+WASM 초기화
+게임 초기화
+args 1024,768,fit
+size 1024x768 texture 16384
+실행 중 · 첫 화면 93.9 ms
+mouse_down	511	383	false
+mouse_up	511	383	false
+mouse_down	511	383	true
+touch_down	511	382.99999237061
+mouse_up	511	383	true
+touch_up	511	382.99999237061
+1280×720 실행본 준비 중
+love.js 로드
+WASM 초기화
+게임 초기화
+args 1280,720,fit
+size 1280x720 texture 16384
+실행 중 · 첫 화면 102.4 ms
+mouse_down	639	359	false
+mouse_up	639	359	false
+mouse_down	639	359	true
+touch_down	639.00001525879	359.00000810623
+mouse_up	639	359	true
+touch_up	639.00001525879	359.00000810623
+3440×1440 실행본 준비 중
+love.js 로드
+WASM 초기화
+게임 초기화
+args 3440,1440,fit
+size 3440x1440 texture 16384
+실행 중 · 첫 화면 93.4 ms
+mouse_down	1719	719	false
+mouse_up	1719	719	false
+mouse_down	1719	719	true
+touch_down	1719.0000200272	718.99998664856
+mouse_up	1719	719	true
+touch_up	1719.0000200272	718.99998664856
+360×800 실행본 준비 중
+love.js 로드
+WASM 초기화
+게임 초기화
+args 360,800,fit
+size 360x800 texture 16384
+실행 중 · 첫 화면 92.1 ms
+mouse_down	179	399	false
+mouse_up	179	399	false
+mouse_down	179	399	true
+touch_down	178.9999973774	399.00000095367
+mouse_up	179	399	true
+touch_up	178.9999973774	399.00000095367

@@ -1,0 +1,12 @@
+
+> full-in-love@0.1.0 test:m4
+> node tests/e2e/m4.mjs
+
+PASS M4-13 복원 편집 PCM {
+  frames: 44100,
+  sampleRate: 44100,
+  sha256: '2e432cb95a7cd4cc3231c9b364f4920ea409564a543150fea592e9243446c9fe',
+  previewPCM: true,
+  loop: true
+}
+PASS M4-13 웹 입력·ZIP·.love { revision: 43, runId: 1, files: 17 }

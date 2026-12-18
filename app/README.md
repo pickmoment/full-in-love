@@ -1,0 +1,131 @@
+# Full in Love · M4
+
+브라우저에서 Lua를 편집하고 LÖVE 11.5 게임을 실행하는 로컬 작업실이다. [M5 구현 명세](../docs/M5_INTEGRATION_RELEASE.md) · [M5 로컬 검증](results/2026-12-18-m5-local/report.md) · [M4 로컬 검증](results/2026-12-18-m4-local/report.md) · [M3 로컬 검증](results/2026-12-18-m3-chrome/report.md) · [M2 로컬 검증](results/2026-12-18-m2-chrome/report.md) · [M1 검증](results/2026-12-18-chrome/report.md)
+
+![산책 예제와 편집기](results/2026-12-18-chrome/running.png)
+
+## 로컬 실행
+
+Node.js 22.18 이상과 npm을 사용한다. 저장소 루트에서 실행한다.
+
+```sh
+cd app
+npm ci
+npm run prepare:runtime
+npm test
+npm run build
+npm run serve:static
+```
+
+[편집기](http://localhost:4174/)를 연다. 정적 서버 하나가 두 포트를 사용한다. 게임 중계 페이지는 `http://localhost:4175/runner/`에 있다. 창을 직접 열어도 게임은 시작되지 않는다. 빌드 전에 런타임 검증을 다시 실행한다. 정적 서버에서 소스를 바꾸면 빌드를 다시 하고 새로고침한다.
+
+개발 중에는 `app/`에서 `npm run dev`를 실행하고 같은 [편집기 주소](http://localhost:4174/)를 연다. Vite가 CSS 변경을 즉시 반영하고 편집기 TS·TSX 파일을 저장하면 브라우저를 자동으로 새로고침한다. 게임 실행기 Worker나 릴레이 코드를 바꾸면 `npm run dev`를 다시 실행해 실행기를 빌드한다. 정적 서버가 같은 포트를 사용 중이면 개발 서버를 시작하기 전에 종료한다.
+
+1. **별을 모으는 산책 열기**를 누른다. 매번 독립 복사본을 만든다. 실행 후 방향키로 이동하고 Space로 효과음을 낸다.
+2. Esc로 편집기로 돌아와 `main.lua`에서 `player.speed = 120`을 240으로 바꾼다. 자동 저장 후에도 미리보기는 다시 실행할 때까지 이전 속도를 유지한다.
+3. 코드의 파일 경로를 클릭해 모듈이나 에셋을 연다. 파일 목록에서 만들기와 업로드를 사용한다. 편집기 위의 더보기 메뉴에서 현재 파일을 교체하거나 이름을 바꾸거나 삭제한다. 상단 프로젝트 이름을 누르면 프로젝트 이름 변경과 목록 이동도 가능하다.
+4. 코드에서 Ctrl+Space로 자동완성을 연다. 콜백 삽입이나 에셋의 **Lua로 사용**을 선택하면 적용 전후를 비교할 수 있다. 적용 후 한 번에 실행 취소할 수 있다.
+5. 콘솔에서 오류 줄을 누른다. 실행한 파일이 바뀌었으면 당시 코드와 현재 코드를 비교한다. 게임이 응답하지 않으면 상단 정지를 누른다.
+6. **내보내기**에서 편집용 백업 ZIP, 외부 편집용 프로젝트 ZIP, 실행용 `.love`를 선택한다. 모든 출력은 요청 시점의 편집본을 사용한다. 시작 화면의 **백업 복원**은 편집용 백업만 지원한다. 복원본은 새 ID로 열리고 실행 버튼을 누를 때만 게임이 시작된다.
+
+## 캐릭터와 장면
+
+새 산책에서 **에셋 → 애니메이션 · hero_walk.png**를 열면 32×32 걷기 네 장이 표시된다. 기존 작업과 백업은 저장 당시 파일로 열린다.
+
+1. 연필·지우개·채우기로 색을 바꾼다. 색상 옆의 A는 0~255다. 한 획을 취소하려면 드래그 중 Esc를 누른다. 확정 후에는 실행 취소와 다시 적용을 사용한다. **PNG 저장**으로 현재 프레임을 받는다.
+2. **복제** 후 드래그나 앞뒤 버튼으로 순서를 바꾼다. FPS와 반복을 정한 뒤 **재생**으로 프레임만 확인한다. 상단 **실행**으로 게임에 반영한다. 시트와 프레임 표가 함께 갱신된다. 산책에는 시트를 읽는 코드가 이미 있다. 다른 프로젝트에서는 **Lua로 사용**에서 선언과 콜백 변경을 검토한다.
+3. **+ 픽셀**과 **+ 애니메이션**은 빈 그림이나 외부 PNG로 시작한다. 프로젝트의 PNG를 열면 복사본을 만들 수 있다. 사용자 PNG의 경로와 파일 ID를 유지하려면 **기존 파일을 픽셀 원본으로 전환**을 확인한다.
+4. **장면 배치**에서 그림을 고르고 배경 또는 캐릭터를 추가한다. 드래그하거나 X·Y와 에셋 배율을 입력한다. **좌표 복사** 후 `main.lua`의 `player.x, player.y = 100, 220`에서 두 숫자를 교체한다. 배율은 그리기 예를 참고해 직접 수정한다. 장면 문서는 편집용 백업에 보관된다.
+5. 방향키 또는 클릭·터치로 이동한다. 처음 위치에서 오른쪽으로 가면 별 세 개와 숲 입구가 있다. 네 번째 별은 세 번째 별 위에 있다. 가기와 닫기는 Enter, 남기는 Backspace다. **장면 배치 → 대사·조건 열기**에서 `required`를 4로 바꾸고 다시 실행한다.
+6. 게임 위의 출력 크기와 Fit 정책은 장면에 즉시 반영되고 다음 게임 실행 때 인자로 전달된다. 임의 프로젝트는 해당 인자를 직접 처리해야 한다. 데스크톱 예시는 `love walk.love 1024 768 integer`다. macOS에서 인자로 요청한 크기가 작업 영역을 넘으면 테두리 없는 창을 사용한다. 화면 밖까지 창이 걸칠 수 있으며 Esc로 640×360 기본 창을 복구한다. 좁은 창에서는 **파일 → 에셋**에서 제작 탭을 선택한다.
+
+PNG는 fast-png 8.0.0으로 읽고 8비트 RGBA로 저장한다. 한 변은 8,192px, 그림이나 완성 시트 한 장은 총 4,194,304픽셀까지 지원한다. 편집 이력은 문서당 최근 80개 명령을 유지한다. 새 세션에서는 확정한 원본을 다시 연다.
+
+## 레시피와 패키지
+
+1. 탐색기의 **레시피**에서 예제를 연다. 안내한 Lua 값을 수정하고 **예제 실행**으로 비교한다. **처음으로**는 해당 변형의 정적 원본을 다시 연다.
+2. 걷기 애니메이션에서는 **기본 API**와 **anim8 2.3.0**을 선택할 수 있다. **패키지 → 설치 검토 → 패키지 추가 확정**으로 현재 프로젝트에 추가한다.
+3. 프로젝트에서 편집할 Lua 탭을 열어 둔다. 예제의 **내 프로젝트에서 사용**에서 사용할 에셋을 선택하고 **변경 검토 → 코드 적용**을 누른다. 필요한 에셋은 예제에서 받고 탐색기의 파일 추가로 가져올 수 있다.
+4. **실행 취소**는 코드 적용 직전의 Lua를 복원한다. 설치와 파일 추가는 각각 프로젝트에 남는다. 자동 적용 위치가 모호하면 검토 화면에서 위치별 조각을 복사한다.
+
+예제에는 별도의 편집본과 실행 기록이 있다. 프로젝트 저장 상태는 상단에 계속 표시한다. **예제 내보내기**에서 예제 사본의 백업·ZIP·`.love`를 받을 수 있다. 상단 **내보내기**는 현재 프로젝트를 사용한다.
+
+## 저장과 격리
+
+- IndexedDB는 브라우저 프로필과 편집기 출처에 귀속된다. 브라우저 데이터 삭제 전에는 편집용 백업을 받는다. 첫 생성은 즉시 저장한다. 편집 후 500ms가 지나면 자동 저장한다. 저장 오류가 나면 **최신 작업 백업**으로 메모리의 편집본을 회수하고 공간을 확보한 뒤 재시도한다.
+- 11.5에서 기존 브라우저의 11.4 로컬 프로젝트를 열 수 있다. 새 저장과 편집용 백업에는 11.5 대상을 기록하며, 편집용 백업 가져오기는 11.5 대상 파일을 받는다.
+- [저장소](src/storage/database.ts)는 SHA-256으로 원본을 구분하고 프로젝트 포인터, 버전 목록, 새 바이트를 한 트랜잭션에서 커밋한다. 다른 탭이 먼저 저장하면 자동 쓰기를 중단한다. **현재 작업 백업** 후 **최신 저장본 열기**를 선택할 수 있다. 홈의 **최근 작업**에서 프로젝트의 휴지통을 눌러 삭제하면 해당 프로젝트와 저장 이력을 지운다. 다른 프로젝트가 참조하는 파일은 보존한다. 삭제한 프로젝트를 다른 탭에서 편집 중이었다면 그 편집본을 백업할 수 있다.
+- [게임 파일 목록](src/build/game.ts)은 실행 및 두 게임 출력이 공유한다. [백업](src/archive/backup.ts)은 `.fullinlove/project.json`과 `.fullinlove/packages.lock.json`, 제작 원본도 보존한다. 미완성 생성 결과는 제외한다. M2는 고정 카탈로그의 패키지를 설치한다. 지원하는 생성기가 없으면 원본과 상태를 보존하고 실행과 게임 출력을 보류한다. 누락된 패키지는 같은 경로와 해시의 파일로 복구한다.
+- [중계 페이지](runner/relay.ts)는 부모 창과 출처를 확인한 뒤 전용 MessagePort를 받아 실행마다 Worker를 만든다. 편집기는 캔버스와 게임 파일 사본, 실행 식별자만 넘긴다. 정지 시 입력과 오디오를 즉시 차단한다. 500ms 안에 Worker가 응답하지 않으면 중계 페이지가 종료하고 응답한다. 추가 500ms 동안 종료가 확인되지 않으면 채널과 프레임을 폐기하고 종료 미확인을 기록한다. 게임 세이브는 매 실행 새 MEMFS를 사용한다.
+- 게임 영역의 **성능 측정**은 현재 실행 버전의 FPS와 완료 프레임 간격 중앙값·P95를 표시한다. 출력 크기 변경, 탭 숨김·복귀, 새 실행에서 표본을 다시 모은다. 고정 웹 포트에서는 신뢰할 수 있는 런타임 통계 연결점이 없어 드로우콜과 텍스처 메모리를 측정 불가로 표시한다. [측정 계약](../docs/M5_INTEGRATION_RELEASE.md#2-게임-미리보기의-성능-계약)
+- 경로만 다른 동일 출처에 두 빌드를 올리지 않는다. 기본 출처 변경 시 빌드 환경의 `VITE_EDITOR_URL`, `VITE_RUNNER_URL`과 정적 서버의 `frame-ancestors`를 함께 맞춘다. `dist/editor`는 `/`, `dist/runner`는 `/runner/` 아래 제공한다. 실제 외부 호스팅과 재배포는 미검증이다.
+
+## 재현 시험
+
+정적 서버가 실행 중인 상태에서 별도 터미널의 `app/`에서 실행한다. 기본 브라우저 시험은 설치된 Google Chrome의 격리된 임시 프로필을 사용한다. 출력 경로는 기본 `test-output/`이며 `M1_RESULTS`로 바꿀 수 있다.
+
+```sh
+npm run test:e2e
+npx playwright install firefox
+npm run test:port
+npm run test:m3
+npm run test:m3:transfer
+npm run test:m3:desktop -- /Applications/love.app/Contents/MacOS/love
+npm run test:transfer
+npm run test:desktop -- /Applications/love.app/Contents/MacOS/love
+node scripts/source-hash.mjs
+npm run test:recipes
+M2_PROJECT_RESULTS=test-output/m2 npm run test:packages -- /Applications/love.app/Contents/MacOS/love
+M2_BROWSER=firefox M2_RESULTS=test-output/m2-firefox npm run test:recipes
+M2_BROWSER=firefox M2_RESTORE_FROM=test-output/m2/walk-m2.backup.zip M2_RESULTS=test-output/m2-transfer npm run test:recipes
+npm run test:m4
+npm run test:m4:interactions
+npm run test:m4:port
+M4_BROWSER=firefox M4_PORT_RESULTS=test-output/m4-port-firefox npm run test:m4:port
+M4_BROWSER=firefox M4_RESTORE_FROM=test-output/m4/walk.backup.zip M4_RESULTS=test-output/m4-firefox npm run test:m4
+npm run test:m4:desktop -- /Applications/love.app/Contents/MacOS/love
+```
+
+- [M3 통합 시험](tests/e2e/m3.mjs)은 새 산책에서 편집한 결과를 `test-output/m3/`에 저장한다. Firefox 이식과 데스크톱 시험은 이 결과를 사용한다. M1·M2 회귀에서는 [이전 산책](templates/walk)을 백업으로 열어 당시 파일과 비교한다.
+- [M4 통합 시험](tests/e2e/m4.mjs)은 에셋 탭에서 반짝임, 세 효과음, 음악을 편집한다. 내려받은 WAV의 PCM과 편집기 재생 버퍼를 대조하고 Chrome 백업을 새 Firefox 프로필에서 복원한다. [포트 시험](tests/e2e/m4-port.mjs)은 별 획득 호출 수와 반복 버퍼, 강제 정지를 계측한다. [조작 시험](tests/e2e/m4-interactions.mjs)은 길이·반복 구간 드래그와 미리 듣기 중지, [데스크톱 시험](tests/desktop/m4.mjs)은 ZIP 폴더·.love와 LÖVE 오디오 API를 검증한다.
+- [Chrome 시험](tests/e2e/browser.mjs)은 실제 Worker와 IndexedDB, 두 탭, ZIP 다운로드를 사용한다. 트랜잭션 중단과 용량 예외 주입을 구분한다. 마지막에는 원본 [M0 시험본](../spikes/m0/fixture)을 별도로 가져와 시간을 비교한다. M0 디렉터리는 회귀 시험에만 필요하다.
+- [Firefox 이식 시험](tests/e2e/transfer.mjs)은 Chrome의 저장 실패 백업을 복원하고 속도 430을 240으로 편집한다. 웹 입력과 두 출력의 해시를 대조하고 다시 연다.
+- [데스크톱 시험](tests/desktop/verify.mjs)은 내려받은 파일 모두를 기준 템플릿과 대조한 뒤 임시 폴더에서 실행한다. 두 원본과 별도로 계측 코드를 추가한 사본에서 글리프, 이동 거리와 음원 재생 상태를 검사한다. 수동 청취 시에는 원본을 실행하고 Space를 누른 뒤 웹과 비교한다. 반복음은 시험용 사본의 `love.load`에서 음원 생성 뒤 `tone:setLooping(true)`와 `tone:play()`를 추가하고 정지 직후 잔음을 확인한다.
+- 실제 한글 입력기에서는 주석을 입력하고 Enter로 조합을 확정한 뒤 중복 입력, 자동완성 선택, 실행이 일어나지 않는지 확인한다. Chrome의 합성 조합 시험은 이 절차 중 일부만 다룬다.
+
+### M5 성능·레시피·산책
+
+Chrome과 Firefox의 브라우저 시험은 `M5_BROWSER=chrome|firefox`를 사용한다. 각 명령의 `M5_RESULTS`를 다르게 지정해 원자료를 보존한다. `LOVE_BIN`에는 LÖVE 11.5 실행 파일 경로를 지정한다. 고정 성능 비교는 다른 브라우저·데스크톱 시험과 시간을 나눠 실행한다. 성능 브라우저 시험의 `M5_EDITOR_URL`, `M5_RUNNER_URL`은 실제 배포 후보의 두 주소를 사용할 때 지정한다.
+
+```sh
+npm test
+npm run build
+npm run serve:static
+# 별도 터미널에서 실행
+M5_RESULTS=test-output/m5-perf-chrome npm run test:m5:performance
+M5_BROWSER=firefox M5_RESULTS=test-output/m5-perf-firefox npm run test:m5:performance
+M5_RESULTS=test-output/m5-perf-desktop npm run test:m5:performance:desktop -- "$LOVE_BIN"
+M5_RESULTS=test-output/m5-recipes-chrome npm run test:m5:recipes
+M5_BROWSER=firefox M5_RESULTS=test-output/m5-recipes-firefox npm run test:m5:recipes
+M5_RECIPE_SOURCE=test-output/m5-recipes-chrome/recipe-source.backup.zip \
+  M5_RESULTS=test-output/m5-recipes-desktop npm run test:m5:recipes:desktop -- "$LOVE_BIN"
+M5_RESULTS=test-output/m5-story-chrome npm run test:m5:story
+M5_BROWSER=firefox M5_RESTORE_FROM=test-output/m5-story-chrome/walk.backup.zip \
+  M5_RESULTS=test-output/m5-story-firefox npm run test:m5:story
+M5_RESULTS=test-output/m5-story-firefox npm run test:m5:story:desktop -- "$LOVE_BIN"
+node tests/fixtures/m5-history.mjs
+```
+
+- [성능 시험](tests/e2e/m5-performance.mjs)은 독립 완료 시각으로 FPS·중앙값·P95를 다시 계산하고 가시성, 크기 변경, 재실행과 강제 정지를 확인한다. [데스크톱 시험](tests/desktop/m5-performance.mjs)은 같은 시트와 Quad의 수명을 검사한다.
+- [레시피 시험](tests/e2e/m5-recipes.mjs)은 제작 탭에서 만든 PNG·시트·반짝임·WAV를 별도 기본 예제에 연결한다. [데스크톱 시험](tests/desktop/m5-recipes.mjs)은 실제 브라우저가 만든 편집 백업을 입력으로 사용한다.
+- [산책 시험](tests/e2e/m5-story.mjs)은 저장한 vA를 새 Firefox 환경에서 복원해 vB로 편집한다. 웹 실행, ZIP과 `.love`의 파일별 해시를 비교하고 저장 할당량과 생성이 함께 실패한 백업에서 원본을 복구한다. [데스크톱 시험](tests/desktop/m5-story.mjs)은 해당 출력의 원본과 계측 사본을 각각 실행한다. [이전 백업 시험](tests/fixtures/m5-history.mjs)은 M1~M4의 11.4 편집 백업을 거부하는지 확인한다.
+
+## 고정 입력과 범위
+
+[런타임 잠금](runtime.lock.json)에 GitHub에서 가져온 love.js 11.5 호환 빌드의 커밋, JS·WASM 해시, 변환 로더와 LÖVE 11.5 데스크톱 실행 파일의 출처가 있다. [로더 변환](scripts/prepare-love.mjs)은 자동 IDBFS와 동적 JS 실행을 제거한다. [MIT 원문](vendor/love.js.LICENSE), [LÖVE와 의존성 고지](vendor/love.LICENSE)를 실행기에 포함한다. 실제 네이티브 빌드 내역과 재배포 고지 대응은 아직 확인이 필요하다.
+
+새 빈 프로젝트와 산책·대화 분기 예제는 Galmuri 2.40.3에서 완성형 한글 11,172자와 라틴 문자·문장부호를 추린 글꼴을 제공한다. 빈 프로젝트의 `love.load`가 글꼴을 설정하므로 `love.graphics.print("안녕, LÖVE!", 32, 32)`를 바로 사용할 수 있다. 이미 저장한 프로젝트에는 **파일 추가**로 글꼴을 `assets/ko.ttf`에 넣고, OFL을 `licenses/Galmuri.txt`에 넣는다. 기존 `love.load` 안에 `love.graphics.setFont(love.graphics.newFont("assets/ko.ttf", 20))`를 추가한다. [한글 글꼴](templates/story/assets/ko.ttf) · [생성 스크립트](scripts/story-font.py) · [OFL 원문](templates/walk/licenses/Galmuri.txt)
+
+산책은 M0 배경과 WAV, M2의 걷기 시트를 사용한다. 브라우저 오디오는 정적 모노·스테레오 PCM과 M2의 큐 기반 WAV 스트리밍을 사용한다. 키보드 입력은 방향키, 영문자와 숫자, Space, Enter, Shift, Backspace를 지원한다.
+
+M2 빌드는 [카탈로그 파일 잠금](catalog/files.json)의 SHA-256·바이트 길이와 함께 Lua 값, 경로, 패키지와 고지를 확인한 뒤 `/catalog/`에 정적 파일을 복사한다.

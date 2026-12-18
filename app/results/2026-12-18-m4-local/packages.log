@@ -1,0 +1,26 @@
+
+> full-in-love@0.1.0 test:packages
+> node tests/desktop/m2.mjs /private/tmp/m0-inspect/love.app/Contents/MacOS/love
+
+PASS R01-basic-initial
+PASS R01-basic-changed
+PASS R02-basic-initial
+PASS R02-basic-changed
+PASS R03-basic-initial
+PASS R03-basic-changed
+PASS R04-basic-initial
+PASS R04-basic-changed
+PASS R05-basic-initial
+PASS R05-basic-changed
+PASS R05-anim8-initial
+PASS R05-anim8-changed
+PASS R06-basic-initial
+PASS R06-basic-changed
+PASS R07-basic-initial
+PASS R07-basic-changed
+PASS R08-basic-initial
+PASS R08-basic-changed
+PASS R09-basic-initial
+PASS R09-basic-changed
+PASS walk-m2.love
+PASS walk-m2

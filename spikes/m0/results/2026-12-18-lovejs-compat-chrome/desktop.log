@@ -1,0 +1,42 @@
+macOS 26.5.2, LÖVE macOS 11.4, arm64, 2026-12-18 KST
+HOME=/private/tmp/m0-inspect/native/home
+Executable: /private/tmp/m0-inspect/love.app/Contents/MacOS/love
+Input: test-output/m0.love from initial Chrome download
+SHA-256: b2fbb927e9d4ca8be3858837a363fcd11f636ffb804c90b73a49a7e15c86afb6
+unzip -oq test-output/m0.love -d /private/tmp/m0-inspect/native/game
+diff -qr fixture /private/tmp/m0-inspect/native/game  (no differences)
+
+[Archive, normal, stdout excluding macOS system messages]
+LOVE 11.4.0
+mode=normal speed=120
+save=/private/tmp/m0-inspect/native/home/Library/Application Support/LOVE/full-in-love-m0
+probe=absent
+step=160
+up right x=146 y=212
+tone=play
+up space x=146 y=212
+probe match=true M0 120
+up f x=146 y=212
+shader=true
+up s x=146 y=212
+shader=false
+up s x=146 y=212
+
+[Extracted directory, normal]
+LOVE 11.4.0
+mode=normal speed=120
+save=/private/tmp/m0-inspect/native/home/Library/Application Support/LOVE/full-in-love-m0
+probe=M0 120
+step=160
+up right x=136 y=212
+tone=play
+up space x=136 y=212
+probe match=true M0 120
+up f x=136 y=212
+shader=true
+up s x=136 y=212
+shader=false
+up s x=136 y=212
+
+Both windows visually inspected. Korean title, position, transparent hero, saved status and shader on/off visible.
+No listening check. tone=play confirms the Lua playback command only.

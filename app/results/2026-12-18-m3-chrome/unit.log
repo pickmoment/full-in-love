@@ -1,0 +1,43 @@
+
+> full-in-love@0.1.0 test
+> node --test tests/*.test.ts
+
+✔ cancel in Building and replace a pending build (7.290917ms)
+✔ coalesce requests, release input and output, discard stale events (4.815459ms)
+✔ only an advancing frame counts, hidden time and loader logs do not trigger false progress (2.957458ms)
+✔ creation, transfer and runtime failures return to Idle with the original error (1127.179916ms)
+✔ discard the queued run if the previous worker release is unconfirmed (4.59625ms)
+✔ M3-11,12 pinned size, single pointer, cancellation and release across runs (5.516167ms)
+✔ pinned anim8 persists across backup and install is idempotent (22.561ms)
+✔ diamond dependencies install once; graph or byte errors leave the project untouched (2.013458ms)
+✔ module aliases and case-folded paths are rejected before committing (0.291958ms)
+✔ walking merge uses real asset path, preserves callbacks, and is idempotent (5.970375ms)
+✔ install remains a complete recoverable backup on quota failure or another tab save (6.710333ms)
+✔ M3-02,03 exact RGBA, 4-way fill, transparent and interpolated strokes (2.755583ms)
+✔ M3-04 same-ID ownership conversion, path conflict, reservation and restoration during build (10.3705ms)
+✔ M3-05~07 sheet, Lua, duration and limits (4.92575ms)
+✔ M3-08 placement is editor-only, rename keeps ID, deletion never reconnects by name (8.234875ms)
+✔ M3-10 shared vectors and CSS outside content (0.208167ms)
+✔ M3-13 failed final output never publishes partial bytes; stale result cannot replace new source or Lua (3.157875ms)
+✔ M3-14,15 pending save, quota, conflict, missing outputs and invalid sources (38.204542ms)
+✔ M1-01,02 independent templates, revisions and frozen game input (10.295416ms)
+✔ M1-03 exact literals, unresolved dynamic paths, stale worker replies and renamed file identity (2.83675ms)
+✔ M1-04 help covers both templates, parse all snippets and limit path suggestions (5.635292ms)
+✔ M1-05 callback insertion is conservative and can combine load and playback (2.446583ms)
+✔ M1-07 locate only confirmed paths and valid lines, including Unicode and spaces (0.23925ms)
+✔ M1-10 delayed save of v5, next write only v6, immutable bytes (11.793667ms)
+✔ M1-11 equal revisions cannot overwrite a different head; backup uses memory (10.6935ms)
+✔ M1-12 initial quota failure, retry, abort after blob write does not advance head (6.987791ms)
+✔ M1-13 simultaneous storage and generator failure, exclude stale output and recover from sources (5.957833ms)
+✔ M1-14 reject unsafe, duplicate, unsupported and damaged backups before registration (40.649459ms)
+✔ M1-15 independent copies; missing generated, pinned and previously unreferenced resources (11.212667ms)
+✔ M1-16 game and backup are captured independently of later edits (3.679209ms)
+✔ M1-15 missing package paths stay reserved until the matching pinned bytes are supplied (5.43625ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1245.027291

@@ -1,0 +1,482 @@
+[
+  {
+    "name": "m5-performance-smoke",
+    "build": {
+      "editor": {
+        "analyze.worker-CeUgYtVx.js": "b9e168e860761cc4f97a31999c46e4af130a64fb000374bca4e2c5a13b980ecc",
+        "codemirror-C73ngQ_v.js": "adc4123d69df5ee7a403a48078af1e1059e879089df1bb5969e8a672a8111149",
+        "index-DIpHk6hn.css": "3ecfd2f645af504e14d263b94e7d0c39d6f9ccd8f9c6eed1281012d9d1d8f1a0",
+        "index-Ye55dFe1.js": "7f08e486748103fd5f78770ed8f98996de145c7d4623788cd40da78120fb0142",
+        "pcm.worker-d9PpCss8.js": "42b4809bdf798ce961ef9a6b3e3a743d0a3d04bef73d6ee339302b80a5e1936c",
+        "react-ChnRF927.js": "d11e773f9d7ce475fbdc6a26210414ea47f5d2a82c4e0504122dc25af0c8cdd5",
+        "story-CYcysxSC.js": "1a2df34b4a93022fd18ea2294e7d74342cf2203f7b88907f71991a01e6f97e8d"
+      },
+      "runner": {
+        "index-BK13S6b2.js": "12454f8107261102c948ace4857ebc910ef3fffbe249573eabb123bb3fd6336b",
+        "runner.worker-0H8zzCwE.js": "33f52fffb48f273245e221e08b798c9c696e91347967887d8bff6e6c7fff267b"
+      },
+      "runtime": {
+        "name": "love.js",
+        "version": "11.4.1",
+        "variant": "src/compat",
+        "love": "11.4",
+        "url": "https://registry.npmjs.org/love.js/-/love.js-11.4.1.tgz",
+        "gitHead": "8f9a7b85da9149b6d4d0af46442ead1e71f76477",
+        "license": "MIT (love.js), zlib (LÖVE), see vendor notices",
+        "build": "emcmake cmake ${MEGASOURCE} -DLOVE_JIT=0 -DCMAKE_BUILD_TYPE=Release -DLOVEJS_COMPAT=1 -DSEXPORT_ALL=1 -DSMAIN_MODULE=1 -DSERROR_ON_UNDEFINED_SYMBOLS=0 && emmake make -j 6",
+        "toolchain": "Upstream README specifies emsdk 2.0.0. Actual compiler and native source commit unverified.",
+        "desktop": {
+          "url": "https://github.com/love2d/love/releases/download/11.4/love-11.4-macos.zip",
+          "sha256": "04896021cbe5f1f8548f26d2ab9251128699510d2676a6ef3d544a3d99d6f7c0"
+        },
+        "font": {
+          "url": "https://registry.npmjs.org/galmuri/-/galmuri-2.40.3.tgz",
+          "file": "package/dist/Galmuri11.ttf",
+          "license": "OFL-1.1",
+          "change": "../spikes/m0/scripts/subset.py, renamed FullInLoveM0",
+          "sourceSha256": "2c709890595668f7bdb6df408420fda957dde0288e95b31a1cc17a2ab98b4b4f"
+        },
+        "sha256": {
+          "vendor/love.js": "12db012a5cf4e0661f9eaf154c4c10c3cba7a7db31e6a36856028bbaf5f942f0",
+          "vendor/love.wasm": "ecc9e098bb8af918d20fbe3f26d23495c5184ff6b5d203d2e4b27bf17a771d6f",
+          "vendor/love.js.LICENSE": "048a347cd98ed9b362599f7f9e55e6c8cff7f5017037b3a07713cfd447f5d883",
+          "vendor/love.LICENSE": "4605993b18eb43800ca12ac7fe904c040f9ab39c5e5616dd02eb1ed4ed47deac",
+          "templates/walk/assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+          "templates/walk/licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+          "templates/story/assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b"
+        },
+        "archiveSha256": "9eb2db1f789254faed8e5cf7eeeded46a7e56ecbc931c88be809526c448d25fb",
+        "preparedLoaderSha256": "9a247e043202f76f6261d937e029ca153acb205f4372498ffaa6912cc85d65e0",
+        "licenseURL": "https://raw.githubusercontent.com/love2d/love/11.4/license.txt",
+        "portURL": "https://github.com/Davidobot/love.js/tree/8f9a7b85da9149b6d4d0af46442ead1e71f76477"
+      }
+    },
+    "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   640,\n+   360,\n-   1280,\n-   720,\n    false\n  ]\n\n    at benchmark (file:///Users/al03230166/projects/full-in-love/app/tests/e2e/m5-performance.mjs:211:12)\n    at async file:///Users/al03230166/projects/full-in-love/app/tests/e2e/m5-performance.mjs:370:66",
+    "attemptOutcomes": [
+      {
+        "enabled": false,
+        "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   640,\n+   360,\n-   1280,\n-   720,\n    false\n  ]\n"
+      }
+    ]
+  },
+  {
+    "name": "m5-performance-smoke-2",
+    "build": {
+      "editor": {
+        "analyze.worker-CeUgYtVx.js": "b9e168e860761cc4f97a31999c46e4af130a64fb000374bca4e2c5a13b980ecc",
+        "codemirror-C73ngQ_v.js": "adc4123d69df5ee7a403a48078af1e1059e879089df1bb5969e8a672a8111149",
+        "index-DIpHk6hn.css": "3ecfd2f645af504e14d263b94e7d0c39d6f9ccd8f9c6eed1281012d9d1d8f1a0",
+        "index-Ye55dFe1.js": "7f08e486748103fd5f78770ed8f98996de145c7d4623788cd40da78120fb0142",
+        "pcm.worker-d9PpCss8.js": "42b4809bdf798ce961ef9a6b3e3a743d0a3d04bef73d6ee339302b80a5e1936c",
+        "react-ChnRF927.js": "d11e773f9d7ce475fbdc6a26210414ea47f5d2a82c4e0504122dc25af0c8cdd5",
+        "story-CYcysxSC.js": "1a2df34b4a93022fd18ea2294e7d74342cf2203f7b88907f71991a01e6f97e8d"
+      },
+      "runner": {
+        "index-BK13S6b2.js": "12454f8107261102c948ace4857ebc910ef3fffbe249573eabb123bb3fd6336b",
+        "runner.worker-0H8zzCwE.js": "33f52fffb48f273245e221e08b798c9c696e91347967887d8bff6e6c7fff267b"
+      },
+      "runtime": {
+        "name": "love.js",
+        "version": "11.4.1",
+        "variant": "src/compat",
+        "love": "11.4",
+        "url": "https://registry.npmjs.org/love.js/-/love.js-11.4.1.tgz",
+        "gitHead": "8f9a7b85da9149b6d4d0af46442ead1e71f76477",
+        "license": "MIT (love.js), zlib (LÖVE), see vendor notices",
+        "build": "emcmake cmake ${MEGASOURCE} -DLOVE_JIT=0 -DCMAKE_BUILD_TYPE=Release -DLOVEJS_COMPAT=1 -DSEXPORT_ALL=1 -DSMAIN_MODULE=1 -DSERROR_ON_UNDEFINED_SYMBOLS=0 && emmake make -j 6",
+        "toolchain": "Upstream README specifies emsdk 2.0.0. Actual compiler and native source commit unverified.",
+        "desktop": {
+          "url": "https://github.com/love2d/love/releases/download/11.4/love-11.4-macos.zip",
+          "sha256": "04896021cbe5f1f8548f26d2ab9251128699510d2676a6ef3d544a3d99d6f7c0"
+        },
+        "font": {
+          "url": "https://registry.npmjs.org/galmuri/-/galmuri-2.40.3.tgz",
+          "file": "package/dist/Galmuri11.ttf",
+          "license": "OFL-1.1",
+          "change": "../spikes/m0/scripts/subset.py, renamed FullInLoveM0",
+          "sourceSha256": "2c709890595668f7bdb6df408420fda957dde0288e95b31a1cc17a2ab98b4b4f"
+        },
+        "sha256": {
+          "vendor/love.js": "12db012a5cf4e0661f9eaf154c4c10c3cba7a7db31e6a36856028bbaf5f942f0",
+          "vendor/love.wasm": "ecc9e098bb8af918d20fbe3f26d23495c5184ff6b5d203d2e4b27bf17a771d6f",
+          "vendor/love.js.LICENSE": "048a347cd98ed9b362599f7f9e55e6c8cff7f5017037b3a07713cfd447f5d883",
+          "vendor/love.LICENSE": "4605993b18eb43800ca12ac7fe904c040f9ab39c5e5616dd02eb1ed4ed47deac",
+          "templates/walk/assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+          "templates/walk/licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+          "templates/story/assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b"
+        },
+        "archiveSha256": "9eb2db1f789254faed8e5cf7eeeded46a7e56ecbc931c88be809526c448d25fb",
+        "preparedLoaderSha256": "9a247e043202f76f6261d937e029ca153acb205f4372498ffaa6912cc85d65e0",
+        "licenseURL": "https://raw.githubusercontent.com/love2d/love/11.4/license.txt",
+        "portURL": "https://github.com/Davidobot/love.js/tree/8f9a7b85da9149b6d4d0af46442ead1e71f76477"
+      }
+    },
+    "failure": "locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.workspace[data-state=\"Idle\"]') to be visible\u001b[22m\n\n    at state (/Users/al03230166/projects/full-in-love/app/tests/e2e/m5-performance.mjs:131:74)\n    at stop (/Users/al03230166/projects/full-in-love/app/tests/e2e/m5-performance.mjs:142:9)\n    at async lifecycle (/Users/al03230166/projects/full-in-love/app/tests/e2e/m5-performance.mjs:336:3)\n    at async file:///Users/al03230166/projects/full-in-love/app/tests/e2e/m5-performance.mjs:380:3",
+    "attemptOutcomes": [
+      {
+        "enabled": false,
+        "sample": {
+          "elapsedMs": 9998.89999999851,
+          "fps": 60.00660072608881,
+          "median": 16.699999999254942,
+          "p95": 17.5
+        }
+      },
+      {
+        "enabled": true,
+        "sample": {
+          "elapsedMs": 9999.5,
+          "fps": 60.0030001500075,
+          "median": 16.699999999254942,
+          "p95": 17.5
+        }
+      }
+    ]
+  },
+  {
+    "name": "m5-performance-lifecycle",
+    "build": {
+      "editor": {
+        "analyze.worker-CeUgYtVx.js": "b9e168e860761cc4f97a31999c46e4af130a64fb000374bca4e2c5a13b980ecc",
+        "codemirror-C73ngQ_v.js": "adc4123d69df5ee7a403a48078af1e1059e879089df1bb5969e8a672a8111149",
+        "index-DIpHk6hn.css": "3ecfd2f645af504e14d263b94e7d0c39d6f9ccd8f9c6eed1281012d9d1d8f1a0",
+        "index-Ye55dFe1.js": "7f08e486748103fd5f78770ed8f98996de145c7d4623788cd40da78120fb0142",
+        "pcm.worker-d9PpCss8.js": "42b4809bdf798ce961ef9a6b3e3a743d0a3d04bef73d6ee339302b80a5e1936c",
+        "react-ChnRF927.js": "d11e773f9d7ce475fbdc6a26210414ea47f5d2a82c4e0504122dc25af0c8cdd5",
+        "story-CYcysxSC.js": "1a2df34b4a93022fd18ea2294e7d74342cf2203f7b88907f71991a01e6f97e8d"
+      },
+      "runner": {
+        "index-BK13S6b2.js": "12454f8107261102c948ace4857ebc910ef3fffbe249573eabb123bb3fd6336b",
+        "runner.worker-0H8zzCwE.js": "33f52fffb48f273245e221e08b798c9c696e91347967887d8bff6e6c7fff267b"
+      },
+      "runtime": {
+        "name": "love.js",
+        "version": "11.4.1",
+        "variant": "src/compat",
+        "love": "11.4",
+        "url": "https://registry.npmjs.org/love.js/-/love.js-11.4.1.tgz",
+        "gitHead": "8f9a7b85da9149b6d4d0af46442ead1e71f76477",
+        "license": "MIT (love.js), zlib (LÖVE), see vendor notices",
+        "build": "emcmake cmake ${MEGASOURCE} -DLOVE_JIT=0 -DCMAKE_BUILD_TYPE=Release -DLOVEJS_COMPAT=1 -DSEXPORT_ALL=1 -DSMAIN_MODULE=1 -DSERROR_ON_UNDEFINED_SYMBOLS=0 && emmake make -j 6",
+        "toolchain": "Upstream README specifies emsdk 2.0.0. Actual compiler and native source commit unverified.",
+        "desktop": {
+          "url": "https://github.com/love2d/love/releases/download/11.4/love-11.4-macos.zip",
+          "sha256": "04896021cbe5f1f8548f26d2ab9251128699510d2676a6ef3d544a3d99d6f7c0"
+        },
+        "font": {
+          "url": "https://registry.npmjs.org/galmuri/-/galmuri-2.40.3.tgz",
+          "file": "package/dist/Galmuri11.ttf",
+          "license": "OFL-1.1",
+          "change": "../spikes/m0/scripts/subset.py, renamed FullInLoveM0",
+          "sourceSha256": "2c709890595668f7bdb6df408420fda957dde0288e95b31a1cc17a2ab98b4b4f"
+        },
+        "sha256": {
+          "vendor/love.js": "12db012a5cf4e0661f9eaf154c4c10c3cba7a7db31e6a36856028bbaf5f942f0",
+          "vendor/love.wasm": "ecc9e098bb8af918d20fbe3f26d23495c5184ff6b5d203d2e4b27bf17a771d6f",
+          "vendor/love.js.LICENSE": "048a347cd98ed9b362599f7f9e55e6c8cff7f5017037b3a07713cfd447f5d883",
+          "vendor/love.LICENSE": "4605993b18eb43800ca12ac7fe904c040f9ab39c5e5616dd02eb1ed4ed47deac",
+          "templates/walk/assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+          "templates/walk/licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+          "templates/story/assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b"
+        },
+        "archiveSha256": "9eb2db1f789254faed8e5cf7eeeded46a7e56ecbc931c88be809526c448d25fb",
+        "preparedLoaderSha256": "9a247e043202f76f6261d937e029ca153acb205f4372498ffaa6912cc85d65e0",
+        "licenseURL": "https://raw.githubusercontent.com/love2d/love/11.4/license.txt",
+        "portURL": "https://github.com/Davidobot/love.js/tree/8f9a7b85da9149b6d4d0af46442ead1e71f76477"
+      }
+    },
+    "failure": "locator.waitFor: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.workspace[data-state=\"Idle\"]') to be visible\u001b[22m\n\n    at state (/Users/al03230166/projects/full-in-love/app/tests/e2e/m5-performance.mjs:131:74)\n    at stop (/Users/al03230166/projects/full-in-love/app/tests/e2e/m5-performance.mjs:142:9)\n    at async lifecycle (/Users/al03230166/projects/full-in-love/app/tests/e2e/m5-performance.mjs:337:3)\n    at async file:///Users/al03230166/projects/full-in-love/app/tests/e2e/m5-performance.mjs:393:3",
+    "failureState": {
+      "state": "Running",
+      "panel": "성능 측정\n실행 v2 · 프레임 999\nFPS\n60.0 fps\n프레임 시간\n16.6 / 17.7 ms\n드로우콜\n측정 불가 · 실행기 미지원\n텍스처 메모리\n측정 불가 · 실행기 미지원",
+      "stopDisabled": false,
+      "hidden": false
+    },
+    "attemptOutcomes": [],
+    "failureRun": {
+      "commands": [
+        {
+          "projectId": "fd5632e2-d881-4806-8c69-202420b84a3a",
+          "runId": 1,
+          "revision": 2,
+          "seq": 1,
+          "type": "SetMetrics",
+          "enabled": true,
+          "epoch": 2
+        },
+        {
+          "projectId": "fd5632e2-d881-4806-8c69-202420b84a3a",
+          "runId": 1,
+          "revision": 2,
+          "seq": 2,
+          "type": "SetMetrics",
+          "enabled": false,
+          "epoch": 3
+        },
+        {
+          "projectId": "fd5632e2-d881-4806-8c69-202420b84a3a",
+          "runId": 1,
+          "revision": 2,
+          "seq": 3,
+          "type": "SetMetrics",
+          "enabled": true,
+          "epoch": 4
+        },
+        {
+          "projectId": "fd5632e2-d881-4806-8c69-202420b84a3a",
+          "runId": 1,
+          "revision": 2,
+          "seq": 4,
+          "type": "Input",
+          "key": "r",
+          "down": true
+        },
+        {
+          "projectId": "fd5632e2-d881-4806-8c69-202420b84a3a",
+          "runId": 1,
+          "revision": 2,
+          "seq": 5,
+          "type": "Input",
+          "key": "r",
+          "down": false
+        },
+        {
+          "projectId": "fd5632e2-d881-4806-8c69-202420b84a3a",
+          "runId": 1,
+          "revision": 2,
+          "seq": 6,
+          "type": "SetMetrics",
+          "enabled": true,
+          "epoch": 5
+        }
+      ],
+      "lastEvents": [
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "fd5632e2-d881-4806-8c69-202420b84a3a",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 981,
+          "phase": "draw"
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "projectId": "fd5632e2-d881-4806-8c69-202420b84a3a",
+          "runId": 1,
+          "revision": 2,
+          "type": "Heartbeat",
+          "frame": 996,
+          "phase": "draw"
+        },
+        {
+          "projectId": "fd5632e2-d881-4806-8c69-202420b84a3a",
+          "runId": 1,
+          "revision": 2,
+          "type": "Performance",
+          "epoch": 5,
+          "lastFrame": 999,
+          "intervals": 61,
+          "elapsedMs": 1016,
+          "fps": {
+            "status": "measured",
+            "value": 60.039370078740156,
+            "source": "postMainLoop"
+          },
+          "frameMs": {
+            "status": "measured",
+            "value": {
+              "median": 16.600000001490116,
+              "p95": 17.699999999254942
+            },
+            "source": "postMainLoop"
+          },
+          "drawCalls": {
+            "status": "unavailable",
+            "reason": "unsupported"
+          },
+          "textureBytes": {
+            "status": "unavailable",
+            "reason": "unsupported"
+          }
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        },
+        {
+          "type": "Play",
+          "channels": 1,
+          "rate": 48000
+        }
+      ]
+    }
+  },
+  {
+    "name": "m5-performance-lifecycle-fixed",
+    "build": {
+      "editor": {
+        "analyze.worker-CeUgYtVx.js": "b9e168e860761cc4f97a31999c46e4af130a64fb000374bca4e2c5a13b980ecc",
+        "codemirror-C73ngQ_v.js": "adc4123d69df5ee7a403a48078af1e1059e879089df1bb5969e8a672a8111149",
+        "index-Bc1bhL6D.js": "66a3a8db9f43d8e6b8bda1a31a23187a70b2c8419254b7193ddc3b4c8c5a7f26",
+        "index-CA3ePvUv.css": "9a2280f5021417628d4d5c7b103700519efa72b65592f8b90b811c4f1eadf6c8",
+        "pcm.worker-d9PpCss8.js": "42b4809bdf798ce961ef9a6b3e3a743d0a3d04bef73d6ee339302b80a5e1936c",
+        "react-ChnRF927.js": "d11e773f9d7ce475fbdc6a26210414ea47f5d2a82c4e0504122dc25af0c8cdd5",
+        "story-Bid_GiIY.js": "8bb87e87344ceaa98b8fef15348bb420543ef073923a0dfdfd59ff4cf8e7cd4e"
+      },
+      "runner": {
+        "index-BK13S6b2.js": "12454f8107261102c948ace4857ebc910ef3fffbe249573eabb123bb3fd6336b",
+        "runner.worker-0H8zzCwE.js": "33f52fffb48f273245e221e08b798c9c696e91347967887d8bff6e6c7fff267b"
+      },
+      "runtime": {
+        "name": "love.js",
+        "version": "11.4.1",
+        "variant": "src/compat",
+        "love": "11.4",
+        "url": "https://registry.npmjs.org/love.js/-/love.js-11.4.1.tgz",
+        "gitHead": "8f9a7b85da9149b6d4d0af46442ead1e71f76477",
+        "license": "MIT (love.js), zlib (LÖVE), see vendor notices",
+        "build": "emcmake cmake ${MEGASOURCE} -DLOVE_JIT=0 -DCMAKE_BUILD_TYPE=Release -DLOVEJS_COMPAT=1 -DSEXPORT_ALL=1 -DSMAIN_MODULE=1 -DSERROR_ON_UNDEFINED_SYMBOLS=0 && emmake make -j 6",
+        "toolchain": "Upstream README specifies emsdk 2.0.0. Actual compiler and native source commit unverified.",
+        "desktop": {
+          "url": "https://github.com/love2d/love/releases/download/11.4/love-11.4-macos.zip",
+          "sha256": "04896021cbe5f1f8548f26d2ab9251128699510d2676a6ef3d544a3d99d6f7c0"
+        },
+        "font": {
+          "url": "https://registry.npmjs.org/galmuri/-/galmuri-2.40.3.tgz",
+          "file": "package/dist/Galmuri11.ttf",
+          "license": "OFL-1.1",
+          "change": "../spikes/m0/scripts/subset.py, renamed FullInLoveM0",
+          "sourceSha256": "2c709890595668f7bdb6df408420fda957dde0288e95b31a1cc17a2ab98b4b4f"
+        },
+        "sha256": {
+          "vendor/love.js": "12db012a5cf4e0661f9eaf154c4c10c3cba7a7db31e6a36856028bbaf5f942f0",
+          "vendor/love.wasm": "ecc9e098bb8af918d20fbe3f26d23495c5184ff6b5d203d2e4b27bf17a771d6f",
+          "vendor/love.js.LICENSE": "048a347cd98ed9b362599f7f9e55e6c8cff7f5017037b3a07713cfd447f5d883",
+          "vendor/love.LICENSE": "4605993b18eb43800ca12ac7fe904c040f9ab39c5e5616dd02eb1ed4ed47deac",
+          "templates/walk/assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+          "templates/walk/licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+          "templates/story/assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b"
+        },
+        "archiveSha256": "9eb2db1f789254faed8e5cf7eeeded46a7e56ecbc931c88be809526c448d25fb",
+        "preparedLoaderSha256": "9a247e043202f76f6261d937e029ca153acb205f4372498ffaa6912cc85d65e0",
+        "licenseURL": "https://raw.githubusercontent.com/love2d/love/11.4/license.txt",
+        "portURL": "https://github.com/Davidobot/love.js/tree/8f9a7b85da9149b6d4d0af46442ead1e71f76477"
+      }
+    },
+    "failure": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /M5 lifecycle failure/. Input:\n\n'실행본 준비 중\\n' +\n  'love.js 로드\\n' +\n  'WASM 초기화\\n' +\n  '게임 초기화\\n' +\n  '{\"type\":\"Performance\",\"drawCalls\":{\"status\":\"measured\",\"value\":999,\"source\":\"love.graphics.getStats\"}}\\n' +\n  '속도 120\\n' +\n  '출력\\t640\\t360\\tfit\\n' +\n  '실행 중 · 첫 화면 99.7 ms\\n' +\n  '실행 오류 · 위치 미확인\\n' +\n  \"TypeError: Cannot read properties of undefined (reading 'length')\\n\" +\n  '원문과 스택\\n' +\n  '정지 완료 · 3.2 ms'\n\n    at lifecycle (file:///Users/al03230166/projects/full-in-love/app/tests/e2e/m5-performance.mjs:467:10)\n    at async file:///Users/al03230166/projects/full-in-love/app/tests/e2e/m5-performance.mjs:501:3",
+    "failureState": {
+      "state": "Idle",
+      "panel": "성능 측정\n실행 후 측정",
+      "stopDisabled": true,
+      "hidden": false
+    },
+    "errors": [
+      {
+        "projectId": "1f0b878f-6cc9-4c84-8ec1-c6752abbc9ac",
+        "runId": 2,
+        "revision": 2,
+        "type": "Error",
+        "raw": "TypeError: Cannot read properties of undefined (reading 'length')\n    at Object.setSourceState (http://localhost:4175/runner/runtime/love.js:9:148007)\n    at _alSourceStopv (http://localhost:4175/runner/runtime/love.js:9:175126)\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[1393]:0x5af92\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[1396]:0x5b2e9\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[1462]:0x5d8db\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[1507]:0x5f88a\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[6765]:0x29403b\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[7093]:0x2aa50a\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[6767]:0x294211\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[6755]:0x29333c"
+      },
+      {
+        "projectId": "1f0b878f-6cc9-4c84-8ec1-c6752abbc9ac",
+        "revision": 2,
+        "runId": 2,
+        "type": "Error",
+        "raw": "Uncaught TypeError: Cannot read properties of undefined (reading 'length')"
+      },
+      {
+        "projectId": "1f0b878f-6cc9-4c84-8ec1-c6752abbc9ac",
+        "runId": 2,
+        "revision": 2,
+        "type": "Error",
+        "raw": "Error: main.lua:265: M5 lifecycle failure\nstack traceback:\n\t[love \"boot.lua\"]:345: in function <[love \"boot.lua\"]:341>\n\t[C]: in function 'error'\n\tmain.lua:265: in function <main.lua:261>\n\t(tail call): ?\n\t[love \"callbacks.lua\"]:154: in function <[love \"callbacks.lua\"]:144>\n\t[C]: in function 'xpcall'\nexception thrown: TypeError: Cannot read properties of undefined (reading 'length'),TypeError: Cannot read properties of undefined (reading 'length')\n    at Object.setSourceState (http://localhost:4175/runner/runtime/love.js:9:148007)\n    at _alSourceStopv (http://localhost:4175/runner/runtime/love.js:9:175126)\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[1393]:0x5af92\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[1396]:0x5b2e9\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[1462]:0x5d8db\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[1507]:0x5f88a\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[6765]:0x29403b\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[7093]:0x2aa50a\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[6767]:0x294211\n    at http://localhost:4175/runner/runtime/love.wasm:wasm-function[6755]:0x29333c"
+      }
+    ]
+  },
+  {
+    "name": "m5-performance-trace-firefox",
+    "build": {
+      "editor": {
+        "analyze.worker-CeUgYtVx.js": "b9e168e860761cc4f97a31999c46e4af130a64fb000374bca4e2c5a13b980ecc",
+        "codemirror-C73ngQ_v.js": "adc4123d69df5ee7a403a48078af1e1059e879089df1bb5969e8a672a8111149",
+        "index-Bc1bhL6D.js": "66a3a8db9f43d8e6b8bda1a31a23187a70b2c8419254b7193ddc3b4c8c5a7f26",
+        "index-CA3ePvUv.css": "9a2280f5021417628d4d5c7b103700519efa72b65592f8b90b811c4f1eadf6c8",
+        "pcm.worker-d9PpCss8.js": "42b4809bdf798ce961ef9a6b3e3a743d0a3d04bef73d6ee339302b80a5e1936c",
+        "react-ChnRF927.js": "d11e773f9d7ce475fbdc6a26210414ea47f5d2a82c4e0504122dc25af0c8cdd5",
+        "story-Bid_GiIY.js": "8bb87e87344ceaa98b8fef15348bb420543ef073923a0dfdfd59ff4cf8e7cd4e"
+      },
+      "runner": {
+        "index-Cvyuf5pf.js": "d8de75880b53ef5b09f55ff3d14a256736eb7b27291f250989bcc4cc4b6f46a1",
+        "runner.worker-Bd7quxRO.js": "cbbf2f7c6b96c17df0df64ca1de059610d621ffcd0ce7396522507488cdda4ed"
+      },
+      "runtime": {
+        "name": "love.js",
+        "version": "11.4.1",
+        "variant": "src/compat",
+        "love": "11.4",
+        "url": "https://registry.npmjs.org/love.js/-/love.js-11.4.1.tgz",
+        "gitHead": "8f9a7b85da9149b6d4d0af46442ead1e71f76477",
+        "license": "MIT (love.js), zlib (LÖVE), see vendor notices",
+        "build": "emcmake cmake ${MEGASOURCE} -DLOVE_JIT=0 -DCMAKE_BUILD_TYPE=Release -DLOVEJS_COMPAT=1 -DSEXPORT_ALL=1 -DSMAIN_MODULE=1 -DSERROR_ON_UNDEFINED_SYMBOLS=0 && emmake make -j 6",
+        "toolchain": "Upstream README specifies emsdk 2.0.0. Actual compiler and native source commit unverified.",
+        "desktop": {
+          "url": "https://github.com/love2d/love/releases/download/11.4/love-11.4-macos.zip",
+          "sha256": "04896021cbe5f1f8548f26d2ab9251128699510d2676a6ef3d544a3d99d6f7c0"
+        },
+        "font": {
+          "url": "https://registry.npmjs.org/galmuri/-/galmuri-2.40.3.tgz",
+          "file": "package/dist/Galmuri11.ttf",
+          "license": "OFL-1.1",
+          "change": "../spikes/m0/scripts/subset.py, renamed FullInLoveM0",
+          "sourceSha256": "2c709890595668f7bdb6df408420fda957dde0288e95b31a1cc17a2ab98b4b4f"
+        },
+        "sha256": {
+          "vendor/love.js": "12db012a5cf4e0661f9eaf154c4c10c3cba7a7db31e6a36856028bbaf5f942f0",
+          "vendor/love.wasm": "ecc9e098bb8af918d20fbe3f26d23495c5184ff6b5d203d2e4b27bf17a771d6f",
+          "vendor/love.js.LICENSE": "048a347cd98ed9b362599f7f9e55e6c8cff7f5017037b3a07713cfd447f5d883",
+          "vendor/love.LICENSE": "4605993b18eb43800ca12ac7fe904c040f9ab39c5e5616dd02eb1ed4ed47deac",
+          "templates/walk/assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+          "templates/walk/licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+          "templates/story/assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b"
+        },
+        "archiveSha256": "9eb2db1f789254faed8e5cf7eeeded46a7e56ecbc931c88be809526c448d25fb",
+        "preparedLoaderSha256": "9a247e043202f76f6261d937e029ca153acb205f4372498ffaa6912cc85d65e0",
+        "licenseURL": "https://raw.githubusercontent.com/love2d/love/11.4/license.txt",
+        "portURL": "https://github.com/Davidobot/love.js/tree/8f9a7b85da9149b6d4d0af46442ead1e71f76477"
+      }
+    },
+    "failure": "page.waitForFunction: Timeout 12000ms exceeded.\n    at lifecycle (/Users/al03230166/projects/full-in-love/app/tests/e2e/m5-performance.mjs:424:14)\n    at async file:///Users/al03230166/projects/full-in-love/app/tests/e2e/m5-performance.mjs:577:3",
+    "failureState": {
+      "state": "Idle",
+      "panel": "성능 측정\n실행 후 측정",
+      "stopDisabled": true,
+      "hidden": false
+    },
+    "resize": "requested in-run Lua setMode(800,600), only prior Size 640×360 arrived",
+    "errors": [
+      {
+        "projectId": "3a011ad8-ca49-48e7-b07c-702a3dd8b2ca",
+        "runId": 1,
+        "revision": 2,
+        "type": "Error",
+        "raw": "createContext@http://localhost:4175/runner/runtime/love.js:9:198491\n_eglCreateContext@http://localhost:4175/runner/runtime/love.js:9:202592\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[94]:0x0\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[7992]:0x32be92\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[8001]:0x32c4c0\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[7969]:0x32744c\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[3789]:0xd1e57\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[3788]:0xd1779\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[3792]:0xd225a\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[3739]:0xceeb6\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[6765]:0x29403b\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[7093]:0x2aa50a\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[6767]:0x294211\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[6700]:0x290d81\ninvoke_vii@http://localhost:4175/runner/runtime/love.js:9:318767\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[6760]:0x293740\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[6771]:0x2944f3\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[6699]:0x290d3f\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[6831]:0x29703e\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[6765]:0x29403b\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[7093]:0x2aa50a\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[6769]:0x294482\ninvoke_vii@http://localhost:4175/runner/runtime/love.js:9:318767\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[6760]:0x293740\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[6768]:0x294372\n@http://localhost:4175/runner/runtime/love.wasm:wasm-function[363]:0x8555\nbrowserIterationFunc@http://localhost:4175/runner/runtime/love.js:9:262677\nrunIter@http://localhost:4175/runner/runtime/love.js:9:127296\nBrowser_mainLoop_runner@http://localhost:4175/runner/runtime/love.js:9:125793\nFrameRequestCallback*requestAnimationFrame@http://localhost:4175/runner/runtime/love.js:9:136198\nBrowser_mainLoop_scheduler_rAF@http://localhost:4175/runner/runtime/love.js:9:123233\nBrowser_mainLoop_runner@http://localhost:4175/runner/runtime/love.js:9:126002\nFrameRequestCallback*requestAnimationFrame@http://localhost:4175/runner/runtime/love.js:9:136198\nBrowser_mainLoop_scheduler_rAF@http://localhost:4175/runner/runtime/love.js:9:123233\nBrowser_mainLoop_runner@http://localhost:4175/runner/runtime/love.js:9:126002\nFrameRequestCallback*requestAnimationFrame@http://localhost:4175/runner/runtime/love.js:9:136198\nBrowser_mainLoop_scheduler_rAF@http://localhost:4175/runner/runtime/love.js:9:123233\nBrowser_mainLoop_runner@http://localhost:4175/runner/runtime/love.js:9:126002\nFrameRequestCallback*requestAnimationFrame@http://localhost:4175/runner/runtime/love.js:9:136198\nBrowser_mainLoop_scheduler_rAF@http://localhost:4175/runner/runtime/love.js:9:123233\nBrowser_mainLoop_runner@http://localhost:4175/runner/runtime/love.js:9:126002\nFrameRequestCallback*requestAnimationFrame@http://localhost:4175/runner/runtime/love.js:9:136198\nBrowser_mainLoop_scheduler_rAF@http://localhost:4175/runner/runtime/love.js:9:123233\nBrowser_mainLoop_runner@http://localhost:4175/runner/runtime/love.js:9:126002\nFrameRequestCallback*requestAnimationFrame@http://localhost:4175/runner/runtime/love.js:9:136198\nBrowser_mainLoop_scheduler_rAF@http://localhost:4175/runner/runtime/love.js:9:123233\nBrowser_mainLoop_runner@http://localhost:4175/runner/runtime/love.js:9:126002\nFrameRequestCallback*requestAnimationFrame@http://localhost:4175/runner/runtime/love.js:9:136198\nBrowser_mainLoop_scheduler_rAF@http://localhost:4175/runner/runtime/love.js:9:123233\nBrowser_mainLoop_runner@http://localhost:4175/runner/runtime/love.js:9:126002\nFrameRequestCallback*requestAnimationFrame@http://localhost:4175/runner/runtime/love.js:9:136198\nBrowser_mainLoop_scheduler_rAF@http://localhost:4175/runner/runtime/love.js:9:123233\nBrowser_mainLoop_runner@http://localhost:4175/runner/runtime/love.js:9:126002\nFrameRequestCallback*requestAnimationFrame@http://localhost:4175/runner/runtime/love.js:9:136198\nBrowser_mainLoop_scheduler_rAF@http://localhost:4175/runner/runtime/love.js:9:123233\nBrowser_mainLoop_runner@http://localhost:4175/runner/runtime/love.js:9:126002\nFrameRequestCallback*requestAnimationFrame@http://localhost:4175/runner/runtime/love.js:9:136198\nBrowser_mainLoop_scheduler_rAF@http://localhost:4175/runner/runtime/love.js:9:123233\nBrowser_mainLoop_runner@http://localhost:4175/runner/runtime/love.js:9:126002\nFrameRequestCallback*requestAnimationFrame@http://localhost:4175/runner/runtime/love.js:9:136198\nBrowser_mainLoop_scheduler_rAF@http://localhost:4175/runner/runtime/love.js:9:123233\nBrowser_mainLoop_runner@http://localhost:4175/runner/runtime/love.js:9:126002\nFrameRequestCallback*requestAnimationFrame@http://localhost:4175/runner/runtime/love.js:9:136198\nBrowser_mainLoop_scheduler_rAF@http://localhost:4175/runner/runtime/love.js:9:123233\nBrowser_mainLoop_runner@http://localhost:4175/runner/runtime/love.js:9:126002\nFrameRequestCallback*requestAnimationFrame@http://localhost:4175/runner/runtime/love.js:9:136198\nBrowser_mainLoop_scheduler_rAF@http://localhost:4175/runner/runtime/love.js:9:123233\nBrowser_mainLoop_runner@http://localhost:4175/runner/runtime/love.js:9:126002\nFrameRequestCallback*requestAnimationFrame@http://localhost:4175/runner/runtime/love.js:9:136198\nBrowser_mainLoop_scheduler_rAF@http://localhost:4175/runner/runtime/love.js:9:123233\nBrowser_mainLoop_runner@http://localhost:4175/runner/runtime/love.js:9:126002\n"
+      }
+    ]
+  }
+]

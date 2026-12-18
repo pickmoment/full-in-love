@@ -1,0 +1,148 @@
+{
+  "engine": "chrome",
+  "version": "159.0.8154.108",
+  "origin": "http://localhost:4174/m1/",
+  "viewport": {
+    "width": 1420,
+    "height": 960
+  },
+  "checks": {
+    "backup": {
+      "projectId": "78a4ea56-09d1-4400-8800-e5376f2bf9e9",
+      "revision": 12,
+      "ids": [
+        "8747d3d9-2617-4b10-a418-5c0ed8726169",
+        "aaeb3431-ac9c-463b-9bf2-46342e6be077",
+        "e0748668-bd91-4923-b0d1-1478531a6612",
+        "1ba49633-7040-4083-a9ff-6a3358a2893f"
+      ],
+      "speed": 240,
+      "pitch": 660,
+      "bpm": 120,
+      "character": {
+        "id": "676b24e7-62b6-48bb-b15b-5cf27debe094",
+        "assetId": "2e716bdb-abfc-439f-9c7b-2a37a380df6f",
+        "lastPath": "assets/hero_walk.png",
+        "role": "character",
+        "x": 100,
+        "y": 220,
+        "pivotX": 16,
+        "pivotY": 32,
+        "scale": 1
+      },
+      "sound": {
+        "frames": 5760,
+        "sampleRate": 48000,
+        "crossings": 80
+      },
+      "loop": {
+        "frames": 48000,
+        "sampleRate": 48000,
+        "crossings": 272
+      }
+    },
+    "play": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 240\n출력\t640\t360\tfit\n실행 중 · 첫 화면 136.8 ms\n별\t1\n별\t2\n별\t3\n숲으로 가자!\nforest\n초원에 남자.\nmeadow",
+    "combinedFailure": {
+      "revision": 13,
+      "recovered": {
+        "projectId": "96c63097-5bc7-433f-9aa3-3e772116813c",
+        "revision": 14,
+        "runId": 1,
+        "hashes": {
+          "main.lua": "0a16c9d4381d02af819f73aa3e1ff932ed6640632df83a840234594204bd10b4",
+          "game/dialogue.lua": "d974e1486bbc5801e2f9a81f095eed01b6117e691183cc890fdb81def2e9170d",
+          "game/viewport.lua": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f",
+          "assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b",
+          "conf.lua": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848",
+          "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+          "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+          "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+          "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+          "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+          "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1",
+          "assets/hero_walk.png": "fbcb5b7c08ff69bb705669bb13f78164fa3b1acc0c857b1cb78d6a7300c61e3a",
+          "assets/hero_walk_frames.lua": "0bcd1a74acb9e2d30604ddbac9b7fe8a7c13f7cdcf20a097e315ce63a398c253",
+          "assets/spark.png": "f7d1f02890957736a0c0d777f7a905389b0f7468318e5b6a74c18f1ce3a87fcb",
+          "assets/spark.lua": "a208e882684ff28f7a49851f9394b5905ced8dd3cde2049c979f485d8c155f62",
+          "assets/coin.wav": "4dc98c448e398a3572cb614218d5af185d6312be9197b10d79208ca95485d23c",
+          "assets/meadow_loop.wav": "d7be1cc5c17a9f09f2765ce8384c50841cb7df6770b17eb05e77af2ae5080111"
+        }
+      }
+    }
+  },
+  "errors": [],
+  "runs": [
+    {
+      "projectId": "78a4ea56-09d1-4400-8800-e5376f2bf9e9",
+      "revision": 12,
+      "runId": 1,
+      "hashes": {
+        "main.lua": "0a16c9d4381d02af819f73aa3e1ff932ed6640632df83a840234594204bd10b4",
+        "game/dialogue.lua": "d974e1486bbc5801e2f9a81f095eed01b6117e691183cc890fdb81def2e9170d",
+        "game/viewport.lua": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f",
+        "assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b",
+        "conf.lua": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+        "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1",
+        "assets/hero_walk.png": "fbcb5b7c08ff69bb705669bb13f78164fa3b1acc0c857b1cb78d6a7300c61e3a",
+        "assets/hero_walk_frames.lua": "0bcd1a74acb9e2d30604ddbac9b7fe8a7c13f7cdcf20a097e315ce63a398c253",
+        "assets/spark.png": "f7d1f02890957736a0c0d777f7a905389b0f7468318e5b6a74c18f1ce3a87fcb",
+        "assets/spark.lua": "a208e882684ff28f7a49851f9394b5905ced8dd3cde2049c979f485d8c155f62",
+        "assets/coin.wav": "4dc98c448e398a3572cb614218d5af185d6312be9197b10d79208ca95485d23c",
+        "assets/meadow_loop.wav": "bfcc819b0b1f39943acffc9bb7ebdbc7e1d8a79a50fbf51e85e2517c7c787e49"
+      }
+    },
+    {
+      "projectId": "78a4ea56-09d1-4400-8800-e5376f2bf9e9",
+      "revision": 12,
+      "runId": 2,
+      "hashes": {
+        "main.lua": "0a16c9d4381d02af819f73aa3e1ff932ed6640632df83a840234594204bd10b4",
+        "game/dialogue.lua": "d974e1486bbc5801e2f9a81f095eed01b6117e691183cc890fdb81def2e9170d",
+        "game/viewport.lua": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f",
+        "assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b",
+        "conf.lua": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+        "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1",
+        "assets/hero_walk.png": "fbcb5b7c08ff69bb705669bb13f78164fa3b1acc0c857b1cb78d6a7300c61e3a",
+        "assets/hero_walk_frames.lua": "0bcd1a74acb9e2d30604ddbac9b7fe8a7c13f7cdcf20a097e315ce63a398c253",
+        "assets/spark.png": "f7d1f02890957736a0c0d777f7a905389b0f7468318e5b6a74c18f1ce3a87fcb",
+        "assets/spark.lua": "a208e882684ff28f7a49851f9394b5905ced8dd3cde2049c979f485d8c155f62",
+        "assets/coin.wav": "4dc98c448e398a3572cb614218d5af185d6312be9197b10d79208ca95485d23c",
+        "assets/meadow_loop.wav": "bfcc819b0b1f39943acffc9bb7ebdbc7e1d8a79a50fbf51e85e2517c7c787e49"
+      }
+    },
+    {
+      "projectId": "96c63097-5bc7-433f-9aa3-3e772116813c",
+      "revision": 14,
+      "runId": 1,
+      "hashes": {
+        "main.lua": "0a16c9d4381d02af819f73aa3e1ff932ed6640632df83a840234594204bd10b4",
+        "game/dialogue.lua": "d974e1486bbc5801e2f9a81f095eed01b6117e691183cc890fdb81def2e9170d",
+        "game/viewport.lua": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f",
+        "assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b",
+        "conf.lua": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "libs/anim8.lua": "2f415c281c82c335711cfe3dc7d2dcfcc741fefd31f75271f61a0361dff1daf3",
+        "licenses/anim8.txt": "f9cc8331fe5af4909c374c492cd3cd29b193d58270f207961b881ef3c00888c1",
+        "assets/hero_walk.png": "fbcb5b7c08ff69bb705669bb13f78164fa3b1acc0c857b1cb78d6a7300c61e3a",
+        "assets/hero_walk_frames.lua": "0bcd1a74acb9e2d30604ddbac9b7fe8a7c13f7cdcf20a097e315ce63a398c253",
+        "assets/spark.png": "f7d1f02890957736a0c0d777f7a905389b0f7468318e5b6a74c18f1ce3a87fcb",
+        "assets/spark.lua": "a208e882684ff28f7a49851f9394b5905ced8dd3cde2049c979f485d8c155f62",
+        "assets/coin.wav": "4dc98c448e398a3572cb614218d5af185d6312be9197b10d79208ca95485d23c",
+        "assets/meadow_loop.wav": "d7be1cc5c17a9f09f2765ce8384c50841cb7df6770b17eb05e77af2ae5080111"
+      }
+    }
+  ]
+}

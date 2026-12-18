@@ -1,0 +1,10 @@
+
+> full-in-love@0.1.0 test:m3:transfer
+> node tests/e2e/m3-transfer.mjs
+
+PASS 640×360
+PASS 1280×720
+PASS 1024×768
+PASS 3440×1440
+PASS 360×800
+PASS Firefox 복원·재편집·재실행 159.0

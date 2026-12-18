@@ -1,0 +1,16 @@
+
+> full-in-love@0.1.0 test:m4:interactions
+> node tests/e2e/m4-interactions.mjs
+
+PASS M4-03 방출·페이드·재생·포화 { emitted: 24, saturated: 96, origin: { x: 159, y: 120 }, expired: 0 }
+PASS M4-02/07 음표 길이 캡처 손실·확정·취소 { draft: 1, cancelled: 0.25, committed: 1 }
+PASS M4-02/07 반복 확정·키보드 경계·출력 차단 { successfulDrag: 1, minWidth: 0.25, downloads: 0 }
+PASS M4-07 MIDI 양끝·키보드 { midi: [ 0, 127 ], maxStep: 15 }
+PASS M4-02 탭 상태 {
+  octave: 9,
+  midi: 127,
+  step: 15,
+  scrollLeft: 60,
+  sparkOrigin: { x: 159, y: 120 }
+}
+PASS M4-06 확정 편집·게임 실행 미리 듣기 정지 { edited: 1, onRun: 3 }

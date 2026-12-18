@@ -1,0 +1,25 @@
+{
+  "engine": "chrome",
+  "version": "159.0.8154.108",
+  "platform": [
+    "darwin",
+    "25.5.0",
+    "arm64"
+  ],
+  "node": "v22.23.1",
+  "url": "http://localhost:4174/m1/",
+  "runnerUrl": "http://localhost:4175/runner/",
+  "display": {
+    "width": 1420,
+    "height": 960
+  },
+  "checks": {},
+  "trials": [],
+  "errors": [],
+  "failure": {
+    "check": "editor source",
+    "error": "TimeoutError: locator.click: Timeout 12000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.effectStudio').locator('[data-midi=\"72\"][data-step=\"12\"]')\u001b[22m\n",
+    "console": "실행하면 print 출력과 오류가 여기에 표시됩니다.",
+    "page": "Full in Love\n빈 프로젝트\n로컬 저장됨 · 11:16:25\n편집 중\n실행\n정지\n내보내기\n이 브라우저에 저장됨 · 브라우저 데이터를 삭제하면 작업이 사라집니다. 내보내기에서 백업하세요.\n파일\n에셋\n레시피\n패키지\n+ 픽셀\n+ 애니메이션\n장면 배치\n+ 반짝임\n+ 효과음\n+ 음악\n픽셀 · m5-hero.png\n애니메이션 · m5-sheet.png\n반짝임 · m5-spark.png\n효과음 · m5-coin.wav\n효과음 · m5-click.wav\n음악 · m5-music.wav\nassets/m5-hero.png\nassets/m5-sheet.png\nassets/m5-spark.png\nassets/m5-coin.wav\nassets/m5-click.wav\nassets/m5-music.wav\n6개 파일\nmain.lua\n픽셀 · m5-hero.png\n애니메이션 · m5-sheet.png\n반짝임 · m5-spark.png\n효과음 · m5-coin.wav\n효과음 · m5-click.wav\n음악 · m5-music.wav\n생성 완료\nLua로 사용\n악기 · 사인\nBPM\n반복 시작 (박)\n반복 끝 (박)\n샘플레이트 (Hz)\n48,000\n44,100\nassets/m5-music.wav\n듣기\n정지\n모노 16비트 PCM · 48,000 Hz · 96,000샘플 · 2초\n옥타브\n-1 · MIDI 0–11\n0 · MIDI 12–23\n1 · MIDI 24–35\n2 · MIDI 36–47\n3 · MIDI 48–59\n4 · MIDI 60–71\n5 · MIDI 72–83\n6 · MIDI 84–95\n7 · MIDI 96–107\n8 · MIDI 108–119\n9 · MIDI 120–127\n방향키로 이동 · Enter/Space로 추가·삭제 · Shift + ←/→로 길이 조절\n반복\n0\n1\n2\n3\n4\n0–4박\nB4\n71\nA♯4\n70\nA4\n69\nG♯4\n68\nG4\n67\nF♯4\n66\nF4\n65\nE4\n64\nD♯4\n63\nD4\n62\nC♯4\n61\nC4\n60\nv27\n게임\nLÖVE 11.4\n편집기로\nEsc\n다음 실행\n640×360\n1280×720\n1024×768\n3440×1440\n360×800\nFit\n정수 Fit\n게임 실행\n성능 측정\n실행 후 측정\n실행 후 게임 화면을 클릭하면 키를 입력할 수 있어요.\nAPI 도움말\nlove.conf\nlove.load\nlove.update\nlove.draw\nlove.keypressed\nlove.graphics.setDefaultFilter\nlove.graphics.newImage\nlove.graphics.draw\nlove.graphics.newFont\nlove.graphics.setFont\nlove.graphics.print\nlove.graphics.setColor\nlove.graphics.rectangle\nlove.keyboard.isDown\nlove.audio.newSource\nSource:play\nSource:stop\nlove.graphics.newQuad\nTexture:getDimensions\nTexture:setFilter\nlove.graphics.push\nlove.graphics.pop\nlove.graphics.translate\nlove.graphics.scale\nlove.graphics.newParticleSystem\nParticleSystem:setParticleLifetime\nParticleSystem:setEmissionArea\nParticleSystem:setLinearAcceleration\nParticleSystem:emit\nParticleSystem:setPosition\nParticleSystem:reset\nParticleSystem:update\nSource:setLooping\nSource:isPlaying\nanim8.newGrid\nanim8.newAnimation\nAnimation:update\nAnimation:draw\nlove.mousepressed\nlove.touchpressed\nlove.mousereleased\nlove.touchreleased\nlove.focus\nlove.graphics.getWidth\nlove.graphics.getHeight\nlove.graphics.setScissor\nlove.graphics.printf\nlove.graphics.polygon\nlove.window.setMode\nlove.graphics.getDimensions\nlove.system.getOS\nlove.update(dt)\n\n프레임마다 지난 시간(초)을 받아 위치나 상태를 갱신합니다. 반환값 · 없음\n\nlocal x = 0\nfunction love.update(dt)\n  x = x + 120 * dt\nend\nfunction love.draw()\n  love.graphics.print(\"Star\", x, 30)\nend\n공식 문서\n콘솔\n문제\n실행하면 print 출력과 오류가 여기에 표시됩니다."
+  }
+}

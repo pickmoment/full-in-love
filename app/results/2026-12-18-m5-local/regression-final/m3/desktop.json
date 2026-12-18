@@ -1,0 +1,94 @@
+[
+  {
+    "args": [],
+    "exit": 0,
+    "log": "속도 120\n출력\t640\t360\tfit\n",
+    "errors": ""
+  },
+  {
+    "args": [],
+    "exit": 0,
+    "log": "속도 120\n출력\t640\t360\tfit\n",
+    "errors": ""
+  },
+  {
+    "args": [
+      "1280",
+      "720",
+      "fit"
+    ],
+    "exit": 0,
+    "log": "속도 120\n출력\t1280\t720\tfit\nactual\t1280\t720\ttexture\t16384\n초원에 남자.\nmeadow\n숲으로 가자!\nforest\nM3 verified\n",
+    "errors": ""
+  },
+  {
+    "args": [
+      "1280",
+      "720",
+      "integer"
+    ],
+    "exit": 0,
+    "log": "속도 120\n출력\t1280\t720\tinteger\nactual\t1280\t720\ttexture\t16384\n초원에 남자.\nmeadow\n숲으로 가자!\nforest\nM3 verified\n",
+    "errors": ""
+  },
+  {
+    "args": [
+      "1024",
+      "768",
+      "fit"
+    ],
+    "exit": 0,
+    "log": "속도 120\n출력\t1024\t768\tfit\nactual\t1024\t768\ttexture\t16384\n초원에 남자.\nmeadow\n숲으로 가자!\nforest\nM3 verified\n",
+    "errors": ""
+  },
+  {
+    "args": [
+      "1024",
+      "768",
+      "integer"
+    ],
+    "exit": 0,
+    "log": "속도 120\n출력\t1024\t768\tinteger\nactual\t1024\t768\ttexture\t16384\n초원에 남자.\nmeadow\n숲으로 가자!\nforest\nM3 verified\n",
+    "errors": ""
+  },
+  {
+    "args": [
+      "3440",
+      "1440",
+      "fit"
+    ],
+    "exit": 0,
+    "log": "속도 120\n출력\t3440\t1440\tfit\nactual\t3440\t1440\ttexture\t16384\n초원에 남자.\nmeadow\n숲으로 가자!\nforest\nM3 verified\n",
+    "errors": ""
+  },
+  {
+    "args": [
+      "3440",
+      "1440",
+      "integer"
+    ],
+    "exit": 0,
+    "log": "속도 120\n출력\t3440\t1440\tinteger\nactual\t3440\t1440\ttexture\t16384\n초원에 남자.\nmeadow\n숲으로 가자!\nforest\nM3 verified\n",
+    "errors": ""
+  },
+  {
+    "args": [
+      "360",
+      "800",
+      "fit"
+    ],
+    "exit": 0,
+    "log": "속도 120\n출력\t360\t800\tfit\nactual\t360\t800\ttexture\t16384\n초원에 남자.\nmeadow\n숲으로 가자!\nforest\nM3 verified\n",
+    "errors": ""
+  },
+  {
+    "args": [
+      "360",
+      "800",
+      "integer"
+    ],
+    "exit": 0,
+    "log": "속도 120\n출력\t360\t800\tinteger\nactual\t360\t800\ttexture\t16384\n초원에 남자.\nmeadow\n숲으로 가자!\nforest\nM3 verified\n",
+    "errors": ""
+  }
+]

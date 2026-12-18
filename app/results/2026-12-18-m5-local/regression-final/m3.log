@@ -1,0 +1,16 @@
+
+> full-in-love@0.1.0 test:m3
+> node tests/e2e/m3.mjs
+
+PASS 별 수집 · 초원 → 숲
+PASS 프레임 · 장면 · 웹/ZIP/love SHA-256
+PASS 1280×720 fit
+PASS 1280×720 integer
+PASS 1024×768 fit
+PASS 1024×768 integer
+PASS 3440×1440 fit
+PASS 3440×1440 integer
+PASS 360×800 fit
+PASS 360×800 integer
+PASS 반투명 PNG · 지우개 · 경계 밖 재진입 · 37×13 가져오기
+PASS 손상된 PNG 거부 · 기존 파일 ID 보존

@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-18T00:05:25.743Z",
+  "sha256": "d459fbe9975d3297ee468e6d4cae8ab87d441a03945727bb40a078c6c34ba879",
+  "desktop": [
+    {
+      "name": "walk.love",
+      "code": 0,
+      "signal": null,
+      "log": "속도 240\n",
+      "stderr": ""
+    },
+    {
+      "name": "walk",
+      "code": 0,
+      "signal": null,
+      "log": "속도 240\n",
+      "stderr": ""
+    }
+  ],
+  "probes": [
+    {
+      "name": "probe.love",
+      "code": 0,
+      "signal": null,
+      "log": "속도 240\nLOVE 11.4.0\nM1 verified: glyphs, images, x=220, source playing\n",
+      "stderr": ""
+    },
+    {
+      "name": "walk",
+      "code": 0,
+      "signal": null,
+      "log": "속도 240\nLOVE 11.4.0\nM1 verified: glyphs, images, x=220, source playing\n",
+      "stderr": ""
+    }
+  ]
+}

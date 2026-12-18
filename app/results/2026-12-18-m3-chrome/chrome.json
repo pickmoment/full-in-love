@@ -1,0 +1,312 @@
+{
+  "version": "159.0.8154.108",
+  "runs": [
+    {
+      "runId": 1,
+      "revision": 1,
+      "hashes": {
+        "main.lua": "4c01f53fd7d489b4828607af7b49363b58befcd2bd3090ea8da02bed38e7c04b",
+        "game/dialogue.lua": "a71df07a416945152b8e55b3d3bbf8c888f8cb7fe8776c35ef35cfb1df388dfa",
+        "game/viewport.lua": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f",
+        "assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b",
+        "conf.lua": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "assets/hero_walk.png": "10fa31eeec01ff15e8115574bb70ddfab6a32365df4a675f657c7a778c95e3d5",
+        "assets/hero_walk_frames.lua": "dfaddf125945288c8a8b8e5dac9b4ac9c5cdd2c8a7b4b78ac11ddd3cbc616a4d"
+      }
+    },
+    {
+      "runId": 2,
+      "revision": 13,
+      "hashes": {
+        "main.lua": "5df3160314318046c47fa0faa5532195cfc825728b126d03065b99e074a014af",
+        "game/dialogue.lua": "a71df07a416945152b8e55b3d3bbf8c888f8cb7fe8776c35ef35cfb1df388dfa",
+        "game/viewport.lua": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f",
+        "assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b",
+        "conf.lua": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "assets/hero_walk.png": "468bad22c95e1a4fa45c1d712c2f0660a277c5c09c1439912dd5d6747a96258b",
+        "assets/hero_walk_frames.lua": "59cc6ca1d8fa282207b789f467f167605e6a572313e47b3ce28325fb6feaeac9"
+      }
+    },
+    {
+      "runId": 3,
+      "revision": 14,
+      "hashes": {
+        "main.lua": "22776dc6c946b5c4dd0b31389ff194754f71b651262f5b13fc9ddb292b0fc681",
+        "game/dialogue.lua": "a71df07a416945152b8e55b3d3bbf8c888f8cb7fe8776c35ef35cfb1df388dfa",
+        "game/viewport.lua": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f",
+        "assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b",
+        "conf.lua": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "assets/hero_walk.png": "468bad22c95e1a4fa45c1d712c2f0660a277c5c09c1439912dd5d6747a96258b",
+        "assets/hero_walk_frames.lua": "59cc6ca1d8fa282207b789f467f167605e6a572313e47b3ce28325fb6feaeac9"
+      },
+      "size": "1280×720",
+      "integer": false,
+      "css": 0.4044921875,
+      "dpr": 1,
+      "go": [
+        1086.6984375,
+        413.6953125
+      ],
+      "expected": [
+        456,
+        600
+      ],
+      "actual": [
+        456,
+        600
+      ],
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n출력\t1280\t720\tfit\n실행 중 · 첫 화면 90.9 ms\nprobe\ttrue\t456\t600\nprobe\tfalse\t820\t600\nprobe\ttrue\t456\t600\nprobe\tfalse\t0\t0\nprobe\ttrue\t456\t600\nprobe\tfalse\t456\t600\n숲으로 가자!\nprobe\ttrue\t640\t599.99998569489\nprobe\tfalse\t640\t599.99998569489\nforest"
+    },
+    {
+      "runId": 4,
+      "revision": 14,
+      "hashes": {
+        "main.lua": "22776dc6c946b5c4dd0b31389ff194754f71b651262f5b13fc9ddb292b0fc681",
+        "game/dialogue.lua": "a71df07a416945152b8e55b3d3bbf8c888f8cb7fe8776c35ef35cfb1df388dfa",
+        "game/viewport.lua": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f",
+        "assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b",
+        "conf.lua": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "assets/hero_walk.png": "468bad22c95e1a4fa45c1d712c2f0660a277c5c09c1439912dd5d6747a96258b",
+        "assets/hero_walk_frames.lua": "59cc6ca1d8fa282207b789f467f167605e6a572313e47b3ce28325fb6feaeac9"
+      },
+      "size": "1280×720",
+      "integer": true,
+      "css": 0.4044921875,
+      "dpr": 1,
+      "go": [
+        1086.6984375,
+        413.6953125
+      ],
+      "expected": [
+        456,
+        600
+      ],
+      "actual": [
+        455.99998474121,
+        599.99998569489
+      ],
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n출력\t1280\t720\tinteger\n실행 중 · 첫 화면 99.6 ms\nprobe\ttrue\t456\t600\nprobe\tfalse\t820\t600\nprobe\ttrue\t456\t600\nprobe\tfalse\t0\t0\nprobe\ttrue\t455.99998474121\t599.99998569489\nprobe\tfalse\t455.99998474121\t599.99998569489\n숲으로 가자!\nprobe\ttrue\t640\t600\nprobe\tfalse\t640\t600\nforest"
+    },
+    {
+      "runId": 5,
+      "revision": 14,
+      "hashes": {
+        "main.lua": "22776dc6c946b5c4dd0b31389ff194754f71b651262f5b13fc9ddb292b0fc681",
+        "game/dialogue.lua": "a71df07a416945152b8e55b3d3bbf8c888f8cb7fe8776c35ef35cfb1df388dfa",
+        "game/viewport.lua": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f",
+        "assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b",
+        "conf.lua": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "assets/hero_walk.png": "468bad22c95e1a4fa45c1d712c2f0660a277c5c09c1439912dd5d6747a96258b",
+        "assets/hero_walk_frames.lua": "59cc6ca1d8fa282207b789f467f167605e6a572313e47b3ce28325fb6feaeac9"
+      },
+      "size": "1024×768",
+      "integer": false,
+      "css": 0.37921142578125,
+      "dpr": 1,
+      "go": [
+        1105.305078125,
+        389.42578125
+      ],
+      "expected": [
+        364.8,
+        576
+      ],
+      "actual": [
+        364,
+        576
+      ],
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n출력\t1024\t768\tfit\n실행 중 · 첫 화면 102.8 ms\nprobe\ttrue\t364\t72\nprobe\tfalse\t364\t72\nprobe\ttrue\t364\t576\nprobe\tfalse\t656\t576\nprobe\ttrue\t364\t576\nprobe\tfalse\t0\t0\nprobe\ttrue\t364\t576\nprobe\tfalse\t364\t576\n숲으로 가자!\nprobe\ttrue\t512\t576\nprobe\tfalse\t512\t576\nforest"
+    },
+    {
+      "runId": 6,
+      "revision": 14,
+      "hashes": {
+        "main.lua": "22776dc6c946b5c4dd0b31389ff194754f71b651262f5b13fc9ddb292b0fc681",
+        "game/dialogue.lua": "a71df07a416945152b8e55b3d3bbf8c888f8cb7fe8776c35ef35cfb1df388dfa",
+        "game/viewport.lua": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f",
+        "assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b",
+        "conf.lua": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "assets/hero_walk.png": "468bad22c95e1a4fa45c1d712c2f0660a277c5c09c1439912dd5d6747a96258b",
+        "assets/hero_walk_frames.lua": "59cc6ca1d8fa282207b789f467f167605e6a572313e47b3ce28325fb6feaeac9"
+      },
+      "size": "1024×768",
+      "integer": true,
+      "css": 0.37921142578125,
+      "dpr": 1,
+      "go": [
+        1126.237548828125,
+        362.12255859375
+      ],
+      "expected": [
+        420,
+        504
+      ],
+      "actual": [
+        420,
+        504
+      ],
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n출력\t1024\t768\tinteger\n실행 중 · 첫 화면 93.1 ms\nprobe\ttrue\t180\t189\nprobe\tfalse\t180\t189\nprobe\ttrue\t420\t504\nprobe\tfalse\t602\t504\nprobe\ttrue\t420\t504\nprobe\tfalse\t0\t0\nprobe\ttrue\t420\t504\nprobe\tfalse\t420\t504\n숲으로 가자!\nprobe\ttrue\t512\t504\nprobe\tfalse\t512\t504\nforest"
+    },
+    {
+      "runId": 7,
+      "revision": 14,
+      "hashes": {
+        "main.lua": "22776dc6c946b5c4dd0b31389ff194754f71b651262f5b13fc9ddb292b0fc681",
+        "game/dialogue.lua": "a71df07a416945152b8e55b3d3bbf8c888f8cb7fe8776c35ef35cfb1df388dfa",
+        "game/viewport.lua": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f",
+        "assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b",
+        "conf.lua": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "assets/hero_walk.png": "468bad22c95e1a4fa45c1d712c2f0660a277c5c09c1439912dd5d6747a96258b",
+        "assets/hero_walk_frames.lua": "59cc6ca1d8fa282207b789f467f167605e6a572313e47b3ce28325fb6feaeac9"
+      },
+      "size": "3440×1440",
+      "integer": false,
+      "css": 0.15050872093023257,
+      "dpr": 1,
+      "go": [
+        1105.7377906976744,
+        388.86137354651163
+      ],
+      "expected": [
+        1352,
+        1200
+      ],
+      "actual": [
+        1352,
+        1199
+      ],
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n출력\t3440\t1440\tfit\n실행 중 · 첫 화면 96.7 ms\nprobe\ttrue\t391\t1199\nprobe\tfalse\t391\t1199\nprobe\ttrue\t1352\t1199\nprobe\tfalse\t2079\t1199\nprobe\ttrue\t1352\t1199\nprobe\tfalse\t0\t0\nprobe\ttrue\t1352\t1199\nprobe\tfalse\t1352\t1199\n숲으로 가자!\nprobe\ttrue\t1720\t1198.9999580383\nprobe\tfalse\t1720\t1198.9999580383\nforest"
+    },
+    {
+      "runId": 8,
+      "revision": 14,
+      "hashes": {
+        "main.lua": "22776dc6c946b5c4dd0b31389ff194754f71b651262f5b13fc9ddb292b0fc681",
+        "game/dialogue.lua": "a71df07a416945152b8e55b3d3bbf8c888f8cb7fe8776c35ef35cfb1df388dfa",
+        "game/viewport.lua": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f",
+        "assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b",
+        "conf.lua": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "assets/hero_walk.png": "468bad22c95e1a4fa45c1d712c2f0660a277c5c09c1439912dd5d6747a96258b",
+        "assets/hero_walk_frames.lua": "59cc6ca1d8fa282207b789f467f167605e6a572313e47b3ce28325fb6feaeac9"
+      },
+      "size": "3440×1440",
+      "integer": true,
+      "css": 0.15050872093023257,
+      "dpr": 1,
+      "go": [
+        1105.7377906976744,
+        388.86137354651163
+      ],
+      "expected": [
+        1352,
+        1200
+      ],
+      "actual": [
+        1351.9999885559,
+        1198.9999580383
+      ],
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n출력\t3440\t1440\tinteger\n실행 중 · 첫 화면 94.4 ms\nprobe\ttrue\t391\t1199\nprobe\tfalse\t391\t1199\nprobe\ttrue\t1352\t1199\nprobe\tfalse\t2079\t1199\nprobe\ttrue\t1352\t1199\nprobe\tfalse\t0\t0\nprobe\ttrue\t1351.9999885559\t1198.9999580383\nprobe\tfalse\t1351.9999885559\t1198.9999580383\n숲으로 가자!\nprobe\ttrue\t1720\t1199\nprobe\tfalse\t1720\t1199\nforest"
+    },
+    {
+      "runId": 9,
+      "revision": 14,
+      "hashes": {
+        "main.lua": "22776dc6c946b5c4dd0b31389ff194754f71b651262f5b13fc9ddb292b0fc681",
+        "game/dialogue.lua": "a71df07a416945152b8e55b3d3bbf8c888f8cb7fe8776c35ef35cfb1df388dfa",
+        "game/viewport.lua": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f",
+        "assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b",
+        "conf.lua": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "assets/hero_walk.png": "468bad22c95e1a4fa45c1d712c2f0660a277c5c09c1439912dd5d6747a96258b",
+        "assets/hero_walk_frames.lua": "59cc6ca1d8fa282207b789f467f167605e6a572313e47b3ce28325fb6feaeac9"
+      },
+      "size": "360×800",
+      "integer": false,
+      "css": 0.36404296875,
+      "dpr": 1,
+      "go": [
+        1142.2857763671875,
+        341.190087890625
+      ],
+      "expected": [
+        128.25,
+        467.5
+      ],
+      "actual": [
+        128,
+        467
+      ],
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n출력\t360\t800\tfit\n실행 중 · 첫 화면 91.3 ms\nprobe\ttrue\t128\t290\nprobe\tfalse\t128\t290\nprobe\ttrue\t128\t467\nprobe\tfalse\t230\t467\nprobe\ttrue\t128\t467\nprobe\tfalse\t0\t0\nprobe\ttrue\t128\t467\nprobe\tfalse\t128\t467\n숲으로 가자!\nprobe\ttrue\t180\t467.00000762939\nprobe\tfalse\t180\t467.00000762939\nforest"
+    },
+    {
+      "runId": 10,
+      "revision": 14,
+      "hashes": {
+        "main.lua": "22776dc6c946b5c4dd0b31389ff194754f71b651262f5b13fc9ddb292b0fc681",
+        "game/dialogue.lua": "a71df07a416945152b8e55b3d3bbf8c888f8cb7fe8776c35ef35cfb1df388dfa",
+        "game/viewport.lua": "4de727afaf629596ee8237c16abff6fbcb8d93f18c9abeb8219f2cd0231d575f",
+        "assets/ko.ttf": "0453b19a522a113d3b8287609f5cc52eba4b397b74968edb69fdc02cb7812f8b",
+        "conf.lua": "ef0424dcd4ccf9ade7c5074b4d4670e340e3ee8ccdd6ffe7baabd9eaa325d848",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "assets/hero_walk.png": "468bad22c95e1a4fa45c1d712c2f0660a277c5c09c1439912dd5d6747a96258b",
+        "assets/hero_walk_frames.lua": "59cc6ca1d8fa282207b789f467f167605e6a572313e47b3ce28325fb6feaeac9"
+      },
+      "size": "360×800",
+      "integer": true,
+      "css": 0.36404296875,
+      "dpr": 1,
+      "go": [
+        1142.2857763671875,
+        341.190087890625
+      ],
+      "expected": [
+        128.25,
+        467.5
+      ],
+      "actual": [
+        128.00000309944,
+        467.00000762939
+      ],
+      "log": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n출력\t360\t800\tinteger\n실행 중 · 첫 화면 90.0 ms\nprobe\ttrue\t128\t290\nprobe\tfalse\t128\t290\nprobe\ttrue\t128\t467\nprobe\tfalse\t230\t467\nprobe\ttrue\t128\t467\nprobe\tfalse\t0\t0\nprobe\ttrue\t128.00000309944\t467.00000762939\nprobe\tfalse\t128.00000309944\t467.00000762939\n숲으로 가자!\nprobe\ttrue\t180\t467\nprobe\tfalse\t180\t467\nforest"
+    }
+  ],
+  "errors": []
+}

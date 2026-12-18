@@ -1,0 +1,35 @@
+{
+  "name": "love.js",
+  "version": "11.5.0",
+  "variant": "src/compat",
+  "love": "11.5",
+  "webRuntimeId": "love.js-11.5-compat",
+  "url": "https://github.com/Davidobot/love.js/tree/c4f04e185033a7c9fbefa9be3bec88c41a90421b/src/compat",
+  "gitHead": "c4f04e185033a7c9fbefa9be3bec88c41a90421b",
+  "license": "MIT (love.js), zlib (LÖVE), see vendor notices",
+  "build": "emcmake cmake ${MEGASOURCE} -DLOVE_JIT=0 -DCMAKE_BUILD_TYPE=Release -DLOVEJS_COMPAT=1 -DSEXPORT_ALL=1 -DSMAIN_MODULE=1 -DSERROR_ON_UNDEFINED_SYMBOLS=0 && emmake make -j 6",
+  "toolchain": "Upstream README specifies emsdk 2.0.0. Actual compiler and native source commit unverified.",
+  "desktop": {
+    "url": "https://github.com/love2d/love/releases/download/11.5/love-11.5-macos.zip",
+    "sha256": "6795bb3a1656af6a2fdfe741e150787b481886d3a280327a261a3fdded586913"
+  },
+  "font": {
+    "url": "https://registry.npmjs.org/galmuri/-/galmuri-2.40.3.tgz",
+    "file": "package/dist/Galmuri11.ttf",
+    "license": "OFL-1.1",
+    "change": "../spikes/m0/scripts/subset.py, renamed FullInLoveM0",
+    "sourceSha256": "2c709890595668f7bdb6df408420fda957dde0288e95b31a1cc17a2ab98b4b4f"
+  },
+  "sha256": {
+    "vendor/love.js": "86a993add89e4b62af875995ad954f39a23725f3f48553a1618b520738b228a0",
+    "vendor/love.wasm": "8e955d3ca1db20c2c3509313c0093cf81826fc391f509194f85562ac57c601fa",
+    "vendor/love.js.LICENSE": "a5c6a1286581e6a104f81647835791b7ec4148dcf1951633d23fcb3198f7c7fb",
+    "vendor/love.LICENSE": "fd5525d32560955b8e09541de6ddcda9d8bf9e191d2143ead1866c10b4627e95",
+    "templates/walk/assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+    "templates/walk/licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+    "templates/story/assets/ko.ttf": "a46ebc12b72e29a79c0b265d98124911b46374a91dc33ce735eb98f4508cd9fa"
+  },
+  "preparedLoaderSha256": "1329961444bda49968545148c471979f66510f03e1c9fde6900ed1b368f9edf5",
+  "licenseURL": "https://raw.githubusercontent.com/love2d/love/11.5/license.txt",
+  "portURL": "https://github.com/Davidobot/love.js/tree/c4f04e185033a7c9fbefa9be3bec88c41a90421b"
+}

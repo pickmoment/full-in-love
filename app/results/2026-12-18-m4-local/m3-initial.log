@@ -1,0 +1,222 @@
+
+> full-in-love@0.1.0 test:m3
+> node tests/e2e/m3.mjs
+
+PASS 별 수집 · 초원 → 숲
+실행본 준비 중
+love.js 로드
+WASM 초기화
+게임 초기화
+속도 120
+출력	640	360	fit
+실행 중 · 첫 화면 108.9 ms
+별	1
+별	2
+별	3
+숲으로 가자!
+forest
+정지 완료 · 13.9 ms Full in Love
+별을 모으는 산책
+로컬 저장됨 · 10:41:52
+편집 중
+다시 실행
+정지
+내보내기
+이 브라우저에 저장됨 · 브라우저 데이터를 삭제하면 작업이 사라집니다. 내보내기에서 백업하세요.
+파일
+에셋
+레시피
+패키지
++ 픽셀
++ 애니메이션
+장면 배치
++ 반짝임
++ 효과음
++ 음악
+애니메이션 · hero_walk.png
+반짝임 · spark.png
+효과음 · coin.wav
+음악 · meadow_loop.wav
+assets/ko.ttf
+assets/dusk.png
+assets/tone.wav
+assets/spark.png
+assets/coin.wav
+assets/meadow_loop.wav
+assets/hero_walk.png
+7개 파일
+main.lua
+애니메이션 · hero_walk.png
+32×32 px
+Lua로 사용
+복사본 만들기
+R
+G
+B
+A
+1×
+2×
+4×
+8×
+12×
+16×
+24×
+32×
+PNG 저장
+연필 · assets/hero_walk.png
+재생
+FPS
+반복
+이전 그림 겹치기
+2 / 5
+1
+2
+3
+4
+5
+추가
+복제
+앞으로
+뒤로
+삭제
+PNG 추가
+v5
+게임
+LÖVE 11.4
+편집기로
+Esc
+다음 실행
+640×360
+1280×720
+1024×768
+3440×1440
+360×800
+Fit
+정수 Fit
+게임 실행
+방향키·클릭·터치로 이동 · Enter 가기/닫기 · Backspace 남기
+API 도움말
+love.conf
+love.load
+love.update
+love.draw
+love.keypressed
+love.graphics.setDefaultFilter
+love.graphics.newImage
+love.graphics.draw
+love.graphics.newFont
+love.graphics.setFont
+love.graphics.print
+love.graphics.setColor
+love.graphics.rectangle
+love.keyboard.isDown
+love.audio.newSource
+Source:play
+Source:stop
+love.graphics.newQuad
+Texture:getDimensions
+Texture:setFilter
+love.graphics.push
+love.graphics.pop
+love.graphics.translate
+love.graphics.scale
+love.graphics.newParticleSystem
+ParticleSystem:setParticleLifetime
+ParticleSystem:setEmissionArea
+ParticleSystem:setLinearAcceleration
+ParticleSystem:emit
+ParticleSystem:update
+Source:setLooping
+Source:isPlaying
+anim8.newGrid
+anim8.newAnimation
+Animation:update
+Animation:draw
+love.mousepressed
+love.touchpressed
+love.mousereleased
+love.touchreleased
+love.focus
+love.graphics.getWidth
+love.graphics.getHeight
+love.graphics.setScissor
+love.graphics.printf
+love.graphics.polygon
+love.window.setMode
+love.graphics.getDimensions
+love.system.getOS
+love.update(dt)
+
+프레임마다 지난 시간(초)을 받아 위치나 상태를 갱신합니다. 반환값 · 없음
+
+local x = 0
+function love.update(dt)
+  x = x + 120 * dt
+end
+function love.draw()
+  love.graphics.print("Star", x, 30)
+end
+공식 문서
+콘솔
+문제 1
+별을 모으는 산책 · 실행 #1 · v1
+실행본 준비 중
+love.js 로드
+WASM 초기화
+게임 초기화
+속도 120
+출력	640	360	fit
+실행 중 · 첫 화면 108.9 ms
+별	1
+별	2
+별	3
+숲으로 가자!
+forest
+정지 완료 · 13.9 ms
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 6000ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: '다시 적용', exact: true })[22m
+[2m    - locator resolved to <button disabled aria-label="다시 적용">…</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not enabled[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not enabled[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    11 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is not enabled[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+
+    at click (/Users/al03230166/projects/full-in-love/app/tests/e2e/m3.mjs:36:38)
+    at /Users/al03230166/projects/full-in-love/app/tests/e2e/m3.mjs:133:9 {
+  log: [
+    "  - waiting for getByRole('button', { name: '다시 적용', exact: true })",
+    '    - locator resolved to <button disabled aria-label="다시 적용">…</button>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not enabled',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not enabled',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    11 × waiting for element to be visible, enabled and stable',
+    '       - element is not enabled',
+    '     - retrying click action',
+    '       - waiting 500ms',
+    '    - waiting for element to be visible, enabled and stable'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.1

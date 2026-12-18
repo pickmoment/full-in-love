@@ -1,0 +1,70 @@
+
+> full-in-love@0.1.0 test:m4
+> node tests/e2e/m4.mjs
+
+PASS M4-02/03 반짝임 확정·검증·취소 {
+  edits: 4,
+  invalidRevision: 5,
+  lua: 'return {\n' +
+    '  colorRGBA = { 0.3411764705882353, 0.8666666666666667, 0.7372549019607844, 0.75 },\n' +
+    '  count = 24,\n' +
+    '  speedPxPerSec = 0,\n' +
+    '  lifetimeSec = 0.5,\n' +
+    '  texturePath = "assets/spark.png"\n' +
+    '}\n'
+}
+PASS M4-06 권한 재시도·재생 교체·탭 전환 { stops: 1, beforeDelayed: 2 }
+PASS M4-05 효과음 WAV와 미리 듣기 {
+  coin: {
+    frames: 5760,
+    sampleRate: 48000,
+    sha256: '3972fa65196449a9334624a2d358178107a27f2a27032ee904cf5c5c50b97f51',
+    previewPCM: true,
+    loop: false
+  },
+  jump: {
+    frames: 9600,
+    sampleRate: 48000,
+    sha256: '7f55222657ed29470826b575dddb30392678dcee99525e166ba7ea3323673243',
+    previewPCM: true,
+    loop: false
+  },
+  click: {
+    frames: 3840,
+    sampleRate: 48000,
+    sha256: '976004d8b069fc35c57fea68b2073be14b1371f0e2ea6d5107b4916ec1eb36e2',
+    previewPCM: true,
+    loop: false
+  }
+}
+PASS M4-11 Lua 제안·적용·한 번 취소 {
+  restoredSha256: 'd8b476497b13c384b7981b4a77e2e4144310bd5c6030cdad3430bde1197361fd'
+}
+PASS M4-07/08 음표·반복 범위·좁은 창 {
+  loop120: {
+    frames: 48000,
+    sampleRate: 48000,
+    sha256: 'bfcc819b0b1f39943acffc9bb7ebdbc7e1d8a79a50fbf51e85e2517c7c787e49',
+    previewPCM: true,
+    loop: true
+  },
+  loop60: {
+    frames: 96000,
+    sampleRate: 48000,
+    sha256: 'd7be1cc5c17a9f09f2765ce8384c50841cb7df6770b17eb05e77af2ae5080111',
+    previewPCM: true,
+    loop: true
+  },
+  loop137: {
+    frames: 38627,
+    sampleRate: 44100,
+    sha256: '94f714a1003fd614f5a4586fbeff3bb9e1e31681f5203cd8b19973ab60d9a1b9',
+    previewPCM: true,
+    loop: true
+  },
+  beforeDrag: 33
+}
+PASS M4-12 생성 대기 중 편집·고정 출력·취소 { fixedVersion: 34, fixedFrames: 38348, restoredBpm: 137 }
+PASS M4-06 게임 음악과 미리 듣기 분리 { audition: 15, gameRun: 1 }
+PASS M4-13 웹 입력·ZIP·.love { revision: 39, runId: 1, files: 17 }
+PASS M4-06 합성 대기 중 프로젝트 전환 { startCount: 11, lateStarts: 0 }

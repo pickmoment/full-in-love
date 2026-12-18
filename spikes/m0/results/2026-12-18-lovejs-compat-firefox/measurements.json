@@ -1,0 +1,3746 @@
+{
+  "url": "http://localhost:4173/m0/",
+  "engine": "firefox",
+  "version": "159.0",
+  "date": "2026-12-17T23:22:26.846Z",
+  "cold": [
+    182,
+    102,
+    113
+  ],
+  "warm": [
+    89,
+    89,
+    90,
+    89,
+    89
+  ],
+  "enable": [
+    126,
+    29,
+    46
+  ],
+  "hangs": [
+    {
+      "phase": "load",
+      "id": 10,
+      "ms": 499,
+      "recovery": 11,
+      "ready": 94,
+      "value": 241
+    },
+    {
+      "phase": "load",
+      "id": 12,
+      "ms": 500,
+      "recovery": 13,
+      "ready": 96,
+      "value": 242
+    },
+    {
+      "phase": "load",
+      "id": 14,
+      "ms": 501,
+      "recovery": 15,
+      "ready": 97,
+      "value": 243
+    },
+    {
+      "phase": "update",
+      "id": 16,
+      "ms": 501,
+      "recovery": 17,
+      "ready": 97,
+      "value": 244
+    },
+    {
+      "phase": "update",
+      "id": 18,
+      "ms": 501,
+      "recovery": 19,
+      "ready": 96,
+      "value": 245
+    },
+    {
+      "phase": "update",
+      "id": 20,
+      "ms": 501,
+      "recovery": 21,
+      "ready": 97,
+      "value": 246
+    },
+    {
+      "phase": "draw",
+      "id": 22,
+      "ms": 500,
+      "recovery": 23,
+      "ready": 91,
+      "value": 247
+    },
+    {
+      "phase": "draw",
+      "id": 24,
+      "ms": 499,
+      "recovery": 25,
+      "ready": 97,
+      "value": 248
+    },
+    {
+      "phase": "draw",
+      "id": 26,
+      "ms": 500,
+      "recovery": 27,
+      "ready": 98,
+      "value": 249
+    }
+  ],
+  "memory": {},
+  "tests": [
+    "M0-01",
+    "M0-02",
+    "M0-03",
+    "M0-04a",
+    "M0-04b",
+    "M0-04c",
+    "M0-05",
+    "M0-06",
+    "M0-07",
+    "edited Lua syntax and recovery"
+  ],
+  "console": [],
+  "network": [
+    {
+      "url": "http://localhost:4173/m0/",
+      "status": 200,
+      "mime": "text/html; charset=utf-8",
+      "length": 6268,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/index-CbZaJ18E.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 21501,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/index-BDfn9acq.css",
+      "status": 200,
+      "mime": "text/css",
+      "length": 7842,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/heart.svg",
+      "status": 200,
+      "mime": "image/svg+xml",
+      "length": 345,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/dusk.png",
+      "status": 200,
+      "mime": "image/png",
+      "length": 39618,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/hero.png",
+      "status": 200,
+      "mime": "image/png",
+      "length": 490,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/hero.png",
+      "status": 200,
+      "mime": "image/png",
+      "length": 490,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/dusk.png",
+      "status": 200,
+      "mime": "image/png",
+      "length": 39618,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/conf.lua",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 274,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/main.lua",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 3438,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/game/move.lua",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 169,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/mode.lua",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 16,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/tone.wav",
+      "status": 200,
+      "mime": "audio/wav",
+      "length": 22094,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/licenses/Galmuri.txt",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 4360,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/ko.ttf",
+      "status": 200,
+      "mime": "font/ttf",
+      "length": 14156,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/heart.svg",
+      "status": 200,
+      "mime": "image/svg+xml",
+      "length": 345,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/",
+      "status": 200,
+      "mime": "text/html; charset=utf-8",
+      "length": 6268,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/index-CbZaJ18E.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 21501,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/index-BDfn9acq.css",
+      "status": 200,
+      "mime": "text/css",
+      "length": 7842,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/hero.png",
+      "status": 200,
+      "mime": "image/png",
+      "length": 490,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/heart.svg",
+      "status": 200,
+      "mime": "image/svg+xml",
+      "length": 345,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/dusk.png",
+      "status": 200,
+      "mime": "image/png",
+      "length": 39618,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/hero.png",
+      "status": 200,
+      "mime": "image/png",
+      "length": 490,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/dusk.png",
+      "status": 200,
+      "mime": "image/png",
+      "length": 39618,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/main.lua",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 3438,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/conf.lua",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 274,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/game/move.lua",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 169,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/mode.lua",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 16,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/tone.wav",
+      "status": 200,
+      "mime": "audio/wav",
+      "length": 22094,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/ko.ttf",
+      "status": 200,
+      "mime": "font/ttf",
+      "length": 14156,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/licenses/Galmuri.txt",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 4360,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/heart.svg",
+      "status": 200,
+      "mime": "image/svg+xml",
+      "length": 345,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/",
+      "status": 200,
+      "mime": "text/html; charset=utf-8",
+      "length": 6268,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/index-CbZaJ18E.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 21501,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/index-BDfn9acq.css",
+      "status": 200,
+      "mime": "text/css",
+      "length": 7842,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/hero.png",
+      "status": 200,
+      "mime": "image/png",
+      "length": 490,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/heart.svg",
+      "status": 200,
+      "mime": "image/svg+xml",
+      "length": 345,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/dusk.png",
+      "status": 200,
+      "mime": "image/png",
+      "length": 39618,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/hero.png",
+      "status": 200,
+      "mime": "image/png",
+      "length": 490,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/dusk.png",
+      "status": 200,
+      "mime": "image/png",
+      "length": 39618,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/main.lua",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 3438,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/conf.lua",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 274,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/game/move.lua",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 169,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/mode.lua",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 16,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/ko.ttf",
+      "status": 200,
+      "mime": "font/ttf",
+      "length": 14156,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/tone.wav",
+      "status": 200,
+      "mime": "audio/wav",
+      "length": 22094,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/licenses/Galmuri.txt",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 4360,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/heart.svg",
+      "status": 200,
+      "mime": "image/svg+xml",
+      "length": 345,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/?saveScope=other",
+      "status": 200,
+      "mime": "text/html; charset=utf-8",
+      "length": 6268,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/index-CbZaJ18E.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 21501,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/main.lua",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 3438,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/conf.lua",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 274,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/game/move.lua",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 169,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/mode.lua",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 16,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/hero.png",
+      "status": 200,
+      "mime": "image/png",
+      "length": 490,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/dusk.png",
+      "status": 200,
+      "mime": "image/png",
+      "length": 39618,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/tone.wav",
+      "status": 200,
+      "mime": "audio/wav",
+      "length": 22094,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/assets/ko.ttf",
+      "status": 200,
+      "mime": "font/ttf",
+      "length": 14156,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/fixture/licenses/Galmuri.txt",
+      "status": 200,
+      "mime": "application/octet-stream",
+      "length": 4360,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/heart.svg",
+      "status": 200,
+      "mime": "image/svg+xml",
+      "length": 345,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/assets/runner.worker-BfHLe57J.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 4047,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "length": 325066,
+      "coop": null,
+      "coep": null
+    },
+    {
+      "url": "http://localhost:4173/m0/runtime/love.wasm",
+      "status": 200,
+      "mime": "application/wasm",
+      "length": 4720726,
+      "coop": null,
+      "coep": null
+    }
+  ],
+  "runs": [
+    {
+      "starts": [
+        {
+          "runId": 1,
+          "revision": 1,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        }
+      ],
+      "audio": [],
+      "stops": 0,
+      "disconnects": 0,
+      "logs": [
+        [
+          "0",
+          "실행 준비 완료 · main.lua와 게임 리소스를 불러왔습니다."
+        ],
+        [
+          "0",
+          "실행 후 게임 화면에서 방향키로 움직여 보세요."
+        ],
+        [
+          "1",
+          "실행본 준비 중"
+        ],
+        [
+          "1",
+          "love.js 로드"
+        ],
+        [
+          "1",
+          "WASM 초기화"
+        ],
+        [
+          "1",
+          "게임 초기화"
+        ],
+        [
+          "1",
+          "LOVE 11.4.0"
+        ],
+        [
+          "1",
+          "mode=normal speed=120"
+        ],
+        [
+          "1",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "1",
+          "probe=absent"
+        ],
+        [
+          "1",
+          "step=160"
+        ],
+        [
+          "1",
+          "실행 중 · 첫 화면 182.0 ms"
+        ],
+        [
+          "1",
+          "정지 완료 · 0.0 ms"
+        ]
+      ]
+    },
+    {
+      "starts": [
+        {
+          "runId": 1,
+          "revision": 1,
+          "saveScope": "m0",
+          "hashes": {
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552"
+          }
+        }
+      ],
+      "audio": [],
+      "stops": 0,
+      "disconnects": 0,
+      "logs": [
+        [
+          "0",
+          "실행 준비 완료 · main.lua와 게임 리소스를 불러왔습니다."
+        ],
+        [
+          "0",
+          "실행 후 게임 화면에서 방향키로 움직여 보세요."
+        ],
+        [
+          "1",
+          "실행본 준비 중"
+        ],
+        [
+          "1",
+          "love.js 로드"
+        ],
+        [
+          "1",
+          "WASM 초기화"
+        ],
+        [
+          "1",
+          "게임 초기화"
+        ],
+        [
+          "1",
+          "LOVE 11.4.0"
+        ],
+        [
+          "1",
+          "mode=normal speed=120"
+        ],
+        [
+          "1",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "1",
+          "probe=absent"
+        ],
+        [
+          "1",
+          "step=160"
+        ],
+        [
+          "1",
+          "실행 중 · 첫 화면 102.0 ms"
+        ],
+        [
+          "1",
+          "정지 완료 · 1.0 ms"
+        ]
+      ]
+    },
+    {
+      "starts": [
+        {
+          "runId": 1,
+          "revision": 1,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 2,
+          "revision": 1,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1"
+          }
+        },
+        {
+          "runId": 3,
+          "revision": 1,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 4,
+          "revision": 1,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 5,
+          "revision": 1,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 6,
+          "revision": 1,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 7,
+          "revision": 2,
+          "saveScope": "m0",
+          "hashes": {
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "main.lua": "ab9772f09ff63a3f5e4037811acb2751c5de4d0f438771e93942a0b9e996e039",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 8,
+          "revision": 3,
+          "saveScope": "m0",
+          "hashes": {
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "main.lua": "ab9772f09ff63a3f5e4037811acb2751c5de4d0f438771e93942a0b9e996e039",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "653de8156ffc910674b026174c4505aa3d49e9fb5cfc768a5e85db70ea844cd0",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 9,
+          "revision": 4,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "ab9772f09ff63a3f5e4037811acb2751c5de4d0f438771e93942a0b9e996e039",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 10,
+          "revision": 5,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "ab9772f09ff63a3f5e4037811acb2751c5de4d0f438771e93942a0b9e996e039",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "mode.lua": "1b1573899e2facc5339e97d1fa89571815864a565c342a9ccb738012a641bfba",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d"
+          }
+        },
+        {
+          "runId": 11,
+          "revision": 7,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "dd25dca0b376e95289a35b1fa75a0edcddb7618e3472196ee6d51e15d10c7731",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 12,
+          "revision": 8,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "dd25dca0b376e95289a35b1fa75a0edcddb7618e3472196ee6d51e15d10c7731",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "1b1573899e2facc5339e97d1fa89571815864a565c342a9ccb738012a641bfba",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 13,
+          "revision": 10,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "09098886a13381c42e2f2c1c88be7dd176aba144798d5cac00f13d56e060270b",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 14,
+          "revision": 11,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "09098886a13381c42e2f2c1c88be7dd176aba144798d5cac00f13d56e060270b",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "1b1573899e2facc5339e97d1fa89571815864a565c342a9ccb738012a641bfba",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 15,
+          "revision": 13,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "05338f2fc356688607f0b9c8e72ceea8ff3fb41654ae05807f937d375b7d9c86",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 16,
+          "revision": 14,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "05338f2fc356688607f0b9c8e72ceea8ff3fb41654ae05807f937d375b7d9c86",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "a751d12dac40fd88a728ebcc5187c72bd12c13b2bae41c0031d2330d0089de50",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1"
+          }
+        },
+        {
+          "runId": 17,
+          "revision": 16,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "76d7a00d59b6b9020ba1b622d0ab93a92fd5e581fcb3fbb1cefd001d9ec8cb0e",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 18,
+          "revision": 17,
+          "saveScope": "m0",
+          "hashes": {
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "main.lua": "76d7a00d59b6b9020ba1b622d0ab93a92fd5e581fcb3fbb1cefd001d9ec8cb0e",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "a751d12dac40fd88a728ebcc5187c72bd12c13b2bae41c0031d2330d0089de50",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1"
+          }
+        },
+        {
+          "runId": 19,
+          "revision": 19,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "9e9014e96c1e03e047581bfa70f87c373bb04f774dc66de0c57b5091384246cf",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1"
+          }
+        },
+        {
+          "runId": 20,
+          "revision": 20,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "9e9014e96c1e03e047581bfa70f87c373bb04f774dc66de0c57b5091384246cf",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "a751d12dac40fd88a728ebcc5187c72bd12c13b2bae41c0031d2330d0089de50",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1"
+          }
+        },
+        {
+          "runId": 21,
+          "revision": 22,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "d002302a31af1b4b7b7691e2ba0fa3e9ff184b3101e26b81008b1546b2b3aa0f",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1"
+          }
+        },
+        {
+          "runId": 22,
+          "revision": 23,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "d002302a31af1b4b7b7691e2ba0fa3e9ff184b3101e26b81008b1546b2b3aa0f",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "033518995a3f71aac6bbb6fc492e412836d004659035960f399af9fae4cdaca6",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d"
+          }
+        },
+        {
+          "runId": 23,
+          "revision": 25,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "e7dcc6c3431ed1b82fa09f0299b5b3f84ad9b25b1fe493ccb6ad1a8de3596a09",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 24,
+          "revision": 26,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "e7dcc6c3431ed1b82fa09f0299b5b3f84ad9b25b1fe493ccb6ad1a8de3596a09",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "033518995a3f71aac6bbb6fc492e412836d004659035960f399af9fae4cdaca6",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 25,
+          "revision": 28,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "e3c763ae8abd51b4d15bae8783ecc3616859501804399c2d274d6ae6f4e57b74",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 26,
+          "revision": 29,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "e3c763ae8abd51b4d15bae8783ecc3616859501804399c2d274d6ae6f4e57b74",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "033518995a3f71aac6bbb6fc492e412836d004659035960f399af9fae4cdaca6",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d"
+          }
+        },
+        {
+          "runId": 27,
+          "revision": 31,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "92401047eb3f66916944603096cedcf5702bcc4ee231313e0bfb0339b7e65248",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 30,
+          "revision": 32,
+          "saveScope": "m0",
+          "hashes": {
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "main.lua": "efc777c332a3a82d7eb3067199e24a9b16d3c42c2d1ca9425e7ceaddc4ecaa82",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1"
+          }
+        },
+        {
+          "runId": 31,
+          "revision": 32,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "efc777c332a3a82d7eb3067199e24a9b16d3c42c2d1ca9425e7ceaddc4ecaa82",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 32,
+          "revision": 33,
+          "saveScope": "m0",
+          "hashes": {
+            "main.lua": "f4cb597c78603cf59563c5541aeaaebbac6f0ee34e21f6bce388de89af084b94",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1"
+          }
+        }
+      ],
+      "audio": [
+        {
+          "loop": false,
+          "duration": 0.25,
+          "state": "running",
+          "peak": 0.237823486328125
+        },
+        {
+          "loop": false,
+          "duration": 0.25,
+          "state": "running",
+          "peak": 0.237823486328125
+        },
+        {
+          "loop": false,
+          "duration": 0.25,
+          "state": "running",
+          "peak": 0.237823486328125
+        },
+        {
+          "loop": false,
+          "duration": 0.25,
+          "state": "running",
+          "peak": 0.237823486328125
+        },
+        {
+          "loop": false,
+          "duration": 0.25,
+          "state": "running",
+          "peak": 0.237823486328125
+        },
+        {
+          "loop": false,
+          "duration": 0.25,
+          "state": "running",
+          "peak": 0.237823486328125
+        },
+        {
+          "loop": false,
+          "duration": 0.25,
+          "state": "running",
+          "peak": 0.237823486328125
+        },
+        {
+          "loop": false,
+          "duration": 0.25,
+          "state": "running",
+          "peak": 0.237823486328125
+        },
+        {
+          "loop": false,
+          "duration": 0.25,
+          "state": "running",
+          "peak": 0.237823486328125
+        },
+        {
+          "loop": false,
+          "duration": 0.25,
+          "state": "running",
+          "peak": 0.237823486328125
+        },
+        {
+          "loop": true,
+          "duration": 0.25,
+          "state": "running",
+          "peak": 0.237823486328125
+        }
+      ],
+      "stops": 11,
+      "disconnects": 21,
+      "logs": [
+        [
+          "0",
+          "실행 준비 완료 · main.lua와 게임 리소스를 불러왔습니다."
+        ],
+        [
+          "0",
+          "실행 후 게임 화면에서 방향키로 움직여 보세요."
+        ],
+        [
+          "1",
+          "실행본 준비 중"
+        ],
+        [
+          "1",
+          "love.js 로드"
+        ],
+        [
+          "1",
+          "WASM 초기화"
+        ],
+        [
+          "1",
+          "게임 초기화"
+        ],
+        [
+          "1",
+          "LOVE 11.4.0"
+        ],
+        [
+          "1",
+          "mode=normal speed=120"
+        ],
+        [
+          "1",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "1",
+          "probe=absent"
+        ],
+        [
+          "1",
+          "step=160"
+        ],
+        [
+          "1",
+          "실행 중 · 첫 화면 113.0 ms"
+        ],
+        [
+          "1",
+          "정지 완료 · 1.0 ms"
+        ],
+        [
+          "2",
+          "실행본 준비 중"
+        ],
+        [
+          "2",
+          "love.js 로드"
+        ],
+        [
+          "2",
+          "WASM 초기화"
+        ],
+        [
+          "2",
+          "게임 초기화"
+        ],
+        [
+          "2",
+          "LOVE 11.4.0"
+        ],
+        [
+          "2",
+          "mode=normal speed=120"
+        ],
+        [
+          "2",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "2",
+          "probe=absent"
+        ],
+        [
+          "2",
+          "step=160"
+        ],
+        [
+          "2",
+          "실행 중 · 첫 화면 89.0 ms"
+        ],
+        [
+          "2",
+          "정지 완료 · 1.0 ms"
+        ],
+        [
+          "3",
+          "실행본 준비 중"
+        ],
+        [
+          "3",
+          "love.js 로드"
+        ],
+        [
+          "3",
+          "WASM 초기화"
+        ],
+        [
+          "3",
+          "게임 초기화"
+        ],
+        [
+          "3",
+          "LOVE 11.4.0"
+        ],
+        [
+          "3",
+          "mode=normal speed=120"
+        ],
+        [
+          "3",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "3",
+          "probe=absent"
+        ],
+        [
+          "3",
+          "step=160"
+        ],
+        [
+          "3",
+          "실행 중 · 첫 화면 89.0 ms"
+        ],
+        [
+          "3",
+          "정지 완료 · 1.0 ms"
+        ],
+        [
+          "4",
+          "실행본 준비 중"
+        ],
+        [
+          "4",
+          "love.js 로드"
+        ],
+        [
+          "4",
+          "WASM 초기화"
+        ],
+        [
+          "4",
+          "게임 초기화"
+        ],
+        [
+          "4",
+          "LOVE 11.4.0"
+        ],
+        [
+          "4",
+          "mode=normal speed=120"
+        ],
+        [
+          "4",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "4",
+          "probe=absent"
+        ],
+        [
+          "4",
+          "step=160"
+        ],
+        [
+          "4",
+          "실행 중 · 첫 화면 90.0 ms"
+        ],
+        [
+          "4",
+          "정지 완료 · 1.0 ms"
+        ],
+        [
+          "5",
+          "실행본 준비 중"
+        ],
+        [
+          "5",
+          "love.js 로드"
+        ],
+        [
+          "5",
+          "WASM 초기화"
+        ],
+        [
+          "5",
+          "게임 초기화"
+        ],
+        [
+          "5",
+          "LOVE 11.4.0"
+        ],
+        [
+          "5",
+          "mode=normal speed=120"
+        ],
+        [
+          "5",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "5",
+          "probe=absent"
+        ],
+        [
+          "5",
+          "step=160"
+        ],
+        [
+          "5",
+          "실행 중 · 첫 화면 89.0 ms"
+        ],
+        [
+          "5",
+          "정지 완료 · 1.0 ms"
+        ],
+        [
+          "6",
+          "실행본 준비 중"
+        ],
+        [
+          "6",
+          "love.js 로드"
+        ],
+        [
+          "6",
+          "WASM 초기화"
+        ],
+        [
+          "6",
+          "게임 초기화"
+        ],
+        [
+          "6",
+          "LOVE 11.4.0"
+        ],
+        [
+          "6",
+          "mode=normal speed=120"
+        ],
+        [
+          "6",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "6",
+          "probe=absent"
+        ],
+        [
+          "6",
+          "step=160"
+        ],
+        [
+          "6",
+          "실행 중 · 첫 화면 89.0 ms"
+        ],
+        [
+          "6",
+          "up right x=124 y=212"
+        ],
+        [
+          "6",
+          "tone=play"
+        ],
+        [
+          "6",
+          "up space x=124 y=212"
+        ],
+        [
+          "6",
+          "m0.love 다운로드 · SHA-256 b2fbb927e9d4ca8be3858837a363fcd11f636ffb804c90b73a49a7e15c86afb6파일별 SHA-2562df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223  main.lua\nb408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f  conf.lua\n23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451  game/move.lua\n791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad  mode.lua\n06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6  assets/hero.png\n4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d  assets/dusk.png\nd4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552  assets/tone.wav\nb8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1  assets/ko.ttf\n86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1  licenses/Galmuri.txt"
+        ],
+        [
+          "6",
+          "정지 완료 · 1.0 ms"
+        ],
+        [
+          "7",
+          "실행본 준비 중"
+        ],
+        [
+          "7",
+          "love.js 로드"
+        ],
+        [
+          "7",
+          "WASM 초기화"
+        ],
+        [
+          "7",
+          "게임 초기화"
+        ],
+        [
+          "7",
+          "LOVE 11.4.0"
+        ],
+        [
+          "7",
+          "mode=normal speed=240"
+        ],
+        [
+          "7",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "7",
+          "probe=absent"
+        ],
+        [
+          "7",
+          "step=220"
+        ],
+        [
+          "7",
+          "실행 중 · 첫 화면 88.0 ms"
+        ],
+        [
+          "7",
+          "정지 완료 · 1.0 ms"
+        ],
+        [
+          "8",
+          "실행본 준비 중"
+        ],
+        [
+          "8",
+          "love.js 로드"
+        ],
+        [
+          "8",
+          "WASM 초기화"
+        ],
+        [
+          "8",
+          "게임 초기화"
+        ],
+        [
+          "8",
+          "LOVE 11.4.0"
+        ],
+        [
+          "8",
+          "mode=error speed=240"
+        ],
+        [
+          "8",
+          "Error: game/move.lua:6: M0_ERROR\nstack traceback:\n\t[love \"boot.lua\"]:345: in function <[love \"boot.lua\"]:341>\n\t[C]: in function 'error'\n\tgame/move.lua:6: in function 'fail'\n\tmain.lua:22: in function 'load'\n\t[love \"callbacks.lua\"]:136: in function <[love \"callbacks.lua\"]:135>\n\t[C]: in function 'xpcall'\n\t[love \"boot.lua\"]:361: in function <[love \"boot.lua\"]:348>\n\t[C]: in function 'xpcall'"
+        ],
+        [
+          "8",
+          "정지 완료 · 104.0 ms"
+        ],
+        [
+          "9",
+          "실행본 준비 중"
+        ],
+        [
+          "9",
+          "love.js 로드"
+        ],
+        [
+          "9",
+          "WASM 초기화"
+        ],
+        [
+          "9",
+          "게임 초기화"
+        ],
+        [
+          "9",
+          "LOVE 11.4.0"
+        ],
+        [
+          "9",
+          "mode=normal speed=240"
+        ],
+        [
+          "9",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "9",
+          "probe=absent"
+        ],
+        [
+          "9",
+          "step=220"
+        ],
+        [
+          "9",
+          "실행 중 · 첫 화면 89.0 ms"
+        ],
+        [
+          "9",
+          "정지 완료 · 1.0 ms"
+        ],
+        [
+          "10",
+          "실행본 준비 중"
+        ],
+        [
+          "10",
+          "love.js 로드"
+        ],
+        [
+          "10",
+          "WASM 초기화"
+        ],
+        [
+          "10",
+          "게임 초기화"
+        ],
+        [
+          "10",
+          "LOVE 11.4.0"
+        ],
+        [
+          "10",
+          "mode=hang-load speed=240"
+        ],
+        [
+          "10",
+          "ENTER hang-load"
+        ],
+        [
+          "10",
+          "강제 종료 · 499.0 ms"
+        ],
+        [
+          "11",
+          "실행본 준비 중"
+        ],
+        [
+          "11",
+          "love.js 로드"
+        ],
+        [
+          "11",
+          "WASM 초기화"
+        ],
+        [
+          "11",
+          "게임 초기화"
+        ],
+        [
+          "11",
+          "LOVE 11.4.0"
+        ],
+        [
+          "11",
+          "mode=normal speed=241"
+        ],
+        [
+          "11",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "11",
+          "probe=absent"
+        ],
+        [
+          "11",
+          "step=220.5"
+        ],
+        [
+          "11",
+          "실행 중 · 첫 화면 94.0 ms"
+        ],
+        [
+          "11",
+          "tone=play"
+        ],
+        [
+          "11",
+          "up space x=100 y=212"
+        ],
+        [
+          "11",
+          "정지 완료 · 1.0 ms"
+        ],
+        [
+          "12",
+          "실행본 준비 중"
+        ],
+        [
+          "12",
+          "love.js 로드"
+        ],
+        [
+          "12",
+          "WASM 초기화"
+        ],
+        [
+          "12",
+          "게임 초기화"
+        ],
+        [
+          "12",
+          "LOVE 11.4.0"
+        ],
+        [
+          "12",
+          "mode=hang-load speed=241"
+        ],
+        [
+          "12",
+          "ENTER hang-load"
+        ],
+        [
+          "12",
+          "강제 종료 · 500.0 ms"
+        ],
+        [
+          "13",
+          "실행본 준비 중"
+        ],
+        [
+          "13",
+          "love.js 로드"
+        ],
+        [
+          "13",
+          "WASM 초기화"
+        ],
+        [
+          "13",
+          "게임 초기화"
+        ],
+        [
+          "13",
+          "LOVE 11.4.0"
+        ],
+        [
+          "13",
+          "mode=normal speed=242"
+        ],
+        [
+          "13",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "13",
+          "probe=absent"
+        ],
+        [
+          "13",
+          "step=221"
+        ],
+        [
+          "13",
+          "실행 중 · 첫 화면 96.0 ms"
+        ],
+        [
+          "13",
+          "tone=play"
+        ],
+        [
+          "13",
+          "up space x=100 y=212"
+        ],
+        [
+          "13",
+          "정지 완료 · 1.0 ms"
+        ],
+        [
+          "14",
+          "실행본 준비 중"
+        ],
+        [
+          "14",
+          "love.js 로드"
+        ],
+        [
+          "14",
+          "WASM 초기화"
+        ],
+        [
+          "14",
+          "게임 초기화"
+        ],
+        [
+          "14",
+          "LOVE 11.4.0"
+        ],
+        [
+          "14",
+          "mode=hang-load speed=242"
+        ],
+        [
+          "14",
+          "ENTER hang-load"
+        ],
+        [
+          "14",
+          "강제 종료 · 501.0 ms"
+        ],
+        [
+          "15",
+          "실행본 준비 중"
+        ],
+        [
+          "15",
+          "love.js 로드"
+        ],
+        [
+          "15",
+          "WASM 초기화"
+        ],
+        [
+          "15",
+          "게임 초기화"
+        ],
+        [
+          "15",
+          "LOVE 11.4.0"
+        ],
+        [
+          "15",
+          "mode=normal speed=243"
+        ],
+        [
+          "15",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "15",
+          "probe=absent"
+        ],
+        [
+          "15",
+          "step=221.5"
+        ],
+        [
+          "15",
+          "실행 중 · 첫 화면 97.0 ms"
+        ],
+        [
+          "15",
+          "tone=play"
+        ],
+        [
+          "15",
+          "up space x=100 y=212"
+        ],
+        [
+          "15",
+          "정지 완료 · 0.0 ms"
+        ],
+        [
+          "16",
+          "실행본 준비 중"
+        ],
+        [
+          "16",
+          "love.js 로드"
+        ],
+        [
+          "16",
+          "WASM 초기화"
+        ],
+        [
+          "16",
+          "게임 초기화"
+        ],
+        [
+          "16",
+          "LOVE 11.4.0"
+        ],
+        [
+          "16",
+          "mode=hang-update speed=243"
+        ],
+        [
+          "16",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "16",
+          "probe=absent"
+        ],
+        [
+          "16",
+          "step=221.5"
+        ],
+        [
+          "16",
+          "실행 중 · 첫 화면 87.0 ms"
+        ],
+        [
+          "16",
+          "ENTER hang-update"
+        ],
+        [
+          "16",
+          "강제 종료 · 501.0 ms"
+        ],
+        [
+          "17",
+          "실행본 준비 중"
+        ],
+        [
+          "17",
+          "love.js 로드"
+        ],
+        [
+          "17",
+          "WASM 초기화"
+        ],
+        [
+          "17",
+          "게임 초기화"
+        ],
+        [
+          "17",
+          "LOVE 11.4.0"
+        ],
+        [
+          "17",
+          "mode=normal speed=244"
+        ],
+        [
+          "17",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "17",
+          "probe=absent"
+        ],
+        [
+          "17",
+          "step=222"
+        ],
+        [
+          "17",
+          "실행 중 · 첫 화면 97.0 ms"
+        ],
+        [
+          "17",
+          "tone=play"
+        ],
+        [
+          "17",
+          "up space x=100 y=212"
+        ],
+        [
+          "17",
+          "정지 완료 · 1.0 ms"
+        ],
+        [
+          "18",
+          "실행본 준비 중"
+        ],
+        [
+          "18",
+          "love.js 로드"
+        ],
+        [
+          "18",
+          "WASM 초기화"
+        ],
+        [
+          "18",
+          "게임 초기화"
+        ],
+        [
+          "18",
+          "LOVE 11.4.0"
+        ],
+        [
+          "18",
+          "mode=hang-update speed=244"
+        ],
+        [
+          "18",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "18",
+          "probe=absent"
+        ],
+        [
+          "18",
+          "step=222"
+        ],
+        [
+          "18",
+          "실행 중 · 첫 화면 89.0 ms"
+        ],
+        [
+          "18",
+          "ENTER hang-update"
+        ],
+        [
+          "18",
+          "강제 종료 · 501.0 ms"
+        ],
+        [
+          "19",
+          "실행본 준비 중"
+        ],
+        [
+          "19",
+          "love.js 로드"
+        ],
+        [
+          "19",
+          "WASM 초기화"
+        ],
+        [
+          "19",
+          "게임 초기화"
+        ],
+        [
+          "19",
+          "LOVE 11.4.0"
+        ],
+        [
+          "19",
+          "mode=normal speed=245"
+        ],
+        [
+          "19",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "19",
+          "probe=absent"
+        ],
+        [
+          "19",
+          "step=222.5"
+        ],
+        [
+          "19",
+          "실행 중 · 첫 화면 96.0 ms"
+        ],
+        [
+          "19",
+          "tone=play"
+        ],
+        [
+          "19",
+          "up space x=100 y=212"
+        ],
+        [
+          "19",
+          "정지 완료 · 1.0 ms"
+        ],
+        [
+          "20",
+          "실행본 준비 중"
+        ],
+        [
+          "20",
+          "love.js 로드"
+        ],
+        [
+          "20",
+          "WASM 초기화"
+        ],
+        [
+          "20",
+          "게임 초기화"
+        ],
+        [
+          "20",
+          "LOVE 11.4.0"
+        ],
+        [
+          "20",
+          "mode=hang-update speed=245"
+        ],
+        [
+          "20",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "20",
+          "probe=absent"
+        ],
+        [
+          "20",
+          "step=222.5"
+        ],
+        [
+          "20",
+          "실행 중 · 첫 화면 88.0 ms"
+        ],
+        [
+          "20",
+          "ENTER hang-update"
+        ],
+        [
+          "20",
+          "강제 종료 · 501.0 ms"
+        ],
+        [
+          "21",
+          "실행본 준비 중"
+        ],
+        [
+          "21",
+          "love.js 로드"
+        ],
+        [
+          "21",
+          "WASM 초기화"
+        ],
+        [
+          "21",
+          "게임 초기화"
+        ],
+        [
+          "21",
+          "LOVE 11.4.0"
+        ],
+        [
+          "21",
+          "mode=normal speed=246"
+        ],
+        [
+          "21",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "21",
+          "probe=absent"
+        ],
+        [
+          "21",
+          "step=223"
+        ],
+        [
+          "21",
+          "실행 중 · 첫 화면 97.0 ms"
+        ],
+        [
+          "21",
+          "tone=play"
+        ],
+        [
+          "21",
+          "up space x=100 y=212"
+        ],
+        [
+          "21",
+          "정지 완료 · 1.0 ms"
+        ],
+        [
+          "22",
+          "실행본 준비 중"
+        ],
+        [
+          "22",
+          "love.js 로드"
+        ],
+        [
+          "22",
+          "WASM 초기화"
+        ],
+        [
+          "22",
+          "게임 초기화"
+        ],
+        [
+          "22",
+          "LOVE 11.4.0"
+        ],
+        [
+          "22",
+          "mode=hang-draw speed=246"
+        ],
+        [
+          "22",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "22",
+          "probe=absent"
+        ],
+        [
+          "22",
+          "step=223"
+        ],
+        [
+          "22",
+          "실행 중 · 첫 화면 88.0 ms"
+        ],
+        [
+          "22",
+          "ENTER hang-draw"
+        ],
+        [
+          "22",
+          "강제 종료 · 500.0 ms"
+        ],
+        [
+          "23",
+          "실행본 준비 중"
+        ],
+        [
+          "23",
+          "love.js 로드"
+        ],
+        [
+          "23",
+          "WASM 초기화"
+        ],
+        [
+          "23",
+          "게임 초기화"
+        ],
+        [
+          "23",
+          "LOVE 11.4.0"
+        ],
+        [
+          "23",
+          "mode=normal speed=247"
+        ],
+        [
+          "23",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "23",
+          "probe=absent"
+        ],
+        [
+          "23",
+          "step=223.5"
+        ],
+        [
+          "23",
+          "실행 중 · 첫 화면 91.0 ms"
+        ],
+        [
+          "23",
+          "tone=play"
+        ],
+        [
+          "23",
+          "up space x=100 y=212"
+        ],
+        [
+          "23",
+          "정지 완료 · 1.0 ms"
+        ],
+        [
+          "24",
+          "실행본 준비 중"
+        ],
+        [
+          "24",
+          "love.js 로드"
+        ],
+        [
+          "24",
+          "WASM 초기화"
+        ],
+        [
+          "24",
+          "게임 초기화"
+        ],
+        [
+          "24",
+          "LOVE 11.4.0"
+        ],
+        [
+          "24",
+          "mode=hang-draw speed=247"
+        ],
+        [
+          "24",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "24",
+          "probe=absent"
+        ],
+        [
+          "24",
+          "step=223.5"
+        ],
+        [
+          "24",
+          "실행 중 · 첫 화면 91.0 ms"
+        ],
+        [
+          "24",
+          "ENTER hang-draw"
+        ],
+        [
+          "24",
+          "강제 종료 · 499.0 ms"
+        ],
+        [
+          "25",
+          "실행본 준비 중"
+        ],
+        [
+          "25",
+          "love.js 로드"
+        ],
+        [
+          "25",
+          "WASM 초기화"
+        ],
+        [
+          "25",
+          "게임 초기화"
+        ],
+        [
+          "25",
+          "LOVE 11.4.0"
+        ],
+        [
+          "25",
+          "mode=normal speed=248"
+        ],
+        [
+          "25",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "25",
+          "probe=absent"
+        ],
+        [
+          "25",
+          "step=224"
+        ],
+        [
+          "25",
+          "실행 중 · 첫 화면 97.0 ms"
+        ],
+        [
+          "25",
+          "tone=play"
+        ],
+        [
+          "25",
+          "up space x=100 y=212"
+        ],
+        [
+          "25",
+          "정지 완료 · 1.0 ms"
+        ],
+        [
+          "26",
+          "실행본 준비 중"
+        ],
+        [
+          "26",
+          "love.js 로드"
+        ],
+        [
+          "26",
+          "WASM 초기화"
+        ],
+        [
+          "26",
+          "게임 초기화"
+        ],
+        [
+          "26",
+          "LOVE 11.4.0"
+        ],
+        [
+          "26",
+          "mode=hang-draw speed=248"
+        ],
+        [
+          "26",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "26",
+          "probe=absent"
+        ],
+        [
+          "26",
+          "step=224"
+        ],
+        [
+          "26",
+          "실행 중 · 첫 화면 88.0 ms"
+        ],
+        [
+          "26",
+          "ENTER hang-draw"
+        ],
+        [
+          "26",
+          "강제 종료 · 500.0 ms"
+        ],
+        [
+          "27",
+          "실행본 준비 중"
+        ],
+        [
+          "27",
+          "love.js 로드"
+        ],
+        [
+          "27",
+          "WASM 초기화"
+        ],
+        [
+          "27",
+          "게임 초기화"
+        ],
+        [
+          "27",
+          "LOVE 11.4.0"
+        ],
+        [
+          "27",
+          "mode=normal speed=249"
+        ],
+        [
+          "27",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "27",
+          "probe=absent"
+        ],
+        [
+          "27",
+          "step=224.5"
+        ],
+        [
+          "27",
+          "실행 중 · 첫 화면 98.0 ms"
+        ],
+        [
+          "27",
+          "tone=play"
+        ],
+        [
+          "27",
+          "up space x=100 y=212"
+        ],
+        [
+          "27",
+          "loop=true"
+        ],
+        [
+          "27",
+          "정지 완료 · 3.0 ms"
+        ],
+        [
+          "30",
+          "실행본 준비 중"
+        ],
+        [
+          "30",
+          "love.js 로드"
+        ],
+        [
+          "30",
+          "WASM 초기화"
+        ],
+        [
+          "30",
+          "게임 초기화"
+        ],
+        [
+          "30",
+          "LOVE 11.4.0"
+        ],
+        [
+          "30",
+          "mode=normal speed=310"
+        ],
+        [
+          "30",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "30",
+          "probe=absent"
+        ],
+        [
+          "30",
+          "step=255"
+        ],
+        [
+          "30",
+          "실행 중 · 첫 화면 89.0 ms"
+        ],
+        [
+          "30",
+          "정지 완료 · 1.0 ms"
+        ],
+        [
+          "31",
+          "실행본 준비 중"
+        ],
+        [
+          "31",
+          "love.js 로드"
+        ],
+        [
+          "31",
+          "WASM 초기화"
+        ],
+        [
+          "31",
+          "정지 완료 · 1.0 ms"
+        ],
+        [
+          "32",
+          "실행본 준비 중"
+        ],
+        [
+          "32",
+          "love.js 로드"
+        ],
+        [
+          "32",
+          "WASM 초기화"
+        ],
+        [
+          "32",
+          "게임 초기화"
+        ],
+        [
+          "32",
+          "LOVE 11.4.0"
+        ],
+        [
+          "32",
+          "mode=normal speed=120"
+        ],
+        [
+          "32",
+          "editor visible=false"
+        ],
+        [
+          "32",
+          "save=/home/m0/love/full-in-love-m0"
+        ],
+        [
+          "32",
+          "probe=absent"
+        ],
+        [
+          "32",
+          "step=160"
+        ],
+        [
+          "32",
+          "실행 중 · 첫 화면 96.0 ms"
+        ],
+        [
+          "32",
+          "probe match=true M0 120"
+        ],
+        [
+          "32",
+          "up f x=100 y=212"
+        ],
+        [
+          "32",
+          "정지 완료 · 2.0 ms"
+        ]
+      ]
+    },
+    {
+      "starts": [
+        {
+          "runId": 1,
+          "revision": 1,
+          "saveScope": "other",
+          "hashes": {
+            "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1"
+          }
+        },
+        {
+          "runId": 2,
+          "revision": 2,
+          "saveScope": "other",
+          "hashes": {
+            "main.lua": "52e2468e65778318cce81fdf4747d3967ea38457d256c68bed943004e5e5cd8b",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+          }
+        },
+        {
+          "runId": 3,
+          "revision": 3,
+          "saveScope": "other",
+          "hashes": {
+            "main.lua": "a96203414233c6759f8f7f228315d5df88f99d8828becbf883af722c2e832660",
+            "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+            "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+            "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+            "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+            "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+            "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+            "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+            "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552"
+          }
+        }
+      ],
+      "audio": [],
+      "stops": 0,
+      "disconnects": 0,
+      "logs": [
+        [
+          "0",
+          "실행 준비 완료 · main.lua와 게임 리소스를 불러왔습니다."
+        ],
+        [
+          "0",
+          "실행 후 게임 화면에서 방향키로 움직여 보세요."
+        ],
+        [
+          "1",
+          "실행본 준비 중"
+        ],
+        [
+          "1",
+          "love.js 로드"
+        ],
+        [
+          "1",
+          "WASM 초기화"
+        ],
+        [
+          "1",
+          "게임 초기화"
+        ],
+        [
+          "1",
+          "LOVE 11.4.0"
+        ],
+        [
+          "1",
+          "mode=normal speed=120"
+        ],
+        [
+          "1",
+          "save=/home/other/love/full-in-love-m0"
+        ],
+        [
+          "1",
+          "probe=absent"
+        ],
+        [
+          "1",
+          "step=160"
+        ],
+        [
+          "1",
+          "실행 중 · 첫 화면 88.0 ms"
+        ],
+        [
+          "1",
+          "shader=true"
+        ],
+        [
+          "1",
+          "up s x=100 y=212"
+        ],
+        [
+          "1",
+          "shader=false"
+        ],
+        [
+          "1",
+          "up s x=100 y=212"
+        ],
+        [
+          "1",
+          "정지 완료 · 1.0 ms"
+        ],
+        [
+          "2",
+          "실행본 준비 중"
+        ],
+        [
+          "2",
+          "love.js 로드"
+        ],
+        [
+          "2",
+          "WASM 초기화"
+        ],
+        [
+          "2",
+          "게임 초기화"
+        ],
+        [
+          "2",
+          "Error: Syntax error: main.lua:1: '<name>' expected near '='\n\nstack traceback:\n\t[love \"boot.lua\"]:345: in function <[love \"boot.lua\"]:341>\n\t[C]: ?\n\t[C]: in function 'require'\n\t[love \"boot.lua\"]:316: in function <[love \"boot.lua\"]:126>\n\t[C]: in function 'xpcall'\n\t[love \"boot.lua\"]:355: in function <[love \"boot.lua\"]:348>\n\t[C]: in function 'xpcall'"
+        ],
+        [
+          "2",
+          "정지 완료 · 104.0 ms"
+        ],
+        [
+          "3",
+          "실행본 준비 중"
+        ],
+        [
+          "3",
+          "love.js 로드"
+        ],
+        [
+          "3",
+          "WASM 초기화"
+        ],
+        [
+          "3",
+          "게임 초기화"
+        ],
+        [
+          "3",
+          "Error: ordinary output"
+        ],
+        [
+          "3",
+          "LOVE 11.4.0"
+        ],
+        [
+          "3",
+          "mode=normal speed=120"
+        ],
+        [
+          "3",
+          "save=/home/other/love/full-in-love-m0"
+        ],
+        [
+          "3",
+          "probe=absent"
+        ],
+        [
+          "3",
+          "step=160"
+        ],
+        [
+          "3",
+          "실행 중 · 첫 화면 89.0 ms"
+        ],
+        [
+          "3",
+          "정지 완료 · 1.0 ms"
+        ]
+      ]
+    }
+  ],
+  "environment": {
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:159.0) Gecko/20100101 Firefox/159.0",
+    "isolated": false,
+    "worker": true,
+    "offscreen": true,
+    "visible": "visible"
+  },
+  "shader": [
+    [
+      201,
+      118,
+      166
+    ],
+    [
+      54,
+      137,
+      89
+    ],
+    [
+      201,
+      118,
+      166
+    ]
+  ]
+}

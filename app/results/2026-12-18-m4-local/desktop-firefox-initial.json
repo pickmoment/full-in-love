@@ -1,0 +1,23 @@
+[
+  {
+    "label": "unpacked ZIP",
+    "code": 0,
+    "signal": null,
+    "out": "속도 120\n출력\t640\t360\tfit\n",
+    "err": ""
+  },
+  {
+    "label": "original .love",
+    "code": 0,
+    "signal": null,
+    "out": "속도 120\n출력\t640\t360\tfit\n",
+    "err": ""
+  },
+  {
+    "label": "instrumented copy",
+    "code": 1,
+    "signal": null,
+    "out": "속도 120\n출력\t640\t360\tfit\nstatic\tassets/coin.wav\t5760\nstatic\tassets/jump.wav\t9600\nstatic\tassets/click.wav\t3840\n별\t1\n별\t2\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\n숲으로 가자!\nforest\n초원으로 가자!\nmeadow\nstream position\t105984\twraps\t0\tmusic position\t80983\nError: main.lua:316: assertion failed!\nstack traceback:\n\t[love \"boot.lua\"]:345: in function <[love \"boot.lua\"]:341>\n\t[C]: in function 'assert'\n\tmain.lua:316: in function 'update'\n\t[love \"callbacks.lua\"]:162: in function <[love \"callbacks.lua\"]:144>\n\t[C]: in function 'xpcall'\n",
+    "err": ""
+  }
+]

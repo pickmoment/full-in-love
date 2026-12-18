@@ -1,0 +1,1191 @@
+{
+  "date": "2026-12-18T02:17:18.473Z",
+  "browser": "chrome",
+  "version": "159.0.8154.108",
+  "url": "http://localhost:4174/m1/",
+  "headers": {
+    "http://localhost:4174/m1/": {
+      "status": 200,
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "626",
+      "content-security-policy": "frame-ancestors 'none'",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Fri, 18 Dec 2026 02:17:57 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "http://localhost:4175/runner/": {
+      "status": 200,
+      "cache-control": "no-cache",
+      "connection": "keep-alive",
+      "content-length": "230",
+      "content-security-policy": "frame-ancestors http://localhost:4174",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Fri, 18 Dec 2026 02:18:08 GMT",
+      "keep-alive": "timeout=5"
+    },
+    "http://localhost:4175/runner/runtime/love.wasm": {
+      "status": 200,
+      "content-security-policy": "frame-ancestors http://localhost:4174",
+      "cache-control": "public, max-age=300",
+      "content-length": "4720726",
+      "date": "Fri, 18 Dec 2026 02:17:57 GMT",
+      "content-type": "application/wasm"
+    }
+  },
+  "runs": [
+    {
+      "projectId": "37dc3132-cf8f-4011-832b-db92b96c3187",
+      "revision": 1,
+      "runId": 1,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "3b106818f4766d0add1a8c96b2c783d2b286c0b1640b8042983f43712eb9ba02",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n실행 중 · 첫 화면 225.4 ms"
+    },
+    {
+      "projectId": "fc524c2b-e555-46d5-b7d4-0751251eeb34",
+      "revision": 1,
+      "runId": 1,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "3b106818f4766d0add1a8c96b2c783d2b286c0b1640b8042983f43712eb9ba02",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n실행 중 · 첫 화면 120.8 ms"
+    },
+    {
+      "projectId": "870afb74-6205-4da9-bb25-612fd73b84f2",
+      "revision": 1,
+      "runId": 1,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "3b106818f4766d0add1a8c96b2c783d2b286c0b1640b8042983f43712eb9ba02",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n실행 중 · 첫 화면 121.3 ms"
+    },
+    {
+      "projectId": "870afb74-6205-4da9-bb25-612fd73b84f2",
+      "revision": 1,
+      "runId": 2,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "3b106818f4766d0add1a8c96b2c783d2b286c0b1640b8042983f43712eb9ba02",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n실행 중 · 첫 화면 99.9 ms"
+    },
+    {
+      "projectId": "870afb74-6205-4da9-bb25-612fd73b84f2",
+      "revision": 1,
+      "runId": 3,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "3b106818f4766d0add1a8c96b2c783d2b286c0b1640b8042983f43712eb9ba02",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n실행 중 · 첫 화면 96.4 ms"
+    },
+    {
+      "projectId": "870afb74-6205-4da9-bb25-612fd73b84f2",
+      "revision": 1,
+      "runId": 4,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "3b106818f4766d0add1a8c96b2c783d2b286c0b1640b8042983f43712eb9ba02",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n실행 중 · 첫 화면 95.0 ms"
+    },
+    {
+      "projectId": "870afb74-6205-4da9-bb25-612fd73b84f2",
+      "revision": 1,
+      "runId": 5,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "3b106818f4766d0add1a8c96b2c783d2b286c0b1640b8042983f43712eb9ba02",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n실행 중 · 첫 화면 94.5 ms"
+    },
+    {
+      "projectId": "870afb74-6205-4da9-bb25-612fd73b84f2",
+      "revision": 1,
+      "runId": 6,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "3b106818f4766d0add1a8c96b2c783d2b286c0b1640b8042983f43712eb9ba02",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n실행 중 · 첫 화면 95.7 ms"
+    },
+    {
+      "projectId": "870afb74-6205-4da9-bb25-612fd73b84f2",
+      "revision": 2,
+      "runId": 7,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "a1a3509dc86b4a5b434754896344f703f1546c6dbb6623cfa7fc043609030091",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 240\n실행 중 · 첫 화면 97.0 ms"
+    },
+    {
+      "projectId": "870afb74-6205-4da9-bb25-612fd73b84f2",
+      "revision": 3,
+      "runId": 8,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "b327f9bc06146791cd56f07ebbfbd56fac82d7fb209452262f61f520a9ee170a",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nstep=160\n속도 120\n실행 중 · 첫 화면 96.8 ms"
+    },
+    {
+      "projectId": "870afb74-6205-4da9-bb25-612fd73b84f2",
+      "revision": 4,
+      "runId": 9,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "cf1cc8c48a6941ea50d5200fc09a9f2cd476b9567ee85d8ad7208abd239da9ae",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nstep=220\n속도 240\n실행 중 · 첫 화면 96.4 ms"
+    },
+    {
+      "projectId": "870afb74-6205-4da9-bb25-612fd73b84f2",
+      "revision": 10,
+      "runId": 11,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "a1a3509dc86b4a5b434754896344f703f1546c6dbb6623cfa7fc043609030091",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/old.lua": "c20cbf00f4527e28d0d246d270f7e5462fa296ce692ecf4d4e4708b955c2aa52",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 240\n실행 중 · 첫 화면 96.9 ms"
+    },
+    {
+      "projectId": "4a18a9b3-1718-4fe7-9baa-b79c127c08d5",
+      "revision": 1,
+      "runId": 1,
+      "hashes": {
+        "main.lua": "27f2662ba02177990dc3ef2832967e4162724c5864b430f19a68f33fc99c4427"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 86.3 ms"
+    },
+    {
+      "projectId": "4a18a9b3-1718-4fe7-9baa-b79c127c08d5",
+      "revision": 3,
+      "runId": 3,
+      "hashes": {
+        "main.lua": "ab901b13a8153c8a3ecfc5f87072ab3f9864c64a581c0c61e9f83b0a970c5cbc"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nError: main.lua:1: ordinary output\n실행 중 · 첫 화면 87.2 ms"
+    },
+    {
+      "projectId": "6c2cc929-743b-4b17-9713-3a4ff3c2cc02",
+      "revision": 2,
+      "runId": 1,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "748d22f1905826701e341f8f2da4a9e92a61a59ae5d72c3d5b94d39391543953",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nprior=none\nread=game\n실행 중 · 첫 화면 93.2 ms"
+    },
+    {
+      "projectId": "17e74fcb-9378-4101-b429-c32ae9e2f255",
+      "revision": 2,
+      "runId": 1,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "748d22f1905826701e341f8f2da4a9e92a61a59ae5d72c3d5b94d39391543953",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nprior=none\nread=game\n실행 중 · 첫 화면 86.6 ms"
+    },
+    {
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 3,
+      "runId": 2,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "eee87349f843f883bb6725309232136653ee424d23e00347000de5f0b67b7090",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 241\n실행 중 · 첫 화면 66.1 ms"
+    },
+    {
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 5,
+      "runId": 4,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "4f84a58040d7ce861f6ffa32086becf6bc70e7140a90d35d13c72bc75bc1db70",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 242\n실행 중 · 첫 화면 59.0 ms"
+    },
+    {
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 7,
+      "runId": 6,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "1be749eb840ab1fff1b5f62254d16ef1d23dcaf3449fb76238e24da6b6839291",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 243\n실행 중 · 첫 화면 60.6 ms"
+    },
+    {
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 9,
+      "runId": 8,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "073227d0d910c285df9e845e60a7b3ece14eb692f3d65d8c1428f9722ce4f9f0",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 244\n실행 중 · 첫 화면 60.0 ms"
+    },
+    {
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 11,
+      "runId": 10,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "6f19cf88a2eecb6ae013599648bef58564153cd1ad190aab98b2637ab024b0ff",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 245\n실행 중 · 첫 화면 75.5 ms"
+    },
+    {
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 13,
+      "runId": 12,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "c2aab76b9cd8f09eb893c2731085a2775aab3756c5ffacf12680f59047a1801a",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 246\n실행 중 · 첫 화면 60.9 ms"
+    },
+    {
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 15,
+      "runId": 14,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "8c562f4748bca005066a004499f0132572bb2760339077a71fe7c1ef7ed965fa",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 247\n실행 중 · 첫 화면 58.4 ms"
+    },
+    {
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 17,
+      "runId": 16,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "4132e2ced7fe1ac52c9f9423b9bb9c5a538d22bcc318fccd8a6b9422f3d6c586",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 248\n실행 중 · 첫 화면 65.6 ms"
+    },
+    {
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 19,
+      "runId": 18,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "c20d463c24e48b3525c143c19b4f28834a55cff516610e3b8b65d4c52ff25808",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 249\n실행 중 · 첫 화면 69.9 ms"
+    },
+    {
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 20,
+      "runId": 19,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "f114f0c9698a6516b31aabb4bd8cc7709f6694076bb816ea98ea390207b57f6b",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 120\n실행 중 · 첫 화면 67.1 ms"
+    },
+    {
+      "projectId": "4982edd3-6a0d-4f20-8dc5-2d2634312de4",
+      "revision": 25,
+      "runId": 1,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "a1a3509dc86b4a5b434754896344f703f1546c6dbb6623cfa7fc043609030091",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n속도 240\n실행 중 · 첫 화면 103.1 ms"
+    },
+    {
+      "projectId": "574efbc6-ec93-4a57-8fb6-9ef6b3a1a973",
+      "revision": 1,
+      "runId": 1,
+      "hashes": {
+        "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+        "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+        "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=normal speed=120\nsave=/home/574efbc6-ec93-4a57-8fb6-9ef6b3a1a973-1/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 126.9 ms"
+    },
+    {
+      "projectId": "e5d584b5-3470-4c44-bb8d-234112dba03c",
+      "revision": 1,
+      "runId": 1,
+      "hashes": {
+        "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+        "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+        "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=normal speed=120\nsave=/home/e5d584b5-3470-4c44-bb8d-234112dba03c-1/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 123.9 ms"
+    },
+    {
+      "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+      "revision": 1,
+      "runId": 1,
+      "hashes": {
+        "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+        "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+        "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=normal speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-1/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 120.7 ms"
+    },
+    {
+      "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+      "revision": 1,
+      "runId": 2,
+      "hashes": {
+        "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+        "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+        "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=normal speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-2/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 96.0 ms"
+    },
+    {
+      "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+      "revision": 1,
+      "runId": 3,
+      "hashes": {
+        "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+        "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+        "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=normal speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-3/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 94.3 ms"
+    },
+    {
+      "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+      "revision": 1,
+      "runId": 4,
+      "hashes": {
+        "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+        "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+        "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=normal speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-4/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 94.6 ms"
+    },
+    {
+      "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+      "revision": 1,
+      "runId": 5,
+      "hashes": {
+        "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+        "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+        "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=normal speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-5/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 97.8 ms"
+    },
+    {
+      "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+      "revision": 1,
+      "runId": 6,
+      "hashes": {
+        "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+        "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+        "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=normal speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-6/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 95.4 ms"
+    },
+    {
+      "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+      "revision": 3,
+      "runId": 8,
+      "hashes": {
+        "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+        "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+        "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=normal speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-8/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 73.3 ms"
+    },
+    {
+      "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+      "revision": 5,
+      "runId": 10,
+      "hashes": {
+        "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+        "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+        "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=normal speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-10/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 65.5 ms"
+    },
+    {
+      "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+      "revision": 7,
+      "runId": 12,
+      "hashes": {
+        "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+        "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+        "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=normal speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-12/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 58.2 ms"
+    },
+    {
+      "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+      "revision": 9,
+      "runId": 14,
+      "hashes": {
+        "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+        "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+        "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=normal speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-14/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 69.2 ms"
+    },
+    {
+      "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+      "revision": 11,
+      "runId": 16,
+      "hashes": {
+        "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+        "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+        "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=normal speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-16/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 66.1 ms"
+    },
+    {
+      "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+      "revision": 13,
+      "runId": 18,
+      "hashes": {
+        "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+        "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+        "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=normal speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-18/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 57.8 ms"
+    },
+    {
+      "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+      "revision": 15,
+      "runId": 20,
+      "hashes": {
+        "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+        "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+        "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=normal speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-20/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 61.6 ms"
+    },
+    {
+      "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+      "revision": 17,
+      "runId": 22,
+      "hashes": {
+        "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+        "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+        "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=normal speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-22/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 63.8 ms"
+    },
+    {
+      "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+      "revision": 19,
+      "runId": 24,
+      "hashes": {
+        "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+        "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+        "mode.lua": "791716aea45e87bbe294e2fb7f54a3a40abb59f7b86ccba992e805f36cdf04ad",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=normal speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-24/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 72.8 ms"
+    }
+  ],
+  "passed": [
+    "M1-06",
+    "M1-03,07",
+    "M1-05",
+    "M1-10",
+    "M1-01",
+    "M1-07 syntax and ordinary print",
+    "M1-02",
+    "M1-04 CDP composition",
+    "M1-09",
+    "M1-08 load",
+    "M1-08 update",
+    "M1-08 draw",
+    "M1-08 restart, audio, stop during startup",
+    "M1-11",
+    "M1-12",
+    "M1-14 registration rollback",
+    "M1-15",
+    "M1-16 web vs zip vs love",
+    "M0 fixture: cold x3, warm x5, forced x9"
+  ],
+  "errors": [],
+  "cold": [
+    225.4,
+    120.8,
+    121.3
+  ],
+  "warm": [
+    99.9,
+    96.4,
+    95,
+    94.5,
+    95.7
+  ],
+  "forced": [
+    {
+      "phase": "load",
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 2,
+      "runId": 1,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "7b569879744b67a0c64ec6501ff46824d31d489809d9f2b2d31a5153d9f200f6",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nENTER load\n강제 종료 · 500.9 ms",
+      "ms": 500.9
+    },
+    {
+      "phase": "load",
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 4,
+      "runId": 3,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "7b569879744b67a0c64ec6501ff46824d31d489809d9f2b2d31a5153d9f200f6",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nENTER load\n강제 종료 · 501.4 ms",
+      "ms": 501.4
+    },
+    {
+      "phase": "load",
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 6,
+      "runId": 5,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "7b569879744b67a0c64ec6501ff46824d31d489809d9f2b2d31a5153d9f200f6",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nENTER load\n강제 종료 · 501.0 ms",
+      "ms": 501
+    },
+    {
+      "phase": "update",
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 8,
+      "runId": 7,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "c7ebbc9ab1914a0f4ad403615b4167376b9d7fcff47461dd98f736bb79bd0b27",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 56.1 ms\nENTER update\n강제 종료 · 500.7 ms",
+      "ms": 500.7
+    },
+    {
+      "phase": "update",
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 10,
+      "runId": 9,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "c7ebbc9ab1914a0f4ad403615b4167376b9d7fcff47461dd98f736bb79bd0b27",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 56.8 ms\nENTER update\n강제 종료 · 501.3 ms",
+      "ms": 501.3
+    },
+    {
+      "phase": "update",
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 12,
+      "runId": 11,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "c7ebbc9ab1914a0f4ad403615b4167376b9d7fcff47461dd98f736bb79bd0b27",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 67.5 ms\nENTER update\n강제 종료 · 500.8 ms",
+      "ms": 500.8
+    },
+    {
+      "phase": "draw",
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 14,
+      "runId": 13,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "90a2354491c5731b6a5805fa4e46bb66d6bd868d631b2c37713f4066e4b3164e",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 58.7 ms\nENTER draw\n강제 종료 · 501.8 ms",
+      "ms": 501.8
+    },
+    {
+      "phase": "draw",
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 16,
+      "runId": 15,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "90a2354491c5731b6a5805fa4e46bb66d6bd868d631b2c37713f4066e4b3164e",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 61.4 ms\nENTER draw\n강제 종료 · 501.1 ms",
+      "ms": 501.1
+    },
+    {
+      "phase": "draw",
+      "projectId": "853d461c-fb8f-438e-a8d6-c26a9431a6b0",
+      "revision": 18,
+      "runId": 17,
+      "hashes": {
+        "conf.lua": "146e244d6157b6edd7f3e371a9f20950698c93b564ccae18f5772fc7225ac759",
+        "main.lua": "90a2354491c5731b6a5805fa4e46bb66d6bd868d631b2c37713f4066e4b3164e",
+        "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+        "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+        "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+        "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+        "game/move.lua": "7305e51c20099d54dedc4050acdc2e15c1c61587388f07f85d7ec95bf3949f39",
+        "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+      },
+      "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 중 · 첫 화면 58.6 ms\nENTER draw\n강제 종료 · 500.8 ms",
+      "ms": 500.8
+    }
+  ],
+  "memory": [
+    {
+      "usedSize": 4936408,
+      "totalSize": 5849088,
+      "embedderHeapUsedSize": 2209856,
+      "backingStorageSize": 1127733
+    },
+    {
+      "usedSize": 6640504,
+      "totalSize": 7503872,
+      "embedderHeapUsedSize": 1955912,
+      "backingStorageSize": 1130216
+    },
+    {
+      "usedSize": 4960540,
+      "totalSize": 5849088,
+      "embedderHeapUsedSize": 2203528,
+      "backingStorageSize": 1127729
+    },
+    {
+      "usedSize": 6647984,
+      "totalSize": 7241728,
+      "embedderHeapUsedSize": 1941928,
+      "backingStorageSize": 1130216
+    },
+    {
+      "usedSize": 4936564,
+      "totalSize": 5849088,
+      "embedderHeapUsedSize": 2089440,
+      "backingStorageSize": 1127728
+    },
+    {
+      "usedSize": 6650228,
+      "totalSize": 7503872,
+      "embedderHeapUsedSize": 1941664,
+      "backingStorageSize": 1130215
+    },
+    {
+      "usedSize": 9215916,
+      "totalSize": 10387456,
+      "embedderHeapUsedSize": 3885536,
+      "backingStorageSize": 1327561
+    },
+    {
+      "usedSize": 11371424,
+      "totalSize": 12746752,
+      "embedderHeapUsedSize": 5783352,
+      "backingStorageSize": 1345740
+    }
+  ],
+  "audio": [
+    {
+      "duration": 0.25,
+      "loop": false,
+      "peak": 0.237823486328125
+    }
+  ],
+  "moduleStack": "Error: game/move.lua:1: M1_ERROR\nstack traceback:\n\t[love \"boot.lua\"]:345: in function <[love \"boot.lua\"]:341>\n\t[C]: in function 'error'\n\tgame/move.lua:1: in main chunk\n\t[C]: in function 'require'\n\tmain.lua:5: in main chunk\n\t[C]: in function 'require'\n\t[love \"boot.lua\"]:316: in function <[love \"boot.lua\"]:126>\n\t[C]: in function 'xpcall'\n\t[love \"boot.lua\"]:355: in function <[love \"boot.lua\"]:348>\n\t[C]: in function 'xpcall'",
+  "moduleError": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\n실행 오류 · game/move.lua:1 · 해당 줄 열기\nError: game/move.lua:1: M1_ERROR\n원문과 스택\n정지 완료 · 103.4 ms",
+  "syntaxError": "Error: Syntax error: main.lua:1: '<name>' expected near '='\n\nstack traceback:\n\t[love \"boot.lua\"]:345: in function <[love \"boot.lua\"]:341>\n\t[C]: ?\n\t[C]: in function 'require'\n\t[love \"boot.lua\"]:316: in function <[love \"boot.lua\"]:126>\n\t[C]: in function 'xpcall'\n\t[love \"boot.lua\"]:355: in function <[love \"boot.lua\"]:348>\n\t[C]: in function 'xpcall'",
+  "m0": {
+    "cold": [
+      126.9,
+      123.9,
+      120.7
+    ],
+    "warm": [
+      96,
+      94.3,
+      94.6,
+      97.8,
+      95.4
+    ],
+    "forced": [
+      {
+        "phase": "load",
+        "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+        "revision": 2,
+        "runId": 7,
+        "hashes": {
+          "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+          "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+          "mode.lua": "1b1573899e2facc5339e97d1fa89571815864a565c342a9ccb738012a641bfba",
+          "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+          "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+          "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+          "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+          "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+          "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+        },
+        "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=hang-load speed=120\nENTER hang-load\n강제 종료 · 501.8 ms",
+        "ms": 501.8
+      },
+      {
+        "phase": "load",
+        "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+        "revision": 4,
+        "runId": 9,
+        "hashes": {
+          "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+          "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+          "mode.lua": "1b1573899e2facc5339e97d1fa89571815864a565c342a9ccb738012a641bfba",
+          "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+          "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+          "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+          "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+          "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+          "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+        },
+        "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=hang-load speed=120\nENTER hang-load\n강제 종료 · 502.3 ms",
+        "ms": 502.3
+      },
+      {
+        "phase": "load",
+        "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+        "revision": 6,
+        "runId": 11,
+        "hashes": {
+          "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+          "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+          "mode.lua": "1b1573899e2facc5339e97d1fa89571815864a565c342a9ccb738012a641bfba",
+          "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+          "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+          "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+          "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+          "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+          "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+        },
+        "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=hang-load speed=120\nENTER hang-load\n강제 종료 · 501.4 ms",
+        "ms": 501.4
+      },
+      {
+        "phase": "update",
+        "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+        "revision": 8,
+        "runId": 13,
+        "hashes": {
+          "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+          "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+          "mode.lua": "a751d12dac40fd88a728ebcc5187c72bd12c13b2bae41c0031d2330d0089de50",
+          "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+          "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+          "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+          "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+          "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+          "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+        },
+        "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=hang-update speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-13/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 61.0 ms\nENTER hang-update\n강제 종료 · 500.6 ms",
+        "ms": 500.6
+      },
+      {
+        "phase": "update",
+        "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+        "revision": 10,
+        "runId": 15,
+        "hashes": {
+          "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+          "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+          "mode.lua": "a751d12dac40fd88a728ebcc5187c72bd12c13b2bae41c0031d2330d0089de50",
+          "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+          "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+          "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+          "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+          "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+          "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+        },
+        "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=hang-update speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-15/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 73.0 ms\nENTER hang-update\n강제 종료 · 501.5 ms",
+        "ms": 501.5
+      },
+      {
+        "phase": "update",
+        "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+        "revision": 12,
+        "runId": 17,
+        "hashes": {
+          "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+          "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+          "mode.lua": "a751d12dac40fd88a728ebcc5187c72bd12c13b2bae41c0031d2330d0089de50",
+          "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+          "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+          "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+          "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+          "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+          "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+        },
+        "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=hang-update speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-17/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 65.7 ms\nENTER hang-update\n강제 종료 · 502.4 ms",
+        "ms": 502.4
+      },
+      {
+        "phase": "draw",
+        "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+        "revision": 14,
+        "runId": 19,
+        "hashes": {
+          "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+          "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+          "mode.lua": "033518995a3f71aac6bbb6fc492e412836d004659035960f399af9fae4cdaca6",
+          "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+          "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+          "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+          "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+          "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+          "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+        },
+        "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=hang-draw speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-19/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 58.0 ms\nENTER hang-draw\n강제 종료 · 501.7 ms",
+        "ms": 501.7
+      },
+      {
+        "phase": "draw",
+        "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+        "revision": 16,
+        "runId": 21,
+        "hashes": {
+          "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+          "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+          "mode.lua": "033518995a3f71aac6bbb6fc492e412836d004659035960f399af9fae4cdaca6",
+          "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+          "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+          "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+          "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+          "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+          "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+        },
+        "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=hang-draw speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-21/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 76.6 ms\nENTER hang-draw\n강제 종료 · 501.7 ms",
+        "ms": 501.7
+      },
+      {
+        "phase": "draw",
+        "projectId": "0ee23845-19d8-468a-9667-62d0f749fd26",
+        "revision": 18,
+        "runId": 23,
+        "hashes": {
+          "conf.lua": "b408baedbafe502edf0dc4a37e5bced57f553553398960ec6fd426869cd1807f",
+          "main.lua": "2df0fc7f6b4be0296c90a4207151cc58f814c5828adbec0666a5d16bc2c41223",
+          "mode.lua": "033518995a3f71aac6bbb6fc492e412836d004659035960f399af9fae4cdaca6",
+          "assets/dusk.png": "4787f0efe3cb94c6ba0152f272ad4980bd00191aa80fa9a1f0f2939da8c2c59d",
+          "assets/hero.png": "06603ef5bce1f10be29d718acf67deb3915f0df11702d09a0adf1afc727806f6",
+          "assets/ko.ttf": "b8363f7bb8e55eb3cc0776d58d845f62007c13c015b9d3658cda95ae4564e0e1",
+          "assets/tone.wav": "d4dfdc789a2c89757b0dcfddd39117b19069a8136418ca7dfd704f3f981f7552",
+          "game/move.lua": "23dad5b295056e25d441eb2f33fbb96ca5de084f9261536fa9594bb8fa5c8451",
+          "licenses/Galmuri.txt": "86a3ee9495f942f0243f18c103da9faca27adb88142613edb8bb852e56c892c1"
+        },
+        "trace": "실행본 준비 중\nlove.js 로드\nWASM 초기화\n게임 초기화\nLOVE 11.4.0\nmode=hang-draw speed=120\nsave=/home/0ee23845-19d8-468a-9667-62d0f749fd26-23/love/full-in-love-m0\nprobe=absent\nstep=160\n실행 중 · 첫 화면 69.9 ms\nENTER hang-draw\n강제 종료 · 500.9 ms",
+        "ms": 500.9
+      }
+    ]
+  }
+}

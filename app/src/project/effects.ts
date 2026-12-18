@@ -22,9 +22,17 @@ export type Spark = Source & {
   speedPxPerSec: number
   lifetimeSec: number
 }
-export type SfxPreset = 'coin' | 'jump' | 'click'
+export type SfxPreset =
+  'coin' | 'jump' | 'click' | 'failure' | 'land' | 'hit' | 'pickup' | 'bounce' | 'softLand'
 export type Waveform = 'sine' | 'triangle' | 'square'
 export type SampleRate = 48000 | 44100
+export type SfxShape = {
+  endPitchHz?: number
+  gainPercent?: number
+  attackMs?: number
+  releaseMs?: number
+  noisePercent?: number
+}
 export type Sfx = Source & {
   kind: 'sfx'
   preset: SfxPreset
@@ -32,6 +40,7 @@ export type Sfx = Source & {
   pitchHz: number
   durationSec: number
   sampleRateHz: SampleRate
+  shape?: SfxShape
 }
 export type Note = { midiNote: number; startBeat: number; lengthBeats: number }
 export type Music = Source & {
@@ -46,10 +55,48 @@ export type Music = Source & {
 export type Effect = Spark | Sfx | Music
 export type Effects = Effect
 export type AudioEffect = Sfx | Music
-export const sfxPresets: Readonly<Record<SfxPreset, Pick<Sfx, 'waveform' | 'pitchHz' | 'durationSec'>>> = {
+export const sfxPresets: Readonly<
+  Record<SfxPreset, Pick<Sfx, 'waveform' | 'pitchHz' | 'durationSec' | 'shape'>>
+> = {
   coin: { waveform: 'sine', pitchHz: 880, durationSec: 0.18 },
   jump: { waveform: 'triangle', pitchHz: 440, durationSec: 0.25 },
   click: { waveform: 'square', pitchHz: 1320, durationSec: 0.06 },
+  failure: {
+    waveform: 'triangle',
+    pitchHz: 560,
+    durationSec: 0.24,
+    shape: { endPitchHz: 180, releaseMs: 125 },
+  },
+  land: {
+    waveform: 'sine',
+    pitchHz: 125,
+    durationSec: 0.17,
+    shape: { endPitchHz: 48, releaseMs: 150, noisePercent: 28 },
+  },
+  hit: {
+    waveform: 'triangle',
+    pitchHz: 370,
+    durationSec: 0.13,
+    shape: { endPitchHz: 85, releaseMs: 110, noisePercent: 55 },
+  },
+  pickup: {
+    waveform: 'sine',
+    pitchHz: 760,
+    durationSec: 0.15,
+    shape: { endPitchHz: 1430, gainPercent: 45, attackMs: 3, releaseMs: 90 },
+  },
+  bounce: {
+    waveform: 'triangle',
+    pitchHz: 220,
+    durationSec: 0.2,
+    shape: { endPitchHz: 650, gainPercent: 45, attackMs: 3, releaseMs: 55 },
+  },
+  softLand: {
+    waveform: 'sine',
+    pitchHz: 150,
+    durationSec: 0.2,
+    shape: { endPitchHz: 55, gainPercent: 45, attackMs: 3, releaseMs: 160, noisePercent: 40 },
+  },
 }
 
 export function newEffect(kind: 'spark', path: string): Spark
@@ -114,6 +161,19 @@ export function validateAudio(d: AudioEffect) {
       !range(d.durationSec, 0.02, 2)
     )
       throw Error('효과음 설정 오류 · 음높이 20~8,000Hz · 길이 0.02~2초')
+    if (d.shape !== undefined) {
+      if (!d.shape || typeof d.shape !== 'object' || Array.isArray(d.shape))
+        throw Error('효과음 설정 오류 · 음높이 변화·음량·페이드·노이즈')
+      const { endPitchHz, gainPercent, attackMs, releaseMs, noisePercent } = d.shape
+      if (
+        (endPitchHz !== undefined && !range(endPitchHz, 20, 8000)) ||
+        (gainPercent !== undefined && !range(gainPercent, 0, 100)) ||
+        (attackMs !== undefined && !range(attackMs, 0, 2000)) ||
+        (releaseMs !== undefined && !range(releaseMs, 0, 2000)) ||
+        (noisePercent !== undefined && !range(noisePercent, 0, 100))
+      )
+        throw Error('효과음 설정 오류 · 끝 음높이 20~8,000Hz · 페이드 0~2,000ms · 음량·노이즈 0~100%')
+    }
     return
   }
   if (
@@ -169,8 +229,11 @@ function sourceSettings(d: Effect) {
     }
     case 'sfx': {
       validateAudio(d)
-      const { preset, waveform, pitchHz, durationSec, sampleRateHz } = d
-      return { preset, waveform, pitchHz, durationSec, sampleRateHz }
+      const { preset, waveform, pitchHz, durationSec, sampleRateHz, shape } = d
+      const base = { preset, waveform, pitchHz, durationSec, sampleRateHz }
+      if (!shape) return base
+      const { endPitchHz, gainPercent, attackMs, releaseMs, noisePercent } = shape
+      return { ...base, shape: { endPitchHz, gainPercent, attackMs, releaseMs, noisePercent } }
     }
     case 'music': {
       validateAudio(d)
@@ -190,7 +253,8 @@ function sourceSettings(d: Effect) {
 export function putEffect(p: Project, d: Effect): Project {
   if (typeof d.id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(d.id)) throw Error('원본 ID 오류')
   const path = assetSourceRoot + d.id + '/' + d.kind + '.json'
-  const input = { [path]: encode(JSON.stringify({ schemaVersion: 1, ...sourceSettings(d) })) }
+  const schemaVersion = d.kind === 'sfx' && d.shape ? 2 : 1
+  const input = { [path]: encode(JSON.stringify({ schemaVersion, ...sourceSettings(d) })) }
   return putGroup(p, effectVersion, input, effectOutputs(d))
 }
 
@@ -204,7 +268,8 @@ export function readEffectSource(a: Asset, files: Files): Effect {
     const match = source.match(/^\.fullinlove\/sources\/([a-zA-Z0-9_-]+)\/(spark|sfx|music)\.json$/)
     if (!match || !isEffectAsset(a) || a.sourcePaths.length !== 1) throw Error('원본 버전·경로 오류')
     const { schemaVersion, ...settings } = JSON.parse(decode(files[source]))
-    if (schemaVersion !== 1) throw Error('지원하지 않는 원본 버전')
+    const expectedSchema = match[2] === 'sfx' && settings.shape !== undefined ? 2 : 1
+    if (schemaVersion !== expectedSchema) throw Error('지원하지 않는 원본 버전')
     const d = { ...settings, id: match[1], kind: match[2], path: a.outputPaths[0] } as Effect
     const canonical = sourceSettings(d)
     const expected = effectOutputs(d)

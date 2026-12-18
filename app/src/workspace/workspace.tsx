@@ -36,6 +36,7 @@ import { game } from '../build/game.ts'
 import { read } from '../storage/database.ts'
 import { Session } from '../storage/session.ts'
 import { Editors, type Position } from '../editor/code.ts'
+import { useLayout, ViewMenu } from './layout.tsx'
 import { Console, Game, Compare, usePreview, type Location } from './runtime.tsx'
 import { Asset, EditorPanel, Help, Tree, Icon, Modal, useAnalysis } from './panels.tsx'
 import { Example, ExampleBar, Packages, RecipeList, UseRecipe } from './m2.tsx'
@@ -111,8 +112,10 @@ export function Workspace({
   const editing = visibleExample ? document.files.find((f) => f.id === visibleExample.active) : current
   const isLua = editing && extension(editing.path) === 'lua'
   const [pos, setPos] = useState<Position>({ line: 1, column: 1 })
-  const [drawer, setDrawer] = useState(false)
-  const [panel, setPanel] = useState<'code' | 'game' | 'help'>('code')
+  const preview = usePreview()
+  const ctrl = preview.controller
+  const layout = useLayout(p.projectId, ctrl.metricsStatus === 'reported')
+  const { drawer, panel, setPanel, toggle, visible } = layout
   const [focus, setFocus] = useState(false)
   const [modal, setModal] = useState<DialogState>()
   const [error, setError] = useState('')
@@ -122,9 +125,8 @@ export function Workspace({
   const upload = useRef<HTMLInputElement>(null)
   const replacing = useRef<Entry | undefined>(undefined)
   const selection = useRef<number | undefined>(undefined)
-  const preview = usePreview()
-  const ctrl = preview.controller
   const refs = useAnalysis(document)
+  const errors = preview.logs[0]?.rows.filter((row) => row.kind === 'error').length ?? 0
   const blocked = p.assets.filter(
     (asset) => asset.status === 'failed' || (asset.status === 'pending' && !supportsGeneration(asset)),
   )
@@ -161,7 +163,6 @@ export function Workspace({
     setExampleVisible(false)
     selection.current = line
     setVisit((n) => n + 1)
-    setDrawer(false)
     setPanel('code')
     show()
   }
@@ -185,7 +186,6 @@ export function Workspace({
     setExampleVisible(true)
     selection.current = line
     setVisit((n) => n + 1)
-    setDrawer(false)
     setPanel('code')
     show()
   }
@@ -221,7 +221,6 @@ export function Workspace({
     if (manipulating() || activeEditors.composing) return
     previewStop.current?.()
     show()
-    setDrawer(false)
     setPanel('game')
     preview.request(visibleExample?.project ?? s.project)
   }
@@ -255,7 +254,6 @@ export function Workspace({
     gesture.current?.()
     show()
     setExampleVisible(true)
-    setDrawer(false)
     setPanel('code')
     setVisit((n) => n + 1)
   }
@@ -515,6 +513,7 @@ export function Workspace({
       return (
         <NewArt
           action={modal}
+          project={p}
           create={(d, convert) => {
             const updated = putArt(s.project, d, convert)
             s.update(updated)
@@ -840,6 +839,7 @@ export function Workspace({
         <span className={'push input ' + (focus ? 'green' : '')}>
           {focus ? (ctrl.current?.snapshot.name ?? '게임') + ' 입력 중' : '편집 중'}
         </span>
+        <ViewMenu layout={layout} errors={errors} />
         <button id="run" className="primary" onClick={run}>
           <Play fill="currentColor" />
           {visibleExample ? '예제 실행' : ctrl.last ? '다시 실행' : '실행'}
@@ -942,7 +942,7 @@ export function Workspace({
         </div>
       )}
       <nav className="smallOnly">
-        <button onClick={() => setDrawer(!drawer)}>
+        <button onClick={() => toggle('tree')}>
           <FolderTree />
           파일
         </button>
@@ -954,12 +954,12 @@ export function Workspace({
           <Gamepad2 />
           게임
         </button>
-        <button onClick={() => setPanel(panel === 'help' ? 'code' : 'help')}>
+        <button onClick={() => toggle('help')}>
           <BookOpen />
           도움말
         </button>
       </nav>
-      <div className="grid">
+      <div className="grid" ref={layout.grid} style={layout.style}>
         <input
           hidden
           type="file"
@@ -972,7 +972,8 @@ export function Workspace({
           p={document}
           current={editing}
           open={visibleExample ? openExampleFile : (f) => open(f)}
-          dismiss={() => setDrawer(false)}
+          visible={visible.tree}
+          dismiss={() => toggle('tree')}
           create={
             visibleExample ? undefined : () => show({ kind: 'new', path: main ? 'game/new.lua' : 'main.lua' })
           }
@@ -1005,7 +1006,8 @@ export function Workspace({
             </div>
           }
         />
-        <section className="editing">
+        {layout.left}
+        <section className="editing" hidden={!layout.editing}>
           {visibleExample ? (
             <ExampleBar
               example={visibleExample}
@@ -1076,6 +1078,7 @@ export function Workspace({
                   gesture={gesture}
                   previewStop={previewStop}
                   insert={insert}
+                  copy={show}
                   retry={(a) => s.update(retryGroup(s.project, a))}
                   manipulating={manipulating}
                 />
@@ -1135,16 +1138,37 @@ export function Workspace({
             </span>
           </div>
         </section>
-        <div className="side">
-          <Game preview={preview} p={document} focus={setFocus} edit={edit} run={run} />
+        {layout.right}
+        <div className="side" hidden={!visible.game && !visible.help} data-focus={layout.preset === 'game'}>
+          <Game
+            preview={preview}
+            p={document}
+            focus={setFocus}
+            edit={edit}
+            run={run}
+            visible={visible.game}
+            height={layout.gameHeight}
+            dismiss={() => toggle('game')}
+          />
+          {layout.top}
           <Help
+            visible={visible.help}
+            dismiss={() => toggle('help')}
             selected={pos.api}
             refs={refs.filter((r) => r.path === editing?.path && r.state === 'found')}
             open={openDocumentPath}
             example={visibleExample?.project}
           />
         </div>
-        <Console preview={preview} p={document} refs={refs} jump={jump} />
+        {layout.bottom}
+        <Console
+          preview={preview}
+          p={document}
+          refs={refs}
+          jump={jump}
+          visible={visible.console}
+          dismiss={() => toggle('console')}
+        />
       </div>
       {modal && (
         <Modal

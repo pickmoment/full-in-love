@@ -19,6 +19,7 @@ local stars = {
 local count, place = 0, "meadow"
 local talking, line, destination, pressed, target
 local choices = { go = {148, 280, 160, 44}, stay = {332, 280, 160, 44}, close = {240, 280, 160, 44} }
+local labels = { go = "가기", stay = "남기", close = "닫기" }
 
 local function tryEffect(label, action)
   local ok, result = pcall(action)
@@ -46,6 +47,7 @@ function love.load(args)
   sky = love.graphics.newImage("assets/dusk.png")
   font = love.graphics.newFont("assets/ko.ttf", 20)
   font:setFilter("linear", "linear")
+  font:setLineHeight(1.2)
   tone = tryEffect("assets/tone.wav", function()
     return love.audio.newSource("assets/tone.wav", "static")
   end)
@@ -95,9 +97,23 @@ local function choose(choice)
   end
 end
 
+-- Keep button drawing and pointer hitboxes in the same layout, including when
+-- a translated or edited label wraps onto more than one line.
+local function layoutChoices()
+  local height = 44
+  for key, b in pairs(choices) do
+    if (key == "close") == (line ~= nil) then
+      local _, lines = font:getWrap(labels[key], b[3] - 16)
+      height = math.max(height, #lines * font:getHeight() * font:getLineHeight() + 16)
+    end
+  end
+  for _, b in pairs(choices) do b[2], b[4] = 324 - height, height end
+end
+
 local function control(x,y)
   if not x then return end
   if not talking then return "walk" end
+  layoutChoices()
   for key, b in pairs(choices) do
     if (key == "close") == (line ~= nil) and x >= b[1] and x < b[1]+b[3] and y >= b[2] and y < b[2]+b[4] then
       return key
@@ -202,7 +218,9 @@ local function button(key, label)
   love.graphics.setColor(0.36,0.26,0.52)
   love.graphics.rectangle("fill", b[1], b[2], b[3], b[4], 7)
   love.graphics.setColor(1,1,1)
-  love.graphics.printf(label,b[1],b[2]+9,b[3],"center")
+  local _, lines = font:getWrap(label, b[3] - 16)
+  local textHeight = #lines * font:getHeight() * font:getLineHeight()
+  love.graphics.printf(label,b[1]+8,b[2]+(b[4]-textHeight)/2,b[3]-16,"center")
 end
 
 function love.draw()
@@ -248,12 +266,18 @@ function love.draw()
   g.draw(sheet, quads[id], player.x, player.y, 0, 1, 1, f.pivotX, f.pivotY)
   if spark then g.draw(spark) end
   if talking then
-    g.setColor(0.09,0.08,0.17,0.96)
-    g.rectangle("fill",60,224,520,118,12)
-    g.setColor(1,1,1)
+    layoutChoices()
     local question = place == "forest" and "초원으로 걸어 볼까?" or "숲으로 걸어 볼까?"
-    g.printf(line or question,60,240,520,"center")
-    if line then button("close","닫기") else button("go","가기") button("stay","남기") end
+    local text = line or question
+    local _, lines = font:getWrap(text, 488)
+    local textHeight = #lines * font:getHeight() * font:getLineHeight()
+    local textY = math.min(240, choices.go[2] - 12 - textHeight)
+    local boxY = math.min(224, textY - 16)
+    g.setColor(0.09,0.08,0.17,0.96)
+    g.rectangle("fill",60,boxY,520,342-boxY,12)
+    g.setColor(1,1,1)
+    g.printf(text,76,textY,488,"center")
+    if line then button("close",labels.close) else button("go",labels.go) button("stay",labels.stay) end
   end
   g.pop()
 end

@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useReducer, useRef, useState, type MutableRefObject } from 'react'
 import { Redo2, Undo2, Code2 } from 'lucide-react'
-import { groupFor, putArt, readArt, scenePath, strip, type Art, type Strip } from '../project/art.ts'
+import { frame, groupFor, putArt, readArt, scenePath, strip, type Art, type Strip } from '../project/art.ts'
+import { artPresetFrames, artPresets, availableAssetPath } from '../project/asset-presets.ts'
 import { blank, png, raster } from '../project/png.ts'
 import type { Entry, Project } from '../project/model.ts'
 import type { Session } from '../storage/session.ts'
 import type { Display } from '../runtime/viewport.ts'
-import { Paint } from './paint.tsx'
+import { Paint, Picture, type DrawingTool } from './paint.tsx'
 import { Stage } from './stage.tsx'
 import './studio.css'
 
@@ -16,13 +17,16 @@ export class Tools {
   selection = ''
   zoom = 8
   color = [255, 112, 153, 255]
-  tool = '연필'
+  recentColors: number[][] = []
+  tool: DrawingTool = 'pencil'
+  brushSize = 1
+  filledShape = false
   onion = false
 }
 export type Controls = {
   tools: Tools
   refresh: () => void
-  commit: (d: Art, selection?: string) => void
+  commit: (d: Art, selection?: string) => boolean
   gesture: MutableRefObject<(() => void) | undefined>
   error: (message: string) => void
 }
@@ -37,39 +41,46 @@ export function title(p: Project, f: Entry) {
   return f.path
 }
 
-export type Creation = { kind: 'art'; type: Strip['kind']; from?: Entry; convert?: boolean }
+export type Creation = { kind: 'art'; type: Strip['kind']; from?: Entry; convert?: boolean; source?: Strip }
 export function NewArt({
   action,
+  project,
   create,
 }: {
   action: Creation
+  project: Project
   create: (d: Strip, convert?: Entry) => void
 }) {
-  const { from, type, convert } = action
-  const [path, setPath] = useState(
-    convert
-      ? from!.path
-      : from
-        ? from.path.slice(0, -4) + (type === 'pixel' ? '_copy.png' : '_walk.png')
-        : type === 'pixel'
-          ? 'assets/pixel.png'
-          : 'assets/walk.png',
-  )
+  const { from, type, convert, source } = action
+  const isNew = !from && !source
+  const presets = artPresets[type]
+  const [presetId, setPreset] = useState('')
+  const [customPath, setPath] = useState<string>()
+  const [importPath, setImportPath] = useState<string>()
   const [size, setSize] = useState([32, 32])
   const [bytes, setBytes] = useState(from?.data)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [invalid, setInvalid] = useState(false)
   const label = type === 'pixel' ? '픽셀' : '애니메이션'
+  const suffix = type === 'animation' ? '_frames.lua' : undefined
+  const selected = presets.find((preset) => preset.id === presetId)
+  const pictures = useMemo(() => (selected ? artPresetFrames(selected) : []), [selected])
+  const originalPath = source?.path ?? from?.path
+  const seedPath = originalPath
+    ? originalPath.slice(0, -4) + (source || type === 'pixel' ? '_copy.png' : '_walk.png')
+    : (importPath ?? 'assets/' + (selected?.id ?? (type === 'pixel' ? 'pixel' : 'walk')) + '.png')
+  const path = convert ? from!.path : (customPath ?? availableAssetPath(project, seedPath, suffix))
   async function load(file: File) {
     setBusy(true)
     setInvalid(false)
     try {
       const data = new Uint8Array(await file.arrayBuffer()),
         image = raster(data)
+      setPreset('')
       setBytes(data)
       setSize([image.width, image.height])
-      setPath('assets/' + file.name.slice(0, -4) + '.png')
+      setImportPath('assets/' + file.name.slice(0, -4) + '.png')
       setError('')
     } catch (e) {
       setInvalid(true)
@@ -83,26 +94,75 @@ export function NewArt({
       onSubmit={(e) => {
         e.preventDefault()
         try {
-          create(strip(type, path, bytes ?? png(blank(size[0], size[1]))), convert ? from : undefined)
+          if (source) {
+            create({
+              ...source,
+              id: crypto.randomUUID(),
+              path,
+              frames: source.frames.map((f) => frame(f.bytes.slice())),
+            })
+            return
+          }
+          const doc = strip(type, path, pictures[0] ?? bytes ?? png(blank(size[0], size[1])))
+          if (selected) {
+            doc.fps = selected.fps ?? doc.fps
+            doc.frames.push(...pictures.slice(1).map(frame))
+          }
+          create(doc, convert ? from : undefined)
         } catch (e) {
           setError(String(e))
         }
       }}
     >
-      <h2>{convert ? '기존 파일을 픽셀 원본으로 전환' : label + ' 만들기'}</h2>
+      <h2>{convert ? '기존 파일을 픽셀 원본으로 전환' : source ? label + ' 복제' : label + ' 만들기'}</h2>
       {convert ? (
         <p>{from!.path}의 경로와 ID를 유지합니다. 앞으로 이 파일은 편집 원본에서 자동 생성됩니다.</p>
       ) : (
         <>
-          {from ? (
-            <p>{from.path}에서 복사 · 기존 파일은 유지됩니다.</p>
-          ) : (
+          {originalPath && <p>{originalPath}에서 복사</p>}
+          {isNew && (
             <>
+              <label className="presetPicker">
+                프리셋
+                <select
+                  aria-label="프리셋"
+                  value={presetId}
+                  disabled={busy}
+                  onChange={(e) => {
+                    setPreset(e.target.value)
+                    setBytes(undefined)
+                    setImportPath(undefined)
+                    setInvalid(false)
+                    setError('')
+                  }}
+                >
+                  <option value="">빈 {type === 'pixel' ? '그림' : '애니메이션'}</option>
+                  {presets.map((preset) => (
+                    <option key={preset.id} value={preset.id}>
+                      {preset.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {selected && (
+                <div
+                  className="artPresetPreview"
+                  role="img"
+                  aria-label={selected.name + ' · ' + pictures.length + '프레임'}
+                >
+                  {pictures.map((picture, index) => (
+                    <div key={index} className="checker">
+                      <Picture bytes={picture} />
+                    </div>
+                  ))}
+                </div>
+              )}
               <label>
                 PNG 열기
                 <input
                   type="file"
                   accept="image/png"
+                  disabled={busy}
                   onChange={(e) => {
                     const f = e.target.files?.[0]
                     if (f) void load(f)
@@ -110,21 +170,23 @@ export function NewArt({
                   }}
                 />
               </label>
-              <div className="dimensions">
-                {['너비', '높이'].map((name, i) => (
-                  <label key={i}>
-                    {name} (px)
-                    <input
-                      type="number"
-                      min="1"
-                      required
-                      disabled={!!bytes}
-                      value={size[i] || ''}
-                      onChange={(e) => setSize(size.map((n, j) => (i === j ? Number(e.target.value) : n)))}
-                    />
-                  </label>
-                ))}
-              </div>
+              {!selected && (
+                <div className="dimensions">
+                  {['너비', '높이'].map((name, i) => (
+                    <label key={i}>
+                      {name} (px)
+                      <input
+                        type="number"
+                        min="1"
+                        required
+                        disabled={!!bytes}
+                        value={size[i] || ''}
+                        onChange={(e) => setSize(size.map((n, j) => (i === j ? Number(e.target.value) : n)))}
+                      />
+                    </label>
+                  ))}
+                </div>
+              )}
             </>
           )}
           <label>
@@ -140,7 +202,7 @@ export function NewArt({
       )}
       <div className="actions">
         <button disabled={busy || invalid} className="primary">
-          {convert ? '전환 확인' : label + ' 만들기'}
+          {convert ? '전환 확인' : source ? '복사본 만들기' : label + ' 만들기'}
         </button>
       </div>
     </form>
@@ -179,11 +241,11 @@ export function Studio({
   const ready = output && groupFor(p, output.path)?.status === 'ready'
   const root = useRef<HTMLDivElement>(null)
   function apply(next: Art, selection = tools.selection, direction?: 'undo' | 'redo') {
-    if (gesture.current || next === doc) return
+    if (gesture.current || next === doc) return false
     try {
       if (!s.project.files.includes(f)) throw Error('원본이 바뀌었습니다. 다시 시도하세요.')
       const updated = putArt(s.project, next)
-      if (updated === s.project) return
+      if (updated === s.project) return false
       const history = direction === 'undo' ? tools.redo : tools.undo
       history.push({ doc, selection: tools.selection })
       if (history.length > 80) history.shift()
@@ -192,8 +254,10 @@ export function Studio({
       tools.selection = selection
       setError('')
       s.update(updated)
+      return true
     } catch (e) {
       setError(String(e))
+      return false
     }
   }
   function travel(direction: 'undo' | 'redo') {
@@ -250,9 +314,7 @@ export function Studio({
                 애니메이션 만들기
               </button>
             )}
-            <button disabled={!ready} onClick={() => copy({ kind: 'art', type: 'pixel', from: output })}>
-              복사본 만들기
-            </button>
+            <button onClick={() => copy({ kind: 'art', type: doc.kind, source: doc })}>복사본 만들기</button>
           </>
         )}
         {doc.kind === 'scene' && p.files.some((f) => f.path === 'game/dialogue.lua') && (

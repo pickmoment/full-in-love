@@ -113,6 +113,37 @@ test('M4-05 edited preset WAVs retain the new pitch, amplitude and exact length'
   }
 })
 
+test('shaped effects export the audible pitch sweep and retain settings after backup restore', async () => {
+  const coin = newEffect('sfx', 'assets/sweep.wav')
+  const effect = {
+    ...coin,
+    pitchHz: 440,
+    durationSec: 0.2,
+    shape: { endPitchHz: 1760, gainPercent: 32, attackMs: 20, releaseMs: 40, noisePercent: 0 },
+  }
+  const first = putEffect(empty(), effect)
+  const saved = await restore(await backup(first))
+  assert.deepEqual(readEffect(saved, source(saved, effect.path)), effect)
+
+  const files = await game(saved)
+  const samples = wav(files[effect.path], 48000, 9600)
+  assert.deepEqual(samples, renderPCM(effect).samples)
+  assert.equal(samples[0], 0)
+  assert.equal(samples.at(-1), 0)
+  assert.ok(samples.every((sample) => Math.abs(sample) <= 10486))
+  const crossings = (start: number, length: number) =>
+    samples.slice(start, start + length).filter((value, i) => value > 0 && samples[start + i - 1] <= 0).length
+  assert.ok(crossings(6900, 1200) > crossings(1500, 1200) * 1.8)
+
+  const hit = newEffect('sfx', 'assets/hit.wav', 'hit')
+  assert.deepEqual(renderPCM(hit).samples, renderPCM(hit).samples)
+  assert.notDeepEqual(
+    renderPCM(hit).samples,
+    renderPCM({ ...hit, shape: { ...hit.shape, noisePercent: 0 } }).samples,
+  )
+  assert.throws(() => putEffect(first, { ...effect, shape: { gainPercent: 101 } }), /효과음 설정 오류/)
+})
+
 test('M4-08 absolute sample boundaries, preserved phase and full-measure gain', async () => {
   const song = newEffect('music', 'assets/loop.wav')
   const music: Music = {

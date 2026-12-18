@@ -40,6 +40,39 @@
   color: var(--mint);
   text-align: left;
 }
+dialog .presetPicker {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+dialog .presetPicker select {
+  max-width: 100%;
+}
+.artPresetPreview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.artPresetPreview > div {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.artPresetPreview canvas {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+.presetEffectPreview {
+  margin-bottom: 14px;
+}
+.presetEffectPreview .artRow {
+  padding-inline: 0;
+}
 .studio {
   display: flex;
   flex: 1;
@@ -87,6 +120,33 @@
 .palette input[type='number'] {
   width: 34px;
 }
+.paintSwatches {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.paintSwatches > span {
+  color: var(--sub);
+  margin-right: 2px;
+}
+.studio .artRow .paintSwatch {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 2px;
+  border: 1px solid #515161;
+  border-radius: 4px;
+  background: repeating-conic-gradient(#424250 0 25%, #aaaab6 0 50%) 50% / 8px 8px;
+}
+.paintSwatch > span {
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+}
+.studio .paintSwatch[aria-pressed='true'] {
+  border-color: var(--pink);
+}
 .artRow input[aria-invalid='true'] {
   border-color: var(--pink);
 }
@@ -98,11 +158,21 @@
   gap: 0;
   min-height: 0;
 }
+.drawing {
+  flex-basis: 225px;
+}
 .brushes {
   padding: 8px 4px;
   flex-direction: column;
+  gap: 2px;
   border-right: 1px solid var(--line);
   background: var(--surface);
+  overflow-y: auto;
+}
+.brushes button {
+  flex: none;
+  padding: 6px 8px;
+  border-radius: 4px;
 }
 .paper {
   flex: 1;
@@ -131,6 +201,17 @@
 }
 .pixels canvas[aria-hidden] {
   opacity: 0.28;
+  pointer-events: none;
+}
+.pixels canvas[data-tool='eyedropper'] {
+  cursor: copy;
+}
+.brushFootprint {
+  position: absolute;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px white,
+    0 0 0 1px #161621;
 }
 .pixelGrid {
   pointer-events: none;

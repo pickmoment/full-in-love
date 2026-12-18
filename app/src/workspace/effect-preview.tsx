@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Play, RotateCcw, Square } from 'lucide-react'
-import type { AudioEffect, Spark } from '../project/effects.ts'
+import type { AudioEffect, Sfx, Spark } from '../project/effects.ts'
 import { requestPCM, type PCM } from '../project/pcm.ts'
 import { EffectAudio, type PreviewStatus } from './effect-audio.ts'
 import './effect-interactions.css'
@@ -47,10 +47,14 @@ function Wave({ pcm }: { pcm?: PCM }) {
 
 export function AudioPreview({
   doc,
+  previous,
   stopRef,
+  compact = false,
 }: {
   doc: AudioEffect
-  stopRef: { current: (() => void) | undefined }
+  previous?: Sfx
+  stopRef?: { current: (() => void) | undefined }
+  compact?: boolean
 }) {
   const [status, setStatus] = useState<PreviewStatus>({ phase: 'idle' })
   const [player] = useState(() => new EffectAudio(setStatus))
@@ -58,17 +62,25 @@ export function AudioPreview({
   const waveform = result?.doc === doc ? result : undefined
   const pcm = waveform && 'pcm' in waveform ? waveform.pcm : undefined
   const error = status.error ?? (waveform && 'error' in waveform ? waveform.error : undefined)
+  const peak = useMemo(
+    () =>
+      doc.kind === 'sfx'
+        ? pcm?.samples.reduce((top, sample) => Math.max(top, Math.abs(sample)), 0)
+        : undefined,
+    [doc.kind, pcm],
+  )
 
   useLayoutEffect(() => {
     const stop = () => player.stop()
     stop()
-    stopRef.current = stop
+    if (stopRef) stopRef.current = stop
     return () => {
-      if (stopRef.current === stop) stopRef.current = undefined
+      if (stopRef?.current === stop) stopRef.current = undefined
     }
   }, [doc, player, stopRef])
   useLayoutEffect(() => () => player.close(), [player])
   useEffect(() => {
+    if (compact) return
     const request = new AbortController()
     void requestPCM(doc, request.signal).then(
       (pcm) => {
@@ -80,25 +92,32 @@ export function AudioPreview({
       },
     )
     return () => request.abort()
-  }, [doc])
+  }, [doc, compact])
+
+  function listen(target: AudioEffect, rendered?: PCM) {
+    void player.play(
+      async (signal) => {
+        try {
+          return rendered ?? (await requestPCM(target, signal))
+        } catch (e) {
+          throw Error(`미리 듣기 합성 실패 · ${e instanceof Error ? e.message : e}`)
+        }
+      },
+      !compact && target.kind === 'music',
+    )
+  }
 
   return (
     <div className="effectPreview" data-kind={doc.kind}>
       <div className="artRow">
-        <button
-          type="button"
-          onClick={() =>
-            void player.play(async (signal) => {
-              try {
-                return pcm ?? (await requestPCM(doc, signal))
-              } catch (e) {
-                throw Error(`미리 듣기 합성 실패 · ${e instanceof Error ? e.message : e}`)
-              }
-            }, doc.kind === 'music')
-          }
-        >
+        <button type="button" onClick={() => listen(doc, pcm)}>
           <Play /> 듣기
         </button>
+        {previous && (
+          <button type="button" onClick={() => listen(previous)}>
+            이전 설정 듣기
+          </button>
+        )}
         <button type="button" disabled={status.phase === 'idle'} onClick={() => player.stop()}>
           <Square /> 정지
         </button>
@@ -111,12 +130,14 @@ export function AudioPreview({
           </span>
         )}
       </div>
-      <Wave pcm={pcm} />
+      {!compact && <Wave pcm={pcm} />}
       {pcm && (
         <div className="readout">
           모노 16비트 PCM · {pcm.sampleRateHz.toLocaleString('ko-KR')} Hz ·{' '}
           {pcm.samples.length.toLocaleString('ko-KR')}샘플 ·{' '}
           {(pcm.samples.length / pcm.sampleRateHz).toLocaleString('ko-KR', { maximumFractionDigits: 6 })}초
+          {peak !== undefined &&
+            ` · 최대 레벨 ${peak ? (20 * Math.log10(peak / 32767)).toFixed(1) + ' dBFS' : '무음'}`}
         </div>
       )}
     </div>

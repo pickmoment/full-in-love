@@ -1,8 +1,20 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+} from 'react'
 import {
   Pencil,
   Eraser,
   PaintBucket,
+  Pipette,
+  Slash,
+  Square,
+  Circle,
   Play,
   Pause,
   Plus,
@@ -13,7 +25,17 @@ import {
   Download,
 } from 'lucide-react'
 import { frame, indexAt, reorder, type Strip } from '../project/art.ts'
-import { blank, raster, line, fill, png, type Raster, type Point } from '../project/png.ts'
+import {
+  blank,
+  brushBounds,
+  raster,
+  line,
+  fill,
+  png,
+  shape,
+  type Raster,
+  type Point,
+} from '../project/png.ts'
 import type { Bytes } from '../project/model.ts'
 import type { Controls } from './studio.tsx'
 import { NumberField } from './number.tsx'
@@ -23,7 +45,7 @@ function draw(canvas: HTMLCanvasElement, r: Raster) {
     .getContext('2d')!
     .putImageData(new ImageData(new Uint8ClampedArray(r.data.buffer), r.width, r.height), 0, 0)
 }
-function Picture({ bytes }: { bytes: Bytes }) {
+export function Picture({ bytes }: { bytes: Bytes }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   useLayoutEffect(() => {
     const r = raster(bytes),
@@ -41,11 +63,84 @@ function download(bytes: Bytes, name: string) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 30000)
 }
-type Stroke = { pointer: number; draft: Raster; last?: Point; tool: string; color: number[] }
+const drawingTools = {
+  pencil: { label: '연필', key: 'B', Icon: Pencil },
+  eraser: { label: '지우개', key: 'E', Icon: Eraser },
+  fill: { label: '채우기', key: 'G', Icon: PaintBucket },
+  eyedropper: { label: '스포이트', key: 'I', Icon: Pipette },
+  line: { label: '직선', key: 'L', Icon: Slash },
+  rectangle: { label: '사각형', key: 'R', Icon: Square },
+  ellipse: { label: '타원', key: 'O', Icon: Circle },
+}
+export type DrawingTool = keyof typeof drawingTools
+type Stroke = {
+  pointer: number
+  frame: string
+  bytes: Bytes
+  base: Raster
+  draft: Raster
+  start: Point
+  last?: Point
+  tool: DrawingTool
+  color: number[]
+  size: number
+  filled: boolean
+}
+const swatchLimit = 12
+const sameColor = (a: number[], b: number[]) => a.every((value, i) => value === b[i])
+const isBrush = (tool: DrawingTool) => tool === 'pencil' || tool === 'eraser'
+const isShape = (tool: DrawingTool) => tool === 'line' || tool === 'rectangle' || tool === 'ellipse'
+function pixelColor(r: Raster, p: Point) {
+  const offset = 4 * (p.y * r.width + p.x)
+  return Array.from(r.data.subarray(offset, offset + 4))
+}
+function imageColors(r: Raster) {
+  const colors = new Map<number, number[]>()
+  const pixels = new Uint32Array(r.data.buffer, r.data.byteOffset, r.width * r.height)
+  for (let i = 0; i < pixels.length && colors.size < swatchLimit; i++) {
+    if (r.data[4 * i + 3] && !colors.has(pixels[i]))
+      colors.set(pixels[i], Array.from(r.data.subarray(i * 4, i * 4 + 4)))
+  }
+  return [...colors.values()]
+}
+function Swatches({
+  label,
+  colors,
+  selected,
+  select,
+}: {
+  label: string
+  colors: number[][]
+  selected: number[]
+  select: (color: number[]) => void
+}) {
+  if (!colors.length) return null
+  return (
+    <div className="paintSwatches" role="group" aria-label={label}>
+      <span aria-hidden>{label}</span>
+      {colors.map((color) => {
+        const [r, g, b, a] = color
+        const name = `RGBA ${color.join(', ')}`
+        return (
+          <button
+            key={name}
+            className="paintSwatch checker"
+            onClick={() => select(color)}
+            aria-label={name}
+            aria-pressed={sameColor(color, selected)}
+            title={name}
+          >
+            <span style={{ backgroundColor: `rgb(${r} ${g} ${b} / ${a / 255})` }} />
+          </button>
+        )
+      })}
+    </div>
+  )
+}
 export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Controls & { doc: Strip }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const stroke = useRef<Stroke | undefined>(undefined)
-  const [cursor, setCursor] = useState('')
+  const [cursor, setCursor] = useState<Point>()
   const [playing, setPlaying] = useState(false)
   const [preview, setPreview] = useState<number>()
   const selected = Math.max(
@@ -54,7 +149,12 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
   )
   const current = d.frames[selected]
   const shown = d.frames[preview ?? selected] ?? current
-  const image = useMemo(() => raster(shown.bytes), [shown.bytes])
+  const frameImage = useMemo(() => raster(current.bytes), [current.bytes])
+  const image = useMemo(
+    () => (shown.bytes === current.bytes ? frameImage : raster(shown.bytes)),
+    [shown.bytes, current.bytes, frameImage],
+  )
+  const usedColors = useMemo(() => imageColors(frameImage), [frameImage])
   const animation = d.kind === 'animation'
   const zoom = t.zoom
   const color =
@@ -69,8 +169,10 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
   }
   useLayoutEffect(stop, [d])
   useLayoutEffect(() => {
-    draw(canvas.current!, image)
-  }, [image])
+    const s = stroke.current
+    if (s && (s.frame !== current.id || s.bytes !== current.bytes)) gesture.current?.()
+    draw(canvas.current!, stroke.current?.draft ?? image)
+  }, [image, current.id, current.bytes, gesture])
   useEffect(() => {
     if (!playing) return
     const start = performance.now()
@@ -95,47 +197,116 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
     const frames = d.frames.filter((f) => f !== current)
     commit({ ...d, frames }, frames[Math.min(selected, frames.length - 1)].id)
   }
-  function point(e: PointerEvent<HTMLCanvasElement>) {
+  function point(e: PointerEvent<HTMLCanvasElement>, clamp = false) {
     const r = e.currentTarget.getBoundingClientRect()
+    if (!r.width || !r.height) return
     const x = Math.floor(((e.clientX - r.left) * d.w) / r.width),
       y = Math.floor(((e.clientY - r.top) * d.h) / r.height)
+    if (clamp) return { x: Math.min(d.w - 1, Math.max(0, x)), y: Math.min(d.h - 1, Math.max(0, y)) }
     if (x >= 0 && y >= 0 && x < d.w && y < d.h) return { x, y }
+  }
+  function remember(color: number[]) {
+    t.recentColors = [color, ...t.recentColors.filter((recent) => !sameColor(recent, color))].slice(
+      0,
+      swatchLimit,
+    )
+  }
+  function selectColor(color: number[]) {
+    gesture.current?.()
+    t.color = color.slice()
+    remember(color)
+    refresh()
+  }
+  function setTool(tool: DrawingTool) {
+    gesture.current?.()
+    stop()
+    t.tool = tool
+    refresh()
+  }
+  function selectFrame(index: number) {
+    gesture.current?.()
+    stop()
+    t.selection = d.frames[index].id
+    refresh()
+  }
+  function canvasKeys(e: KeyboardEvent<HTMLCanvasElement>) {
+    if (e.nativeEvent.isComposing || e.ctrlKey || e.metaKey || e.altKey) return
+    if (animation && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      e.preventDefault()
+      selectFrame(Math.max(0, Math.min(d.frames.length - 1, selected + (e.key === 'ArrowLeft' ? -1 : 1))))
+      return
+    }
+    const tool = (Object.keys(drawingTools) as DrawingTool[]).find(
+      (tool) => drawingTools[tool].key === e.key.toUpperCase(),
+    )
+    if (tool && !e.repeat) {
+      e.preventDefault()
+      setTool(tool)
+    }
   }
   function sample(e: PointerEvent<HTMLCanvasElement>) {
     const s = stroke.current,
       p = point(e)
     if (s && e.pointerId !== s.pointer) return
     if (s) {
-      if (p) {
-        if (s.tool === '채우기') {
-          if (e.type === 'pointerdown') fill(s.draft, p, s.color)
-        } else line(s.draft, s.last ?? p, p, s.color)
-        draw(e.currentTarget, s.draft)
+      if (isShape(s.tool)) {
+        const end = p ?? point(e, true)
+        if (end && (end.x !== s.last?.x || end.y !== s.last?.y)) {
+          s.draft.data.set(s.base.data)
+          if (s.tool === 'line') line(s.draft, s.start, end, s.color)
+          else if (s.tool === 'rectangle' || s.tool === 'ellipse')
+            shape(s.draft, s.start, end, s.color, s.tool, s.filled)
+          draw(e.currentTarget, s.draft)
+          s.last = end
+        }
+      } else {
+        if (p && (p.x !== s.last?.x || p.y !== s.last?.y)) {
+          if (s.tool === 'fill') {
+            if (e.type === 'pointerdown') fill(s.draft, p, s.color)
+          } else line(s.draft, s.last ?? p, p, s.color, s.size)
+          draw(e.currentTarget, s.draft)
+        }
+        s.last = p
       }
-      s.last = p
     }
-    const start = p ? 4 * (p.y * d.w + p.x) : 0
-    setCursor(
-      p ? `X ${p.x}  Y ${p.y} · RGBA ${(s?.draft ?? image).data.slice(start, start + 4).join(', ')}` : '',
-    )
+    setCursor(p)
   }
   function cancel() {
+    const s = stroke.current
     stroke.current = undefined
     gesture.current = undefined
-    if (canvas.current) draw(canvas.current, image)
+    const node = canvas.current
+    if (node && s) {
+      if (node.hasPointerCapture(s.pointer)) node.releasePointerCapture(s.pointer)
+      draw(node, s.base)
+    }
+    setCursor(undefined)
   }
   function start(e: PointerEvent<HTMLCanvasElement>) {
-    if (e.button !== 0 || gesture.current || !point(e)) return
-    if (preview !== undefined) {
+    const p = point(e)
+    if (e.button !== 0 || gesture.current || !p) return
+    e.currentTarget.focus({ preventScroll: true })
+    if (playing || preview !== undefined) {
       stop()
+      return
+    }
+    if (t.tool === 'eyedropper') {
+      selectColor(pixelColor(frameImage, p))
+      setCursor(p)
       return
     }
     e.currentTarget.setPointerCapture(e.pointerId)
     stroke.current = {
       pointer: e.pointerId,
-      draft: { ...image, data: image.data.slice() },
-      color: t.tool === '지우개' ? [0, 0, 0, 0] : t.color.slice(),
+      frame: current.id,
+      bytes: current.bytes,
+      base: frameImage,
+      draft: { ...frameImage, data: frameImage.data.slice() },
+      start: p,
+      color: t.tool === 'eraser' ? [0, 0, 0, 0] : t.color.slice(),
       tool: t.tool,
+      size: t.brushSize,
+      filled: t.filledShape,
     }
     gesture.current = cancel
     sample(e)
@@ -146,13 +317,22 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
     sample(e)
     stroke.current = undefined
     gesture.current = undefined
-    if (!image.data.some((v, i) => v !== s.draft.data[i])) return
+    if (!s.base.data.some((v, i) => v !== s.draft.data[i])) return
     const bytes = png(s.draft)
-    commit({ ...d, frames: d.frames.map((f) => (f === current ? { ...f, bytes } : f)) })
+    if (commit({ ...d, frames: d.frames.map((f) => (f === current ? { ...f, bytes } : f)) })) {
+      if (s.tool !== 'eraser') remember(s.color)
+    } else draw(e.currentTarget, s.base)
   }
   const interrupt = (e: PointerEvent) => {
     if (e.pointerId === stroke.current?.pointer) cancel()
   }
+  const readout = cursor
+    ? `X ${cursor.x}  Y ${cursor.y} · RGBA ${pixelColor(stroke.current?.draft ?? image, cursor).join(', ')}`
+    : d.path
+  const footprint =
+    cursor && isBrush(t.tool) && preview === undefined
+      ? brushBounds(frameImage, cursor, stroke.current?.size ?? t.brushSize)
+      : undefined
   return (
     <>
       <div className="artRow palette">
@@ -187,6 +367,41 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
             />
           </label>
         ))}
+        {isBrush(t.tool) && (
+          <label>
+            브러시 크기
+            <select
+              aria-label="브러시 크기"
+              value={t.brushSize}
+              onChange={(e) => {
+                t.brushSize = +e.target.value
+                refresh()
+              }}
+            >
+              {Array.from({ length: 16 }, (_, i) => i + 1).map((size) => (
+                <option key={size} value={size}>
+                  {size}px
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {(t.tool === 'rectangle' || t.tool === 'ellipse') && (
+          <label>
+            도형 모드
+            <select
+              aria-label="도형 모드"
+              value={t.filledShape ? 'filled' : 'outline'}
+              onChange={(e) => {
+                t.filledShape = e.target.value === 'filled'
+                refresh()
+              }}
+            >
+              <option value="outline">윤곽</option>
+              <option value="filled">채움</option>
+            </select>
+          </label>
+        )}
         <select
           className="push"
           aria-label="확대율"
@@ -214,21 +429,24 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
           PNG 저장
         </button>
       </div>
+      {(usedColors.length > 0 || t.recentColors.length > 0) && (
+        <div className="artRow">
+          <Swatches label="그림 색상" colors={usedColors} selected={t.color} select={selectColor} />
+          <Swatches label="최근 색상" colors={t.recentColors} selected={t.color} select={selectColor} />
+        </div>
+      )}
       <div className="drawing">
-        <div className="brushes">
-          {[Pencil, Eraser, PaintBucket].map((Icon, i) => {
-            const label = ['연필', '지우개', '채우기'][i]
+        <div className="brushes" role="group" aria-label="그리기 도구">
+          {(Object.keys(drawingTools) as DrawingTool[]).map((tool) => {
+            const { Icon, label, key } = drawingTools[tool]
             return (
               <button
-                key={i}
+                key={tool}
                 aria-label={label}
-                title={label}
-                aria-pressed={t.tool === label}
-                onClick={() => {
-                  stop()
-                  t.tool = label
-                  refresh()
-                }}
+                aria-keyshortcuts={key}
+                title={`${label} (${key})`}
+                aria-pressed={t.tool === tool}
+                onClick={() => setTool(tool)}
               >
                 <Icon />
               </button>
@@ -245,24 +463,39 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
               width={d.w}
               height={d.h}
               aria-label="픽셀 캔버스"
+              tabIndex={0}
+              data-tool={t.tool}
+              onKeyDown={canvasKeys}
               onPointerDown={start}
               onPointerMove={sample}
               onPointerUp={finish}
               onLostPointerCapture={interrupt}
               onPointerCancel={interrupt}
               onPointerLeave={() => {
-                if (stroke.current) stroke.current.last = undefined
-                setCursor('')
+                if (stroke.current && isBrush(stroke.current.tool)) stroke.current.last = undefined
+                setCursor(undefined)
               }}
             />
             {zoom >= 8 && (
               <div className="pixelGrid" style={{ backgroundSize: zoom + 'px ' + zoom + 'px' }} />
             )}
+            {footprint && (
+              <div
+                className="brushFootprint"
+                aria-hidden
+                style={{
+                  left: footprint.left * zoom,
+                  top: footprint.top * zoom,
+                  width: (footprint.right - footprint.left + 1) * zoom,
+                  height: (footprint.bottom - footprint.top + 1) * zoom,
+                }}
+              />
+            )}
           </div>
         </div>
       </div>
       <div className="readout">
-        {t.tool} · {cursor || d.path}
+        {drawingTools[t.tool].label} · {readout}
       </div>
       {animation && (
         <>
@@ -270,6 +503,7 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
             <button
               className="playClip"
               onClick={() => {
+                gesture.current?.()
                 if (playing) stop()
                 else setPlaying(true)
               }}
@@ -312,11 +546,7 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
                   const id = e.dataTransfer.getData('application/x-frame')
                   commit(reorder(d, id, i), id)
                 }}
-                onClick={() => {
-                  stop()
-                  t.selection = f.id
-                  refresh()
-                }}
+                onClick={() => selectFrame(i)}
               >
                 <Picture bytes={f.bytes} />
                 {i + 1}

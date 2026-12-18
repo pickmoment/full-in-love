@@ -12,8 +12,8 @@
     "size": 490
   },
   "assets/ko.ttf": {
-    "sha256": "a46ebc12b72e29a79c0b265d98124911b46374a91dc33ce735eb98f4508cd9fa",
-    "size": 1745180
+    "sha256": "676c1c722697b6300d0af2772149e85ce8c668fd41c06fe1af490f2f0dd66e81",
+    "size": 2773592
   },
   "assets/particle.png": {
     "sha256": "0755e42d8dd115df962822225d8919cbc3736897872dd38b048daab5d3985880",
@@ -82,5 +82,9 @@
   "recipes/sound/main.lua": {
     "sha256": "1fd5fe75d29997deeca1e40e778beccafe7c57a31d589673f334478eba6736e5",
     "size": 373
+  },
+  "assets/NotoSansKR.txt": {
+    "sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+    "size": 4388
   }
 }

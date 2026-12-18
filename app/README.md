@@ -31,13 +31,17 @@ npm run serve:static
 5. 콘솔에서 오류 줄을 누른다. 실행한 파일이 바뀌었으면 당시 코드와 현재 코드를 비교한다. 게임이 응답하지 않으면 상단 정지를 누른다.
 6. **내보내기**에서 편집용 백업 ZIP, 외부 편집용 프로젝트 ZIP, 실행용 `.love`를 선택한다. 모든 출력은 요청 시점의 편집본을 사용한다. 시작 화면의 **백업 복원**은 편집용 백업만 지원한다. 복원본은 새 ID로 열리고 실행 버튼을 누를 때만 게임이 시작된다.
 
+### 패널 배치
+
+상단 **보기**에서 탐색기, 게임 미리보기, 도움말, 콘솔을 열거나 접는다. 패널 경계는 드래그하거나 Tab으로 포커스를 이동해 방향키로 조절한다. Shift와 방향키를 함께 누르면 1px 단위로 바뀐다. **에셋 집중**과 **게임 집중**을 해제하면 직전 배치로 돌아간다. 배치는 이 브라우저에 프로젝트별로 기억하며 **기본 배치로 복원**으로 초기화한다. 좁은 화면에서 탐색기는 서랍으로 열린다.
+
 ## 캐릭터와 장면
 
 새 산책에서 **에셋 → 애니메이션 · hero_walk.png**를 열면 32×32 걷기 네 장이 표시된다. 기존 작업과 백업은 저장 당시 파일로 열린다.
 
 1. 연필·지우개·채우기로 색을 바꾼다. 색상 옆의 A는 0~255다. 한 획을 취소하려면 드래그 중 Esc를 누른다. 확정 후에는 실행 취소와 다시 적용을 사용한다. **PNG 저장**으로 현재 프레임을 받는다.
 2. **복제** 후 드래그나 앞뒤 버튼으로 순서를 바꾼다. FPS와 반복을 정한 뒤 **재생**으로 프레임만 확인한다. 상단 **실행**으로 게임에 반영한다. 시트와 프레임 표가 함께 갱신된다. 산책에는 시트를 읽는 코드가 이미 있다. 다른 프로젝트에서는 **Lua로 사용**에서 선언과 콜백 변경을 검토한다.
-3. **+ 픽셀**과 **+ 애니메이션**은 빈 그림이나 외부 PNG로 시작한다. 프로젝트의 PNG를 열면 복사본을 만들 수 있다. 사용자 PNG의 경로와 파일 ID를 유지하려면 **기존 파일을 픽셀 원본으로 전환**을 확인한다.
+3. **+ 픽셀**과 **+ 애니메이션**에서 프리셋을 고르면 그림과 프레임을 보고 새 에셋을 만들 수 있다. 빈 그림과 외부 PNG로도 시작할 수 있다. 사용자 PNG의 경로와 파일 ID를 유지하려면 **기존 파일을 픽셀 원본으로 전환**을 확인한다.
 4. **장면 배치**에서 그림을 고르고 배경 또는 캐릭터를 추가한다. 드래그하거나 X·Y와 에셋 배율을 입력한다. **좌표 복사** 후 `main.lua`의 `player.x, player.y = 100, 220`에서 두 숫자를 교체한다. 배율은 그리기 예를 참고해 직접 수정한다. 장면 문서는 편집용 백업에 보관된다.
 5. 방향키 또는 클릭·터치로 이동한다. 처음 위치에서 오른쪽으로 가면 별 세 개와 숲 입구가 있다. 네 번째 별은 세 번째 별 위에 있다. 가기와 닫기는 Enter, 남기는 Backspace다. **장면 배치 → 대사·조건 열기**에서 `required`를 4로 바꾸고 다시 실행한다.
 6. 게임 위의 출력 크기와 Fit 정책은 장면에 즉시 반영되고 다음 게임 실행 때 인자로 전달된다. 임의 프로젝트는 해당 인자를 직접 처리해야 한다. 데스크톱 예시는 `love walk.love 1024 768 integer`다. macOS에서 인자로 요청한 크기가 작업 영역을 넘으면 테두리 없는 창을 사용한다. 화면 밖까지 창이 걸칠 수 있으며 Esc로 640×360 기본 창을 복구한다. 좁은 창에서는 **파일 → 에셋**에서 제작 탭을 선택한다.
@@ -45,6 +49,12 @@ npm run serve:static
 PNG는 fast-png 8.0.0으로 읽고 8비트 RGBA로 저장한다. 한 변은 8,192px, 그림이나 완성 시트 한 장은 총 4,194,304픽셀까지 지원한다. 편집 이력은 문서당 최근 80개 명령을 유지한다. 새 세션에서는 확정한 원본을 다시 연다.
 
 Firefox의 웹 실행 중 Lua에서 `love.window.setMode`를 호출하면 고정 포트에서 OffscreenCanvas 컨텍스트 오류로 실행이 종료될 수 있다. 편집기에서 출력 크기를 바꾼 뒤 다시 실행한다. [11.5 재현 결과](results/2026-12-18-love-11.5/report.md#미리보기-성능과-런타임-제한)
+
+## 에셋 프리셋과 복제
+
+**에셋**에서 종류별 만들기를 열고 **프리셋**을 고른다. 픽셀과 애니메이션은 그림이나 프레임을 표시하고, 반짝임은 **다시 보기**, 효과음과 음악은 **듣기**로 확인한다. 만들기를 누르면 별도 경로에 편집 원본이 생긴다. 편집기에서 **복사본 만들기**를 누르면 현재 픽셀·프레임·설정을 새 원본으로 복제할 수 있다.
+
+게임에는 픽셀과 애니메이션을 PNG로 내보내고, 애니메이션은 프레임 Lua 표를 함께 제공한다. 반짝임에는 PNG와 Lua 설정이 있고, 효과음과 음악에는 PCM WAV가 들어간다. 편집 원본은 편집용 백업에 포함된다.
 
 ## 레시피와 패키지
 
@@ -71,6 +81,8 @@ Firefox의 웹 실행 중 Lua에서 `love.window.setMode`를 호출하면 고정
 
 ```sh
 npm run test:e2e
+npm run test:layout
+npm run test:asset-presets
 npx playwright install firefox
 npm run test:port
 npm run test:m3
@@ -129,7 +141,9 @@ node tests/fixtures/m5-history.mjs
 
 [런타임 잠금](runtime.lock.json)에 GitHub에서 가져온 love.js 11.5 호환 빌드의 커밋, JS·WASM 해시, 변환 로더와 LÖVE 11.5 데스크톱 실행 파일의 출처가 있다. [로더 변환](scripts/prepare-love.mjs)은 자동 IDBFS와 동적 JS 실행을 제거한다. [MIT 원문](vendor/love.js.LICENSE), [LÖVE와 의존성 고지](vendor/love.LICENSE)를 실행기에 포함한다. 실제 네이티브 빌드 내역과 재배포 고지 대응은 아직 확인이 필요하다.
 
-새 빈 프로젝트와 산책·대화 분기 예제는 Galmuri 2.40.3에서 완성형 한글 11,172자와 라틴 문자·문장부호를 추린 글꼴을 제공한다. 빈 프로젝트의 `love.load`가 글꼴을 설정하므로 `love.graphics.print("안녕, LÖVE!", 32, 32)`를 바로 사용할 수 있다. 이미 저장한 프로젝트에는 **파일 추가**로 글꼴을 `assets/ko.ttf`에 넣고, OFL을 `licenses/Galmuri.txt`에 넣는다. 기존 `love.load` 안에 `love.graphics.setFont(love.graphics.newFont("assets/ko.ttf", 20))`를 추가한다. [한글 글꼴](templates/story/assets/ko.ttf) · [생성 스크립트](scripts/story-font.py) · [OFL 원문](templates/walk/licenses/Galmuri.txt)
+새 빈 프로젝트와 산책·대화 분기 예제는 Noto Sans KR 2.004 Regular의 부분 글꼴과 OFL을 함께 제공한다. 편집기에도 같은 글꼴을 자체 제공하며, 글꼴은 오프라인에서 작동한다. 빈 프로젝트의 `love.load`가 글꼴을 설정하므로 `love.graphics.print("안녕, LÖVE!", 32, 32)`를 바로 사용할 수 있다. 이미 저장한 프로젝트의 글꼴은 변경하지 않는다. 기존 프로젝트에서 사용하려면 **파일 추가**로 [글꼴](templates/story/assets/ko.ttf)을 `assets/ko.ttf`에, [라이선스](templates/story/licenses/NotoSansKR.txt)를 `licenses/NotoSansKR.txt`에 넣고 기존 `love.load` 안에 `love.graphics.setFont(love.graphics.newFont("assets/ko.ttf", 20))`를 추가한다.
+
+글꼴은 [Google Fonts Noto Sans KR](https://github.com/google/fonts/tree/main/ofl/notosanskr)의 가변 원본(SHA-256 `194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252`)을 `fontTools.varLib.instancer`로 `wght=400`에 고정한 정적 TTF(SHA-256 `ed3edaacf95d794876bf4773d58a2dde0731b61b2107207f22fa51b8f882a4ea`)에서 만들었다. 정적 TTF를 준비한 뒤 `python3 scripts/story-font.py /path/to/NotoSansKR-regular.ttf`로 재생성한다(fontTools 4.60.2). 글꼴 이름은 정적 원본의 남아 있는 Thin 표기를 고치기 위해 변경했다. 완성형 한글 11,172자, 사용 가능한 자모, 라틴 문자, 일반·CJK 문장부호와 화살표를 포함한다. [고정 해시](runtime.lock.json) · [부분 글꼴 생성](scripts/story-font.py) · [OFL](templates/story/licenses/NotoSansKR.txt). 역사적 산책 시험의 Galmuri 파일과 라이선스는 그대로 둔다.
 
 산책은 M0 배경과 WAV, M2의 걷기 시트를 사용한다. 브라우저 오디오는 정적 모노·스테레오 PCM과 M2의 큐 기반 WAV 스트리밍을 사용한다. 키보드 입력은 방향키, 영문자와 숫자, Space, Enter, Shift, Backspace를 지원한다.
 

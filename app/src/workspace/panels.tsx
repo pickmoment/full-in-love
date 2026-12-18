@@ -91,9 +91,20 @@ type TreeProps = {
   upload?: () => void
   catalog?: ReactNode
   studio?: ReactNode
+  visible: boolean
   dismiss: () => void
 }
-export function Tree({ p, current, open, create, upload, dismiss, catalog, studio }: TreeProps) {
+export function Tree({
+  p,
+  current,
+  open,
+  create,
+  upload,
+  dismiss,
+  catalog,
+  studio,
+  visible: shown,
+}: TreeProps) {
   const [query, setQuery] = useState('')
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
   const [assets, setAssets] = useState(false)
@@ -117,7 +128,7 @@ export function Tree({ p, current, open, create, upload, dismiss, catalog, studi
     )
   }
   return (
-    <aside className="tree">
+    <aside className="tree" hidden={!shown}>
       <div className="bar">
         <button className={!assets ? 'selected' : ''} onClick={() => setAssets(false)}>
           파일
@@ -135,7 +146,7 @@ export function Tree({ p, current, open, create, upload, dismiss, catalog, studi
             <Upload />
           </button>
         )}
-        <button className="smallOnly" aria-label="탐색기 닫기" onClick={dismiss}>
+        <button aria-label="탐색기 닫기" title="탐색기 닫기" onClick={dismiss}>
           <X />
         </button>
       </div>
@@ -248,11 +259,15 @@ export function Asset({ f, insert, actions }: { f: Entry; insert?: () => void; a
   )
 }
 export function Help({
+  visible,
+  dismiss,
   selected,
   refs,
   open,
   example,
 }: {
+  visible: boolean
+  dismiss: () => void
   selected?: string
   refs: Reference[]
   open: (path: string) => void
@@ -265,7 +280,7 @@ export function Help({
   const entry = api[key]
   const resource = example?.files.find((f) => f.path === entry.asset)
   return (
-    <section className="help">
+    <section className="help" hidden={!visible}>
       <div className="bar">
         <BookOpen />
         API 도움말
@@ -274,6 +289,9 @@ export function Help({
             <option key={k}>{k}</option>
           ))}
         </select>
+        <button aria-label="도움말 닫기" title="도움말 닫기" onClick={dismiss}>
+          <X />
+        </button>
       </div>
       <div className="helpBody">
         <code>
@@ -305,8 +323,8 @@ export function Help({
             </a>
           )}
           {!example && entry.asset?.endsWith('.ttf') && (
-            <a download href="./templates/walk/licenses/Galmuri.txt">
-              라이선스
+            <a download href="./templates/story/licenses/NotoSansKR.txt">
+              Noto Sans KR 라이선스
             </a>
           )}
         </div>

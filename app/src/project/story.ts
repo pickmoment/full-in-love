@@ -5,14 +5,21 @@ import { file, project, type Bytes } from './model.ts'
 export async function story(load: (path: string) => Promise<Bytes>) {
   const files = await Promise.all(
     Object.entries({
-      story: ['main.lua', 'game/dialogue.lua', 'game/viewport.lua', 'assets/ko.ttf', 'conf.lua'],
-      walk: ['game/move.lua', 'assets/dusk.png', 'assets/tone.wav', 'licenses/Galmuri.txt'],
+      story: [
+        'main.lua',
+        'game/dialogue.lua',
+        'game/viewport.lua',
+        'assets/ko.ttf',
+        'conf.lua',
+        'licenses/NotoSansKR.txt',
+      ],
+      walk: ['game/move.lua', 'assets/dusk.png', 'assets/tone.wav'],
     }).flatMap(([folder, paths]) =>
       paths.map(async (path) => file(path, await load('templates/' + folder + '/' + path))),
     ),
   )
   const p = project('별을 모으는 산책', files)
-  p.licenses = ['licenses/Galmuri.txt']
+  p.licenses = ['licenses/NotoSansKR.txt']
   const sheet = raster(await load('catalog/assets/walk.png'))
   const frames = Array.from({ length: 4 }, (_, i) => {
     const cell = blank()

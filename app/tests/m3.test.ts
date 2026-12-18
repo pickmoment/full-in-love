@@ -6,7 +6,7 @@ import { unzipSync, zipSync } from 'fflate'
 import { game } from '../src/build/game.ts'
 import { analyze, propose } from '../src/analysis/lua.ts'
 import { backup, restore } from '../src/archive/backup.ts'
-import { blank, dimensions, fill, line, png, raster } from '../src/project/png.ts'
+import { blank, brushBounds, dimensions, fill, line, png, raster, shape } from '../src/project/png.ts'
 import {
   bounds,
   built,
@@ -64,6 +64,38 @@ test('M3-02,03 exact RGBA, 4-way fill, transparent and interpolated strokes', ()
   assert.throws(() => raster(data), /37×13/)
   assert.throws(() => dimensions(32, 32, 257), /1장/)
   assert.throws(() => blank(65535, 65535))
+})
+test('Shared paint brush clipping and reversible inclusive shape bounds preserve exact RGBA', () => {
+  const color = [41, 87, 155, 93]
+  const origin = { x: 0, y: 0 }
+  const brush = blank(5, 4)
+  assert.deepEqual(brushBounds(brush, origin, 3), { left: 0, right: 1, top: 0, bottom: 1 })
+  line(brush, origin, { x: 3, y: 0 }, color, 3)
+  assert.deepEqual([...brush.data.slice(0, 40)], Array(10).fill(color).flat())
+  assert.ok(brush.data.slice(40).every((value) => value === 0))
+  line(brush, { x: 3, y: 0 }, { x: 3, y: 0 }, [0, 0, 0, 0], 2)
+  assert.deepEqual([...brush.data.slice(12, 20)], Array(8).fill(0))
+
+  const mask = (image: ReturnType<typeof blank>) =>
+    Array.from({ length: image.height }, (_, y) =>
+      Array.from({ length: image.width }, (_, x) =>
+        image.data[4 * (y * image.width + x) + 3] ? '#' : '.',
+      ).join(''),
+    )
+  const rectangle = blank(5, 5)
+  shape(rectangle, { x: 3, y: 3 }, { x: 1, y: 1 }, color, 'rectangle', false)
+  assert.deepEqual(mask(rectangle), ['.....', '.###.', '.#.#.', '.###.', '.....'])
+  const end = { x: 4, y: 4 }
+  const outline = blank(5, 5)
+  shape(outline, end, origin, color, 'ellipse', false)
+  assert.deepEqual(mask(outline), ['.###.', '#...#', '#...#', '#...#', '.###.'])
+  const filled = blank(5, 5)
+  shape(filled, origin, end, color, 'ellipse', true)
+  assert.deepEqual(mask(filled), ['.###.', '#####', '#####', '#####', '.###.'])
+  assert.deepEqual([...raster(png(filled)).data.slice(48, 52)], color)
+  const degenerate = blank(5, 1)
+  shape(degenerate, { x: 0, y: 0 }, { x: 4, y: 0 }, color, 'ellipse', false)
+  assert.deepEqual(mask(degenerate), ['#####'])
 })
 test('M3-04 same-ID ownership conversion, path conflict, reservation and restoration during build', async () => {
   const source = file('image.png', png(blank()))

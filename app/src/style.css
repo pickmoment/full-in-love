@@ -1,10 +1,12 @@
+@font-face {
+  font-family: 'FullInLove Noto Sans KR';
+  src: url('../templates/story/assets/ko.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
 :root {
-  font:
-    14px -apple-system,
-    BlinkMacSystemFont,
-    'Apple SD Gothic Neo',
-    'Malgun Gothic',
-    sans-serif;
+  font: 14px/1.5 'FullInLove Noto Sans KR', sans-serif;
   color-scheme: dark;
   --bg: #111118;
   --surface: #191920;
@@ -14,7 +16,7 @@
   --fg: #f3f1fa;
   --pink: #ff95b7;
   --mint: #88dfba;
-  --mono: 'SFMono-Regular', Menlo, Consolas, monospace;
+  --mono: 'SFMono-Regular', Menlo, Consolas, 'FullInLove Noto Sans KR', monospace;
   background: var(--bg);
   color: var(--fg);
   scrollbar-color: #474757 transparent;
@@ -397,10 +399,7 @@ dialog > button:not(.close, .choice) {
   display: grid;
   flex: 1;
   min-height: 0;
-  grid-template-columns: clamp(201px, 16vw, 265px) minmax(0, 1.3fr) minmax(360px, 1fr);
-  grid-template-rows: minmax(0, 1fr) clamp(140px, 20vh, 260px);
-  background: var(--line);
-  gap: 1px;
+  background: var(--bg);
   position: relative;
 }
 .tree,
@@ -416,19 +415,142 @@ dialog > button:not(.close, .choice) {
   background: var(--surface);
 }
 .tree {
-  grid-row: 1/3;
+  grid-area: 1 / 1 / -1 / 2;
 }
 .editing {
-  grid-column: 2;
+  grid-area: 1 / 3;
   background: #14141c;
 }
 .side {
-  grid-column: 3;
-  grid-row: 1/3;
+  grid-area: 1 / 5 / -1 / 6;
+}
+.side[data-focus='true'] {
+  grid-column: 1/-1;
 }
 .console {
-  grid-column: 2;
-  grid-row: 2;
+  grid-area: 3 / 3;
+}
+.divider {
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: var(--bg);
+  touch-action: none;
+  user-select: none;
+  cursor: row-resize;
+}
+.divider[aria-orientation='vertical'] {
+  cursor: col-resize;
+}
+.divider-left {
+  grid-area: 1 / 2 / -1 / 3;
+}
+.divider-right {
+  grid-area: 1 / 4 / -1 / 5;
+}
+.divider-bottom {
+  grid-area: 2 / 3;
+}
+.divider-top {
+  flex: 0 0 6px;
+}
+.divider::after {
+  content: '';
+  border-radius: 4px;
+  background: #666679;
+  width: 32px;
+  height: 2px;
+}
+.divider[aria-orientation='vertical']::after {
+  width: 2px;
+  height: 32px;
+}
+.divider:is(:hover, :active, :focus-visible) {
+  background: #624453;
+}
+.divider:is(:hover, :active, :focus-visible)::after {
+  background: var(--pink);
+}
+@media (pointer: coarse) {
+  .divider::before {
+    content: '';
+    position: absolute;
+    inset: -7px 0;
+    z-index: 2;
+  }
+  .divider[aria-orientation='vertical']::before {
+    inset: 0 -7px;
+  }
+}
+.viewButton {
+  anchor-name: --view-button;
+  flex: none;
+  color: var(--sub);
+}
+#layoutMenu {
+  position: fixed;
+  inset: 58px 12px auto auto;
+  margin: 0;
+  background: var(--raised);
+  border: 1px solid #42424f;
+  border-radius: 10px;
+  padding: 6px;
+  color: var(--fg);
+  min-width: 210px;
+  max-height: calc(100dvh - 68px);
+  box-shadow: 0 10px 32px #0007;
+}
+@supports (top: anchor(bottom)) {
+  #layoutMenu {
+    position-anchor: --view-button;
+    top: calc(anchor(bottom) + 5px);
+    right: max(8px, min(anchor(right), 100vw - 220px));
+  }
+}
+#layoutMenu label,
+#layoutMenu button {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  gap: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 13px;
+  width: 100%;
+}
+#layoutMenu label:hover {
+  background: #ffffff0c;
+}
+#layoutMenu input {
+  accent-color: var(--pink);
+  margin: 0;
+}
+#layoutMenu hr {
+  margin: 5px 6px;
+  border: 0;
+  border-top: 1px solid #393945;
+}
+#layoutMenu [aria-pressed='true'] {
+  color: var(--pink);
+}
+.tree > .bar:first-child {
+  gap: 2px;
+  padding: 0 5px;
+}
+.game > .bar,
+.help > .bar {
+  white-space: nowrap;
+}
+.game > .bar .muted {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.game > .bar button,
+.console > .bar button,
+.help > .bar button {
+  flex: none;
 }
 .bar {
   padding: 0 12px;
@@ -600,14 +722,15 @@ select {
   background: repeating-conic-gradient(#282835 0 25%, #39394a 0 50%) 50% /20px 20px;
 }
 .game {
-  border-bottom: 1px solid var(--line);
   flex: none;
+  overflow: auto;
 }
 .display {
   position: relative;
+  container-type: size;
   width: 100%;
-  aspect-ratio: 16/9;
-  max-height: calc(55dvh - 80px);
+  min-height: 95px;
+  flex: 1;
   background: #0c0c13;
 }
 .screen,
@@ -618,10 +741,19 @@ select {
   place-items: center;
 }
 .screen:focus {
-  outline: 2px solid #ed93b7;
-  outline-offset: -2px;
+  outline: none;
+}
+.screen:focus::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 2px #ed93b7;
+  pointer-events: none;
 }
 .screen {
+  margin: auto;
+  width: min(100%, calc(100cqh * var(--screen-aspect)));
+  height: min(100%, calc(100cqw / var(--screen-aspect)));
   touch-action: none;
 }
 .outputSettings {
@@ -834,16 +966,6 @@ dialog .choice svg {
   .workspace .brand span {
     display: none;
   }
-  .grid {
-    grid-template-columns: minmax(0, 1.15fr) minmax(350px, 1fr);
-  }
-  .editing,
-  .console {
-    grid-column: 1;
-  }
-  .side {
-    grid-column: 2;
-  }
   .smallOnly {
     display: flex !important;
   }
@@ -854,10 +976,8 @@ dialog .choice svg {
     border-bottom: 1px solid var(--line);
   }
   .tree {
-    display: none;
-  }
-  .drawer .tree {
     position: absolute;
+    grid-area: auto;
     inset: 0 auto 0 0;
     width: min(85vw, 320px);
     display: flex;
@@ -874,19 +994,14 @@ dialog .choice svg {
     grid-template-columns: 1fr;
     gap: 16px;
   }
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) 145px;
-  }
   .side {
-    grid-column: 1;
-    grid-row: 1;
+    grid-area: 1 / 3;
   }
-  .view-code .side,
-  .workspace:not(.view-code) .editing,
-  .view-help .game,
-  .view-game .help {
-    display: none;
+  .viewButton {
+    margin-left: auto;
+    padding: 7px;
+    gap: 4px;
+    font-size: 12px;
   }
   .mobile {
     display: flex !important;
@@ -898,7 +1013,8 @@ dialog .choice svg {
     height: auto;
   }
   .workspace header .input {
-    flex: 0 1 min(30vw, 140px);
+    order: 10;
+    flex: 0 0 min(35vw, 140px);
     min-width: 0;
     overflow: hidden;
     text-align: right;
@@ -914,7 +1030,7 @@ dialog .choice svg {
   }
   .save {
     order: 9;
-    width: 100%;
+    width: calc(100% - min(35vw, 140px) - 4px);
     padding-left: 8px;
   }
   .export span {
@@ -934,12 +1050,6 @@ dialog .choice svg {
   nav button {
     padding: 6px;
   }
-  .display {
-    max-height: calc(100dvh - 390px);
-  }
-  .game {
-    overflow: auto;
-  }
   .notice {
     font-size: 12px;
   }
@@ -951,7 +1061,8 @@ dialog .choice svg {
   }
 }
 @media (max-width: 450px) {
-  .workspace .brand {
+  .workspace .brand,
+  .viewButton svg {
     display: none;
   }
   .input {
@@ -978,7 +1089,11 @@ dialog .choice svg {
 
 .catalogNav {
   flex-wrap: wrap;
+  align-content: center;
+  row-gap: 2px;
+  height: auto;
   min-height: 40px;
+  padding-block: 4px;
 }
 .recipeList {
   display: grid;

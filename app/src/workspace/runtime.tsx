@@ -1,5 +1,13 @@
-import { useEffect, useReducer, useRef, useState, type PointerEvent, type KeyboardEvent } from 'react'
-import { CircleAlert, CornerDownLeft, Gamepad2, Play, Terminal, TriangleAlert } from 'lucide-react'
+import {
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type KeyboardEvent,
+} from 'react'
+import { CircleAlert, CornerDownLeft, Gamepad2, Play, Terminal, TriangleAlert, X } from 'lucide-react'
 import { Controller, type Request } from '../runtime/controller.ts'
 import { Output } from '../runtime/adapters/audio.ts'
 import { connect } from '../runtime/link.ts'
@@ -101,6 +109,9 @@ export function usePreview() {
   return preview
 }
 type GameProps = {
+  visible: boolean
+  height?: number
+  dismiss: () => void
   preview: Preview
   p: Project
   focus: (flag: boolean) => void
@@ -182,8 +193,14 @@ function GamePerformance({ controller: c }: { controller: Controller }) {
   )
 }
 
-export function Game({ preview, p, focus, edit, run }: GameProps) {
+export function Game({ preview, p, focus, edit, run, visible, height, dismiss }: GameProps) {
   const c = preview.controller
+  useEffect(() => {
+    if (visible) return
+    c.blur()
+    preview.screen?.blur()
+    focus(false)
+  }, [visible, c, preview, focus])
   const current = c.current
   const outputWidth = c.actual?.width
   const outputHeight = c.actual?.height
@@ -254,9 +271,10 @@ export function Game({ preview, p, focus, edit, run }: GameProps) {
     }
   }
   const size = c.display
+  const output = c.actual ?? current?.display ?? size
   const phase = c.state === 'Building' ? '실행본 준비' : c.state === 'Stopping' ? '정지 중' : c.phase
   return (
-    <section className="game">
+    <section className="game" hidden={!visible} style={{ height: height ?? '100%' }}>
       <div className="bar">
         <Gamepad2 />
         게임{' '}
@@ -268,6 +286,9 @@ export function Game({ preview, p, focus, edit, run }: GameProps) {
         <button className="push" onClick={edit}>
           <CornerDownLeft />
           편집기로 <kbd>Esc</kbd>
+        </button>
+        <button aria-label="게임 닫기" title="게임 닫기" onClick={dismiss}>
+          <X />
         </button>
       </div>
       <div className="outputSettings">
@@ -307,6 +328,7 @@ export function Game({ preview, p, focus, edit, run }: GameProps) {
         <div
           className="screen"
           aria-label="게임 화면"
+          style={{ '--screen-aspect': output.width / output.height } as CSSProperties}
           ref={(node) => {
             preview.screen = node
           }}
@@ -367,6 +389,8 @@ export function Game({ preview, p, focus, edit, run }: GameProps) {
 }
 export type Location = { file: Entry; line: number }
 export function Console({
+  visible,
+  dismiss,
   preview,
   p,
   refs,
@@ -375,17 +399,19 @@ export function Console({
   preview: Preview
   p: Project
   refs: Reference[]
+  visible: boolean
+  dismiss: () => void
   jump: (loc: Location) => void
 }) {
   const rows = useRef<HTMLDivElement>(null)
   const log = preview.logs.find((l) => l.run.runId === preview.selected)
   useEffect(() => {
-    if (rows.current && !preview.issues && log) {
+    if (visible && rows.current && !preview.issues && log) {
       const error = rows.current.querySelector<HTMLElement>('.error')
       if (error) error.scrollIntoView({ block: 'nearest' })
       else rows.current.scrollTop = rows.current.scrollHeight
     }
-  }, [preview.selected, preview.issues, log?.rows.length])
+  }, [visible, preview.selected, preview.issues, log?.rows.length])
   const problems = refs.filter((r) => r.state !== 'found')
   const missingMain = !p.files.some((f) => f.path === 'main.lua')
   const issues = problems.length + Number(missingMain)
@@ -394,7 +420,7 @@ export function Console({
     preview.notify()
   }
   return (
-    <section className="console">
+    <section className="console" hidden={!visible}>
       <div className="bar">
         <button className={!preview.issues ? 'selected' : ''} onClick={() => toggle(false)}>
           <Terminal />
@@ -421,6 +447,9 @@ export function Console({
             ))}
           </select>
         )}
+        <button className={log ? '' : 'push'} aria-label="콘솔 닫기" title="콘솔 닫기" onClick={dismiss}>
+          <X />
+        </button>
       </div>
       <div className="rows" key={preview.selected} ref={rows}>
         {preview.issues ? (

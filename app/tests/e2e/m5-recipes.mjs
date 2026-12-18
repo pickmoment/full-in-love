@@ -192,7 +192,9 @@ async function createEffect(label, path, preset) {
 
 async function makeSource() {
   await page.goto(url)
-  report.editorModule = await page.locator('script[type=module][src]').getAttribute('src')
+  report.editorModule = await page
+    .locator('script[type=module][src]:not([src="/@vite/client"])')
+    .getAttribute('src')
   await click('빈 프로젝트')
   await state('Idle')
   await click('에셋')

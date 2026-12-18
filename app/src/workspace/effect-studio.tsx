@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Code2, Download, Redo2, Undo2 } from 'lucide-react'
+import { availableAssetPath, musicPresets, sfxPresetNames, sparkPresets } from '../project/asset-presets.ts'
 import {
   effectGroupFor,
   newEffect,
@@ -8,6 +9,7 @@ import {
   sfxPresets,
   type Effect,
   type Sfx,
+  type SfxShape,
   type Spark,
 } from '../project/effects.ts'
 import type { Asset, Entry, Project } from '../project/model.ts'
@@ -18,10 +20,8 @@ import { MusicGrid, type MusicGridView } from './music-grid.tsx'
 import './studio.css'
 
 export const effectNames = { spark: '반짝임', sfx: '효과음', music: '음악' } as const
-const presetNames = { coin: '코인', jump: '점프', click: '클릭' } as const
 const waveNames = { sine: '사인', triangle: '삼각', square: '사각' } as const
-const defaultPath = { spark: 'assets/spark.png', sfx: 'assets/sfx.wav', music: 'assets/music.wav' }
-export type EffectCreation = { kind: 'effect'; type: Effect['kind'] }
+export type EffectCreation = { kind: 'effect'; type: Effect['kind']; source?: Effect }
 export type EffectHistory = {
   undo: Effect[]
   redo: Effect[]
@@ -39,16 +39,49 @@ export function effectTitle(a: Asset) {
 
 function Preset({ value, set }: { value: Sfx['preset']; set: (preset: Sfx['preset']) => void }) {
   return (
-    <label>
+    <label className="presetPicker">
       프리셋
       <select aria-label="프리셋" value={value} onChange={(e) => set(e.target.value as Sfx['preset'])}>
-        {Object.entries(presetNames).map(([name, label]) => (
+        {Object.entries(sfxPresetNames).map(([name, label]) => (
           <option key={name} value={name}>
             {label}
           </option>
         ))}
       </select>
     </label>
+  )
+}
+
+function SoundShape({ doc, apply }: { doc: Sfx; apply: (doc: Sfx) => void }) {
+  const fields: { key: keyof SfxShape; label: string; initial: number; bounds: [number, number] }[] = [
+    { key: 'endPitchHz', label: '끝 음높이 (Hz)', initial: doc.pitchHz, bounds: [20, 8000] },
+    { key: 'gainPercent', label: '음량 (%)', initial: 65, bounds: [0, 100] },
+    {
+      key: 'attackMs',
+      label: '페이드 인 (ms)',
+      initial: Math.min(5, doc.durationSec * 250),
+      bounds: [0, 2000],
+    },
+    {
+      key: 'releaseMs',
+      label: '페이드 아웃 (ms)',
+      initial: Math.min(10, doc.durationSec * 250),
+      bounds: [0, 2000],
+    },
+    { key: 'noisePercent', label: '노이즈 (%)', initial: 0, bounds: [0, 100] },
+  ]
+  return (
+    <div className="artRow effectProperties" role="group" aria-label="효과음 변화">
+      {fields.map(({ key, label, initial, bounds }) => (
+        <NumberField
+          key={key}
+          label={label}
+          value={doc.shape?.[key] ?? initial}
+          rule={range(...bounds)}
+          save={(value) => apply({ ...doc, shape: { ...doc.shape, [key]: value } })}
+        />
+      ))}
+    </div>
   )
 }
 
@@ -94,39 +127,55 @@ export function NewEffect({
   project: Project
   create: (doc: Effect) => void
 }) {
-  const { type } = action
-  const [path, setPath] = useState(() => {
-    const initial = defaultPath[type]
-    const used = new Set([
-      ...project.files.map((f) => f.path.toLowerCase()),
-      ...project.assets.flatMap((a) => a.outputPaths.map((p) => p.toLowerCase())),
-    ])
-    let candidate = initial
-    for (
-      let i = 2;
-      used.has(candidate) || (type === 'spark' && used.has(candidate.slice(0, -4) + '.lua'));
-      i++
-    ) {
-      candidate = initial.slice(0, -4) + '_' + i + initial.slice(-4)
-    }
-    return candidate
-  })
-  const [preset, setPreset] = useState<Sfx['preset']>('coin')
+  const { type, source } = action
+  const [customPath, setPath] = useState<string>()
+  const [preset, setPreset] = useState<string>(type === 'sfx' ? 'coin' : type)
   const [error, setError] = useState('')
-  const label = effectNames[type] + ' 만들기'
+  const extension = type === 'spark' ? '.png' : '.wav'
+  const initial = source
+    ? source.path.slice(0, -extension.length) + '_copy' + extension
+    : 'assets/' + (preset === 'coin' ? 'sfx' : preset) + extension
+  const path = customPath ?? availableAssetPath(project, initial, type === 'spark' ? '.lua' : undefined)
+  const preview = useMemo(() => {
+    if (source) return source
+    if (type === 'spark')
+      return { ...newEffect(type, initial), ...sparkPresets.find((item) => item.id === preset)?.settings }
+    if (type === 'music')
+      return { ...newEffect(type, initial), ...musicPresets.find((item) => item.id === preset)?.settings }
+    return newEffect(type, initial, preset as Sfx['preset'])
+  }, [initial, preset, source, type])
+  const label = source ? '복사본 만들기' : effectNames[type] + ' 만들기'
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
         try {
-          create(newEffect(type, path, preset))
+          create({ ...structuredClone(preview), id: crypto.randomUUID(), path })
         } catch (e) {
           setError(String(e))
         }
       }}
     >
-      <h2>{label}</h2>
-      {type === 'sfx' && <Preset value={preset} set={setPreset} />}
+      <h2>{source ? effectNames[type] + ' 복제' : label}</h2>
+      {source ? (
+        <p>{source.path}에서 복사</p>
+      ) : type === 'sfx' ? (
+        <Preset value={preset as Sfx['preset']} set={setPreset} />
+      ) : (
+        <label className="presetPicker">
+          프리셋
+          <select aria-label="프리셋" value={preset} onChange={(e) => setPreset(e.target.value)}>
+            {(type === 'spark' ? sparkPresets : musicPresets).map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <div className="presetEffectPreview">
+        {preview.kind === 'spark' ? <SparkPreview doc={preview} /> : <AudioPreview doc={preview} compact />}
+      </div>
       <label>
         출력 경로
         <input required autoFocus value={path} onChange={(e) => setPath(e.target.value)} />
@@ -173,6 +222,7 @@ export function EffectStudio({
   gesture,
   previewStop,
   insert,
+  copy,
   retry,
   manipulating,
 }: {
@@ -182,6 +232,7 @@ export function EffectStudio({
   gesture: Gesture
   previewStop: StopRef
   insert: (f: Entry) => void
+  copy: (action: EffectCreation) => void
   retry: (a: Asset) => void
   manipulating: () => boolean
 }) {
@@ -224,6 +275,7 @@ export function EffectStudio({
   }
 
   const ready = group.status === 'ready'
+  const previous = history.undo.at(-1)
   return (
     <div
       className="studio effectStudio"
@@ -257,6 +309,16 @@ export function EffectStudio({
           }}
         >
           <Code2 /> Lua로 사용
+        </button>
+        <button
+          onClick={() => {
+            if (!manipulating()) {
+              previewStop.current?.()
+              copy({ kind: 'effect', type: doc.kind, source: doc })
+            }
+          }}
+        >
+          복사본 만들기
         </button>
       </div>
       <div className="artRow effectProperties">
@@ -296,7 +358,10 @@ export function EffectStudio({
               <>
                 <Preset
                   value={doc.preset}
-                  set={(preset) => apply({ ...doc, ...sfxPresets[preset], preset })}
+                  set={(preset) => {
+                    const values = sfxPresets[preset]
+                    apply({ ...doc, ...values, preset, shape: values.shape })
+                  }}
                 />
                 <label>
                   파형
@@ -368,6 +433,7 @@ export function EffectStudio({
           </>
         )}
       </div>
+      {doc.kind === 'sfx' && <SoundShape doc={doc} apply={apply} />}
       {error && (
         <p className="error" role="alert">
           {error}
@@ -404,7 +470,11 @@ export function EffectStudio({
         <SparkPreview doc={doc} view={history.sparkView} />
       ) : (
         <>
-          <AudioPreview doc={doc} stopRef={previewStop} />
+          <AudioPreview
+            doc={doc}
+            previous={doc.kind === 'sfx' && previous?.kind === 'sfx' ? previous : undefined}
+            stopRef={previewStop}
+          />
           {doc.kind === 'music' && (
             <MusicGrid doc={doc} commit={apply} gesture={gesture} view={history.musicView} />
           )}

@@ -43,7 +43,7 @@ for (const recipe of recipes) {
 planPackage(project('검증', []), [anim8], anim8)
 for (const f of Object.values(anim8.files)) verify(f)
 assert.match(verify(anim8.files[anim8.license]), /MIT LICENSE\s+Copyright.*Enrique García Cota/)
-assert.match(readFileSync('catalog/assets/Galmuri.txt', 'utf8'), /SIL OPEN FONT LICENSE/)
+assert.match(readFileSync('catalog/assets/NotoSansKR.txt', 'utf8'), /SIL OPEN FONT LICENSE/)
 rmSync('public/catalog', { recursive: true, force: true })
 cpSync('catalog', 'public/catalog', {
   recursive: true,

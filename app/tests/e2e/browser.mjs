@@ -326,7 +326,7 @@ try {
   await saved()
   assert.equal(new Set([await id(), firstId, secondId]).size, 3)
   await run()
-  assert.deepEqual(Object.keys(report.runs.at(-1).hashes).sort(), ['assets/ko.ttf', 'licenses/Galmuri.txt', 'main.lua'])
+  assert.deepEqual(Object.keys(report.runs.at(-1).hashes).sort(), ['assets/ko.ttf', 'licenses/NotoSansKR.txt', 'main.lua'])
   await stop()
   await write(readFileSync('templates/blank/main.lua', 'utf8') + `
 local loadBlank = love.load

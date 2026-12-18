@@ -73,14 +73,73 @@ export function raster(bytes: Bytes): Raster {
     throw Error(`PNG 손상 또는 지원하지 않는 형식 · ${width}×${height}`)
   }
 }
-export function line(r: Raster, start: Point, end: Point, color: number[]) {
+export function brushBounds(r: Raster, center: Point, size: number) {
+  const offset = Math.floor((size - 1) / 2)
+  const left = center.x - offset,
+    top = center.y - offset
+  return {
+    left: Math.max(0, left),
+    right: Math.min(r.width - 1, left + size - 1),
+    top: Math.max(0, top),
+    bottom: Math.min(r.height - 1, top + size - 1),
+  }
+}
+function paintRow(r: Raster, y: number, left: number, right: number, color: number[]) {
+  for (let x = left; x <= right; x++) r.data.set(color, 4 * (y * r.width + x))
+}
+export function line(r: Raster, start: Point, end: Point, color: number[], size = 1) {
   const dx = end.x - start.x,
     dy = end.y - start.y
   const steps = Math.max(1, Math.abs(dx), Math.abs(dy))
   for (let i = 0; i <= steps; i++) {
     const x = Math.round(start.x + (dx * i) / steps),
       y = Math.round(start.y + (dy * i) / steps)
-    if (x >= 0 && y >= 0 && x < r.width && y < r.height) r.data.set(color, 4 * (y * r.width + x))
+    const { left, right, top, bottom } = brushBounds(r, { x, y }, size)
+    for (let row = top; row <= bottom; row++) paintRow(r, row, left, right, color)
+  }
+}
+export function shape(
+  r: Raster,
+  start: Point,
+  end: Point,
+  color: number[],
+  kind: 'rectangle' | 'ellipse',
+  filled: boolean,
+) {
+  const left = Math.min(start.x, end.x),
+    right = Math.max(start.x, end.x),
+    top = Math.min(start.y, end.y),
+    bottom = Math.max(start.y, end.y)
+  const centerX = (left + right) / 2,
+    centerY = (top + bottom) / 2,
+    radiusX = (right - left + 1) / 2,
+    radiusY = (bottom - top + 1) / 2,
+    centerHalfX = centerX - Math.floor(centerX),
+    centerHalfY = centerY - Math.floor(centerY)
+  function span(y: number) {
+    if (kind === 'rectangle') return { left, right }
+    const normalizedY = Math.max(0, Math.abs(y - centerY) - centerHalfY) / (radiusY - centerHalfY)
+    const half = centerHalfX + (radiusX - centerHalfX) * Math.sqrt(1 - normalizedY * normalizedY)
+    return { left: Math.ceil(centerX - half), right: Math.floor(centerX + half) }
+  }
+  let previous = span(top)
+  let current = previous
+  for (let y = top; y <= bottom; y++) {
+    const next = y < bottom ? span(y + 1) : current
+    if (y >= 0 && y < r.height) {
+      const first = Math.max(0, current.left),
+        last = Math.min(r.width - 1, current.right)
+      if (filled || y === top || y === bottom) paintRow(r, y, first, last, color)
+      else {
+        // The outline contains the pixels touching the exterior on any of their four sides.
+        const innerLeft = Math.max(current.left + 1, previous.left, next.left),
+          innerRight = Math.min(current.right - 1, previous.right, next.right)
+        paintRow(r, y, first, Math.min(last, innerLeft - 1), color)
+        paintRow(r, y, Math.max(first, innerLeft, innerRight + 1), last, color)
+      }
+    }
+    previous = current
+    current = next
   }
 }
 export function fill(r: Raster, p: Point, color: number[]) {

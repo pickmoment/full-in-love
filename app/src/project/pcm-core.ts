@@ -4,6 +4,7 @@ import {
   type AudioEffect,
   type Music,
   type SampleRate,
+  type SfxShape,
   type Waveform,
 } from './effects.ts'
 import type { Bytes } from './model.ts'
@@ -73,10 +74,16 @@ function wave(phase: number, waveform: Waveform) {
   return 1 - 4 * Math.abs(turn - 0.25 - Math.floor(turn + 0.25))
 }
 
-function envelope(frames: number, sampleRateHz: SampleRate) {
+function envelope(frames: number, sampleRateHz: SampleRate, shape?: SfxShape) {
   const quarter = Math.floor(frames / 4)
-  const attack = Math.min(quarter, Math.floor(sampleRateHz * 0.005))
-  const release = Math.min(quarter, Math.floor(sampleRateHz * 0.01))
+  const attack =
+    shape?.attackMs === undefined
+      ? Math.min(quarter, Math.floor(sampleRateHz * 0.005))
+      : Math.max(1, Math.round((shape.attackMs * sampleRateHz) / 1000))
+  const release =
+    shape?.releaseMs === undefined
+      ? Math.min(quarter, Math.floor(sampleRateHz * 0.01))
+      : Math.max(1, Math.round((shape.releaseMs * sampleRateHz) / 1000))
   return (offset: number) => Math.min(1, offset / attack, (frames - 1 - offset) / release)
 }
 
@@ -128,11 +135,24 @@ export function renderPCM(d: AudioEffect): PCM {
   if (d.kind === 'music') return { sampleRateHz, samples: renderMusic(d) }
   const frames = Math.round(d.durationSec * sampleRateHz)
   checkFrames(frames)
-  const amp = envelope(frames, sampleRateHz)
+  const amp = envelope(frames, sampleRateHz, d.shape)
+  const gain = (d.shape?.gainPercent ?? 65) / 100
+  const noiseAmount = (d.shape?.noisePercent ?? 0) / 100
+  const pitchChange = (d.shape?.endPitchHz ?? d.pitchHz) - d.pitchHz
+  // Integrate the linear pitch sweep to keep the oscillator phase continuous.
+  const sweep = pitchChange / (2 * (frames - 1) * sampleRateHz)
+  let seed = 1
   const samples = new Int16Array(frames)
   for (let i = 0; i < frames; i++) {
-    const phase = (i * d.pitchHz) / sampleRateHz
-    samples[i] = quantize(wave(phase, d.waveform) * amp(i) * 0.65)
+    const phase = (i * d.pitchHz) / sampleRateHz + sweep * i * i
+    const tone = wave(phase, d.waveform)
+    let signal = tone
+    if (noiseAmount > 0) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+      const noise = seed / 2147483648 - 1
+      signal = tone * (1 - noiseAmount) + noise * noiseAmount
+    }
+    samples[i] = quantize(signal * amp(i) * gain)
   }
   return { sampleRateHz, samples }
 }

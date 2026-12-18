@@ -206,9 +206,9 @@ export async function template(kind: 'walk' | 'blank') {
   const [main, font, license] = await Promise.all([
     load('templates/blank/main.lua'),
     load('templates/story/assets/ko.ttf'),
-    load('templates/walk/licenses/Galmuri.txt'),
+    load('templates/story/licenses/NotoSansKR.txt'),
   ])
-  const notice = 'licenses/Galmuri.txt'
+  const notice = 'licenses/NotoSansKR.txt'
   const blank = project('빈 프로젝트', [file('main.lua', main), file('assets/ko.ttf', font), file(notice, license)])
   blank.licenses = [notice]
   return blank

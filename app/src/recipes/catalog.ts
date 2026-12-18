@@ -87,7 +87,7 @@ export const recipes = [
     expected: expected('가기를 고르면 숲으로 가자!', '가기를 골라도 조금 더 걸어 볼까?'),
     assets: [
       asset('assets/ko.ttf'),
-      { path: 'licenses/Galmuri.txt', file: catalogFile('assets/Galmuri.txt'), notice: true },
+      { path: 'licenses/NotoSansKR.txt', file: catalogFile('assets/NotoSansKR.txt'), notice: true },
     ],
     help: graphics('newFont', 'setFont', 'setColor', 'print'),
   }),

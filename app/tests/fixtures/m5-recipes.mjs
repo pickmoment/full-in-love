@@ -749,7 +749,7 @@ export async function negativeCatalogTrials() {
   const observations = []
   for (const [recipe, variant, suffix] of [
     [recipes[3], 'basic', '/assets/hero.png'],
-    [recipes[2], 'basic', '/assets/Galmuri.txt'],
+    [recipes[2], 'basic', '/assets/NotoSansKR.txt'],
     [recipes[4], 'package', '/packages/anim8/anim8.lua'],
   ]) {
     await withCatalogFiles(

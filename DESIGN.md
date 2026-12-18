@@ -4,7 +4,7 @@
 |---|---|
 | 문서 | DESIGN v0.3 · 2026-12-18 |
 | 기준 | [PRD v0.4](./PRD.md) · P0 15개, P1 41개, P2 24개 |
-| 상태 | [M2 앱](./app/README.md) 구현 · [로컬 자동 검증](./app/results/2026-12-18-m2-chrome/report.md) · 단계별 판정은 [로드맵](./docs/ROADMAP.md)에서 관리한다 |
+| 현재 기준 | [LÖVE 11.5 앱](./app/README.md) · [검증 상태와 다음 작업](./docs/ROADMAP.md) |
 
 Full in Love는 사용자가 **Lua를 수정하고, 실행 결과를 보고, 필요한 에셋을 그 자리에서 만들어 다시 실행하는** 브라우저 작업 공간이다. 개발자는 프로젝트 폴더를 꺼내 일반 LÖVE 환경에서 그대로 작업할 수 있다.
 
@@ -16,15 +16,8 @@ Full in Love는 사용자가 **Lua를 수정하고, 실행 결과를 보고, 필
 |---|---|
 | 제품 목표, 단계별 기능 범위와 수용 기준 | [제품 요구사항](./PRD.md) |
 | 모듈 책임, 제작 도구 연결, 빌드와 기술 선택 | 이 문서 1~6장 |
-| 작업별 모델 선택, 인계와 비용 비교 | [모델 운영 전략](./docs/MODEL_STRATEGY.md) |
-| M4·M5 검증 증거와 출시 판정 | [단계별 품질 판정](./docs/QUALITY_GATES.md) |
-| M0~M5 진행 상태, 완료 조건과 기능 의존 관계 | [개발 로드맵](./docs/ROADMAP.md) |
-| M0 실험 앱, 런타임 후보, 재현 명령과 M1 진입 판정 | [M0 구현 명세](./docs/M0_SPIKE.md) |
-| M1 시작 템플릿, 편집·실행 버전, 자동 저장, 백업 복원과 출력 검증 | [M1 구현 명세](./docs/M1_EDIT_RECOVERY.md) |
-| M2 레시피 9종, 패키지 검증·설치, 코드 삽입과 취소 | [M2 구현 명세](./docs/M2_RECIPES_PACKAGES.md) |
-| M3 픽셀·애니메이션 제작, 장면·대화, 해상도·입력과 복원 | [M3 구현 명세](./docs/M3_CHARACTERS_SCENES.md) |
-| M4 반짝임·효과음·음표 편집, 반복 샘플, Lua 연결과 복원 | [M4 구현 명세](./docs/M4_EFFECTS_AUDIO.md) |
-| M5 미리보기 성능 표시, 레시피·복원 통합과 출시 검증 | [M5 구현 명세](./docs/M5_INTEGRATION_RELEASE.md) |
+| 변경 절차와 로컬 개발 시작 | [프로젝트 안내](./README.md) |
+| 다음 작업, 기능 의존 관계와 M0~M5 단계별 명세 | [개발 로드맵](./docs/ROADMAP.md) |
 | 첫 실행, 작업 공간, 실패 후 복귀와 편집기 조작 | [사용자 경험](./docs/UX.md) |
 | 프로젝트 파일, 원본 형식, 저장·복원과 프레임 데이터 | [데이터 모델](./docs/DATA_MODEL.md) |
 | 실행 상태, 메시지, 강제 종료와 입력 좌표 | [브라우저 런타임](./docs/RUNTIME.md) |
@@ -179,25 +172,21 @@ P0는 시트와 Quad 재사용부터 시작한다. P1의 캐시·패킹과 P2의
 
 ## 6. 기술 선택과 검증 조건
 
-### 6.1 선택 후보와 채택 조건
+### 6.1 현재 구현
 
-| 영역 | 우선 검토안 | 확정 전에 확인할 사항 |
-|---|---|---|
-| SPA | TypeScript, React, Vite 정적 빌드 | 하위 경로 배포, 큰 편집 모듈의 지연 로딩, 새로고침과 상태 복원 |
-| 코드 | CodeMirror 6 또는 Monaco, 별도 Lua 분석 작업자 | 한글 입력, Lua 버전 문법, 정확한 줄 위치, 대형 파일과 초기 로딩 비용 |
-| 실행 | LÖVE WebAssembly 포트와 Worker 실행 | 중단 가능성, 그래픽·오디오·모듈·파일 호환성, 필요한 정적 호스팅 헤더 |
-| 시각 편집 | Canvas 2D 및 ImageData, 복잡한 장면은 WebGL 후보 | 픽셀 정확도, 색과 투명도, 확대 및 대형 장면 성능 |
-| 오디오 | Web Audio, PCM WAV 출력, 후속 Vorbis 인코더 | 브라우저 재생 권한, 렌더링 용량, 반복 경계와 데스크톱 호환 |
-| 저장 | 우선 IndexedDB, 대형 파일은 OPFS 검토 | 저장 실패·동시 편집·복원·대형 백업의 최대 메모리 |
-| 정적 배포 | 버전을 고정한 런타임과 패키지, 후속 오프라인 캐시 | 최초 온라인 로딩과 오프라인 준비 상태 구분, 앱 업데이트 후 이전 프로젝트 재현 |
-
-기술 스택, 대상 LÖVE 버전, 지원 브라우저, 수치 예산은 검증 전이다. 특히 정적 호스팅에서 실행 포트가 요구하는 헤더를 제공할 수 있는지 배포 후보별로 확인한다. 오프라인 준비 완료는 앱·런타임·패키지·예제가 모두 해당 버전으로 저장된 경우에만 표시한다.
+| 영역 | 현재 사용 기술과 코드 |
+|---|---|
+| 작업 공간 | TypeScript·React·Vite 정적 빌드. [진입점](./app/src/main.tsx) · [작업 공간](./app/src/workspace/workspace.tsx) |
+| Lua 편집 | CodeMirror 6, 별도 Worker에서 luaparse로 분석. [코드 편집](./app/src/editor/code.ts) · [분석 Worker](./app/src/analysis/analyze.worker.ts) |
+| 실행 | 고정 love.js 11.5 호환 WASM과 별도 출처의 중계 페이지, 실행별 Worker. [런타임 잠금](./app/runtime.lock.json) · [중계](./app/runner/relay.ts) |
+| 제작 도구 | Canvas 2D, PNG·Lua 시트 생성, Web Audio 미리 듣기와 PCM WAV 출력. [아트](./app/src/project/art.ts) · [오디오 합성](./app/src/project/pcm-core.ts) |
+| 저장과 출력 | IndexedDB, 매니페스트 검증, 고정 사본에서 실행·게임 ZIP·`.love` 파일 목록 생성. [저장소](./app/src/storage/database.ts) · [백업](./app/src/archive/backup.ts) · [게임 파일](./app/src/build/game.ts) |
+| 배포 입력 | 버전과 해시를 고정한 런타임, 카탈로그와 패키지. [준비 스크립트](./app/scripts/prepare.mjs) · [카탈로그 잠금](./app/catalog/files.json) |
 
 ### 6.2 아직 결정하지 않은 사항
 
-- 대상 LÖVE 버전, WebAssembly 포트, 브라우저 지원 범위와 모바일 편집 지원 수준
-- 초기 번들에 포함할 라이브러리와 글꼴의 정확한 버전 및 라이선스
-- 코드 편집기와 Lua 분석 도구, 로컬 저장 방식, 오디오 인코더의 최종 선택
+- 브라우저 지원 범위와 모바일 편집 지원 수준
+- 실제 정적 배포 환경의 헤더, 런타임 구성 확인과 재배포 고지
 - 기준 기기에서 허용할 초기 로딩 시간, 재실행 시간, 메모리 예산
 
-M0에서 실행 환경 후보를 좁히고 첫 예제의 제작과 내보내기를 끝까지 검증한 뒤 기술 선택을 확정한다.
+[남은 출시 검증](./docs/ROADMAP.md#다음-작업)

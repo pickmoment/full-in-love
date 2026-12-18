@@ -5,6 +5,7 @@ import { arch, platform, release, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { restore, zip } from '../../src/archive/backup.ts'
 import { game } from '../../src/build/game.ts'
+import { target } from '../../src/project/model.ts'
 import {
   cases,
   hashFiles,
@@ -59,7 +60,7 @@ async function launch(path, marker) {
 try {
   current = 'LÖVE version'
   report.version = execFileSync(executable, ['--version'], { encoding: 'utf8' }).trim()
-  assert.match(report.version, /\bLOVE 11\.4\b/i)
+  assert.equal(report.version.match(/^LOVE (\d+\.\d+)\b/i)?.[1], target.loveVersion)
   current = 'editor source'
   const original = readFileSync(sourcePath)
   const source = await restore(new Uint8Array(original))

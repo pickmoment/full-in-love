@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { unzipSync, zipSync } from 'fflate'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { target } from '../../src/project/model.ts'
 
 const dir = resolve(process.env.M1_RESULTS || 'test-output')
 const exe = process.argv[2] || 'love'
@@ -57,6 +58,7 @@ async function launch(name, probe = false) {
   assert.match(log, /속도 240/)
   assert.doesNotMatch(log, /Error:/)
   if (probe) {
+    assert.equal(log.match(/^LOVE (\d+\.\d+)\.\d+$/m)?.[1], target.loveVersion)
     assert.match(log, /M1 verified/)
     assert.equal(status.code, 0)
   }

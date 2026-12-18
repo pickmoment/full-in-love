@@ -6,7 +6,6 @@ function love.draw()
   checked = true
   local major, minor, patch = love.getVersion()
   print("LOVE " .. major .. "." .. minor .. "." .. patch)
-  assert(major == 11 and minor == 4)
   assert(font:hasGlyphs("별을 모아요 속도 240"))
   assert(hero:getWidth() == 32 and sky:getWidth() == 320)
   local original = love.keyboard.isDown

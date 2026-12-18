@@ -1,25 +1,28 @@
-# Full in Love · M4
+# Full in Love 앱
 
-브라우저에서 Lua를 편집하고 LÖVE 11.5 게임을 실행하는 로컬 작업실이다. [M5 구현 명세](../docs/M5_INTEGRATION_RELEASE.md) · [M5 로컬 검증](results/2026-12-18-m5-local/report.md) · [M4 로컬 검증](results/2026-12-18-m4-local/report.md) · [M3 로컬 검증](results/2026-12-18-m3-chrome/report.md) · [M2 로컬 검증](results/2026-12-18-m2-chrome/report.md) · [M1 검증](results/2026-12-18-chrome/report.md)
+브라우저에서 Lua를 편집하고 LÖVE 11.5 게임을 실행하는 로컬 작업실이다. [프로젝트 안내](../README.md) · [출시 상태](../docs/ROADMAP.md) · [이전 버전 검증 기록](../docs/TEST_PLAN.md#5-시험-결과-기록)
 
 ![산책 예제와 편집기](results/2026-12-18-chrome/running.png)
 
 ## 로컬 실행
 
-Node.js 22.18 이상과 npm을 사용한다. 저장소 루트에서 실행한다.
+Node.js 22.18 이상과 npm을 사용한다. 개발 서버는 저장소 루트에서 다음 명령으로 시작한다.
 
 ```sh
 cd app
 npm ci
-npm run prepare:runtime
+npm run dev
+```
+
+[편집기](http://localhost:4174/)를 연다. 게임 중계 페이지는 별도 출처인 `http://localhost:4175/runner/`에 있다. Vite가 CSS 변경을 즉시 반영하고 편집기 TS·TSX 파일을 저장하면 자동으로 새로고침한다. 게임 실행기 Worker나 릴레이 코드를 바꾸면 개발 서버를 다시 시작해 실행기를 빌드한다.
+
+정적 빌드를 확인할 때는 개발 서버를 종료하고 `app/`에서 아래 명령을 실행한다. 빌드가 런타임과 카탈로그를 먼저 검증한다. 정적 서버에서 변경을 확인하려면 다시 빌드하고 편집기를 새로고침한다.
+
+```sh
 npm test
 npm run build
 npm run serve:static
 ```
-
-[편집기](http://localhost:4174/)를 연다. 정적 서버 하나가 두 포트를 사용한다. 게임 중계 페이지는 `http://localhost:4175/runner/`에 있다. 창을 직접 열어도 게임은 시작되지 않는다. 빌드 전에 런타임 검증을 다시 실행한다. 정적 서버에서 소스를 바꾸면 빌드를 다시 하고 새로고침한다.
-
-개발 중에는 `app/`에서 `npm run dev`를 실행하고 같은 [편집기 주소](http://localhost:4174/)를 연다. Vite가 CSS 변경을 즉시 반영하고 편집기 TS·TSX 파일을 저장하면 브라우저를 자동으로 새로고침한다. 게임 실행기 Worker나 릴레이 코드를 바꾸면 `npm run dev`를 다시 실행해 실행기를 빌드한다. 정적 서버가 같은 포트를 사용 중이면 개발 서버를 시작하기 전에 종료한다.
 
 1. **별을 모으는 산책 열기**를 누른다. 매번 독립 복사본을 만든다. 실행 후 방향키로 이동하고 Space로 효과음을 낸다.
 2. Esc로 편집기로 돌아와 `main.lua`에서 `player.speed = 120`을 240으로 바꾼다. 자동 저장 후에도 미리보기는 다시 실행할 때까지 이전 속도를 유지한다.
@@ -40,6 +43,8 @@ npm run serve:static
 6. 게임 위의 출력 크기와 Fit 정책은 장면에 즉시 반영되고 다음 게임 실행 때 인자로 전달된다. 임의 프로젝트는 해당 인자를 직접 처리해야 한다. 데스크톱 예시는 `love walk.love 1024 768 integer`다. macOS에서 인자로 요청한 크기가 작업 영역을 넘으면 테두리 없는 창을 사용한다. 화면 밖까지 창이 걸칠 수 있으며 Esc로 640×360 기본 창을 복구한다. 좁은 창에서는 **파일 → 에셋**에서 제작 탭을 선택한다.
 
 PNG는 fast-png 8.0.0으로 읽고 8비트 RGBA로 저장한다. 한 변은 8,192px, 그림이나 완성 시트 한 장은 총 4,194,304픽셀까지 지원한다. 편집 이력은 문서당 최근 80개 명령을 유지한다. 새 세션에서는 확정한 원본을 다시 연다.
+
+Firefox의 웹 실행 중 Lua에서 `love.window.setMode`를 호출하면 고정 포트에서 OffscreenCanvas 컨텍스트 오류로 실행이 종료될 수 있다. 편집기에서 출력 크기를 바꾼 뒤 다시 실행한다. [11.5 재현 결과](results/2026-12-18-love-11.5/report.md#미리보기-성능과-런타임-제한)
 
 ## 레시피와 패키지
 

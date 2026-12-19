@@ -11,7 +11,7 @@ const engine = process.env.FS_BROWSER ?? 'chrome'
 const browser = await (engine === 'firefox' ? firefox : chromium).launch(
   engine === 'firefox' ? {} : { channel: 'chrome' },
 )
-const url = 'http://localhost:4174/'
+const url = process.env.EDITOR_URL ?? 'http://localhost:4174/'
 const page = await browser.newPage({ viewport: { width: 1440, height: 940 }, acceptDownloads: true })
 page.setDefaultTimeout(8500)
 const errors = []

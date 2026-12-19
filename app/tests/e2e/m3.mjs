@@ -52,7 +52,7 @@ async function set(label, n) {
 async function run() {
   await p.locator('#run').click()
   await state('Running')
-  const runner = p.frames().find((f) => f.url().includes('4175/runner/'))
+  const runner = p.frames().find((f) => f.url() === new URL('runner/', url).href)
   const start = await runner.evaluate(async () => {
     const { files, ...id } = window.started
     const hashes = {}

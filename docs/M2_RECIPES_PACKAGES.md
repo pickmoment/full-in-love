@@ -244,7 +244,7 @@ npm run test:recipes
 npm run test:packages -- /path/to/love
 ```
 
-M1의 [데스크톱 시험](../app/tests/desktop/verify.mjs)은 산책 템플릿의 고정 파일 집합을 대조한다. 이를 유지하고 M2에는 레시피별 기준 파일과 기대값을 사용하는 별도 실행 절차를 둔다. 정적 서버의 기본 주소는 편집기 `http://localhost:4174/`, 실행기 `http://localhost:4175/runner/`다. 새 카탈로그도 편집기 하위 경로에서 읽어야 한다.
+M1의 [데스크톱 시험](../app/tests/desktop/verify.mjs)은 산책 템플릿의 고정 파일 집합을 대조한다. 이를 유지하고 M2에는 레시피별 기준 파일과 기대값을 사용하는 별도 실행 절차를 둔다. 정적 서버의 기본 주소는 편집기 `http://localhost:4174/`, 실행기 `http://localhost:4174/runner/`다. 새 카탈로그도 편집기 하위 경로에서 읽어야 한다.
 
 ## 7. 검증과 완료 판정
 

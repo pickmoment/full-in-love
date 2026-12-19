@@ -23,11 +23,11 @@ export type Start = Run & {
   type: 'Start'
   files: Files
   canvas: OffscreenCanvas
+  frames?: MessagePort
   width: number
   height: number
   integer: boolean
   saves?: SaveEntry[]
-  runtimeURL: string
 }
 export type Pointer = {
   type: 'Pointer'
@@ -61,6 +61,8 @@ export type Control =
   | { type: 'Resize'; width: number; height: number }
   | { type: 'Stop' | 'Terminate' }
 export type Command = Start | (Run & { seq: number } & Control)
+export type RuntimeFiles = { loader: Blob; wasm: ArrayBuffer }
+export type RunnerCommand = (Start & { runtime: RuntimeFiles }) | Exclude<Command, Start>
 export type Sound =
   | {
       type: 'Play'

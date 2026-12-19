@@ -14,7 +14,7 @@ npm ci
 npm run dev
 ```
 
-[편집기](http://localhost:4174/)를 연다. 게임 중계 페이지는 별도 출처인 `http://localhost:4175/runner/`에 있다. Vite가 CSS 변경을 즉시 반영하고 편집기 TS·TSX 파일을 저장하면 자동으로 새로고침한다. 게임 실행기 Worker나 릴레이 코드를 바꾸면 개발 서버를 다시 시작해 실행기를 빌드한다.
+[편집기](http://localhost:4174/)를 연다. 개발과 정적 실행 모두 4174 포트 하나를 사용한다. 편집기가 `/runner/`를 샌드박스 안에 자동으로 연다. Vite가 CSS 변경을 즉시 반영하고 편집기 TS·TSX 파일을 저장하면 자동으로 새로고침한다. 게임 실행기 Worker나 릴레이 코드를 바꾸면 개발 서버를 다시 시작해 실행기를 빌드한다.
 
 정적 빌드를 확인할 때는 개발 서버를 종료하고 `app/`에서 아래 명령을 실행한다. 빌드가 런타임과 카탈로그를 먼저 검증한다. 정적 서버에서 변경을 확인하려면 다시 빌드하고 편집기를 새로고침한다.
 
@@ -23,6 +23,23 @@ npm test
 npm run build
 npm run serve:static
 ```
+
+### 정적 사이트 배포
+
+`app/`에서 `npm run build`를 실행하면 두 가지 배포 결과물이 생긴다.
+
+- `dist/`를 정적 호스팅의 배포 디렉터리로 지정한다. 저장소 루트 기준 경로는 `app/dist/`다.
+- `full-in-love-static.zip`은 `dist/`와 같은 위치에 생성된다. 압축을 풀면 최상위에 `index.html`이 있고 `assets/`, `runner/`, `templates/`, `catalog/` 등이 함께 들어 있다.
+
+파일을 직접 올릴 때는 이 디렉터리 구조를 유지한다. 사이트 루트와 `https://example.org/full-in-love/` 같은 하위 경로에서 모두 사용할 수 있다. 별도 실행기 서버나 CORS 헤더 설정은 필요 없다. 로컬에서는 `localhost`로 열어야 하며 `file://`로 직접 여는 방식은 지원하지 않는다.
+
+아래 명령으로 추가 헤더가 없는 기본 정적 서버에서 배포 결과를 확인할 수 있다. `app/`에서 실행하고 [정적 편집기](http://localhost:4184/)를 연다.
+
+```sh
+python3 -m http.server 4184 --bind localhost --directory dist
+```
+
+다른 터미널의 `app/`에서 `EDITOR_URL=http://localhost:4184/ npm run test:e2e`로 실행과 격리를 검사한다. `test:filesystem`과 `test:basics`에도 같은 주소를 지정할 수 있다.
 
 ### 0과정 달까지 첫 비행
 
@@ -197,9 +214,9 @@ Firefox의 웹 실행 중 Lua에서 `love.window.setMode`를 호출하면 고정
 - 11.5에서 기존 브라우저의 11.4 로컬 프로젝트를 열 수 있다. 새 저장과 편집용 백업에는 11.5 대상을 기록하며, 편집용 백업 가져오기는 11.5 대상 파일을 받는다.
 - [저장소](src/storage/database.ts)는 SHA-256으로 원본을 구분하고 프로젝트 포인터, 버전 목록, 새 바이트를 한 트랜잭션에서 커밋한다. 다른 탭이 먼저 저장하면 자동 쓰기를 중단한다. **현재 작업 백업** 후 **최신 저장본 열기**를 선택할 수 있다. 홈의 **최근 작업**에서 프로젝트의 휴지통을 눌러 삭제하면 해당 프로젝트와 저장 이력을 지운다. 다른 프로젝트가 참조하는 파일은 보존한다. 삭제한 프로젝트를 다른 탭에서 편집 중이었다면 그 편집본을 백업할 수 있다.
 - [게임 파일 목록](src/build/game.ts)은 실행 및 두 게임 출력이 공유한다. [백업](src/archive/backup.ts)은 `.fullinlove/project.json`과 `.fullinlove/packages.lock.json`, 제작 원본도 보존한다. 미완성 생성 결과는 제외한다. M2는 고정 카탈로그의 패키지를 설치한다. 지원하는 생성기가 없으면 원본과 상태를 보존하고 실행과 게임 출력을 보류한다. 누락된 패키지는 같은 경로와 해시의 파일로 복구한다.
-- [중계 페이지](runner/relay.ts)는 부모 창과 출처를 확인한 뒤 전용 MessagePort를 받아 실행마다 Worker를 만든다. 편집기는 캔버스, 게임 파일과 해당 프로젝트의 게임 기록 사본, 실행 식별자를 넘긴다. 정지 시 입력과 오디오를 즉시 차단한다. 500ms 안에 Worker가 응답하지 않으면 중계 페이지가 종료하고 응답한다. 추가 500ms 동안 종료가 확인되지 않으면 채널과 프레임을 폐기하고 종료 미확인을 기록한다. [게임 기록](src/runtime/adapters/filesystem.ts)은 실행마다 새 MEMFS에 복원한다.
+- [중계 페이지](src/runtime/relay.ts)는 부모의 출처를 지정해 연결하고 실행마다 전용 Worker를 만든다. 편집기는 샌드박스 프레임을 확인한 뒤 게임 파일, 프로젝트별 기록 사본과 실행 식별자를 전용 채널에 보낸다. Worker가 그린 프레임은 별도의 채널로 받는다. 정지 시 입력과 오디오를 즉시 차단한다. 500ms 안에 Worker가 응답하지 않으면 중계 페이지가 종료하고 응답한다. 추가 500ms 동안 종료가 확인되지 않으면 채널과 프레임을 폐기하고 종료 미확인을 기록한다. [게임 기록](src/runtime/adapters/filesystem.ts)은 실행마다 새 MEMFS에 복원한다.
 - 게임 영역의 **성능 측정**은 현재 실행 버전의 FPS와 완료 프레임 간격 중앙값·P95를 표시한다. 출력 크기 변경, 탭 숨김·복귀, 새 실행에서 표본을 다시 모은다. 고정 웹 포트에서는 신뢰할 수 있는 런타임 통계 연결점이 없어 드로우콜과 텍스처 메모리를 측정 불가로 표시한다. [측정 계약](../docs/M5_INTEGRATION_RELEASE.md#2-게임-미리보기의-성능-계약)
-- 경로만 다른 동일 출처에 두 빌드를 올리지 않는다. 기본 출처 변경 시 빌드 환경의 `VITE_EDITOR_URL`, `VITE_RUNNER_URL`과 정적 서버의 `frame-ancestors`를 함께 맞춘다. `dist/editor`는 `/`, `dist/runner`는 `/runner/` 아래 제공한다. 실제 외부 호스팅과 재배포는 미검증이다.
+- 중계 코드와 Worker는 빌드할 때 `runner/index.html`에 포함한다. 편집기가 첫 실행 때 `runner/runtime/`의 JS와 WASM을 받아 해시를 검증하고 이후 실행에서 재사용한다. 별도 콘텐츠 보안 정책(CSP)을 적용한다면 중계 페이지의 인라인 스크립트, Blob Worker와 로더, WebAssembly 실행이 허용되어야 한다.
 
 ## 재현 시험
 
@@ -240,7 +257,7 @@ npm run test:m4:desktop -- /Applications/love.app/Contents/MacOS/love
 
 ### M5 성능·레시피·산책
 
-Chrome과 Firefox의 브라우저 시험은 `M5_BROWSER=chrome|firefox`를 사용한다. 각 명령의 `M5_RESULTS`를 다르게 지정해 원자료를 보존한다. `LOVE_BIN`에는 LÖVE 11.5 실행 파일 경로를 지정한다. 고정 성능 비교는 다른 브라우저·데스크톱 시험과 시간을 나눠 실행한다. 성능 브라우저 시험의 `M5_EDITOR_URL`, `M5_RUNNER_URL`은 실제 배포 후보의 두 주소를 사용할 때 지정한다.
+Chrome과 Firefox의 브라우저 시험은 `M5_BROWSER=chrome|firefox`를 사용한다. 각 명령의 `M5_RESULTS`를 다르게 지정해 원자료를 보존한다. `LOVE_BIN`에는 LÖVE 11.5 실행 파일 경로를 지정한다. 고정 성능 비교는 다른 브라우저·데스크톱 시험과 시간을 나눠 실행한다. 성능 브라우저 시험의 `M5_EDITOR_URL`에는 실제 배포 후보의 편집기 주소를 지정한다. 실행기 주소는 그 아래 `runner/`로 정해진다.
 
 ```sh
 npm test

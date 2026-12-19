@@ -13,7 +13,7 @@ const engine = process.env.M5_BROWSER ?? 'chrome'
 assert.ok(['chrome', 'firefox'].includes(engine))
 const output = process.env.M5_RESULTS ?? `test-output/m5-performance-${engine}`
 const url = process.env.M5_EDITOR_URL ?? 'http://localhost:4174/'
-const runner = process.env.M5_RUNNER_URL ?? 'http://localhost:4175/runner/'
+const runner = new URL('runner/', url).href
 const smoke = process.env.M5_SMOKE
 const loops = smoke === 'lifecycle' ? 0 : smoke ? 1 : 3
 mkdirSync(output, { recursive: true })
@@ -23,12 +23,6 @@ const hashes = (files) =>
     Object.keys(files)
       .sort()
       .map((p) => [p, sha(files[p])]),
-  )
-const build = (dir) =>
-  Object.fromEntries(
-    readdirSync('dist/' + dir + '/assets')
-      .sort()
-      .map((p) => [p, sha(readFileSync('dist/' + dir + '/assets/' + p))]),
   )
 const evidence = {
   engine,
@@ -40,8 +34,12 @@ const evidence = {
   node: process.version,
   startedUTC: new Date().toISOString(),
   build: {
-    editor: build('editor'),
-    runner: build('runner'),
+    editor: Object.fromEntries(
+      readdirSync('dist/assets')
+        .sort()
+        .map((p) => [p, sha(readFileSync('dist/assets/' + p))]),
+    ),
+    runner: { 'index.html': sha(readFileSync('dist/runner/index.html')) },
     runtime: JSON.parse(readFileSync('runtime.lock.json')),
   },
   methodology: {
@@ -67,19 +65,14 @@ const clock = readFileSync('tests/fixtures/m5-clock.js', 'utf-8')
 class Interrupted extends Error {}
 
 await context.addInitScript(
-  ({ clock, runnerOrigin, editorOrigin }) => {
-    if (location.origin === runnerOrigin) {
+  ({ clock, runner, editorOrigin }) => {
+    if (location.href === runner && self.origin === 'null') {
+      const createURL = URL.createObjectURL.bind(URL)
+      URL.createObjectURL = (blob) => createURL(new Blob([clock, '\n', blob], { type: 'text/javascript' }))
       const RealWorker = window.Worker
       window.Worker = class extends RealWorker {
         constructor(path, options) {
-          const url = new URL(path, location.href)
-          if (!url.pathname.includes('/runner.worker-')) {
-            super(path, options)
-            return
-          }
-          const source = clock + '\nimportOriginal(' + JSON.stringify(url.href) + ')'
-          const blob = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }))
-          super(blob, options)
+          super(path, options)
           this.addEventListener('message', ({ data }) => {
             if (data.type === 'M5Clock') parent.postMessage({ ...this.m5Run, ...data }, editorOrigin)
           })
@@ -97,11 +90,16 @@ await context.addInitScript(
         }
       }
     }
-    if (location.origin !== editorOrigin) return
+    if (self.origin !== editorOrigin) return
     const audit = (window.m5 = { runs: [], hidden: [], audio: [], attempts: [], active: null })
     document.addEventListener('visibilitychange', () => audit.hidden.push(document.hidden))
-    window.addEventListener('message', ({ origin, data }) => {
-      if (origin !== runnerOrigin || data?.type !== 'M5Clock') return
+    window.addEventListener('message', ({ origin, data, source }) => {
+      if (
+        origin !== 'null' ||
+        source !== document.querySelector('iframe.relay')?.contentWindow ||
+        data?.type !== 'M5Clock'
+      )
+        return
       audit.runs.find((r) => r.runId === data.runId)?.frames.push(...data.batch)
     })
 
@@ -177,7 +175,7 @@ await context.addInitScript(
       return post.call(this, data, ...rest)
     }
   },
-  { clock, runnerOrigin: new URL(runner).origin, editorOrigin: new URL(url).origin },
+  { clock, runner, editorOrigin: new URL(url).origin },
 )
 const page = await context.newPage()
 page.on('pageerror', (error) => evidence.errors.push(String(error)))
@@ -444,7 +442,7 @@ print('Error: M5 ordinary print')
         },
         origin,
       )
-    }, new URL(runner).origin)
+    }, '*')
     evidence.lifecycle.resize = 'test-only OffscreenCanvas dimension update; real adapter Size message'
   } else {
     await screen.press('r')

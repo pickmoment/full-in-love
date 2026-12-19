@@ -7,7 +7,7 @@ import { flight, sectionsOf } from '../../src/course/foundation.ts'
 
 const dir = 'test-output/basics'
 mkdirSync(dir, { recursive: true })
-const url = 'http://localhost:4174/'
+const url = process.env.EDITOR_URL ?? 'http://localhost:4174/'
 const browser = await chromium.launch({ channel: 'chrome' })
 const page = await browser.newPage({
   viewport: { width: 1366, height: 830 },

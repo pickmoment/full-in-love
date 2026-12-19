@@ -197,7 +197,7 @@ P0는 시트와 Quad 재사용부터 시작한다. P1의 캐시·패킹과 P2의
 | 작업 공간 | TypeScript·React·Vite 정적 빌드. [진입점](./app/src/main.tsx) · [작업 공간](./app/src/workspace/workspace.tsx) |
 | Lua 편집 | CodeMirror 6, 별도 Worker에서 luaparse로 분석. 자동완성과 도움말이 [11.5 API 목록](./app/src/editor/love-signatures.ts)을 공유한다. [코드 편집](./app/src/editor/code.ts) · [분석 Worker](./app/src/analysis/analyze.worker.ts) |
 | 게임 기록 | 실행별 MEMFS에 프로젝트의 저장 폴더를 복원하고 변경만 IndexedDB에 반영한다. 편집 이력·출력과 분리한다. [저장 어댑터](./app/src/runtime/adapters/filesystem.ts) · [통신과 격리](./docs/RUNTIME.md#12-격리와-강제-종료) |
-| 실행 | 고정 love.js 11.5 호환 WASM과 별도 출처의 중계 페이지, 실행별 Worker. [런타임 잠금](./app/runtime.lock.json) · [중계](./app/runner/relay.ts) |
+| 실행 | 고정 love.js 11.5 호환 WASM과 단일 포트의 샌드박스 중계 페이지, 실행별 Worker와 화면 전송 채널. [런타임 잠금](./app/runtime.lock.json) · [중계](./app/src/runtime/relay.ts) |
 | 제작 도구 | Canvas 2D, PNG·Lua 시트 생성, Web Audio 미리 듣기와 PCM WAV 출력. [아트](./app/src/project/art.ts) · [오디오 합성](./app/src/project/pcm-core.ts) |
 | 저장과 출력 | IndexedDB, 매니페스트 검증, 고정 사본에서 실행·게임 ZIP·`.love` 파일 목록 생성. [저장소](./app/src/storage/database.ts) · [백업](./app/src/archive/backup.ts) · [게임 파일](./app/src/build/game.ts) |
 | 배포 입력 | 버전과 해시를 고정한 런타임, 카탈로그와 패키지. [준비 스크립트](./app/scripts/prepare.mjs) · [카탈로그 잠금](./app/catalog/files.json) |

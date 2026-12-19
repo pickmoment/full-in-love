@@ -48,6 +48,10 @@ export type Project = CourseProgress & {
   packages: Package[]
   licenses: string[]
 }
+export const runtimeHashes = {
+  'love.js': runtimeLock.preparedLoaderSha256,
+  'love.wasm': runtimeLock.sha256['vendor/love.wasm'],
+}
 export const target = { loveVersion: runtimeLock.love, webRuntimeId: runtimeLock.webRuntimeId }
 export const encode = (s: string) => new TextEncoder().encode(s)
 export const decode = (data: Bytes) => new TextDecoder('utf-8', { fatal: true }).decode(data)

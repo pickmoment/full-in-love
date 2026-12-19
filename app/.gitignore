@@ -1,6 +1,7 @@
 node_modules/
 dist/
-runner/public/runtime/
+full-in-love-static.zip
+public/runner/
 public/templates/
 test-output/
 public/catalog/

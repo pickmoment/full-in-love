@@ -10,7 +10,7 @@
 
 | 선행 단계 | 현재 코드에서 확인한 경계 | M5에서 연결할 부분 |
 |---|---|---|
-| M1 · 실행, 저장과 복구 | `Controller.request`가 프로젝트와 출력 설정을 실행 요청으로 고정하고 `game(snapshot)`을 호출한다. 별도 출처의 릴레이가 Worker를 소유하며, 실행 ID가 다른 메시지는 버린다. `Ready`와 약 250ms 간격의 `Heartbeat`로 진행을 관찰한다. `Session`은 메모리 편집본을 보존하고 IndexedDB는 `headId`를 비교해 저장한다. [컨트롤러](../app/src/runtime/controller.ts) · [릴레이](../app/runner/relay.ts) · [저장](../app/src/storage/database.ts) | 성능 보고는 같은 메시지 경로의 선택적 보고로 추가한다. 저장·복원·패키징 회귀는 기존 진입점에서 실행한다. |
+| M1 · 실행, 저장과 복구 | `Controller.request`가 프로젝트와 출력 설정을 실행 요청으로 고정하고 `game(snapshot)`을 호출한다. 샌드박스의 릴레이가 Worker를 소유하며, 실행 ID가 다른 메시지는 버린다. `Ready`와 약 250ms 간격의 `Heartbeat`로 진행을 관찰한다. `Session`은 메모리 편집본을 보존하고 IndexedDB는 `headId`를 비교해 저장한다. [컨트롤러](../app/src/runtime/controller.ts) · [릴레이](../app/src/runtime/relay.ts) · [저장](../app/src/storage/database.ts) | 성능 보고는 같은 메시지 경로의 선택적 보고로 추가한다. 저장·복원·패키징 회귀는 기존 진입점에서 실행한다. |
 | M2 · 레시피와 패키지 | `prepareRecipe(recipe, variant, signal?)`이 정적 파일의 크기와 SHA-256을 확인해 독립 `Project`를 만든다. `resourceSlots`와 `verifyResource`는 작업 프로젝트에 코드 제안을 적용할 때 리소스 호환을 확인한다. R05 기본안과 고정 anim8 변형은 서로 다른 Lua 본문을 사용한다. [카탈로그](../app/src/recipes/catalog.ts) · [코드 연결](../app/src/recipes/merge.ts) | 사용자 에셋 연결은 독립 시험 프로젝트에서 검증한다. 정적 카탈로그 검증, 패키지 잠금, 코드 적용·한 명령 취소는 기존 경로로 반복한다. |
 | M3 · 시트, 장면과 Fit | `art.ts`가 한 페이지의 균일한 PNG 시트와 Lua 프레임 표를 함께 만든다. 산책은 `love.load`에서 걷기 시트를 한 번 읽고 프레임마다 Quad를 만든다. `love.draw`가 저장한 시트와 Quad를 사용한다. 장면 전환은 같은 실행에서 진행하며, 포인터는 논리 640×360 좌표와 Fit 변환을 사용한다. [시트 생성](../app/src/project/art.ts) · [산책 Lua](../app/templates/story/main.lua) · [좌표 변환](../app/src/runtime/viewport.ts) | 현재 재사용 경로를 계측 사본으로 증명한다. 프레임 순서·피벗·알파와 네 화면 크기의 클릭·터치 결과를 회귀 시험에 포함한다. |
 | M4 · 연출, 오디오와 생성 | 생성기는 버전이 지정된 묶음을 함께 게시한다. `game`은 고정 사본의 출력을 기다리며, `backup`은 생성 실패 상태에서도 원본을 보존한다. 산책은 별 ID별 수집을 확정한 뒤 반짝임과 코인 재생을 요청하며 두 장면에서 음악 소스 하나를 공유한다. [생성](../app/src/project/generation.ts) · [빌드](../app/src/build/game.ts) · [백업](../app/src/archive/backup.ts) | T6의 샘플·재생 수명 시험을 다시 사용한다. 성능 계측 사용 여부와 무관하게 동일 revision의 게임 바이트와 오디오·정지 동작을 대조한다. |
@@ -145,10 +145,10 @@ buildRecipeTrial(recipe, variant, editedLua, sourceSnapshot, bindings): Promise<
 | M5-05 · 산책 이식 | 4.2의 vA 저장·새 프로필 복원·vB 편집과 웹/ZIP/`.love` 전수 해시 대조. 두 네이티브 실행 형식에서 이동·애니메이션·대사·효과·오디오·장면 전환을 확인한다. |
 | M5-06 · 저장과 백업 | 11.4 로컬 저장본 열기, 11.4 편집 백업 거부, 동시 탭 충돌, 저장·생성 동시 실패, 원본·출력 손상, 편집 중 출력 고정·취소를 시험한다. 11.5 백업을 복원·재편집하고 결과를 비교한다. |
 | M5-07 · 이전 회귀와 M0 비교 | `npm test`, `npm run build`, M1~M4 재현 명령, 네 크기의 Fit·정수 Fit, M4 샘플·이벤트·오디오 수명을 확인한다. M0의 비교 조건과 측정 가능 범위도 남긴다. |
-| M5-08 · 대상 환경과 배포 | 실제 정적 HTTPS 하위 경로에서 편집기와 별도 출처 실행기를 연다. 실제 헤더, 로더·WASM·카탈로그 응답, 입력과 정지, 저장·출력, 재배포 및 고정 패키지 근거를 기록한다. 대상에서 실물 입력·한글 IME·청취를 재현한다. 로컬 정적 빌드와 배포 결과는 각각 판정한다. |
+| M5-08 · 대상 환경과 배포 | 실제 정적 HTTPS 하위 경로에서 편집기와 같은 포트의 샌드박스 실행기를 연다. 실제 헤더, 로더·WASM·카탈로그 응답, 입력과 정지, 저장·출력, 재배포 및 고정 패키지 근거를 기록한다. 대상에서 실물 입력·한글 IME·청취를 재현한다. 로컬 정적 빌드와 배포 결과는 각각 판정한다. |
 | M5-09 · T8 관찰 | 시험 계획의 세 과제를 실행해 성공 인원·시간·막힌 위치, 좁은 창·한글 조합·키보드 복귀를 기록한다. 이 결과는 출시 필수 항목과 별도 관찰로 남긴다. |
 
-로컬 시험은 현재 Chrome·Firefox와 데스크톱 LÖVE 11.5에서 시작한다. 실제 배포 후보는 `VITE_RUNNER_URL`과 `VITE_EDITOR_URL`이 서로 다른 HTTPS 출처를 가리키도록 빌드해 하위 경로에서 확인한다. 실행기 응답의 `frame-ancestors`가 지정한 편집기 출처를 허용하는지, 릴레이가 현재 부모와 일치하는 출처에서만 연결하는지, 고정 로더와 WASM의 MIME 및 해시가 기대값과 일치하는지 기록한다. 실제로 검증한 브라우저 버전·기기·입력 장치만 지원 판정에 사용한다. [편집기 연결](../app/src/runtime/link.ts) · [실행기 릴레이](../app/runner/relay.ts) · [런타임 잠금](../app/runtime.lock.json)
+로컬 시험은 현재 Chrome·Firefox와 데스크톱 LÖVE 11.5에서 시작한다. 실제 배포 후보는 `app/dist/` 전체 또는 `app/full-in-love-static.zip`의 압축을 푼 내용을 HTTPS 정적 서버에 올려 확인한다. 별도 CORS 헤더 없이 편집기가 JS와 WASM을 가져오는지, 샌드박스의 IndexedDB 접근이 거부되는지 시험한다. 중계 HTML에 실행 코드가 포함됐는지, 릴레이가 현재 부모와 일치하는 출처에서만 연결하는지, 고정 로더와 WASM의 MIME 및 해시가 기대값과 일치하는지 기록한다. 실제로 검증한 브라우저 버전·기기·입력 장치만 지원 판정에 사용한다. [편집기 연결](../app/src/runtime/link.ts) · [실행기 릴레이](../app/src/runtime/relay.ts) · [런타임 잠금](../app/runtime.lock.json)
 
 등록 명령은 `test:m5:performance`, `test:m5:recipes`, `test:m5:story`와 각각의 `:desktop` 변형이다. `M5_BROWSER=chrome|firefox`, `M5_RESULTS=<출력 경로>`로 환경과 원자료를 구분하며 데스크톱 명령은 LÖVE 실행 파일을 인자로 받는다. Firefox 복원에는 Chrome에서 받은 vA 백업 경로를 `M5_RESTORE_FROM`으로 전달한다. [앱 재현 절차](../app/README.md#재현-시험)
 

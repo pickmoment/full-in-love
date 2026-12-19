@@ -65,7 +65,7 @@ export function verify(
   for (const f of project?.files ?? []) if (f.owner !== 'source') files[f.path] = f.data
   files['main.lua'] = encode(code)
   const output: string[] = []
-  const runner = connect()
+  const runner = connect({ headless: true })
   let active = true
   const cancel = () => {
     if (!active) return
@@ -106,22 +106,18 @@ export function verify(
     }
   }
   try {
-    const canvas = document.createElement('canvas').transferControlToOffscreen()
-    runner.postMessage(
-      {
-        type: 'Start',
-        projectId: crypto.randomUUID(),
-        revision: 1,
-        runId: 1,
-        files,
-        canvas,
-        width: 640,
-        height: 360,
-        integer: false,
-        runtimeURL: '',
-      },
-      [canvas],
-    )
+    const canvas = new OffscreenCanvas(640, 360)
+    runner.postMessage({
+      type: 'Start',
+      projectId: crypto.randomUUID(),
+      revision: 1,
+      runId: 1,
+      files,
+      canvas,
+      width: 640,
+      height: 360,
+      integer: false,
+    })
   } catch (e) {
     finish(false, String(e))
   }

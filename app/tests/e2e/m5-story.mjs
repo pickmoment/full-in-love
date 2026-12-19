@@ -126,7 +126,7 @@ async function archive(label) {
 async function start() {
   await page.locator('#run').click()
   await state('Running')
-  const runner = page.frames().find((frame) => frame.url().includes('4175/runner/'))
+  const runner = page.frames().find((frame) => frame.url() === new URL('runner/', url).href)
   const started = await runner.evaluate(async () => {
     const { files, ...id } = window.lastStarted
     const sums = await Promise.all(

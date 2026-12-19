@@ -86,7 +86,7 @@ const hashes = (files) => Object.fromEntries(Object.entries(files).map(([path, d
 const state = (name) => page.locator('[data-state=' + name + ']').waitFor()
 const ready = () => studio.getByText('생성 완료', { exact: true }).waitFor()
 const shaStart = async () => {
-  const runner = page.frames().find((f) => f.url().includes('4175/runner/'))
+  const runner = page.frames().find((f) => f.url() === new URL('runner/', url).href)
   return runner.evaluate(async () => {
     const { files, ...id } = window.started
     const hashes = Object.fromEntries(

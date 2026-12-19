@@ -1,5 +1,5 @@
 import { loadLove } from './adapters/love.ts'
-import { failure, type Command, type Report, type Run } from './protocol.ts'
+import { failure, type RunnerCommand, type Report, type Run } from './protocol.ts'
 
 const worker = self as unknown as DedicatedWorkerGlobalScope
 let run: Run | undefined
@@ -18,7 +18,7 @@ function runtimeFailure(event: Event, error: unknown) {
 }
 worker.onunhandledrejection = (event) => runtimeFailure(event, event.reason)
 worker.addEventListener('error', (event) => runtimeFailure(event, event.error ?? event.message))
-worker.onmessage = ({ data }: MessageEvent<Command>) => {
+worker.onmessage = ({ data }: MessageEvent<RunnerCommand>) => {
   try {
     if (data.type === 'Start') {
       if (run) return

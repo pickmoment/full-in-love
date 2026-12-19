@@ -2,6 +2,7 @@ import {
   keys,
   metricsCapability,
   type Start,
+  type RuntimeFiles,
   type Report,
   type Key,
   type Pointer,
@@ -11,7 +12,6 @@ import { PerformanceWindow } from '../performance.ts'
 import compat from './filesystem-compat.lua?raw'
 import { watchSaves, type MemFS } from './filesystem.ts'
 import { workerAudio } from './audio.ts'
-import runtimeLock from '../../../runtime.lock.json' with { type: 'json' }
 
 interface Module {
   FS: MemFS & {
@@ -43,8 +43,17 @@ function installCompat(mod: Module, original?: Uint8Array) {
 
 declare function Love(options: object): Promise<Module>
 
-export function loadLove(start: Start, send: (signal: Report) => void, fail: (error: unknown) => void) {
-  const { canvas, files, runtimeURL } = start
+export function loadLove(
+  start: Start & { runtime: RuntimeFiles },
+  send: (signal: Report) => void,
+  fail: (error: unknown) => void,
+) {
+  const { canvas, files, runtime, frames } = start
+  let presenting = false
+  if (frames)
+    frames.onmessage = () => {
+      presenting = false
+    }
   // SDL checks for a gamepad API even in keyboard-only projects without conf.lua.
   Object.defineProperty(navigator, 'getGamepads', { value: () => [] })
   // SDL2 registers Emscripten DOM callbacks even for offscreen rendering.
@@ -84,11 +93,13 @@ export function loadLove(start: Start, send: (signal: Report) => void, fail: (er
     }),
   })
   Object.assign(self, { document: doc, window: win, screen, AudioContext: audio, alert: fail })
-  // Keep the loader and WASM together when the runtime files are cached.
-  const version = runtimeLock.gitHead + '.' + runtimeLock.preparedLoaderSha256
-  const runtimeFile = (name: string) => runtimeURL + name + '?v=' + version
   send({ type: 'Log', text: 'love.js 로드' })
-  importScripts(runtimeFile('love.js'))
+  const loader = URL.createObjectURL(runtime.loader)
+  try {
+    importScripts(loader)
+  } finally {
+    URL.revokeObjectURL(loader)
+  }
   let frame = 0,
     width = 0,
     height = 0
@@ -133,7 +144,7 @@ export function loadLove(start: Start, send: (signal: Report) => void, fail: (er
     print,
     printErr: print,
     onAbort: fail,
-    locateFile: runtimeFile,
+    wasmBinary: runtime.wasm,
     preRun: [
       (mod: Module) => {
         mod.FS_createPath('/', saveHome + '/love', true, true)
@@ -157,6 +168,12 @@ export function loadLove(start: Start, send: (signal: Report) => void, fail: (er
         width = canvas.width
         height = canvas.height
         send({ type: 'Size', width, height })
+      }
+      // At most one bitmap in flight, even while the editor is busy.
+      if (frames && !presenting && canvas.width && canvas.height) {
+        const bitmap = canvas.transferToImageBitmap()
+        presenting = true
+        frames.postMessage(bitmap, [bitmap])
       }
       frame++
       const now = performance.now()

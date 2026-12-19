@@ -24,7 +24,7 @@ const engine = process.env.M5_BROWSER ?? 'chrome'
 assert.ok(['chrome', 'firefox'].includes(engine), engine)
 const out = process.env.M5_RESULTS ?? 'test-output/m5-recipes-' + engine
 const url = 'http://localhost:4174/'
-const runnerUrl = 'http://localhost:4175/runner/'
+const runnerUrl = new URL('runner/', url).href
 const localCatalog = new URL('../../catalog/', import.meta.url)
 const servedCatalog = new URL('catalog/', url)
 const display = { width: 1420, height: 960 }

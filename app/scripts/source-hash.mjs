@@ -7,9 +7,6 @@ const files = [
   'package-lock.json',
   'tsconfig.json',
   'vite.config.ts',
-  'vite.runner.ts',
-  'runner/index.html',
-  'runner/relay.ts',
   'runtime.lock.json',
   'public/heart.svg',
 ]

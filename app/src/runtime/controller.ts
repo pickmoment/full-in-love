@@ -156,11 +156,9 @@ export class Controller {
         canvas,
         ...request.display,
         projectId,
-        runtimeURL: '',
         saves: saves?.entries,
       }
-      // Structured clone the files. Only transfer ownership of this run's canvas.
-      worker.postMessage(command, [canvas])
+      worker.postMessage(command)
       this.last = request
       this.host.render()
     } catch (error) {

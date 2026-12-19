@@ -42,7 +42,7 @@ try {
   assert.match(trace, /속도 240/)
   const actual = await p
     .frames()
-    .find((f) => f.url().includes('4175'))
+    .find((f) => f.url() === new URL('runner/', p.url()).href)
     .evaluate(async () => {
       const { files, ...run } = window.start
       const hashes = {}

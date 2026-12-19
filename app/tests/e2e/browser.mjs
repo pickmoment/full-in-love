@@ -8,7 +8,7 @@ import { unzipSync } from 'fflate'
 import { walk } from '../fixtures/project.ts'
 import { backup } from '../../src/archive/backup.ts'
 const engine = process.env.M1_BROWSER || 'chrome'
-const url = 'http://localhost:4174/'
+const url = process.env.EDITOR_URL ?? 'http://localhost:4174/'
 const out = process.env.M1_RESULTS || 'test-output'
 mkdirSync(out, { recursive: true })
 const save = (path, value) => writeFileSync(join(out, path), value)
@@ -111,7 +111,7 @@ async function open(context) {
     report.errors.push(String(e))
   })
   p.on('response', (r) => {
-    if (!r.url().endsWith('.wasm') && !r.url().endsWith('/')) return
+    if (!r.url().includes('/runner/runtime/') && !r.url().endsWith('/')) return
     report.headers[r.url()] = { status: r.status(), ...r.headers() }
   })
   await p.addInitScript(observe)
@@ -125,7 +125,7 @@ const saved = () => p.locator('.save').filter({ hasText: '로컬 저장됨' }).w
 const logs = () => p.locator('.rows').innerText()
 const workspace = () => p.locator('.workspace')
 const id = () => workspace().getAttribute('data-project')
-const frame = () => p.frames().find((f) => f.url().includes('4175/runner/'))
+const frame = () => p.frames().find((f) => f.url() === new URL('runner/', url).href)
 async function memory() {
   if (cdp) {
     await cdp.send('HeapProfiler.collectGarbage')
@@ -231,6 +231,17 @@ try {
   const firstId = await id()
   await screen('running')
   for (let i = 0; i < 5; i++) report.warm.push(await run())
+  const runtimeFiles = await p.evaluate(() =>
+    performance
+      .getEntriesByType('resource')
+      .map(({ name }) => new URL(name).pathname)
+      .filter((path) => path.includes('/runner/runtime/'))
+      .map((path) => path.split('/').at(-1))
+      .sort(),
+  )
+  assert.deepEqual(runtimeFiles, ['love.js', 'love.wasm'])
+  assert.equal(await frame().locator('script[src]').count(), 0)
+  pass('Editor loads runtime once and relay has no external script')
   await p.keyboard.down('ArrowRight')
   await p.waitForTimeout(150)
   await click('편집기로 Esc')
@@ -482,25 +493,23 @@ async function more() {
     const before = await head()
     await run()
     assert.match(await logs(), /prior=none\s+read=game/)
-    const names = await frame().evaluate(async () => {
-      const names = (await indexedDB.databases()).map((db) => db.name)
-      const req = indexedDB.open('editor-only', 1)
-      req.onupgradeneeded = () => req.result.createObjectStore('test')
-      await new Promise((ok) => {
-        req.onsuccess = () => {
-          const db = req.result
-          const tx = db.transaction('test', 'readwrite')
-          tx.objectStore('test').put('relay', 'marker.txt')
-          tx.oncomplete = () => {
-            db.close()
-            ok()
+    assert.equal(await frame().evaluate(() => self.origin), 'null')
+    const access = await frame().evaluate(async () => {
+      try {
+        await new Promise((resolve, reject) => {
+          const req = indexedDB.open('editor-only')
+          req.onerror = () => reject(req.error)
+          req.onsuccess = () => {
+            req.result.close()
+            resolve()
           }
-        }
-      })
-      return names
+        })
+        return 'opened'
+      } catch (error) {
+        return error.name
+      }
     })
-    assert.ok(!names.includes('full-in-love'))
-    if (!round) assert.ok(!names.includes('editor-only'))
+    assert.equal(access, 'SecurityError')
     assert.equal(
       await p.evaluate(
         () =>
@@ -578,23 +587,28 @@ async function more() {
   assert.match(await logs(), /속도 310/)
   assert.ok(await p.evaluate(() => probe.stops > 0 && probe.disconnects > 0))
   await stop()
-  const runtimeWasm = /\/love\.wasm(?:\?|$)/
-  await p.route(runtimeWasm, async (route) => {
-    await new Promise((ok) => setTimeout(ok, 700))
-    await route.continue().catch(() => {})
-  })
-  await p.locator('#run').click()
-  await p.locator('[data-state=Starting]').waitFor()
-  await stop()
-  await p.waitForTimeout(750)
-  await idle()
-  await p.unroute(runtimeWasm)
-  pass('M1-08 restart, audio, stop during startup')
   await saved()
   const A = p
   await open(A.context())
   await p.locator('.recentList button').first().click()
   assert.equal(await id(), await A.locator('.workspace').getAttribute('data-project'))
+  // Use a fresh page so the editor has no cached runtime.
+  const runtimeWasm = /\/love\.wasm(?:\?|$)/
+  await p.route(runtimeWasm, (route) => route.fulfill({ body: 'incomplete' }), { times: 1 })
+  await p.locator('#run').click()
+  await p.locator('.rows').getByText(/파일 해시 불일치/).first().waitFor()
+  await idle()
+  const pending = Promise.withResolvers()
+  await p.route(runtimeWasm, (route) => pending.resolve(route), { times: 1 })
+  const requested = p.waitForRequest(runtimeWasm)
+  await p.locator('#run').click()
+  await requested
+  await p.locator('[data-state=Starting]').waitFor()
+  await stop()
+  await (await pending.promise).continue()
+  await run()
+  await stop()
+  pass('M1-08 restart, audio, retry after bad runtime, stop during download')
   const B = p
   p = A
   await write(speed(400))

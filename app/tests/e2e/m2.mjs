@@ -64,7 +64,7 @@ async function run(probe = false) {
   if (await p.getByRole('button', { name: '정지 후 실행' }).count()) await click('정지 후 실행')
   await state('Running')
   if (probe) await p.locator('.rows').getByText('M2 probe OK', { exact: true }).waitFor()
-  const frame = p.frames().find((f) => f.url().includes('4175/runner/'))
+  const frame = p.frames().find((f) => f.url() === new URL('runner/', url).href)
   assert.ok(frame)
   return frame.evaluate(async () => {
     const { files, ...id } = window.m2Start

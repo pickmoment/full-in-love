@@ -213,6 +213,11 @@
 .courseRow[aria-current] {
   color: var(--pink);
 }
+.courseRow small {
+  margin-left: auto;
+  flex: none;
+  color: #abb8df;
+}
 .courseRow span {
   display: grid;
   place-items: center;
@@ -522,4 +527,62 @@
 }
 .courseBody .trace p {
   margin: 7px 0;
+}
+
+.notebook textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px;
+  background: #171824;
+  border: 1px solid #555876;
+  border-radius: 8px;
+  color: #f6dfc2;
+  font: 13px/1.6 var(--mono);
+  tab-size: 2;
+}
+.notebook textarea:focus-visible {
+  outline: 2px solid #ffc7d9;
+}
+.notebook small,
+.loopDemo small {
+  display: block;
+  color: #bcbdd4;
+  line-height: 1.55;
+  margin: 8px 0;
+}
+.courseBody .passed {
+  color: var(--mint);
+}
+.courseBody .chapterChallenge {
+  border-top: 1px solid #46425b;
+  margin-top: 16px;
+}
+.chapterChallenge summary {
+  color: #bfc9ff;
+}
+.loopDemo {
+  padding: 12px;
+  background: #22263b;
+  border-radius: 9px;
+  margin: 12px 0;
+}
+.loopDemo ol {
+  padding-left: 20px;
+  line-height: 1.85;
+}
+.loopSky {
+  background: #12162d;
+  border-radius: 7px;
+  padding: 6px 0;
+}
+.loopSky span {
+  position: relative;
+  display: inline-block;
+  transform: translateX(-50%) rotate(45deg);
+}
+.courseBody .courseBack[aria-pressed='true'] {
+  color: var(--mint);
+  border-color: #397665;
 }

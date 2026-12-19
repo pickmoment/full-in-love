@@ -1,6 +1,7 @@
 import { advanced, type Exercise } from './advanced.ts'
-import { lab, labTitle } from './lab.ts'
-import { basics, basicsTitle } from './basics.ts'
+import { flight, expedition, foundationProgress } from './foundation.ts'
+import { labTitle } from './lab.ts'
+import { basicsTitle } from './basics.ts'
 import type { CourseProgress } from '../project/model.ts'
 import { lessons } from './lessons.ts'
 
@@ -157,15 +158,15 @@ export function courseInfo(p: CourseProgress) {
     return {
       key: 'labCourse',
       title: labTitle,
-      lessons: lab as Lesson[],
-      completed: Math.min(p.labCourse, lab.length),
+      lessons: expedition as Lesson[],
+      completed: foundationProgress(p),
     } as const
   if (p.basicsCourse !== undefined)
     return {
       key: 'basicsCourse',
       title: basicsTitle,
-      lessons: basics as Lesson[],
-      completed: Math.min(p.basicsCourse, basics.length),
+      lessons: flight as Lesson[],
+      completed: foundationProgress(p),
     } as const
   if (p.advancedCourse) {
     const { id, completed } = p.advancedCourse

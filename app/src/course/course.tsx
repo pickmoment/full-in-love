@@ -1,8 +1,11 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, Check, ChevronDown, FolderTree, Lightbulb, List, Play, X } from 'lucide-react'
 import { advanced } from './advanced.ts'
-import { chapters } from './basics.ts'
-import { labChapters } from './lab.ts'
+import { flight, expedition } from './foundation.ts'
+import { drills } from './drills.ts'
+import { verify, type Verdict } from './verify.ts'
+import { probe, recordReview } from './checks.ts'
+import { GameLoop, Notebook } from './notebook.tsx'
 import { Trace } from './trace.tsx'
 import { basicsPractice } from './basics-practice.ts'
 import { exercise } from './exercise.ts'
@@ -75,13 +78,18 @@ export function Course({
   const rain = key === 'rainCourse'
   const intro = key === 'basicsCourse'
   const lab = key === 'labCourse'
-  const sections = intro ? chapters : lab ? labChapters : undefined
+  const sections = intro ? flight : lab ? expedition : undefined
   const id = course.key === 'advancedCourse' ? course.id : undefined
   const nextId = id ? advancedIds[advancedIds.indexOf(id) + 1] : undefined
   const last = completed === lessons.length - 1
   const release = id === 'release'
   const index = review ?? completed
   const lesson = lessons[index]
+  const step = sections?.[index]
+  const original = step?.original
+  const drill = step?.drill
+  const noteKey = 'step' + index
+  const [independent, setIndependent] = useState(false)
   const p = session.project
   const path = id === 'post' ? 'letter.lua' : 'main.lua'
   const main = id === 'post' ? p.files.find((f) => f.path === path) : entry
@@ -89,10 +97,10 @@ export function Course({
   const source = useMemo(() => (main ? decode(main.data).replace(/\r\n?/g, '\n') : ''), [main])
   const asset = lesson?.asset
   const plan: Result = useMemo(() => {
-    if (asset || !visible) return { ready: false }
+    if (asset || drill || !visible) return { ready: false }
     if (!lesson) {
       // Older projects could finish the course with a shadowed ship coordinate.
-      const replay = intro && basicsPractice(source, lessons.length - 1)
+      const replay = intro && basicsPractice(source, flight.at(-1)!.original!)
       return replay && replay.shadowedX ? replay : { ready: false }
     }
     if (release && review === undefined) {
@@ -101,7 +109,7 @@ export function Course({
       if (last && !exported) return { ready: false, tip: '최종 편집본을 실행용 .love로 내보내세요.' }
     }
     if (id || lab) return exercise(source, lesson)
-    if (intro) return basicsPractice(source, index)
+    if (intro) return basicsPractice(source, original!)
     return rain ? rainPractice(source, index) : practice(source, index)
   }, [
     intro,
@@ -111,7 +119,8 @@ export function Course({
     index,
     asset,
     lesson,
-    lessons.length,
+    drill,
+    original,
     visible,
     id,
     release,
@@ -125,7 +134,7 @@ export function Course({
   const { ready, edit, error } = plan
   const state = useMemo(() => (asset && visible ? materialState(p, asset) : undefined), [p, asset, visible])
   const code = plan.snippet ?? lesson?.code
-  const showCode = key === 'starCourse' && index < 5
+  const showCode = key === 'starCourse' && index < 5 && !independent
   const ctrl = preview.controller
   const running = ctrl.state === 'Running' && ctrl.current?.snapshot === p
   const failed =
@@ -156,18 +165,37 @@ export function Course({
     })
   }
   const reviewing = review !== undefined
-  const solved = editable && (state ? state.ready : running && ready && !failed)
+  const test =
+    step && !drill ? probe(step) : id === 'survival' && lesson?.fn === 'record' ? recordReview : undefined
+  const checkRun = running && !failed && ready && !reviewing && test ? ctrl.current : undefined
+  const [checked, setChecked] = useState<{ run: typeof checkRun; result: Verdict }>()
+  useEffect(() => {
+    if (!checkRun || !test) return
+    return verify(source, test, checkRun.snapshot, (result) => setChecked({ run: checkRun, result }))
+  }, [checkRun, test, source])
+  const verdict = checkRun && checked?.run === checkRun ? checked.result : undefined
+  const solved = editable && (state ? state.ready : running && ready && !failed && (!test || verdict?.ok))
+  function saveProgress(completed: number, practiceNotes = p.practiceNotes) {
+    if (session.project !== p || editors.composing) return
+    const progress = id ? { advancedCourse: { id, completed } } : { [key]: completed }
+    session.update({
+      ...p,
+      ...progress,
+      ...(sections ? { foundationVersion: 2 as const, practiceNotes } : {}),
+      revision: p.revision + 1,
+    })
+  }
   function advance() {
     if (!solved || session.project !== p || editors.composing) return
     if (!state && (ctrl.state !== 'Running' || ctrl.current?.snapshot !== p)) return
-    const progress = id ? { advancedCourse: { id, completed: completed + 1 } } : { [key]: completed + 1 }
-    session.update({ ...p, ...progress, revision: p.revision + 1 })
+    saveProgress(completed + 1)
     if (state && main && !narrow) open(main)
   }
   function feedback() {
     if (state) return state.message
     if (error) return error
     if (failed) return '보기에서 콘솔을 열고 오류 줄을 눌러 고친 뒤 다시 실행하세요.'
+    if (checkRun) return verdict?.message ?? '다른 입력에서도 예상대로 동작하는지 확인하고 있어요…'
     if (plan.tip) return plan.tip
     if (!ready) {
       if (edit && !running) return '코드를 바꾼 뒤 다시 실행하세요.'
@@ -213,12 +241,15 @@ export function Course({
         {outline ? (
           <>
             <h2>{title}</h2>
-            <p>완료한 수업을 다시 읽어도 내 코드는 그대로예요.</p>
+            <p>
+              완료한 수업을 다시 읽어도 내 코드는 그대로예요.
+              {sections && ' 각 장 마지막의 선택 도전은 예시 없이 직접 풀 수 있어요.'}
+            </p>
             {lessons.map((item, i) => (
               <div key={item.title}>
-                {sections && i % 3 === 0 && (
+                {sections && sections[i].chapter !== sections[i - 1]?.chapter && (
                   <h3>
-                    {i / 3 + 1}장 · {sections[i / 3]}
+                    {sections[i].chapter + 1}장 · {sections[i].section}
                   </h3>
                 )}
                 <button
@@ -232,6 +263,7 @@ export function Course({
                 >
                   <span>{i < completed ? <Check /> : i + 1}</span>
                   {item.title}
+                  {sections?.[i].drill && <small>연습</small>}
                 </button>
               </div>
             ))}
@@ -284,7 +316,8 @@ export function Course({
                 )}
                 <h3>1과정 · 별콩 잡기</h3>
                 <p>
-                  누른 곳과 별의 위치를 비교해 점수를 올려요. 기본기를 충분히 익혔다면 바로 시작해도 돼요.
+                  우주선에서 익힌 입력으로 별을 잡아요. 2부를 마쳤다면 ‘예시 없이 도전’을 켜서 직접 풀어
+                  보세요.
                 </p>
                 <button className={intro ? 'courseBack' : 'primary'} onClick={() => nextCourse('star')}>
                   1과정 · 별콩 잡기 시작 <ArrowRight />
@@ -404,9 +437,9 @@ export function Course({
                 <i key={l.title} className={i < completed ? 'done' : i === index ? 'now' : ''} />
               ))}
             </div>
-            {sections && (
+            {step && (
               <strong>
-                {Math.floor(index / 3) + 1}장 · {sections[Math.floor(index / 3)]}
+                {step.chapter + 1}장 · {step.section}
               </strong>
             )}
             <h2>{lesson.title}</h2>
@@ -419,119 +452,169 @@ export function Course({
                 ))}
               </ol>
             </details>
-            {intro && index === 4 && <Trace kind="boost" />}
-            {intro && index === 5 && <Trace kind="speed" />}
+            {intro && original === 4 && <Trace kind="boost" />}
+            {intro && original === 5 && <Trace kind="speed" />}
             {lab && lesson.fn === 'sector' && <Trace kind="sector" />}
             {lab && (lesson.fn === 'blocks' || lesson.fn === 'pings') && <Trace kind="distance" />}
-            <h3>직접 해보기</h3>
-            <p>{lesson.task}</p>
-            {lesson.fn && (
-              <pre>
-                {path} · {lesson.fn}()
-              </pre>
-            )}
-            {asset && state && (
+            {drill === drills.lifecycle && <GameLoop />}
+            {drill ? (
               <>
-                <pre>{materials[asset].path}</pre>
-                {(!reviewing || state.entry) && editable && (
-                  <button
-                    className="courseBack"
-                    onClick={() => {
-                      if (state.entry) open(state.entry)
-                      else if (state.conflict) showFiles()
-                      else createMaterial(asset)
-                    }}
-                  >
-                    {state.conflict
-                      ? '파일 열기'
-                      : materials[asset].name + (state.entry ? ' 편집하기' : ' 만들기')}
+                <Notebook
+                  item={drill}
+                  initial={p.practiceNotes?.[noteKey]}
+                  text={reviewing || !editable ? undefined : (p.practiceNotes?.[noteKey] ?? drill.starter)}
+                  save={
+                    reviewing || !editable
+                      ? undefined
+                      : (value) => saveProgress(completed, { ...p.practiceNotes, [noteKey]: value })
+                  }
+                  next={reviewing || !editable ? undefined : () => saveProgress(completed + 1)}
+                />
+                {reviewing && (
+                  <button className="courseBack" onClick={() => setReview(undefined)}>
+                    현재 진도로 돌아가기
                   </button>
                 )}
-                {narrow && <p>편집 후 위쪽 수업을 눌러 돌아오세요.</p>}
-                {!reviewing && <p>다음 단계에서 Lua로 연결하면 게임에 반영돼요.</p>}
+              </>
+            ) : (
+              <>
+                {key === 'starCourse' && !reviewing && (
+                  <button
+                    className="courseBack"
+                    aria-pressed={independent}
+                    onClick={() => setIndependent(!independent)}
+                  >
+                    {independent ? '예시 코드 다시 보기' : '기본기 복습 · 예시 없이 도전'}
+                  </button>
+                )}
+                <h3>직접 해보기</h3>
+                <p>{independent ? (lesson.challengeTask ?? lesson.task) : lesson.task}</p>
+                {lesson.fn && (
+                  <pre>
+                    {path} · {lesson.fn}()
+                  </pre>
+                )}
+                {asset && state && (
+                  <>
+                    <pre>{materials[asset].path}</pre>
+                    {(!reviewing || state.entry) && editable && (
+                      <button
+                        className="courseBack"
+                        onClick={() => {
+                          if (state.entry) open(state.entry)
+                          else if (state.conflict) showFiles()
+                          else createMaterial(asset)
+                        }}
+                      >
+                        {state.conflict
+                          ? '파일 열기'
+                          : materials[asset].name + (state.entry ? ' 편집하기' : ' 만들기')}
+                      </button>
+                    )}
+                    {narrow && <p>편집 후 위쪽 수업을 눌러 돌아오세요.</p>}
+                    {!reviewing && <p>다음 단계에서 Lua로 연결하면 게임에 반영돼요.</p>}
+                  </>
+                )}
+                {resource && !example && (
+                  <button className="courseBack" onClick={() => open(resource)}>
+                    {resource.path === scenePath
+                      ? '장면 배치 열기'
+                      : resource.path.endsWith('.png')
+                        ? '반짝임 편집하기'
+                        : '음악 편집하기'}
+                  </button>
+                )}
+                {release && last && !reviewing && (
+                  <button className="courseBack" onClick={exportGame}>
+                    최종본 내보내기
+                  </button>
+                )}
+                {(rain || id || sections) && !asset && !reviewing && editable && (
+                  <button className="courseBack" onClick={() => open(main)}>
+                    {path} 열기
+                  </button>
+                )}
+                {code && showCode && <pre>{code}</pre>}
+                {!reviewing && editable && edit && (
+                  <button className="courseBack" onClick={() => focus(false)}>
+                    {edit.from === edit.to ? '입력할 줄 만들기' : '바꿀 부분 선택'}
+                  </button>
+                )}
+                {!independent && (
+                  <details className="courseHint">
+                    <summary>
+                      <Lightbulb />
+                      {code ? '힌트와 예시 코드 보기' : '힌트 보기'}
+                    </summary>
+                    <p>{lesson.hint}</p>
+                    {code && !showCode && <pre>{code}</pre>}
+                    {!reviewing && editable && edit && code && (
+                      <button className="courseBack insertExample" onClick={() => focus(true)}>
+                        코드에 넣기
+                      </button>
+                    )}
+                    {!asset && !id && !sections && (
+                      <button onClick={() => setCompare(true)}>전체 예시와 비교</button>
+                    )}
+                  </details>
+                )}
+                <div className="courseCheck">
+                  <strong>{asset ? '에셋 확인하기' : '실행해서 확인하기'}</strong>
+                  <p>{lesson.check}</p>
+                  {reviewing ? (
+                    <button className="courseBack" onClick={() => setReview(undefined)}>
+                      현재 진도로 돌아가기
+                    </button>
+                  ) : !editable ? (
+                    <button className="courseBack" onClick={() => (main ? open(main) : showFiles())}>
+                      {main ? '내 ' + path + ' 열기' : '파일에서 ' + path + ' 만들기'}
+                    </button>
+                  ) : (
+                    <>
+                      <div
+                        role="status"
+                        className={
+                          error || failed || verdict?.ok === false
+                            ? 'warning'
+                            : verdict?.ok
+                              ? 'passed'
+                              : 'muted'
+                        }
+                      >
+                        {feedback()}
+                      </div>
+                      {solved ? (
+                        <button className="primary" onClick={advance}>
+                          <Check />
+                          {index + 1 === lessons.length
+                            ? lab
+                              ? '2부 마치기'
+                              : intro
+                                ? '기본기 마치기'
+                                : id
+                                  ? '과정 마치기'
+                                  : rain
+                                    ? '보석비 완성'
+                                    : '첫 게임 완성'
+                            : '확인했어요 · 다음 단계'}
+                        </button>
+                      ) : asset || (checkRun && !verdict) ? null : (
+                        <button className="primary" onClick={run}>
+                          <Play />
+                          {ctrl.last ? '다시 실행하기' : '실행하기'}
+                        </button>
+                      )}
+                    </>
+                  )}
+                </div>
               </>
             )}
-            {resource && !example && (
-              <button className="courseBack" onClick={() => open(resource)}>
-                {resource.path === scenePath
-                  ? '장면 배치 열기'
-                  : resource.path.endsWith('.png')
-                    ? '반짝임 편집하기'
-                    : '음악 편집하기'}
-              </button>
+            {step?.challenge && (
+              <details className="chapterChallenge">
+                <summary>{step.chapter + 1}장 혼자 도전하기 · 선택</summary>
+                <Notebook item={step.challenge} />
+              </details>
             )}
-            {release && last && !reviewing && (
-              <button className="courseBack" onClick={exportGame}>
-                최종본 내보내기
-              </button>
-            )}
-            {(rain || id || sections) && !asset && !reviewing && editable && (
-              <button className="courseBack" onClick={() => open(main)}>
-                {path} 열기
-              </button>
-            )}
-            {code && showCode && <pre>{code}</pre>}
-            {!reviewing && editable && edit && (
-              <button className="courseBack" onClick={() => focus(false)}>
-                {edit.from === edit.to ? '입력할 줄 만들기' : '바꿀 부분 선택'}
-              </button>
-            )}
-            <details className="courseHint">
-              <summary>
-                <Lightbulb />
-                {code ? '힌트와 예시 코드 보기' : '힌트 보기'}
-              </summary>
-              <p>{lesson.hint}</p>
-              {code && !showCode && <pre>{code}</pre>}
-              {!reviewing && editable && edit && code && (
-                <button className="courseBack insertExample" onClick={() => focus(true)}>
-                  코드에 넣기
-                </button>
-              )}
-              {!asset && !id && !sections && (
-                <button onClick={() => setCompare(true)}>전체 예시와 비교</button>
-              )}
-            </details>
-            <div className="courseCheck">
-              <strong>{asset ? '에셋 확인하기' : '실행해서 확인하기'}</strong>
-              <p>{lesson.check}</p>
-              {reviewing ? (
-                <button className="courseBack" onClick={() => setReview(undefined)}>
-                  현재 진도로 돌아가기
-                </button>
-              ) : !editable ? (
-                <button className="courseBack" onClick={() => (main ? open(main) : showFiles())}>
-                  {main ? '내 ' + path + ' 열기' : '파일에서 ' + path + ' 만들기'}
-                </button>
-              ) : (
-                <>
-                  <div role="status" className={error || failed ? 'warning' : 'muted'}>
-                    {feedback()}
-                  </div>
-                  {solved ? (
-                    <button className="primary" onClick={advance}>
-                      <Check />
-                      {index + 1 === lessons.length
-                        ? lab
-                          ? '2부 마치기'
-                          : intro
-                            ? '기본기 마치기'
-                            : id
-                              ? '과정 마치기'
-                              : rain
-                                ? '보석비 완성'
-                                : '첫 게임 완성'
-                        : '확인했어요 · 다음 단계'}
-                    </button>
-                  ) : asset ? null : (
-                    <button className="primary" onClick={run}>
-                      <Play />
-                      {ctrl.last ? '다시 실행하기' : '실행하기'}
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
           </>
         )}
       </div>

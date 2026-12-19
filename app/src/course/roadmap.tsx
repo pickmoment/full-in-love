@@ -2,8 +2,9 @@ import { ArrowRight, Check, FolderOpen } from 'lucide-react'
 import { advancedIds, type AdvancedId } from '../project/model.ts'
 import type { Head } from '../storage/database.ts'
 import { advanced } from './advanced.ts'
-import { basics, basicsTitle, chapters } from './basics.ts'
-import { lab, labChapters, labTitle } from './lab.ts'
+import { flight as basics, expedition as lab, sectionsOf } from './foundation.ts'
+import { basicsTitle } from './basics.ts'
+import { labTitle } from './lab.ts'
 import { lessons } from './lessons.ts'
 import { courseInfo, rainLessons } from './rain-lessons.ts'
 
@@ -65,9 +66,8 @@ export function Roadmap({
   return (
     <section className="roadmap">
       <p>
-        기본기 1부에서는 코드 한 줄이 우주선의 움직임을 어떻게 바꾸는지 익혀요. 2부에서는 여러 조건과 반복을
-        조합해 탐사차가 광석을 모으는 규칙을 만들어요. 익숙한 내용은 건너뛰고 원하는 과정부터 시작할 수
-        있어요.
+        처음이라면 0-1에서 우주선을 움직인 뒤 1과정에서 직접 클릭 게임을 만들어 보세요. 조건과 반복을 더
+        연습하려면 0-2에서 탐사차를 조종해요. 0-2를 먼저 마쳤다면 1과정에서 예시 없이 직접 도전할 수 있어요.
       </p>
       {courses.map(({ id, title, topic, lessons }, i) => {
         const number = Math.max(0, i - 1)
@@ -92,8 +92,8 @@ export function Roadmap({
                 {number}과정 · {topic}
               </small>
               <h2>{title}</h2>
-              {id === 'basics' && <small>{chapters.join(' → ')}</small>}
-              {id === 'lab' && <small>{labChapters.join(' · ')}</small>}
+              {id === 'basics' && <small>{sectionsOf(basics).join(' → ')}</small>}
+              {id === 'lab' && <small>{sectionsOf(lab).join(' · ')}</small>}
               <div className="roadProgress">
                 <progress max={lessons.length} value={completed} aria-label={title + ' 진도'} />
                 {completed} / {lessons.length}

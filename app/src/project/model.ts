@@ -30,6 +30,7 @@ export type Package = {
 export const advancedIds = ['survival', 'forest', 'post', 'magic', 'release'] as const
 export type AdvancedId = (typeof advancedIds)[number]
 export type CourseProgress = {
+  foundationVersion?: 2
   basicsCourse?: number
   labCourse?: number
   starCourse?: number
@@ -37,6 +38,7 @@ export type CourseProgress = {
   advancedCourse?: { id: AdvancedId; completed: number }
 }
 export type Project = CourseProgress & {
+  practiceNotes?: Record<string, string>
   projectId: string
   name: string
   revision: number
@@ -243,6 +245,7 @@ export async function template(kind: 'walk' | 'blank' | 'basics' | 'lab' | 'star
     files,
   )
   result.licenses = [notice]
+  if (kind === 'basics' || kind === 'lab') result.foundationVersion = 2
   if (kind === 'basics') result.basicsCourse = 0
   if (kind === 'lab') result.labCourse = 0
   if (kind === 'star') result.starCourse = 0

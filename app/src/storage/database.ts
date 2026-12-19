@@ -177,6 +177,7 @@ export async function write(p: Project, baseHead?: string): Promise<Head> {
           if (!current && baseHead !== undefined) throw new DeletedProject()
           if (current?.headId !== baseHead) throw new Conflict()
           head = {
+            ...(p.foundationVersion ? { foundationVersion: p.foundationVersion } : {}),
             ...(p.labCourse !== undefined ? { labCourse: p.labCourse } : {}),
             ...(p.basicsCourse !== undefined ? { basicsCourse: p.basicsCourse } : {}),
             ...(p.advancedCourse ? { advancedCourse: p.advancedCourse } : {}),

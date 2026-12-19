@@ -18,6 +18,7 @@ import { decode, paths, luaFiles, target, type Project, type Entry } from '../pr
 import type { Reference } from '../analysis/lua.ts'
 import { missingMessage } from '../build/game.ts'
 
+import { foundationProgress, flight, expedition } from '../course/foundation.ts'
 import { advanced } from '../course/advanced.ts'
 import { sizes, windowPoint, viewport } from '../runtime/viewport.ts'
 type Row = { text: string; kind?: string }
@@ -401,15 +402,15 @@ export function Game({ preview, p, focus, edit, run, visible, height, dismiss }:
           </>
         ) : p.labCourse !== undefined ? (
           <span>
-            {p.labCourse < 1
+            {foundationProgress(p) === 0
               ? '탐사차의 위치와 속도를 확인하세요.'
-              : p.labCourse < 5
+              : foundationProgress(p) < expedition.findIndex((s) => s.original === 5)
                 ? '달 표면을 눌러 목표 깃발을 옮기세요.'
                 : '클릭·터치로 목표 지정 · 방향키나 화면 아래 버튼으로 이동'}
           </span>
         ) : p.basicsCourse !== undefined ? (
           <span>
-            {p.basicsCourse < 8
+            {foundationProgress(p) < flight.findIndex((s) => s.original === 8)
               ? '실행 후 이름과 위치, 설정 속도를 확인하세요.'
               : '화면을 누르거나 터치해 출발하세요.'}
           </span>

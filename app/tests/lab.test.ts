@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { test, mock } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { lab, labChapters } from '../src/course/lab.ts'
+import { lab } from '../src/course/lab.ts'
 import { exercise } from '../src/course/exercise.ts'
 import { courseInfo } from '../src/course/rain-lessons.ts'
 import { parse, substitute } from '../src/recipes/merge.ts'
@@ -12,7 +12,7 @@ import { read, write } from '../src/storage/database.ts'
 import { game } from '../src/build/game.ts'
 
 test('all lab lessons edit one function and preserve the surrounding Lua and comments', () => {
-  assert.equal(lab.length, labChapters.length * 3)
+  assert.equal(lab.length, 24)
   assert.equal(new Set(lab.map((l) => l.fn)).size, lab.length)
   let source = readFileSync('templates/lab/main.lua', 'utf8') + '\n-- 탐사 일지\n'
   for (const lesson of lab) {
@@ -33,7 +33,7 @@ test('all lab lessons edit one function and preserve the surrounding Lua and com
 test('lab progress restores independently of first flight and all main courses', async () => {
   mock.method(globalThis, 'fetch', async (path: string) => new Response(readFileSync(path)))
   try {
-    const first = { ...(await template('basics')), basicsCourse: 12 }
+    const first = { ...(await template('basics')), basicsCourse: 20 }
     const labProject = { ...(await template('lab')), labCourse: 10 }
     await write(first)
     const head = await write(labProject)
@@ -41,7 +41,7 @@ test('lab progress restores independently of first flight and all main courses',
     const copy = await restore(await backup((await read(labProject.projectId)).project))
     assert.notEqual(copy.projectId, labProject.projectId)
     assert.equal(copy.labCourse, 10)
-    assert.equal(courseInfo((await read(first.projectId)).project)?.completed, 12)
+    assert.equal(courseInfo((await read(first.projectId)).project)?.completed, 20)
     assert.deepEqual(Object.keys(await game(copy)).sort(), [
       'assets/ko.ttf',
       'conf.lua',

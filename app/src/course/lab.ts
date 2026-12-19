@@ -1,22 +1,11 @@
 import type { Exercise } from './advanced.ts'
 
 export const labTitle = '달 기지 탐사'
-export const labChapters = [
-  '값과 범위',
-  '입력과 이동',
-  '조건문',
-  '반복문',
-  '테이블과 반복',
-  '충돌과 게임 규칙',
-  '그리기와 모듈',
-  '디버깅과 저장',
-] as const
-
 export const lab: (Exercise & { fn: string; initial: string; code: string })[] = [
   {
     title: '탐사차의 위치와 속도를 묶어요',
     concept:
-      '달에 도착했으니 탐사차로 광석 세 개를 모아 봐요. 이번에는 하나의 대상에 속한 값들을 테이블에 모아요. 중괄호 안에서 이름과 값을 짝지은 한 항목을 필드라고 해요.',
+      '달에 도착했으니 탐사차로 광석 세 개를 모아 봐요. 이번에는 하나의 대상에 속한 값들을 테이블에 모아요. 중괄호 안에서 이름과 값을 짝지은 한 항목을 필드라고 해요. type(rover)는 table이에요.',
     why: [
       '점 하나로 어떻게 위치를 읽을까요?',
       'newRover가 돌려준 테이블을 아래쪽 reset에서 rover에 담아요. rover.x는 그 안에서 x라는 이름으로 저장한 값이에요.',
@@ -99,7 +88,7 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
       'love.keypressed는 키를 누르는 순간 키 이름을 받아요. ==는 두 값이 같은지 비교하고, or는 조건 중 하나라도 맞으면 참이에요.',
     why: [
       '키를 떼도 왜 계속 움직일까요?',
-      '키를 눌렀을 때 목표만 바꿔요. 매번 love.update가 그 목표까지 움직여 줘요. 누르고 있는 동안만 움직이려면 love.keyboard.isDown으로 매번 확인할 수도 있어요.',
+      '키를 눌렀을 때 목표만 바꿔요. 매번 love.update가 그 목표까지 움직여 줘요. 누르는 동안만 움직이려면 love.update에서 매 프레임 love.keyboard.isDown("left")로 확인해요. 키를 떼면 false가 돼요.',
       '화면 아래 양쪽 버튼도 press에서 같은 함수에 "left" 또는 "right"를 보내요. 두 입력이 한 가지 규칙을 사용해요.',
     ],
     task: '왼쪽 방향키나 A를 누르면 목표를 40으로, 오른쪽 방향키나 D를 누르면 600으로 바꾸세요. 화면 아래 화살표로도 시험하세요.',
@@ -129,7 +118,7 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   {
     title: '두 조건이 모두 맞아야 기지예요',
     concept:
-      'and는 양쪽 조건이 모두 참일 때만 참이에요. or는 한쪽만 참이어도 돼요. not은 참과 거짓을 뒤집어요. Lua에서 false와 nil만 거짓으로 취급하고 숫자 0도 참이에요.',
+      'and는 양쪽 조건이 모두 참일 때만 참이에요. or는 한쪽만 참이어도 돼요. not은 참과 거짓을 뒤집어요. not, and, or 순서로 계산하므로 A or B and C는 A or (B and C)와 같아요. Lua에서 false와 nil(값 없음)만 거짓으로 취급하고 숫자 0도 참이에요.',
     why: [
       '40 이상 또는 140 이하라고 쓰면 어떻게 될까요?',
       '위치 300에서는 40 이상이 참이고 140 이하가 거짓이에요. or로 이으면 한쪽이 참이라 기지 밖인데도 불이 켜져요.',
@@ -150,7 +139,7 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
       '두 개의 if와 elseif는 어떻게 다를까요?',
       '서로 다른 if 두 개는 원래 두 조건을 각각 검사해요. 앞의 if에서 return을 만나면 함수가 끝나므로 다음 if를 실행하지 않아요.',
       'not inBase()는 기지 밖일 때 참이에요. 기지 안이라면 direction() ~= 0으로 이동 중인지 검사해요. 0도 참이라서 숫자를 직접 비교해야 해요.',
-      '같은 규칙을 if inBase() then 안에 두 번째 if를 넣어서 쓸 수도 있어요. 이때 안쪽 end와 바깥쪽 end를 들여쓰기로 구분해요.',
+      '예시에서는 if not inBase()의 else 안에 두 번째 if를 넣어요. 이때 안쪽 end와 바깥쪽 end를 들여쓰기로 구분해요.',
     ],
     task: 'signal에서 기지 밖이면 탐사 중, 안에서 이동하면 진입 중, 안에서 멈추면 충전 중이라고 알려주세요.',
     hint: '바깥 if의 else 안에 두 번째 if를 넣어요. 한 줄 더 들여 쓰고 안쪽부터 end로 닫아요.',
@@ -221,7 +210,7 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
     fn: 'newSamples',
     initial: 'return {}',
     code: 'return { 200, 320, 480 }',
-    check: '남은 광석이 0에서 3으로 바뀌었나요? 그림은 다음 단계에서 나타나요.',
+    check: '남은 광석이 0에서 3으로 바뀌었나요? 테이블 공유를 연습한 뒤 광석을 직접 그려요.',
   },
   {
     title: '목록을 훑으며 하나씩 그려요',
@@ -309,11 +298,11 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
       'love.graphics를 짧은 이름 g에 담아도 같은 그리기 기능을 쓸 수 있어요. circle은 그릴 방식, 중심의 가로와 세로 좌표, 반지름 순으로 받아요.',
     why: [
       '색을 원래대로 돌려놓는 이유는 뭘까요?',
-      'setColor로 고른 색은 다음 그리기 명령에도 남아요. 색을 바꾼 뒤 흰색으로 되돌리면 그 뒤 그림을 원래 색으로 그릴 수 있어요.',
+      'setColor로 고른 색은 다음 그리기 명령에도 남아요. 네 번째 값은 불투명도예요. 0은 투명, 1은 불투명해요. 색을 바꾼 뒤 흰색으로 되돌리면 그 뒤 그림을 원래 색으로 그릴 수 있어요.',
       '원은 차보다 먼저 그려져요. 목표와 내 위치가 같으면 차가 일부를 덮으므로 멀리 눌러 먼저 확인하세요.',
     ],
     task: 'mark에서 목표 깃발 주변에 금빛 원을 그리세요. "line"과 "fill"의 차이도 비교하세요.',
-    hint: '중심 높이는 222, 반지름은 24예요. 함수 괄호 안에서 현재 필요한 값이 분홍색으로 표시돼요.',
+    hint: '중심 높이는 222, 반지름은 24예요. g.rectangle("line", target - 24, 198, 48, 48)은 왼쪽 위 좌표와 폭, 높이로 같은 크기의 사각형을 그려요. 함수 괄호 안에서 현재 필요한 값이 분홍색으로 표시돼요.',
     fn: 'mark',
     initial: 'return',
     code: 'local g = love.graphics\ng.setColor(1, 0.8, 0.3)\ng.circle("line", target, 222, 24)\ng.setColor(1, 1, 1)',
@@ -393,7 +382,7 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
       '내용이 "30"이면 tonumber(text)가 숫자 30을 돌려줘요. 숫자로 바꿀 수 없는 내용이면 nil or 0에서 0을 골라요. 숫자 0 자체도 Lua에서는 참이에요.',
     ],
     task: 'loadBest에서 파일을 확인한 뒤 내용을 숫자로 바꿔 돌려주세요. 정지하고 다시 실행해서 첫 광석을 줍기 전의 최고점을 확인하세요.',
-    hint: 'read가 돌려준 두 값을 먼저 나눠 받아요. 크기는 이번 계산에 필요 없어요. 파일이 없었다면 한 판을 끝내고 다시 실행해 보세요.',
+    hint: 'read가 돌려준 두 값을 먼저 나눠 받아요. 문자열 앞의 #도 바이트 수를 세요. UTF-8에서 "달"은 한 글자지만 3바이트예요. 이번 계산에는 내용만 사용해요. 파일이 없었다면 한 판을 끝내고 다시 실행해 보세요.',
     fn: 'loadBest',
     initial: 'return 0',
     code: 'if not love.filesystem.getInfo("moon.txt") then\n  return 0\nend\nlocal text, size = love.filesystem.read("moon.txt")\nreturn tonumber(text) or 0',

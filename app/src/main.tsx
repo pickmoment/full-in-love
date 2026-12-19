@@ -11,8 +11,9 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react'
-import { basics, basicsTitle, chapters, chapterAt } from './course/basics.ts'
-import { lab, labTitle } from './course/lab.ts'
+import { flight as basics, expedition as lab, foundationProgress, sectionsOf } from './course/foundation.ts'
+import { basicsTitle } from './course/basics.ts'
+import { labTitle } from './course/lab.ts'
 import { Session } from './storage/session.ts'
 import { Conflict, read, recent, removeProject, write, type Head } from './storage/database.ts'
 import { Roadmap, type CourseId } from './course/roadmap.tsx'
@@ -79,10 +80,14 @@ function Home({ enter }: { enter: (s: Session) => void }) {
     }
   }
   const course = list.find((head) => head.starCourse !== undefined && head.starCourse < lessons.length)
-  const intro = list.find((head) => head.basicsCourse !== undefined && head.basicsCourse < basics.length)
-  const labHead = list.find((head) => head.labCourse !== undefined && head.labCourse < lab.length)
-  const labDone = list.some((head) => head.labCourse === lab.length)
-  const introDone = list.some((head) => head.basicsCourse === basics.length)
+  const intro = list.find(
+    (head) => head.basicsCourse !== undefined && foundationProgress(head) < basics.length,
+  )
+  const labHead = list.find((head) => head.labCourse !== undefined && foundationProgress(head) < lab.length)
+  const labDone = list.some((head) => head.labCourse !== undefined && foundationProgress(head) === lab.length)
+  const introDone = list.some(
+    (head) => head.basicsCourse !== undefined && foundationProgress(head) === basics.length,
+  )
   const rain = list.find((head) => head.rainCourse !== undefined && head.rainCourse < rainLessons.length)
   async function confirmDelete() {
     if (!deleting || busy) return
@@ -142,14 +147,16 @@ function Home({ enter }: { enter: (s: Session) => void }) {
                 </strong>
                 <h2>
                   {intro
-                    ? chapterAt(intro.basicsCourse!) + ' · ' + basics[intro.basicsCourse!].title
+                    ? basics[foundationProgress(intro)].section +
+                      ' · ' +
+                      basics[foundationProgress(intro)].title
                     : '코딩이 처음이라면 여기서 시작해요'}
                 </h2>
-                <p>{chapters.join(' → ')}</p>
+                <p>{sectionsOf(basics).join(' → ')}</p>
               </div>
               <button disabled={busy} onClick={() => open(intro ?? 'basics')}>
                 {intro
-                  ? '기본기 ' + (intro.basicsCourse! + 1) + '단계 이어하기'
+                  ? '기본기 ' + (foundationProgress(intro) + 1) + '단계 이어하기'
                   : introDone
                     ? '기본기 다시 시작'
                     : '기본기 시작'}{' '}
@@ -162,12 +169,14 @@ function Home({ enter }: { enter: (s: Session) => void }) {
                 <strong>
                   0과정 · 기본기 2부 · {labTitle} · {lab.length}단계
                 </strong>
-                <h2>{labHead ? lab[labHead.labCourse!].title : '조건과 반복으로 탐사차를 움직여요'}</h2>
+                <h2>
+                  {labHead ? lab[foundationProgress(labHead)].title : '조건과 반복으로 탐사차를 움직여요'}
+                </h2>
                 <p>조건문 · 반복문 · 테이블 · 충돌 판정 · 모듈 · 저장</p>
               </div>
               <button disabled={busy} onClick={() => open(labHead ?? 'lab')}>
                 {labHead
-                  ? '2부 ' + (labHead.labCourse! + 1) + '단계 이어하기'
+                  ? '2부 ' + (foundationProgress(labHead) + 1) + '단계 이어하기'
                   : labDone
                     ? '기본기 2부 다시 시작'
                     : '기본기 2부 시작'}{' '}
@@ -181,7 +190,7 @@ function Home({ enter }: { enter: (s: Session) => void }) {
                 </div>
                 <div>
                   <strong>1과정 · 첫 게임 · {lessons.length}단계</strong>
-                  <h2>내 첫 게임, 별콩 잡기</h2>
+                  <h2>클릭으로 별콩 잡기</h2>
                   <p>숫자 하나부터 바꿔 보세요. 별을 누르면 점수가 오르는 게임을 함께 만들어요.</p>
                 </div>
                 <div className="courseStart">

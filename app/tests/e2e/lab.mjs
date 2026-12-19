@@ -2,7 +2,7 @@ import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { unzipSync, strFromU8 } from 'fflate'
-import { lab, labChapters } from '../../src/course/lab.ts'
+import { expedition, sectionsOf } from '../../src/course/foundation.ts'
 const dir = 'test-output/lab'
 mkdirSync(dir, { recursive: true })
 const browser = await chromium.launch({ channel: 'chrome' })
@@ -32,12 +32,23 @@ try {
   await saved()
   const id = await by('.workspace').getAttribute('data-project')
   await click('수업 목록')
-  for (const chapter of labChapters) await by('.course h3').filter({ hasText: chapter }).first().waitFor()
+  for (const chapter of sectionsOf(expedition))
+    await by('.course h3').filter({ hasText: chapter }).first().waitFor()
   await shot('outline')
   await click('돌아가기')
-  for (const [i, l] of lab.entries()) {
-    console.log(i + 1, l.title)
-    await by('.course h2').filter({ hasText: l.title }).waitFor()
+  for (const [position, step] of expedition.entries()) {
+    const i = step.original
+    console.log(position + 1, step.title)
+    await by('.course h2').filter({ hasText: step.title }).waitFor()
+    assert.ok((await by('.courseBody > strong').innerText()).includes(step.section))
+    assert.equal(await button('코드에 넣기').isVisible(), false)
+    if (step.drill) {
+      await by('.courseHint summary').click()
+      await click('코드에 넣기')
+      await click('연습장 검사')
+      await click('확인했어요 · 다음 단계')
+      continue
+    }
     if (i === 6) {
       await by('.trace summary').click()
       assert.match(await by('.taken').innerText(), /서쪽/)
@@ -49,6 +60,15 @@ try {
       await shot('elseif')
       await click('420')
       assert.match(await by('.taken').innerText(), /동쪽/)
+      await click('바꿀 부분 선택')
+      await page.keyboard.insertText('return "중앙"')
+      await run()
+      await by('.courseCheck')
+        .getByText(/위치 219 .*예상 서쪽 .*실제 중앙/)
+        .waitFor()
+      assert.equal(await button('확인했어요 · 다음 단계').count(), 0)
+      await shot('wrong-sector')
+      await click('실행 취소')
     }
     if (i === 11) {
       await by('.trace summary').click()
@@ -90,11 +110,11 @@ try {
     if (i === 8) {
       await saved()
       await page.reload()
-      await button('2부 10단계 이어하기').waitFor()
+      await button('2부 11단계 이어하기').waitFor()
       await click('학습 로드맵')
-      await by('[data-course=lab] progress[value="9"]').waitFor()
+      await by('[data-course=lab] progress[value="10"]').waitFor()
       await shot('roadmap')
-      await click('10단계 이어하기')
+      await click('11단계 이어하기')
       assert.equal(await by('.workspace').getAttribute('data-project'), id)
     }
   }

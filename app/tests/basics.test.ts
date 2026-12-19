@@ -2,7 +2,8 @@ import 'fake-indexeddb/auto'
 import { test, mock } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { basics, chapters, chapterAt } from '../src/course/basics.ts'
+import { flight, sectionsOf } from '../src/course/foundation.ts'
+import { basics } from '../src/course/basics.ts'
 import { basicsPractice } from '../src/course/basics-practice.ts'
 import { courseInfo } from '../src/course/rain-lessons.ts'
 import { parse, substitute } from '../src/recipes/merge.ts'
@@ -13,8 +14,8 @@ import { game } from '../src/build/game.ts'
 
 const initial = readFileSync('templates/basics/main.lua', 'utf8')
 
-test('four beginner chapters grow a single Lua project and keep earlier edits', () => {
-  assert.deepEqual([...new Set(basics.map((_, i) => chapterAt(i)))], chapters)
+test('six beginner chapters grow a single Lua project and keep earlier edits', () => {
+  assert.equal(sectionsOf(flight).length, 6)
   let source = initial + '\n-- 내 우주선\n'
   assert.ok(basicsPractice(source, 0).ready)
   for (let i = 1; i < basics.length; i++) {

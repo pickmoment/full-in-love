@@ -18,7 +18,7 @@ test.before(() => {
   mock.method(globalThis, 'fetch', async (path: string) => new Response(readFileSync(path)))
 })
 test.after(() => mock.restoreAll())
-test('all 84 lessons have a question and worked explanation', () => {
+test('all 97 lessons have a question and worked explanation', () => {
   const lessons = [
     ...courseInfo({ basicsCourse: 0 })!.lessons,
     ...courseInfo({ labCourse: 0 })!.lessons,
@@ -26,7 +26,7 @@ test('all 84 lessons have a question and worked explanation', () => {
     ...courseInfo({ rainCourse: 0 })!.lessons,
     ...advancedIds.flatMap((id) => advanced[id].lessons),
   ]
-  assert.equal(lessons.length, 84)
+  assert.equal(lessons.length, 97)
   assert.equal(new Set(lessons.map((lesson) => lesson.why[0])).size, lessons.length)
   for (const lesson of lessons) {
     assert.match(lesson.why[0], /\?$/)

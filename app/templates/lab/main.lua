@@ -15,7 +15,7 @@ local function limit(x)
   return x
 end
 
--- 2장. 이동
+-- 2장. 방향과 분기
 local function direction()
   return 0
 end
@@ -28,11 +28,11 @@ function love.keypressed(key)
   return
 end
 
--- 3장. 조건문
 local function sector()
   return "미확인"
 end
 
+-- 3장. 조건 조합과 충돌
 local function inBase()
   return false
 end
@@ -67,7 +67,7 @@ local function findSample()
   return nil
 end
 
--- 6장. 수집과 새 판
+-- 6장. 수집과 게임 상태
 local function collect(i, points)
   return
 end

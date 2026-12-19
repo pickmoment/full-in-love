@@ -1,0 +1,143 @@
+import { basics } from './basics.ts'
+import { lab } from './lab.ts'
+import { drills, type Drill } from './drills.ts'
+import type { Exercise } from './advanced.ts'
+import type { CourseProgress } from '../project/model.ts'
+
+export type Challenge = { task: string; starter: string; test: string }
+export type Step = Exercise & {
+  chapter: number
+  section: string
+  original?: number
+  drill?: Drill
+  challenge?: Challenge
+}
+
+type Chapter = [string, (number | keyof typeof drills)[], string, string, string]
+function sequence(original: Exercise[], chapters: Chapter[]): Step[] {
+  return chapters.flatMap(([section, steps, task, starter, test], chapter) =>
+    steps.map((step, i) => ({
+      ...(typeof step === 'number'
+        ? { ...original[step - 1], original: step - 1 }
+        : { ...drills[step], drill: drills[step] }),
+      section,
+      chapter,
+      challenge: i === steps.length - 1 ? { task, starter, test } : undefined,
+    })),
+  )
+}
+
+// Game steps stay in edit order. Numbers refer to the original project milestones.
+export const flight = sequence(basics, [
+  [
+    '명령과 자료형',
+    [1, 2, 'types'],
+    '이름은 문자열, 속도는 숫자, 출발 여부는 불리언으로 고치세요.',
+    'local name = 1\nlocal speed = "90"\nlocal ready = "true"',
+    'expect("이름",type(name),"string") expect("속도",speed,90) expect("출발",ready,true)',
+  ],
+  [
+    '계산과 순서',
+    [3, 'arithmetic'],
+    '연료 17칸을 한 번에 5칸씩 써요. 마지막에 남을 양을 rest에 계산하세요.',
+    'local fuel = 17\nlocal rest = 0',
+    'expect("남은 연료",rest,2)',
+  ],
+  [
+    '함수와 반환값',
+    ['call', 'arguments', 4],
+    '받은 속도를 두 배로 돌려주는 double을 완성하세요.',
+    'local function double(v)\n  -- 여기에 작성\nend',
+    'expect("속도 12",double(12),24) expect("속도 50",double(50),100)',
+  ],
+  [
+    '반복과 조건',
+    [5, 'compare', 6],
+    '속도 0에서 40씩 세 번 올리고 120 이상인지 ready에 담으세요.',
+    'local speed = 0\nlocal ready = false',
+    'expect("속도",speed,120) expect("출발",ready,true)',
+  ],
+  [
+    '게임 루프와 이동',
+    ['lifecycle', 'frames', 7, 8],
+    '초당 120픽셀씩 이동하되 위치 520에서 멈추는 함수를 완성하세요.',
+    'local function move(x, dt)\n  return x\nend',
+    'expect("위치 80, 0.5초",move(80,0.5),140) expect("위치 519, 1초",move(519,1),520)',
+  ],
+  [
+    '입력과 화면 출력',
+    [9, 10, 11, 'repair', 12],
+    '도착 후 누르면 120, 비행 중 누르면 원래 위치를 돌려주세요.',
+    'local function press(x)\n  return x\nend',
+    'expect("비행 중",press(320),320) expect("달 도착",press(520),120) expect("지나친 경우",press(521),120)',
+  ],
+])
+export const expedition = sequence(lab, [
+  [
+    '값과 범위',
+    [1, 'scope', 2, 3],
+    'p.x를 40~600으로 제한하고 p.y는 그대로 둔 새 테이블을 돌려주세요. 원래 p는 바꾸지 마세요.',
+    'local function limit(p)\n  return p\nend',
+    'local a={x=5,y=60} local b=limit(a) expect("왼쪽",b.x,40) expect("높이",b.y,60) expect("원본",a.x,5) expect("오른쪽",limit({x=650,y=30}).x,600)',
+  ],
+  [
+    '방향과 분기',
+    [4, 5, 6, 7],
+    'x가 200 미만이면 1, 400 미만이면 2, 나머지는 3구역이에요.',
+    'local function zone(x)\nend',
+    'expect("199",zone(199),1) expect("200",zone(200),2) expect("399",zone(399),2) expect("400",zone(400),3)',
+  ],
+  [
+    '조건 조합과 충돌',
+    [8, 9, 'collision'],
+    '기지 안이고 이동하지 않을 때만 충전하세요. 비상 모드면 어디서든 충전해요.',
+    'local function charge(inside, moving, emergency)\nend',
+    'expect("이동 중",charge(true,true,false),false) expect("기지 밖",charge(false,false,false),false) expect("정차",charge(true,false,false),true) expect("비상",charge(false,true,true),true)',
+  ],
+  [
+    '반복문 비교',
+    [10, 11, 12],
+    '이중 for로 2줄에 3개씩 표지를 세세요. 바깥 반복 한 번마다 안쪽 반복이 처음부터 시작해요.',
+    'local n = 0\nfor row = 1, 2 do\n  -- 열을 반복하며 n을 늘려요\nend',
+    'expect("표지 수",n,6)',
+  ],
+  [
+    '테이블과 탐색',
+    [13, 'reference', 14, 15],
+    '목록에는 { x = 300 }처럼 위치가 담긴 광석이 있어요. 각 광석의 x가 300 이상인 경우만 세세요.',
+    'local function count(items)\n  local n = 0\n  return n\nend',
+    'expect("광석 세 개",count({{x=5},{x=300},{x=450}}),2) expect("빈 목록",count({}),0)',
+  ],
+  [
+    '수집과 게임 상태',
+    [16, 'remove', 17, 'pause', 18],
+    '광석이 없고 점수가 양수면 done, 아니면 play를 돌려주세요.',
+    'local function state(items, score)\nend',
+    'expect("시작",state({},0),"play") expect("수집 중",state({5},10),"play") expect("완료",state({},10),"done")',
+  ],
+  [
+    '그리기와 모듈',
+    [19, 20, 21],
+    '창 가운데에 글자를 그릴 시작 x를 구하세요. 너비는 인자로 받아요.',
+    'local function center(window, width)\nend',
+    'expect("640과 100",center(640,100),270) expect("800과 200",center(800,200),300)',
+  ],
+  [
+    '디버깅과 저장',
+    [22, 23, 24],
+    '파일 내용이 비었거나 숫자가 아니면 0점으로 처리하고, 새 점수와 비교해 더 큰 수를 돌려주세요.',
+    'local function best(text, score)\nend',
+    'expect("파일 없음",best(nil,10),10) expect("잘못된 기록",best("?",0),0) expect("이전 기록",best("35",20),35) expect("신기록",best("10",30),30)',
+  ],
+])
+
+export const sectionsOf = (steps: Step[]) => [...new Set(steps.map((step) => step.section))]
+export function foundationProgress(p: CourseProgress) {
+  const steps = p.labCourse !== undefined ? expedition : flight
+  const count = p.labCourse ?? p.basicsCourse ?? 0
+  if (p.foundationVersion === 2) return Math.min(count, steps.length)
+  if (!count) return 0
+  // Legacy saves count only game edits. Resume just after the last completed edit.
+  const last = steps.findIndex((step) => step.original === count - 1)
+  return last < 0 ? steps.length : last + 1
+}

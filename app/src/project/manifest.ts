@@ -314,6 +314,20 @@ export async function hydrate(
       throw Error('원본 등록 오류 · ' + f.path)
   const progress = m.advancedCourse
   if (
+    (m.foundationVersion !== undefined &&
+      (m.foundationVersion !== 2 || (m.labCourse === undefined && m.basicsCourse === undefined))) ||
+    (m.practiceNotes !== undefined &&
+      (m.foundationVersion !== 2 ||
+        !m.practiceNotes ||
+        typeof m.practiceNotes !== 'object' ||
+        Array.isArray(m.practiceNotes) ||
+        Object.entries(m.practiceNotes).some(
+          ([key, text]) =>
+            !/^(step|challenge)\d{1,2}$/.test(key) || typeof text !== 'string' || text.length > 8192,
+        )))
+  )
+    throw Error('기본기 연습장 진도 오류')
+  if (
     (m.basicsCourse !== undefined || m.labCourse !== undefined) &&
     ((m.basicsCourse !== undefined && m.labCourse !== undefined) ||
       (m.basicsCourse !== undefined && !count(m.basicsCourse)) ||
@@ -333,6 +347,8 @@ export async function hydrate(
   )
     throw Error('심화 과정 진도 오류')
   const project = {
+    ...(m.foundationVersion ? { foundationVersion: m.foundationVersion } : {}),
+    ...(m.practiceNotes ? { practiceNotes: m.practiceNotes } : {}),
     ...(m.labCourse !== undefined ? { labCourse: m.labCourse } : {}),
     ...(m.basicsCourse !== undefined ? { basicsCourse: m.basicsCourse } : {}),
     ...(progress ? { advancedCourse: { id: progress.id, completed: progress.completed } } : {}),

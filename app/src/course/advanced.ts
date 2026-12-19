@@ -5,6 +5,7 @@ export type Exercise = {
   why: [question: string, explanation: string, example: string, ...string[]]
   concept: string
   task: string
+  challengeTask?: string
   hint: string
   check: string
   fn?: string
@@ -115,7 +116,7 @@ export const advanced: Record<AdvancedId, Curriculum> = {
         ],
         concept:
           '새 판을 시작하면 score만 0으로 돌아가고 최고점 best는 남아요. 게임을 껐다 켜면 두 값이 모두 초기화돼요. 그래서 최고점은 파일에도 적어 둬요.',
-        task: '읽기는 love.load에 준비돼 있어요. 이번에는 득점할 때 불리는 record 안에서 score가 best보다 클 때만 최고점을 바꾸고 best.txt에 저장하세요.',
+        task: '기본기 2부의 저장 규칙을 떠올려 먼저 직접 작성하세요. 읽기는 love.load에 준비돼 있어요. record에서 최고점을 갱신할 때만 best.txt에 쓰세요. 새 기록과 더 낮은 점수 두 경우를 검사해요.',
         hint: '먼저 best에 새 점수를 넣어요. love.filesystem.write의 첫 번째 인자는 파일 이름이고 두 번째는 저장할 내용이에요. tostring(best)로 숫자를 글자로 바꿔요.',
         fn: 'record',
         initial: 'return',

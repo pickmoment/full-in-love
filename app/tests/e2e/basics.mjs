@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { unzipSync, strFromU8 } from 'fflate'
 import { decode } from 'fast-png'
-import { basics, chapters, chapterAt } from '../../src/course/basics.ts'
+import { flight, sectionsOf } from '../../src/course/foundation.ts'
 
 const dir = 'test-output/basics'
 mkdirSync(dir, { recursive: true })
@@ -53,14 +53,64 @@ try {
   await saved()
   const id = await by('.workspace').getAttribute('data-project')
   await click('수업 목록')
-  for (const chapter of chapters) await by('.course h3').filter({ hasText: chapter }).first().waitFor()
+  for (const chapter of sectionsOf(flight))
+    await by('.course h3').filter({ hasText: chapter }).first().waitFor()
   await shot('outline')
   await click('돌아가기')
-  for (const [i, lesson] of basics.entries()) {
-    console.log(i + 1, lesson.title)
-    await by('.course h2').filter({ hasText: lesson.title }).waitFor()
-    assert.ok((await by('.courseBody > strong').innerText()).includes(chapterAt(i)))
+  for (const [position, step] of flight.entries()) {
+    const i = step.original
+    const lesson = step
+    console.log(position + 1, step.title)
+    await by('.course h2').filter({ hasText: step.title }).waitFor()
+    assert.ok((await by('.courseBody > strong').innerText()).includes(step.section))
     assert.equal(await button('코드에 넣기').isVisible(), false)
+    if (step.drill) {
+      const note = by('.notebook').first()
+      const field = page.getByLabel('Lua 연습 코드', { exact: true })
+      if (position === 2) {
+        await click('연습장 검사')
+        await note.getByText(/예상 number/).waitFor()
+        await field.fill(step.drill.starter.replace('"80"', '80'))
+        await saved()
+        await page.reload()
+        await click('기본기 3단계 이어하기')
+        assert.equal(await field.inputValue(), step.drill.starter.replace('"80"', '80'))
+        await shot('notebook')
+        await click('시작 코드로 되돌리기')
+      }
+      if (position === 11) {
+        await click('누르고 출발')
+        await click('다음 프레임')
+        await by('.loopDemo')
+          .getByText(/위치 100/)
+          .waitFor()
+        await shot('loop')
+      }
+      if (position === 18) {
+        await click('연습장 검사')
+        await note.getByText(/문법 오류/).waitFor()
+        await field.fill(step.drill.starter + ')')
+        await click('연습장 검사')
+        await note.getByText(/실행 오류 · 2행/).waitFor()
+        await field.fill(step.drill.starter.replace('local x', 'local x = 120') + ')')
+        await click('연습장 검사')
+        await note.getByText(/예상 400 .*실제 640/).waitFor()
+        await shot('debug')
+        await click('시작 코드로 되돌리기')
+      }
+      await by('.courseHint summary').click()
+      await click('코드에 넣기')
+      await click('연습장 검사')
+      if (position === 2) {
+        await by('.chapterChallenge summary').click()
+        await page.getByLabel('도전 코드').fill('local name="나"\nlocal speed=90\nlocal ready=true')
+        await click('도전 검사')
+        await by('.chapterChallenge .passed').waitFor()
+        await shot('challenge')
+      }
+      await click('확인했어요 · 다음 단계')
+      continue
+    }
     if (i === 4 || i === 5) {
       await by('.trace summary').click()
       await click(i === 4 ? '3' : '119')
@@ -72,7 +122,7 @@ try {
       await page.keyboard.insertText('"우주호"')
     } else if (i === 2) {
       await click('입력할 줄 만들기')
-      await page.keyboard.insertText(lesson.code)
+      await page.keyboard.insertText('x = 40 + x')
     } else if (i === 8) {
       await click('바꿀 부분 선택')
       await page.keyboard.insertText('function love.mousep')
@@ -141,11 +191,11 @@ try {
     if (i === 3) {
       await saved()
       await page.reload()
-      await button('기본기 5단계 이어하기').waitFor()
+      await button('기본기 9단계 이어하기').waitFor()
       await click('학습 로드맵')
-      await by('[data-course="basics"] progress[value="4"]').waitFor()
+      await by('[data-course="basics"] progress[value="8"]').waitFor()
       await shot('roadmap')
-      await by('[data-course="basics"]').getByRole('button', { name: '5단계 이어하기' }).click()
+      await by('[data-course="basics"]').getByRole('button', { name: '9단계 이어하기' }).click()
       assert.equal(await by('.workspace').getAttribute('data-project'), id)
     }
   }
@@ -172,6 +222,12 @@ try {
   await click('수업', mobile)
   await mobile.getByText('달까지 첫 비행 성공!').waitFor()
   await shot('mobile-finished', mobile)
+  await click('수업 목록', mobile)
+  await mobile.locator('.courseRow').filter({ hasText: flight[2].title }).click()
+  assert.equal(await mobile.getByLabel('Lua 연습 코드').inputValue(), flight[2].code)
+  assert.ok(await mobile.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await shot('mobile-review', mobile)
+  await click('현재 진도로 돌아가기', mobile)
   const original = await mobile.locator('.workspace').getAttribute('data-project')
   await click('기본기 2부 시작', mobile)
   await mobile.locator('.course h2').filter({ hasText: '탐사차의 위치와 속도를 묶어요' }).waitFor()

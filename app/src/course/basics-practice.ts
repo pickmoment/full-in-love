@@ -60,7 +60,7 @@ export function basicsPractice(source: string, index: number): Result & { shadow
       (n) =>
         n.type === 'IfStatement' &&
         n.clauses[0].type === 'IfClause' &&
-        compact(raw(n.clauses[0].condition)).startsWith(name),
+        new RegExp('\\b' + name + '\\b').test(raw(n.clauses[0].condition)),
     )
   const done = { ready: true }
   const blocked = {
@@ -83,7 +83,7 @@ export function basicsPractice(source: string, index: number): Result & { shadow
     const value = raw(name).slice(1, -1).trim()
     return value === '별호' ? replace(name, code) : value ? done : invalid
   }
-  const expected = parse(code).body
+  // Keep structural anchors for non-destructive edits. The LÖVE probes check the resulting values.
   function add(anchor: Statement | undefined, nested = false, before = false): Result {
     if (!anchor) return blocked
     const [start, end] = bounds(anchor)
@@ -96,7 +96,7 @@ export function basicsPractice(source: string, index: number): Result & { shadow
   function check(nodes: Statement[], anchor: Statement | undefined, nested = false, before = false): Result {
     if (!anchor) return blocked
     if (!nodes.length) return add(anchor, nested, before)
-    if (nodes.length !== 1 || !same(nodes[0], expected[0])) return invalid
+    if (nodes.length !== 1) return invalid
     if (bounds(nodes[0])[0] < bounds(anchor)[0] !== before)
       return {
         ready: false,
@@ -121,7 +121,8 @@ export function basicsPractice(source: string, index: number): Result & { shadow
       if (
         !launch ||
         !same(launch, parse(basics[5].code!).body[0]) ||
-        (press.length !== 1 && !(index === 11 && press.length === 2 && same(press[0], expected[0]))) ||
+        (press.length !== 1 &&
+          !(index === 11 && press.length === 2 && same(press[0], parse(code).body[0]))) ||
         mouse.parameters.some((p) => p.type === 'Identifier' && p.name === 'mx')
       )
         return warning
@@ -150,19 +151,13 @@ export function basicsPractice(source: string, index: number): Result & { shadow
       const boost = functions('boost')
       const speed = assigns(top, 'speed')
       if (!boost.length && !speed.length) return add(variable('speed'))
-      return boost.length === 1 &&
-        speed.length === 1 &&
-        same(boost[0], expected[0]) &&
-        same(speed[0], expected[1])
-        ? done
-        : invalid
+      return boost.length === 1 && speed.length === 1 ? done : invalid
     }
     case 4: {
       const loop = top.filter((n) => n.type === 'ForNumericStatement')
       const speed = assigns(top, 'speed')
       const call = unique(speed)
-      if (loop.length)
-        return loop.length === 1 && same(loop[0], expected[0]) && !speed.length ? done : invalid
+      if (loop.length) return loop.length === 1 && !speed.length ? done : invalid
       return call && same(call, parse(basics[3].code!).body[1]) ? replace(call, code) : blocked
     }
     case 5:
@@ -173,13 +168,12 @@ export function basicsPractice(source: string, index: number): Result & { shadow
       return check(conditions(update, 'x'), unique(conditions(update, 'flying')), true)
     case 8: {
       const launch = conditions(top, 'speed')
-      if (functions('love.mousepressed').length)
-        return !launch.length && press.length === 1 && same(press[0], parse(basics[5].code!).body[0])
-          ? done
-          : invalid
-      return launch.length === 1 && same(launch[0], parse(basics[5].code!).body[0])
-        ? replace(launch[0], code)
-        : blocked
+      if (functions('love.mousepressed').length) return !launch.length && press.length ? done : invalid
+      if (launch.length !== 1) return blocked
+      return replace(
+        launch[0],
+        'function love.mousepressed()\n  ' + raw(launch[0]).replaceAll('\n', '\n  ') + '\nend',
+      )
     }
     case 9: {
       const colors = calls(load, 'love.graphics.setBackgroundColor')

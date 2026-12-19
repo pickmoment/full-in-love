@@ -38,6 +38,7 @@ export const lessons: (Exercise & { feedback: string })[] = [
       'score가 3일 때 "점수 " .. score를 계산하면 "점수 3"이 돼요. 따옴표 안의 마지막 공백도 화면에 보여요.',
     ],
     concept: 'score는 현재 점수예요. 큰따옴표로 글자를 감싸고, 점 두 개(..)로 글자와 숫자를 이을 수 있어요.',
+    challengeTask: 'love.draw에서 sky.text를 사용해 점수라는 글자와 score 값을 이어서 표시하세요.',
     task: 'love.draw 안에서 sky.star 바로 위에 이 줄을 추가하세요. 글자는 마음대로 바꿔도 돼요.',
     hint: 'sky.text는 괄호 안에 받은 내용을 왼쪽 위에 그려요. score까지 따옴표 안에 넣으면 숫자 대신 이름이 그대로 보여요.',
     code: 'sky.text("점수 " .. score)',
@@ -53,6 +54,8 @@ export const lessons: (Exercise & { feedback: string })[] = [
     ],
     concept:
       '화면을 누르면 LÖVE가 love.mousepressed 함수를 불러요. = 오른쪽에서 먼저 계산하고, 그 결과를 왼쪽 변수에 다시 넣어요.',
+    challengeTask:
+      'love.mousepressed에서 score를 1 늘리세요. 터치로 생긴 중복 클릭은 네 번째 인자가 참일 때 건너뛰세요.',
     task: '파일 맨 끝에 새 함수를 추가하세요. 다시 실행하고 빈 곳도 눌러 보세요.',
     hint: 'mx, my는 누른 위치이고 button은 누른 버튼이에요. sky.lua가 터치도 클릭으로 보내 줘요. if touch then return end는 중복 입력을 건너뛰어요.',
     code: 'function love.mousepressed(mx, my, button, touch)\n  if touch then return end\n  score = score + 1\nend',
@@ -68,6 +71,7 @@ export const lessons: (Exercise & { feedback: string })[] = [
     ],
     concept:
       'if와 then 사이의 조건이 참일 때만 end까지 실행해요. sky.hit은 누른 곳과 별의 위치를 비교해 맞았는지 알려 줘요.',
+    challengeTask: 'sky.hit에 클릭 좌표와 별의 좌표를 순서대로 보내고, 맞았을 때만 점수를 올리세요.',
     task: '점수를 더하는 한 줄을 아래 세 줄로 바꾸세요. 함수와 조건을 닫는 end가 각각 필요해요.',
     hint: 'mx, my는 누른 곳이고 x, y는 별의 중심이에요. 가로와 세로 거리가 각각 32 이하면 맞은 것으로 정했어요. 빈 곳도 눌러 비교해 보세요.',
     code: 'if sky.hit(mx, my, x, y) then\n  score = score + 1\nend',

@@ -31,7 +31,7 @@
     "templates/story/assets/ko.ttf": "676c1c722697b6300d0af2772149e85ce8c668fd41c06fe1af490f2f0dd66e81",
     "templates/story/licenses/NotoSansKR.txt": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9"
   },
-  "preparedLoaderSha256": "1329961444bda49968545148c471979f66510f03e1c9fde6900ed1b368f9edf5",
+  "preparedLoaderSha256": "50e365acb82a4ca353151b3a928c27f7186d0e219bd36a1fb35e2ca1385f2902",
   "licenseURL": "https://raw.githubusercontent.com/love2d/love/11.5/license.txt",
   "portURL": "https://github.com/Davidobot/love.js/tree/c4f04e185033a7c9fbefa9be3bec88c41a90421b",
   "storyFont": {

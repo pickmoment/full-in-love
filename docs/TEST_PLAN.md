@@ -65,6 +65,7 @@
 | 시험 | 상세 절차 |
 |---|---|
 | T1, T3, T8 | [Lua](editors/lua.md) |
+| T1, T2, T3 · DEV-13 | [자동완성과 게임 저장](../app/README.md#자동완성과-게임-저장) · [Chrome과 데스크톱 공통 시험](../app/tests/e2e/filesystem.mjs) · [기존 DB 이전, 두 탭 충돌, 경로 검증, API 누락 확인](../app/tests/filesystem.test.ts) |
 | T1, T2, T3 | [M2 레시피별 기대값](M2_RECIPES_PACKAGES.md#31-기본-api-버전) · [설치와 코드 적용 시험](M2_RECIPES_PACKAGES.md#71-시험-목록) |
 | T4, T5 및 이전 단계 회귀 | [M3 시험 목록](M3_CHARACTERS_SCENES.md#71-시험-목록) |
 | T4, T7 | [픽셀](editors/pixel.md) · [애니메이션](editors/animation.md) |

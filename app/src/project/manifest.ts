@@ -1,4 +1,5 @@
 import {
+  advancedIds,
   checkGeneratedModules,
   checkPaths,
   checkUserPath,
@@ -311,7 +312,30 @@ export async function hydrate(
       !knownSources.has(f.path)
     )
       throw Error('원본 등록 오류 · ' + f.path)
+  const progress = m.advancedCourse
+  if (
+    (m.basicsCourse !== undefined || m.labCourse !== undefined) &&
+    ((m.basicsCourse !== undefined && m.labCourse !== undefined) ||
+      (m.basicsCourse !== undefined && !count(m.basicsCourse)) ||
+      (m.labCourse !== undefined && !count(m.labCourse)) ||
+      progress !== undefined ||
+      m.starCourse !== undefined ||
+      m.rainCourse !== undefined)
+  )
+    throw Error('기본기 과정 진도 오류')
+  if (
+    progress !== undefined &&
+    (!progress ||
+      !advancedIds.includes(progress.id) ||
+      !count(progress.completed) ||
+      m.rainCourse !== undefined ||
+      m.starCourse !== undefined)
+  )
+    throw Error('심화 과정 진도 오류')
   const project = {
+    ...(m.labCourse !== undefined ? { labCourse: m.labCourse } : {}),
+    ...(m.basicsCourse !== undefined ? { basicsCourse: m.basicsCourse } : {}),
+    ...(progress ? { advancedCourse: { id: progress.id, completed: progress.completed } } : {}),
     ...(m.rainCourse !== undefined && count(m.rainCourse) ? { rainCourse: m.rainCourse } : {}),
     ...(m.starCourse !== undefined && count(m.starCourse) ? { starCourse: m.starCourse } : {}),
     projectId: restore ? crypto.randomUUID() : m.projectId,

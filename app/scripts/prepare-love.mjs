@@ -9,5 +9,6 @@ export function adapt(source) {
   // No origin-wide IDBFS mount, unload handler or dynamic JS bridge.
   return (source.slice(0, start) + source.slice(end))
     .replace(dynamicScript, 'throw Error("JS bridge disabled in M0")')
+    .replace('FS.staticInit();', 'FS.staticInit();Module["FS"]=FS;')
     .replace('var ENV={}', 'var ENV={HOME:Module.saveHome}')
 }

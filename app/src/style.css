@@ -534,7 +534,7 @@ dialog > button:not(.close, .choice) {
 #layoutMenu [aria-pressed='true'] {
   color: var(--pink);
 }
-.tree > .bar:first-child {
+.tree > .bar:first-of-type {
   gap: 2px;
   padding: 0 5px;
 }
@@ -693,12 +693,51 @@ select {
 .code .cm-cursor {
   border-left-color: #ffb0d0;
 }
-.code .cm-editor .cm-selectionBackground,
-.code .cm-editor.cm-focused .cm-selectionBackground {
-  background: #494169;
+/* CodeMirror draws selections behind the text and its active-line background. */
+.code .cm-editor:has(.cm-selectionBackground) .cm-activeLine {
+  background: transparent;
+}
+.code .cm-editor .cm-selectionBackground {
+  background: #464768;
+}
+.code .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background: #4261a2;
 }
 .cm-tooltip-autocomplete {
   font: 13px var(--mono);
+}
+.code .cm-editor .cm-tooltip.cm-callHelp {
+  max-width: min(540px, 94vw);
+  padding: 8px 12px;
+  border: 1px solid #505069;
+  border-radius: 8px;
+  background: #222231;
+  color: var(--fg);
+  box-shadow: 0 4px 16px #0005;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+.cm-callHelp code {
+  font: 13px/1.7 var(--mono);
+}
+.cm-callHelp mark {
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: var(--pink);
+  color: #2f1020;
+  font-weight: bold;
+}
+.cm-callHelp div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #c9d7fb;
+}
+.cm-callHelp span {
+  margin-left: auto;
+  color: var(--sub);
 }
 .asset {
   overflow: auto;

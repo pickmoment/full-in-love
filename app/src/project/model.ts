@@ -27,7 +27,15 @@ export type Package = {
   license: string
   dependencies: string[]
 }
-export type CourseProgress = { starCourse?: number; rainCourse?: number }
+export const advancedIds = ['survival', 'forest', 'post', 'magic', 'release'] as const
+export type AdvancedId = (typeof advancedIds)[number]
+export type CourseProgress = {
+  basicsCourse?: number
+  labCourse?: number
+  starCourse?: number
+  rainCourse?: number
+  advancedCourse?: { id: AdvancedId; completed: number }
+}
 export type Project = CourseProgress & {
   projectId: string
   name: string
@@ -194,33 +202,49 @@ export async function validateFile(path: string, data: Bytes) {
     throw Error('파일 형식을 확인할 수 없습니다 · ' + path + (extension(path) === 'png' ? ' · ' + e : ''))
   }
 }
-export async function template(kind: 'walk' | 'blank' | 'star' | 'rain') {
-  async function load(path: string) {
-    const res = await fetch('./' + path)
-    if (!res.ok) throw Error('예제 읽기 실패 · ' + path)
-    return new Uint8Array(await res.arrayBuffer())
-  }
+export async function loadTemplate(path: string) {
+  const res = await fetch('./' + path)
+  if (!res.ok) throw Error('예제 읽기 실패 · ' + path)
+  return new Uint8Array(await res.arrayBuffer())
+}
+export async function template(kind: 'walk' | 'blank' | 'basics' | 'lab' | 'star' | 'rain') {
   if (kind === 'walk') {
     const { story } = await import('./story.ts')
-    return story(load)
+    return story(loadTemplate)
   }
   const [main, font, license] = await Promise.all([
-    load('templates/' + kind + '/main.lua'),
-    load('templates/story/assets/ko.ttf'),
-    load('templates/story/licenses/NotoSansKR.txt'),
+    loadTemplate('templates/' + kind + '/main.lua'),
+    loadTemplate('templates/story/assets/ko.ttf'),
+    loadTemplate('templates/story/licenses/NotoSansKR.txt'),
   ])
   const notice = 'licenses/NotoSansKR.txt'
   const files = [file('main.lua', main), file('assets/ko.ttf', font), file(notice, license)]
   if (kind !== 'blank') {
-    const extras = kind === 'star' ? ['sky.lua', 'conf.lua', 'assets/star.png'] : ['rain.lua', 'conf.lua']
+    const extras = {
+      basics: ['space.lua', 'conf.lua'],
+      lab: ['station.lua', 'rules.lua', 'conf.lua'],
+      star: ['sky.lua', 'conf.lua', 'assets/star.png'],
+      rain: ['rain.lua', 'conf.lua'],
+    }[kind]
     files.push(
       ...(await Promise.all(
-        extras.map(async (path) => file(path, await load('templates/' + kind + '/' + path))),
+        extras.map(async (path) => file(path, await loadTemplate('templates/' + kind + '/' + path))),
       )),
     )
   }
-  const result = project({ star: '별콩 잡기', rain: '보석비', blank: '빈 프로젝트' }[kind], files)
+  const result = project(
+    {
+      basics: '달까지 첫 비행',
+      lab: '달 기지 탐사',
+      star: '별콩 잡기',
+      rain: '보석비',
+      blank: '빈 프로젝트',
+    }[kind],
+    files,
+  )
   result.licenses = [notice]
+  if (kind === 'basics') result.basicsCourse = 0
+  if (kind === 'lab') result.labCourse = 0
   if (kind === 'star') result.starCourse = 0
   if (kind === 'rain') result.rainCourse = 0
   return result

@@ -25,7 +25,27 @@ try {
   await page.goto('http://localhost:4174/')
   await click('별을 모으는 산책 열기')
   await click('안내 닫기')
+  assert.equal(await button('수업으로 돌아가기').count(), 0)
   await by('.divider-left').waitFor()
+  // The active line sits above CodeMirror's selection layer, including the last line of a range.
+  const background = (selector) =>
+    by(selector)
+      .first()
+      .evaluate((el) => getComputedStyle(el).backgroundColor)
+  await by('.cm-content').focus()
+  await page.keyboard.press('Shift+ArrowRight')
+  await by('.cm-selectionBackground').first().waitFor()
+  assert.equal(await background('.cm-activeLine'), 'rgba(0, 0, 0, 0)')
+  assert.equal(await background('.cm-selectionBackground'), 'rgb(66, 97, 162)')
+  await page.keyboard.press('Shift+ArrowUp')
+  await by('.cm-selectionBackground').nth(1).waitFor()
+  assert.equal(await background('.cm-activeLine'), 'rgba(0, 0, 0, 0)')
+  await by('#run').focus()
+  await by('.cm-editor.cm-focused').waitFor({ state: 'detached' })
+  assert.equal(await background('.cm-selectionBackground'), 'rgb(70, 71, 104)')
+  await by('.cm-content').press('ArrowLeft')
+  await by('.cm-selectionBackground').first().waitFor({ state: 'detached' })
+  assert.notEqual(await background('.cm-activeLine'), 'rgba(0, 0, 0, 0)')
   const initial = await dimensions()
   for (const [size, key] of [
     ['left', 'ArrowRight'],

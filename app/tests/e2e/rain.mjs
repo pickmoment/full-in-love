@@ -45,15 +45,16 @@ try {
     await field(name, studio).press('Enter')
   }
   const save = () => by('.save').filter({ hasText: '로컬 저장됨' }).waitFor()
-  const hint = () => by('.course summary').click()
+  const hint = () => by('.courseHint summary').click()
   async function play() {
     await by('#run').click()
     await by('.workspace[data-state=Running]').waitFor()
     await page.waitForTimeout(200)
   }
   async function add() {
+    assert.equal(await button('코드에 넣기').isVisible(), false)
     await hint()
-    await click('예시 코드 적용')
+    await click('코드에 넣기')
     await play()
     await next()
   }
@@ -108,9 +109,9 @@ try {
   await shot('audio')
   await next()
   await hint()
-  await click('예시 코드 적용')
+  await click('코드에 넣기')
   await course.getByText(/소리를 불러왔어요/).waitFor()
-  await click('예시 코드 적용')
+  await click('코드에 넣기')
   await play()
   await next()
   assert.equal(await button('보석비 완성').count(), 0)
@@ -144,6 +145,15 @@ try {
       }
     assert.ok(count > 0)
   }
+  await click('슬라임의 생존기 시작')
+  await course.getByText('세 번 놓치면 한 판 끝').waitFor()
+  await play()
+  await exportAs('실행용 .love', 'survival.love')
+  const survival = unzipSync(readFileSync(dir + '/survival.love'))
+  for (const path of ['assets/gem.png', 'assets/slime.png', 'assets/slime_frames.lua', 'assets/pickup.wav']) {
+    assert.deepEqual(survival[path], files[path], path)
+  }
+  assert.notEqual(strFromU8(survival['main.lua']), final)
   const restored = await browser.newPage({ viewport: { width: 390, height: 844 } })
   await restored.goto(url)
   await restored.locator('input[type=file]').setInputFiles(dir + '/backup.zip')

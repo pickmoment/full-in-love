@@ -8,13 +8,39 @@ import {
   type SetMetrics,
 } from '../protocol.ts'
 import { PerformanceWindow } from '../performance.ts'
+import compat from './filesystem-compat.lua?raw'
+import { watchSaves, type MemFS } from './filesystem.ts'
 import { workerAudio } from './audio.ts'
 import runtimeLock from '../../../runtime.lock.json' with { type: 'json' }
 
 interface Module {
+  FS: MemFS & {
+    close(stream: { path: string }): void
+    unlink(path: string): void
+  }
   FS_createPath(parent: string, path: string, read: boolean, write: boolean): void
   FS_createDataFile(parent: string, path: string, bytes: Uint8Array, read: boolean, write: boolean): void
 }
+// LÖVE reads conf.lua before main.lua. Supply the browser guards during this one
+// read, then put the original back before any user code inspects the game files.
+function installCompat(mod: Module, original?: Uint8Array) {
+  const fs = mod.FS
+  const path = '/game/conf.lua'
+  // Keep the user's original line numbers in stack traces.
+  const prefix = compat.replace(/^--.*$/gm, '').replaceAll('\n', ' ') + ' '
+  const bytes = new TextEncoder().encode(prefix + (original ? new TextDecoder().decode(original) : ''))
+  mod.FS_createDataFile('/game', 'conf.lua', bytes, true, false)
+  const close = fs.close
+  fs.close = (stream) => {
+    const restore = stream.path === path
+    close(stream)
+    if (!restore) return
+    fs.close = close
+    fs.unlink(path)
+    if (original) mod.FS_createDataFile('/game', 'conf.lua', original, true, false)
+  }
+}
+
 declare function Love(options: object): Promise<Module>
 
 export function loadLove(start: Start, send: (signal: Report) => void, fail: (error: unknown) => void) {
@@ -96,7 +122,8 @@ export function loadLove(start: Start, send: (signal: Report) => void, fail: (er
     trace.push(text)
     if (trace.length >= 512) flushTrace()
   }
-  const saveHome = '/home/' + encodeURIComponent(start.saveScope).replaceAll('.', '%2E')
+  const saveHome = '/home/web_user'
+  let saves: ReturnType<typeof watchSaves> | undefined
   print('WASM 초기화')
   Love({
     canvas,
@@ -111,15 +138,19 @@ export function loadLove(start: Start, send: (signal: Report) => void, fail: (er
       (mod: Module) => {
         mod.FS_createPath('/', saveHome + '/love', true, true)
         for (const [path, data] of Object.entries(files)) {
+          if (path === 'conf.lua') continue
           const index = path.lastIndexOf('/') + 1
           const dir = 'game/' + path.slice(0, index)
           mod.FS_createPath('/', dir, true, true)
           mod.FS_createDataFile('/' + dir, path.slice(index), data, true, false)
         }
+        installCompat(mod, files['conf.lua'])
+        if (start.saves) saves = watchSaves(mod.FS, saveHome, start.saves, send)
         print('게임 초기화')
       },
     ],
     postMainLoop() {
+      saves?.flush()
       flushTrace()
       if (failed) return
       if (width !== canvas.width || height !== canvas.height) {
@@ -146,6 +177,12 @@ export function loadLove(start: Start, send: (signal: Report) => void, fail: (er
   }).catch(fail)
   return {
     flushTrace,
+    saved() {
+      saves?.saved()
+    },
+    flushSaves() {
+      saves?.flush(true)
+    },
     setMetrics(command: SetMetrics) {
       metrics.setMetrics(command)
     },

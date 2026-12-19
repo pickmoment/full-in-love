@@ -1,3 +1,10 @@
+import {
+  checkEntry,
+  checkSavePath,
+  type GameSaves,
+  type SaveEntry,
+  type SaveChanges,
+} from '../runtime/saves.ts'
 import { describe, hydrate, type Manifest } from '../project/manifest.ts'
 import type { Project, Bytes, Files, CourseProgress } from '../project/model.ts'
 
@@ -22,14 +29,27 @@ export class DeletedProject extends Conflict {
 }
 function open() {
   return new Promise<IDBDatabase>((resolve, reject) => {
-    const req = indexedDB.open('full-in-love', 1)
-    req.onupgradeneeded = () => {
+    const req = indexedDB.open('full-in-love', 2)
+    req.onupgradeneeded = (event) => {
       const db = req.result
-      db.createObjectStore('projects', { keyPath: 'projectId' })
-      db.createObjectStore('versions', { keyPath: ['projectId', 'headId'] })
-      db.createObjectStore('blobs')
+      if (event.oldVersion < 1) {
+        db.createObjectStore('projects', { keyPath: 'projectId' })
+        db.createObjectStore('versions', { keyPath: ['projectId', 'headId'] })
+        db.createObjectStore('blobs')
+      }
+      db.createObjectStore('gameSaves')
     }
-    req.onsuccess = () => resolve(req.result)
+    let blocked = false
+    req.onblocked = () => {
+      blocked = true
+      reject(Error('다른 탭에서 이전 작업실을 닫고 다시 열어 주세요.'))
+    }
+    req.onsuccess = () => {
+      const db = req.result
+      db.onversionchange = () => db.close()
+      if (blocked) db.close()
+      else resolve(db)
+    }
     req.onerror = () => reject(req.error)
   })
 }
@@ -66,7 +86,7 @@ export async function removeProject(head: Head): Promise<void> {
   const db = await open()
   try {
     await new Promise<void>((resolve, reject) => {
-      const tx = db.transaction(stores, 'readwrite')
+      const tx = db.transaction([...stores, 'gameSaves'], 'readwrite')
       const projects = tx.objectStore('projects')
       const versions = tx.objectStore('versions')
       const blobs = tx.objectStore('blobs')
@@ -85,6 +105,7 @@ export async function removeProject(head: Head): Promise<void> {
         }
 
         projects.delete(head.projectId)
+        tx.objectStore('gameSaves').delete(saveRange(head.projectId))
         const removed = new Set<string>()
         const retained = new Set<string>()
         let allReferencesKnown = true
@@ -156,6 +177,9 @@ export async function write(p: Project, baseHead?: string): Promise<Head> {
           if (!current && baseHead !== undefined) throw new DeletedProject()
           if (current?.headId !== baseHead) throw new Conflict()
           head = {
+            ...(p.labCourse !== undefined ? { labCourse: p.labCourse } : {}),
+            ...(p.basicsCourse !== undefined ? { basicsCourse: p.basicsCourse } : {}),
+            ...(p.advancedCourse ? { advancedCourse: p.advancedCourse } : {}),
             ...(p.rainCourse !== undefined ? { rainCourse: p.rainCourse } : {}),
             ...(p.starCourse !== undefined ? { starCourse: p.starCourse } : {}),
             projectId: p.projectId,
@@ -183,6 +207,68 @@ export async function write(p: Project, baseHead?: string): Promise<Head> {
           projects.put(head)
         } catch (error) {
           failure = error
+          tx.abort()
+        }
+      }
+    })
+  } finally {
+    db.close()
+  }
+}
+
+// The empty path is reserved for a generation token. IDB sorts arrays after all strings.
+const saveRange = (id: string) => IDBKeyRange.bound([id, ''], [id, []], false, true)
+export async function gameSaves(id: string): Promise<GameSaves> {
+  const db = await open()
+  try {
+    const store = db.transaction('gameSaves').objectStore('gameSaves')
+    const rows: (SaveEntry | string)[] = await result(store.getAll(saveRange(id)))
+    let token = typeof rows[0] === 'string' ? (rows.shift() as string) : undefined
+    const entries = rows as SaveEntry[]
+    entries.forEach(checkEntry)
+    return {
+      entries,
+      async commit(changes) {
+        token = await updateSaves(id, changes, token)
+      },
+    }
+  } finally {
+    db.close()
+  }
+}
+
+export function clearGameSaves(id: string) {
+  return updateSaves(id)
+}
+
+async function updateSaves(id: string, changes?: SaveChanges, token?: string) {
+  changes?.entries.forEach(checkEntry)
+  changes?.removed.forEach(checkSavePath)
+  const db = await open()
+  try {
+    return await new Promise<string>((resolve, reject) => {
+      const tx = db.transaction(['projects', 'gameSaves'], 'readwrite')
+      const store = tx.objectStore('gameSaves')
+      const key = [id, '']
+      const next = crypto.randomUUID()
+      let failure: unknown
+      tx.oncomplete = () => resolve(next)
+      tx.onabort = () => reject(failure ?? tx.error ?? Error('게임 저장 취소'))
+      const project = tx.objectStore('projects').getKey(id)
+      const previous = store.get(key)
+      previous.onsuccess = () => {
+        try {
+          if (project.result === undefined) throw new DeletedProject()
+          if (!changes) store.delete(saveRange(id))
+          else {
+            if (previous.result !== token)
+              throw new Conflict('다른 탭에서 게임 기록이 바뀌었어요. 다시 실행해 주세요.')
+            for (const path of changes.removed) store.delete([id, path])
+            for (const entry of changes.entries) store.put(entry, [id, entry.path])
+          }
+          store.put(next, key)
+        } catch (e) {
+          failure = e
           tx.abort()
         }
       }

@@ -376,3 +376,67 @@ test('M5-02 reports unsupported capability and rejects invalid graphics values p
   ctrl.stop()
   next.signal({ type: 'Stopped', released: true })
 })
+
+test('save deltas finish in order before a queued restart reads the next snapshot', async () => {
+  const pending: (() => void)[] = []
+  const history: string[] = []
+  const { ctrl, request, port, ports } = harness({
+    async loadSaves() {
+      history.push('read')
+      return {
+        entries: [],
+        async commit(changes) {
+          await new Promise<void>((resolve) => pending.push(resolve))
+          history.push(changes.removed[0])
+        },
+      }
+    },
+  })
+  request(1)
+  const first = await port(0)
+  first.signal({ ...ready, capabilities: [] })
+  first.signal({ type: 'Save', changes: { entries: [], removed: ['a'] } })
+  request(2)
+  first.signal({ type: 'Save', changes: { entries: [], removed: ['b'] } })
+  first.signal({ type: 'Stopped', released: true })
+  await delay(5)
+  assert.ok(ctrl.saving && first.terminated)
+  assert.equal(ports.length, 1)
+  pending.shift()!()
+  await delay(5)
+  assert.deepEqual(history, ['read', 'a'])
+  pending.shift()!()
+  const second = await port(1)
+  assert.deepEqual(history, ['read', 'a', 'b', 'read'])
+  assert.equal(ctrl.saving, false)
+  const stopped = ctrl.stopAndWait()
+  second.signal({ type: 'Stopped', released: true })
+  await stopped
+  assert.equal(ctrl.state, 'Idle')
+})
+
+test('quota failures warn without crashing the game or claiming a durable save', async () => {
+  const { ctrl, request, port } = harness({
+    async loadSaves() {
+      return {
+        entries: [],
+        async commit() {
+          throw new DOMException('full', 'QuotaExceededError')
+        },
+      }
+    },
+  })
+  request(1)
+  const first = await port(0)
+  first.signal({ ...ready, capabilities: [] })
+  first.signal({ type: 'Save', changes: { entries: [], removed: ['x'] } })
+  await delay(5)
+  assert.match(ctrl.saveError!, /QuotaExceededError/)
+  assert.equal(ctrl.state, 'Running')
+  assert.equal(
+    first.messages.some((m) => m.type === 'Saved'),
+    false,
+  )
+  ctrl.stop()
+  first.signal({ type: 'Stopped', released: true })
+})

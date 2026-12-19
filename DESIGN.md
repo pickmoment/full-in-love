@@ -68,13 +68,21 @@ flowchart LR
 
 문자열 리터럴로 확인한 `require("scenes.forest")`와 `love.graphics.newImage("assets/hero.png")`는 프로젝트 파일로 연결한다. `"maps/" .. level` 같은 동적 경로는 미확인 참조로 남긴다. 도달하지 않는다고 추정한 파일도 패키징에서 자동 제거하지 않는다.
 
-#### 입문·응용 수업
+#### 학습 로드맵과 수업
+
+각 단계에는 개념을 설명하는 질문과 두 개 이상의 설명 문단이 있다. 사용자는 힌트를 펼치기 전에 원리를 확인하고, 편집 위치가 확실한 단계에서는 **코드에 넣기**로 예시를 적용한다. 3~6과정은 기본 본문이나 빈 함수만 대상으로 삼는다. 복습에서는 변경을 제안하지 않는다.
+
+0과정은 [1부 달까지 첫 비행](app/src/course/basics.ts) 4장 12단계와 [2부 달 기지 탐사](app/src/course/lab.ts) 8장 24단계로 나눈다. 1부는 단일 물체의 입력과 이동을 따라가고 2부는 조건과 반복을 조합해 여러 물체와 한 판의 상태를 다룬다. [1부 실습 판정](app/src/course/basics-practice.ts)은 구문 트리에서 대상 문장과 콜백을 찾고 [2부 실습 판정](app/src/course/exercise.ts)은 해당 함수의 초기 본문에만 예시를 제안한다. [조건과 반복 비교](app/src/course/trace.tsx)는 프로젝트 코드와 독립적으로 동작한다. 두 프로젝트는 각각 `basicsCourse`와 `labCourse`로 진도를 저장해 기존 완성작과 본과정 번호를 유지한다.
 
 [수업](app/src/course/)은 [별콩 잡기](app/templates/star/)의 사용자 파일 `main.lua`를 기존 편집기에서 사용한다. Lua 구문 트리에서 해당 단계의 문장을 찾아 위치가 명확할 때만 변경을 제안한다. 실행 중인 프로젝트와 현재 편집본이 같고 단계별 코드 조건을 만족하면 사용자가 화면의 동작을 확인하고 다음 단계로 간다. 확인 시 파일과 편집 이력은 유지한다. 예시와 다른 구현을 일반적으로 채점하지 않는다.
 
 [응용 수업](app/src/course/rain-lessons.ts)은 [보석비](app/templates/rain/)의 그림·애니메이션·효과음 출력을 각각 지정한다. 만들기에서 기존 편집기를 사용하고 생성된 에셋의 원본과 준비 상태를 확인한다. Lua 단계는 `main.lua`에 필요한 문장을 제안하고, 효과음 읽기와 재생은 두 위치에 나눠 적용한다. [실습 판정](app/src/course/rain.ts)
 
-프로젝트와 저장 목록의 선택 필드 `starCourse`와 `rainCourse`는 각각 별콩 잡기와 보석비에서 완료한 단계 수다. 한 실습 프로젝트에 해당 과정의 필드 하나를 기록하며 두 필드가 없으면 일반 프로젝트다. 진도 변경은 새 리비전으로 저장하고 편집용 백업에서 복원한다. 실행용 파일에는 진도나 수업 UI가 들어가지 않는다. [두 번째 게임](app/public/next-game.html)은 별도 탭에서 보는 독립 실습 안내다.
+프로젝트와 저장 목록의 선택 필드 `starCourse`와 `rainCourse`는 각각 별콩 잡기와 보석비에서 완료한 단계 수다. 3~7과정은 `advancedCourse`에 과정 ID(`survival`, `forest`, `post`, `magic`, `release`)와 완료 단계 수 `completed`를 저장한다. 한 실습 프로젝트에는 해당 과정의 필드 하나를 기록하고 일반 프로젝트는 모두 생략한다. 진도 변경은 새 리비전으로 저장하고 편집용 백업에서 복원한다. 실행용 파일에는 진도나 수업 UI가 들어가지 않는다. [두 번째 게임](app/public/next-game.html)은 별도 탭에서 보는 독립 실습 안내다.
+
+[로드맵과 완성작](app/src/course/roadmap.tsx)은 저장 시각 내림차순의 프로젝트 목록에서 각 과정의 첫 미완료 프로젝트와 모든 완료 프로젝트를 찾는다. [실습 생성](app/src/course/projects.ts)은 새 프로젝트 ID를 부여하고 2과정에서 3과정으로 넘어갈 때 보석·슬라임·획득음의 원본으로 게임 파일을 다시 만든다. 사용자가 작성한 보석비 Lua는 원본 프로젝트에 남는다.
+
+[3~6과정](app/src/course/advanced.ts)은 [대상 함수](app/src/course/exercise.ts)를 최상위에서 한 개만 찾을 수 있을 때 초기 본문과 구문 트리를 비교한다. 5과정은 `letter.lua`, 나머지는 `main.lua`를 편집한다. 어휘나 구현 방식에 맞춰 동작을 자동 채점하지 않는다. 7과정은 빈 프로젝트에서 시작하며 마지막 단계에서 현재 편집본과 실행용 .love 생성 시점의 프로젝트 객체가 같은지 확인한다. 내보내기 이후 편집하거나 프로젝트를 다시 열면 미완료인 마지막 단계에서 다시 내보낸다. 외부에 자동 게시하지 않는다.
 
 ### 2.2 ‘Lua로 사용’과 레시피 적용
 
@@ -185,7 +193,8 @@ P0는 시트와 Quad 재사용부터 시작한다. P1의 캐시·패킹과 P2의
 | 영역 | 현재 사용 기술과 코드 |
 |---|---|
 | 작업 공간 | TypeScript·React·Vite 정적 빌드. [진입점](./app/src/main.tsx) · [작업 공간](./app/src/workspace/workspace.tsx) |
-| Lua 편집 | CodeMirror 6, 별도 Worker에서 luaparse로 분석. [코드 편집](./app/src/editor/code.ts) · [분석 Worker](./app/src/analysis/analyze.worker.ts) |
+| Lua 편집 | CodeMirror 6, 별도 Worker에서 luaparse로 분석. 자동완성과 도움말이 [11.5 API 목록](./app/src/editor/love-signatures.ts)을 공유한다. [코드 편집](./app/src/editor/code.ts) · [분석 Worker](./app/src/analysis/analyze.worker.ts) |
+| 게임 기록 | 실행별 MEMFS에 프로젝트의 저장 폴더를 복원하고 변경만 IndexedDB에 반영한다. 편집 이력·출력과 분리한다. [저장 어댑터](./app/src/runtime/adapters/filesystem.ts) · [통신과 격리](./docs/RUNTIME.md#12-격리와-강제-종료) |
 | 실행 | 고정 love.js 11.5 호환 WASM과 별도 출처의 중계 페이지, 실행별 Worker. [런타임 잠금](./app/runtime.lock.json) · [중계](./app/runner/relay.ts) |
 | 제작 도구 | Canvas 2D, PNG·Lua 시트 생성, Web Audio 미리 듣기와 PCM WAV 출력. [아트](./app/src/project/art.ts) · [오디오 합성](./app/src/project/pcm-core.ts) |
 | 저장과 출력 | IndexedDB, 매니페스트 검증, 고정 사본에서 실행·게임 ZIP·`.love` 파일 목록 생성. [저장소](./app/src/storage/database.ts) · [백업](./app/src/archive/backup.ts) · [게임 파일](./app/src/build/game.ts) |

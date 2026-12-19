@@ -17,6 +17,7 @@
     "test:rain": "node tests/e2e/rain.mjs",
     "test:course": "node tests/e2e/course.mjs",
     "test:layout": "node tests/e2e/layout.mjs",
+    "test:call-help": "node tests/e2e/call-help.mjs",
     "test:asset-presets": "node tests/e2e/asset-presets.mjs",
     "test:desktop": "node tests/desktop/verify.mjs",
     "test:transfer": "node tests/e2e/transfer.mjs",
@@ -36,7 +37,11 @@
     "test:m5:recipes": "node tests/e2e/m5-recipes.mjs",
     "test:m5:recipes:desktop": "node tests/desktop/m5-recipes.mjs",
     "test:m5:story": "node tests/e2e/m5-story.mjs",
-    "test:m5:story:desktop": "node tests/desktop/m5-story.mjs"
+    "test:m5:story:desktop": "node tests/desktop/m5-story.mjs",
+    "test:advanced": "node tests/e2e/advanced.mjs",
+    "test:filesystem": "node tests/e2e/filesystem.mjs",
+    "test:basics": "node tests/e2e/basics.mjs",
+    "test:lab": "node tests/e2e/lab.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "6.20.4",

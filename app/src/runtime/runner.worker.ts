@@ -47,7 +47,11 @@ worker.onmessage = ({ data }: MessageEvent<Command>) => {
       case 'Resize':
         adapter?.resize(data.width, data.height)
         break
+      case 'Saved':
+        adapter?.saved()
+        break
       case 'Stop':
+        adapter?.flushSaves()
         send({ type: 'Stopped', released: true })
         worker.close()
     }

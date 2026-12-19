@@ -1,8 +1,22 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, FilePlus2, FolderOpen, HardDrive, History, Trash2, Upload } from 'lucide-react'
+import {
+  ArrowRight,
+  FilePlus2,
+  FolderOpen,
+  HardDrive,
+  History,
+  Rocket,
+  Orbit,
+  Trash2,
+  Upload,
+} from 'lucide-react'
+import { basics, basicsTitle, chapters, chapterAt } from './course/basics.ts'
+import { lab, labTitle } from './course/lab.ts'
 import { Session } from './storage/session.ts'
 import { Conflict, read, recent, removeProject, write, type Head } from './storage/database.ts'
+import { Roadmap, type CourseId } from './course/roadmap.tsx'
+import { advancedProject } from './course/projects.ts'
 import { target, template } from './project/model.ts'
 import { restore } from './archive/backup.ts'
 import { Workspace } from './workspace/workspace.tsx'
@@ -27,6 +41,7 @@ function courseLabel(head: Head) {
 }
 function Home({ enter }: { enter: (s: Session) => void }) {
   const [list, setList] = useState<Head[]>([])
+  const [section, setSection] = useState('프로젝트')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [deleting, setDeleting] = useState<Head>()
@@ -34,12 +49,22 @@ function Home({ enter }: { enter: (s: Session) => void }) {
   useEffect(() => {
     recent().then(setList, (e) => setError('최근 작업을 읽을 수 없습니다. ' + e))
   }, [])
-  async function open(choice: 'walk' | 'blank' | 'star' | 'rain' | Head | File) {
+  async function open(choice: 'walk' | 'blank' | CourseId | Head | File) {
     if (busy) return
     setBusy(true)
     try {
-      if (typeof choice === 'string') enter(new Session(await template(choice)))
-      else if (choice instanceof File) {
+      if (typeof choice === 'string') {
+        const fresh =
+          choice === 'walk' ||
+          choice === 'blank' ||
+          choice === 'basics' ||
+          choice === 'lab' ||
+          choice === 'star' ||
+          choice === 'rain'
+            ? await template(choice)
+            : await advancedProject(choice)
+        enter(new Session(fresh))
+      } else if (choice instanceof File) {
         const p = await restore(new Uint8Array(await choice.arrayBuffer()))
         const head = await write(p)
         enter(new Session(p, head))
@@ -54,6 +79,10 @@ function Home({ enter }: { enter: (s: Session) => void }) {
     }
   }
   const course = list.find((head) => head.starCourse !== undefined && head.starCourse < lessons.length)
+  const intro = list.find((head) => head.basicsCourse !== undefined && head.basicsCourse < basics.length)
+  const labHead = list.find((head) => head.labCourse !== undefined && head.labCourse < lab.length)
+  const labDone = list.some((head) => head.labCourse === lab.length)
+  const introDone = list.some((head) => head.basicsCourse === basics.length)
   const rain = list.find((head) => head.rainCourse !== undefined && head.rainCourse < rainLessons.length)
   async function confirmDelete() {
     if (!deleting || busy) return
@@ -86,129 +115,187 @@ function Home({ enter }: { enter: (s: Session) => void }) {
         </span>
       </header>
       <div className="welcome">
-        <h1>프로젝트 열기</h1>
+        <div className="homeNav">
+          <h1>{section === '프로젝트' ? '프로젝트 열기' : section}</h1>
+          <nav aria-label="작업실 메뉴">
+            {['프로젝트', '학습 로드맵', '완성작'].map((label) => (
+              <button key={label} aria-pressed={section === label} onClick={() => setSection(label)}>
+                {label}
+              </button>
+            ))}
+          </nav>
+        </div>
         {error && (
           <p className="error" role="alert">
             {error}
           </p>
         )}
-        <div className="courseCards">
-          <section className="courseLaunch">
-            <div className="starArt" aria-hidden="true">
-              <img src="./templates/star/assets/star.png" alt="" />
-            </div>
-            <div>
-              <strong>처음 배우는 Lua · {lessons.length}단계</strong>
-              <h2>내 첫 게임, 별콩 잡기</h2>
-              <p>숫자 하나부터 바꿔 보세요. 별을 누르면 점수가 오르는 게임을 함께 만들어요.</p>
-            </div>
-            <div className="courseStart">
-              <button className="primary" disabled={busy} onClick={() => open(course ?? 'star')}>
-                {course ? course.starCourse! + 1 + '단계 이어하기' : '첫 게임 만들기'} <ArrowRight />
-              </button>
-              {course && (
-                <button disabled={busy} onClick={() => open('star')}>
-                  새 실습 시작
-                </button>
-              )}
-            </div>
-          </section>
-          <section className="courseLaunch rainLaunch">
-            <div className="starArt" aria-hidden="true">
-              <Picture bytes={gem} />
-            </div>
-            <div>
-              <strong>응용 · 에셋과 Lua · {rainLessons.length}단계</strong>
-              <h2>슬라임과 보석비</h2>
-              <p>그림, 애니메이션, 소리를 만들고 보석을 받는 게임에 연결해요.</p>
-            </div>
-            <div className="courseStart">
-              <button className="primary" disabled={busy} onClick={() => open(rain ?? 'rain')}>
-                {rain ? '보석비 ' + (rain.rainCourse! + 1) + '단계 이어하기' : '에셋 과정 시작'}{' '}
+        {section !== '프로젝트' ? (
+          <Roadmap list={list} open={open} busy={busy} gallery={section === '완성작'} />
+        ) : (
+          <>
+            <section className="basicsLaunch">
+              <Rocket aria-hidden="true" />
+              <div>
+                <strong>
+                  0과정 · 기본기 1부 · {basicsTitle} · {basics.length}단계
+                </strong>
+                <h2>
+                  {intro
+                    ? chapterAt(intro.basicsCourse!) + ' · ' + basics[intro.basicsCourse!].title
+                    : '코딩이 처음이라면 여기서 시작해요'}
+                </h2>
+                <p>{chapters.join(' → ')}</p>
+              </div>
+              <button disabled={busy} onClick={() => open(intro ?? 'basics')}>
+                {intro
+                  ? '기본기 ' + (intro.basicsCourse! + 1) + '단계 이어하기'
+                  : introDone
+                    ? '기본기 다시 시작'
+                    : '기본기 시작'}{' '}
                 <ArrowRight />
               </button>
-              {rain && (
-                <button disabled={busy} onClick={() => open('rain')}>
-                  새 보석비 실습
-                </button>
-              )}
-            </div>
-          </section>
-        </div>
-        <div className="homeGrid">
-          <section className="launch">
-            <div className="landscape">
-              <img alt="" src="./templates/walk/assets/hero.png" />
-              <span>예제 프로젝트</span>
-            </div>
-            <div className="intro">
-              <h2>별을 모으는 산책</h2>
-              <p>걷기 그림을 바꾸고 별을 모아 숲으로 떠나 보세요.</p>
-              <button className="primary" disabled={busy} onClick={() => open('walk')}>
-                별을 모으는 산책 열기
+            </section>
+            <section className="basicsLaunch labLaunch">
+              <Orbit aria-hidden="true" />
+              <div>
+                <strong>
+                  0과정 · 기본기 2부 · {labTitle} · {lab.length}단계
+                </strong>
+                <h2>{labHead ? lab[labHead.labCourse!].title : '조건과 반복으로 탐사차를 움직여요'}</h2>
+                <p>조건문 · 반복문 · 테이블 · 충돌 판정 · 모듈 · 저장</p>
+              </div>
+              <button disabled={busy} onClick={() => open(labHead ?? 'lab')}>
+                {labHead
+                  ? '2부 ' + (labHead.labCourse! + 1) + '단계 이어하기'
+                  : labDone
+                    ? '기본기 2부 다시 시작'
+                    : '기본기 2부 시작'}{' '}
                 <ArrowRight />
               </button>
-            </div>
-          </section>
-          <section className="recents">
-            <h2>
-              <History />
-              최근 작업
-            </h2>
-            <div className="recentList">
-              {list.length ? (
-                list.map((head) => (
-                  <div key={head.projectId} className="recentItem">
-                    <button className="recentOpen" disabled={busy} onClick={() => open(head)}>
-                      <FolderOpen />
-                      <span>
-                        {head.name}
-                        <small>
-                          {courseLabel(head)}
-                          {new Date(head.savedAt).toLocaleString('ko-KR')} · v{head.revision}
-                        </small>
-                      </span>
-                    </button>
-                    <button
-                      className="recentDelete"
-                      title="프로젝트 삭제"
-                      aria-label={head.name + ' 삭제'}
-                      disabled={busy}
-                      onClick={() => setDeleting(head)}
-                    >
-                      <Trash2 />
-                    </button>
-                  </div>
-                ))
-              ) : (
-                <div className="empty">
-                  <FolderOpen />
-                  저장한 프로젝트가 여기에 표시됩니다.
+            </section>
+            <div className="courseCards">
+              <section className="courseLaunch">
+                <div className="starArt" aria-hidden="true">
+                  <img src="./templates/star/assets/star.png" alt="" />
                 </div>
-              )}
+                <div>
+                  <strong>1과정 · 첫 게임 · {lessons.length}단계</strong>
+                  <h2>내 첫 게임, 별콩 잡기</h2>
+                  <p>숫자 하나부터 바꿔 보세요. 별을 누르면 점수가 오르는 게임을 함께 만들어요.</p>
+                </div>
+                <div className="courseStart">
+                  <button className="primary" disabled={busy} onClick={() => open(course ?? 'star')}>
+                    {course ? course.starCourse! + 1 + '단계 이어하기' : '첫 게임 만들기'} <ArrowRight />
+                  </button>
+                  {course && (
+                    <button disabled={busy} onClick={() => open('star')}>
+                      새 실습 시작
+                    </button>
+                  )}
+                </div>
+              </section>
+              <section className="courseLaunch rainLaunch">
+                <div className="starArt" aria-hidden="true">
+                  <Picture bytes={gem} />
+                </div>
+                <div>
+                  <strong>2과정 · 에셋과 Lua · {rainLessons.length}단계</strong>
+                  <h2>슬라임과 보석비</h2>
+                  <p>그림, 애니메이션, 소리를 만들고 보석을 받는 게임에 연결해요.</p>
+                </div>
+                <div className="courseStart">
+                  <button className="primary" disabled={busy} onClick={() => open(rain ?? 'rain')}>
+                    {rain ? '보석비 ' + (rain.rainCourse! + 1) + '단계 이어하기' : '에셋 과정 시작'}{' '}
+                    <ArrowRight />
+                  </button>
+                  {rain && (
+                    <button disabled={busy} onClick={() => open('rain')}>
+                      새 보석비 실습
+                    </button>
+                  )}
+                </div>
+              </section>
             </div>
-            <button className="choice" disabled={busy} onClick={() => open('blank')}>
-              <FilePlus2 />빈 프로젝트
-              <ArrowRight className="push" />
+            <button className="roadLink" onClick={() => setSection('학습 로드맵')}>
+              <span>3~7과정</span> 생존기부터 내 게임 출시까지 <ArrowRight className="push" />
             </button>
-            <button className="choice" disabled={busy} onClick={() => input.current!.click()}>
-              <Upload />
-              백업 복원
-              <ArrowRight className="push" />
-            </button>
-            <input
-              ref={input}
-              type="file"
-              hidden
-              accept=".zip,.love"
-              onChange={(e) => {
-                const file = e.target.files?.[0]
-                if (file) void open(file)
-                e.target.value = ''
-              }}
-            />
-          </section>
-        </div>
+            <div className="homeGrid">
+              <section className="launch">
+                <div className="landscape">
+                  <img alt="" src="./templates/walk/assets/hero.png" />
+                  <span>예제 프로젝트</span>
+                </div>
+                <div className="intro">
+                  <h2>별을 모으는 산책</h2>
+                  <p>걷기 그림을 바꾸고 별을 모아 숲으로 떠나 보세요.</p>
+                  <button className="primary" disabled={busy} onClick={() => open('walk')}>
+                    별을 모으는 산책 열기
+                    <ArrowRight />
+                  </button>
+                </div>
+              </section>
+              <section className="recents">
+                <h2>
+                  <History />
+                  최근 작업
+                </h2>
+                <div className="recentList">
+                  {list.length ? (
+                    list.map((head) => (
+                      <div key={head.projectId} className="recentItem">
+                        <button className="recentOpen" disabled={busy} onClick={() => open(head)}>
+                          <FolderOpen />
+                          <span>
+                            {head.name}
+                            <small>
+                              {courseLabel(head)}
+                              {new Date(head.savedAt).toLocaleString('ko-KR')} · v{head.revision}
+                            </small>
+                          </span>
+                        </button>
+                        <button
+                          className="recentDelete"
+                          title="프로젝트 삭제"
+                          aria-label={head.name + ' 삭제'}
+                          disabled={busy}
+                          onClick={() => setDeleting(head)}
+                        >
+                          <Trash2 />
+                        </button>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="empty">
+                      <FolderOpen />
+                      저장한 프로젝트가 여기에 표시됩니다.
+                    </div>
+                  )}
+                </div>
+                <button className="choice" disabled={busy} onClick={() => open('blank')}>
+                  <FilePlus2 />빈 프로젝트
+                  <ArrowRight className="push" />
+                </button>
+                <button className="choice" disabled={busy} onClick={() => input.current!.click()}>
+                  <Upload />
+                  백업 복원
+                  <ArrowRight className="push" />
+                </button>
+                <input
+                  ref={input}
+                  type="file"
+                  hidden
+                  accept=".zip,.love"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    if (file) void open(file)
+                    e.target.value = ''
+                  }}
+                />
+              </section>
+            </div>
+          </>
+        )}
         <footer>
           Full in Love <span>·</span> LÖVE {target.loveVersion} <span>·</span> Lua
         </footer>
@@ -222,7 +309,7 @@ function Home({ enter }: { enter: (s: Session) => void }) {
         >
           <h2 id="project-delete-title">프로젝트 삭제</h2>
           <p>
-            <strong>{deleting.name}</strong>의 편집본과 저장 이력을 이 브라우저에서 삭제합니다.
+            <strong>{deleting.name}</strong>의 편집본, 저장 이력과 게임 기록을 이 브라우저에서 삭제합니다.
           </p>
           <div className="actions">
             <button autoFocus disabled={busy} onClick={() => setDeleting(undefined)}>

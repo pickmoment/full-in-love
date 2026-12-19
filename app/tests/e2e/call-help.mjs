@@ -1,0 +1,97 @@
+import assert from 'node:assert/strict'
+import { mkdirSync } from 'node:fs'
+import { chromium, firefox } from 'playwright'
+
+const browser =
+  process.env.CALL_BROWSER === 'firefox'
+    ? await firefox.launch()
+    : await chromium.launch({ channel: 'chrome' })
+const dir = 'test-output/calls'
+mkdirSync(dir, { recursive: true })
+const page = await browser.newPage({ viewport: { width: 1366, height: 830 } })
+page.setDefaultTimeout(5000)
+const errors = []
+page.on('pageerror', (error) => errors.push(String(error)))
+const input = page.locator('.cm-content')
+const tip = page.locator('.cm-callHelp')
+const press = (key) => page.keyboard.press(key)
+const type = (text) => page.keyboard.insertText(text)
+async function code(text) {
+  await input.focus()
+  await press('ControlOrMeta+a')
+  await type(text)
+}
+async function arg(name) {
+  await tip.locator('mark').filter({ hasText: name }).waitFor()
+  assert.equal(await tip.locator('mark').innerText(), name)
+}
+try {
+  await page.goto('http://localhost:4174/')
+  await page.getByRole('button', { name: '기본기 시작' }).click()
+  await input.waitFor()
+  await code('function love.draw()\n  love.graphics.rect')
+  await page
+    .locator('.cm-tooltip-autocomplete')
+    .getByText('love.graphics.rectangle', { exact: true })
+    .waitFor()
+  await page.waitForTimeout(130)
+  await press('Enter')
+  await press('(')
+  await arg('mode')
+  await type('"fill", ')
+  await arg('x')
+  await type('math.max(10, ')
+  await arg('...')
+  await type('20), ')
+  await arg('y')
+  await type('50, ')
+  await arg('width')
+  await page.screenshot({ path: dir + '/rectangle.png' })
+  await press('Control+Shift+Space')
+  assert.match(await tip.innerText(), /segments/)
+  await press('Escape')
+  await tip.waitFor({ state: 'hidden' })
+  await type('200, ')
+  await tip.waitFor({ state: 'hidden' })
+  await press('Control+Shift+Space')
+  await arg('height')
+  await type('100')
+  await press('ArrowRight')
+  await tip.waitFor({ state: 'hidden' })
+  await press('ArrowLeft')
+  await arg('height')
+  await press('Shift+ArrowLeft')
+  await tip.waitFor({ state: 'hidden' })
+  await code('local fs = love.filesystem\nfs.write("x,y", ')
+  await arg('data')
+  await page.locator('#run').focus()
+  await tip.waitFor({ state: 'hidden' })
+  await input.focus()
+  await arg('data')
+  await code('function love.update(dt')
+  await tip.waitFor({ state: 'hidden' })
+  await code('love.filesystem.read("ass')
+  await page.locator('.cm-tooltip-autocomplete').waitFor()
+  await arg('name')
+  await page.screenshot({ path: dir + '/paths.png' })
+  await press('Escape')
+  await page.locator('.cm-tooltip-autocomplete').waitFor({ state: 'hidden' })
+  await arg('name')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole('button', { name: '코드', exact: true }).click()
+  await code('love.graphics.print("안녕, 달", 30, ')
+  await arg('y')
+  assert.match(await tip.innerText(), /기본값 0/)
+  await page.waitForFunction(() => document.querySelector('.cm-callHelp')?.getBoundingClientRect().top >= 0)
+  await page.screenshot({ path: dir + '/mobile.png' })
+  const box = await tip.boundingBox()
+  assert.ok(box.x >= 0 && box.x + box.width <= 390)
+  assert.deepEqual(errors, [])
+  console.log('Call help passed')
+} catch (err) {
+  console.log(errors, await input.allInnerTexts(), await tip.allInnerTexts())
+  await page.screenshot({ path: dir + '/failure.png' })
+  throw err
+} finally {
+  await browser.close()
+}

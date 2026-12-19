@@ -26,7 +26,7 @@ function rain.move(player, dt)
   return math.max(32, math.min(608, player))
 end
 
-local function sky()
+function rain.sky()
   g.clear(0.08, 0.09, 0.22)
   for i = 1, 12 do
     g.setColor(0.08 + i * 0.014, 0.09 + i * 0.014, 0.22 + i * 0.022)
@@ -46,8 +46,17 @@ local function sky()
   g.rectangle("fill", 0, 326, 640, 34)
 end
 
+function rain.drawHero(hero, player)
+  if hero then
+    local i = math.floor(time * hero.fps) % #hero.frames + 1
+    g.draw(hero.image, hero.frames[i], math.floor(player) - 32, 264, 0, 64 / hero.width, 64 / hero.height)
+  else
+    g.rectangle("line", player - 28, 284, 56, 32, 6)
+  end
+end
+
 function rain.draw(gem, hero, x, y, player, score, speed)
-  sky()
+  rain.sky()
   g.setColor(1, 1, 1)
   g.print("보석  " .. score .. " / 5", 18, 7)
   g.printf("속도  " .. math.floor(speed), 0, 7, 622, "right")
@@ -61,12 +70,7 @@ function rain.draw(gem, hero, x, y, player, score, speed)
   else
     g.circle("line", x, y, 12)
   end
-  if hero then
-    local i = math.floor(time * hero.fps) % #hero.frames + 1
-    g.draw(hero.image, hero.frames[i], math.floor(player) - 32, 264, 0, 64 / hero.width, 64 / hero.height)
-  else
-    g.rectangle("line", player - 28, 284, 56, 32, 6)
-  end
+  rain.drawHero(hero, player)
   g.setColor(0.82, 0.9, 1)
   g.printf("좌우 방향키 또는 원하는 곳 누르기", 0, 326, 640, "center")
 end

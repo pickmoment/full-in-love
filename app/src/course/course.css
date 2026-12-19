@@ -70,6 +70,22 @@
 .course .bar button:first-child {
   color: var(--pink);
 }
+.backToCourse {
+  flex: none;
+  min-height: 44px;
+  justify-content: flex-start;
+  padding: 0 14px;
+  border-radius: 0;
+  border-bottom: 1px solid #493347;
+  background: #302333;
+  color: #ffb2cc;
+  font-size: 13px;
+  font-weight: 600;
+}
+.backToCourse:hover {
+  background: #432d42;
+  color: #ffd8e6;
+}
 .courseBody {
   padding: 20px 18px;
   overflow: auto;
@@ -145,6 +161,32 @@
 }
 .courseBody details {
   margin: 5px 0 9px;
+}
+.courseBody .courseWhy {
+  border-left: 2px solid #60688c;
+  padding: 0 10px;
+  background: #252636;
+  border-radius: 0 6px 6px 0;
+}
+.courseWhy summary {
+  color: #c4d4ff;
+  line-height: 1.5;
+}
+.courseWhy ol {
+  margin: 0;
+  padding: 0 0 2px 19px;
+  line-height: 1.7;
+  color: #d7d7e8;
+}
+.courseWhy li {
+  margin-bottom: 10px;
+}
+.courseWhy li::marker {
+  color: #a9bfff;
+}
+.courseBody .insertExample {
+  margin-bottom: 14px;
+  color: var(--mint);
 }
 .courseCheck {
   border-top: 1px solid #393847;
@@ -235,4 +277,249 @@
   .courseLaunch p {
     font-size: 12px;
   }
+}
+.homeNav,
+.homeNav nav,
+.roadActions,
+.roadProgress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.homeNav {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.homeNav nav {
+  background: #13131d;
+  border: 1px solid #393749;
+  border-radius: 12px;
+  padding: 4px;
+  gap: 2px;
+}
+.homeNav button {
+  color: var(--sub);
+  font-size: 13px;
+  padding: 7px 12px;
+}
+.homeNav button[aria-pressed='true'] {
+  background: #343044;
+  color: var(--pink);
+}
+.roadLink {
+  width: 100%;
+  background: #21212f;
+  padding: 12px 18px;
+  margin-top: 14px;
+  font-size: 13px;
+  border: 1px solid #393749;
+  border-radius: 12px;
+  color: #e2dfed;
+}
+.roadLink span {
+  color: var(--mint);
+}
+.roadmap p,
+.finishedGames p {
+  color: var(--sub);
+  font-size: 14px;
+  word-break: keep-all;
+}
+.roadStep {
+  display: grid;
+  grid-template-columns: 46px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 18px;
+  margin: 8px 0;
+  background: var(--surface);
+  border: 1px solid #353342;
+  border-radius: 14px;
+}
+.roadStep > span {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #423249;
+  color: var(--pink);
+  font-weight: 700;
+}
+.roadStep > span.finished {
+  background: #1d4044;
+  color: var(--mint);
+}
+.home .roadStep h2 {
+  font-size: 17px;
+  margin: 2px 0;
+}
+.roadStep small,
+.roadProgress,
+.finishedGames small {
+  font-size: 12px;
+  color: var(--sub);
+}
+.roadProgress progress {
+  width: min(160px, 32vw);
+  height: 6px;
+  accent-color: var(--mint);
+}
+.roadActions button {
+  font-size: 13px;
+}
+.finishedGames {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(295px, 100%), 1fr));
+  gap: 12px;
+}
+.finishedGames button {
+  text-align: left;
+  justify-content: start;
+  padding: 22px;
+  gap: 14px;
+  background: var(--surface);
+  border: 1px solid #393749;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.finishedGames small {
+  display: block;
+  margin-top: 6px;
+}
+.finishedGames svg:first-child {
+  color: var(--mint);
+}
+.finishedGames button:hover,
+.roadLink:hover {
+  background: #323044;
+}
+.courseBody .courseBack + .courseBack {
+  margin-top: 8px;
+}
+@media (max-width: 580px) {
+  .roadStep {
+    grid-template-columns: 38px 1fr;
+    padding: 12px;
+  }
+  .roadActions {
+    grid-column: 2;
+    justify-content: end;
+  }
+  .roadActions button {
+    padding: 7px;
+  }
+  .roadLink {
+    font-size: 12px;
+    padding: 10px;
+  }
+  .homeNav button {
+    padding: 7px 9px;
+  }
+}
+
+.basicsLaunch {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  background: linear-gradient(110deg, #28294a, #20233a 75%);
+  border: 1px solid #484978;
+  border-radius: 16px;
+  padding: 16px 22px;
+  word-break: keep-all;
+}
+.labLaunch {
+  margin-top: 10px;
+  background: linear-gradient(110deg, #212943, #1e2537);
+  border-color: #3f5072;
+}
+.basicsLaunch > svg {
+  color: #bbbcff;
+  width: 32px;
+  height: 32px;
+  justify-self: center;
+}
+.basicsLaunch strong {
+  color: #bcbeff;
+  font-size: 12px;
+}
+.basicsLaunch h2 {
+  font-size: 18px;
+  margin: 2px 0;
+}
+.basicsLaunch p {
+  margin: 0;
+  font-size: 13px;
+  color: #d3d4ed;
+}
+.basicsLaunch button {
+  background: #c1c1ff;
+  color: #191934;
+  padding: 10px 16px;
+  font-weight: 700;
+}
+.labLaunch > svg,
+.labLaunch strong {
+  color: #acd8ff;
+}
+.labLaunch button {
+  background: #acd8ff;
+}
+.basicsLaunch button:hover {
+  background: #d9dbff;
+}
+.courseBody .primary + .courseBack {
+  margin-top: 10px;
+}
+@media (max-width: 660px) {
+  .basicsLaunch {
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    padding: 14px 18px;
+  }
+  .labLaunch {
+    margin-top: 10px;
+    background: linear-gradient(110deg, #212943, #1e2537);
+    border-color: #3f5072;
+  }
+  .basicsLaunch > svg {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .basicsLaunch button {
+    grid-column: 1 / -1;
+  }
+}
+
+.courseBody .trace > div {
+  padding-bottom: 10px;
+}
+.traceValues {
+  display: flex;
+  gap: 5px;
+  margin: 8px 0;
+}
+.traceValues button {
+  background: #38384b;
+}
+.traceValues [aria-pressed='true'] {
+  background: var(--pink);
+  color: #2f1020;
+}
+.trace code {
+  white-space: pre-wrap;
+  display: block;
+  padding: 3px 7px;
+  font: 12px/1.5 var(--mono);
+  color: #c2c4db;
+}
+.trace code.taken {
+  background: #194540;
+  color: #abffda;
+  border-radius: 5px;
+}
+.courseBody .trace p {
+  margin: 7px 0;
 }

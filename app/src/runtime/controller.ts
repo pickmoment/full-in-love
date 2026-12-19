@@ -1,3 +1,4 @@
+import type { GameSaves, SaveChanges } from './saves.ts'
 import { game } from '../build/game.ts'
 import type { Project } from '../project/model.ts'
 import type { Link } from './link.ts'
@@ -17,6 +18,7 @@ import { initialDisplay, type Display } from './viewport.ts'
 export type Request = Run & { display: Display; snapshot: Project; started: number }
 export type State = 'Idle' | 'Building' | 'Starting' | 'Running' | 'Failed' | 'Stopping'
 export interface Host {
+  loadSaves?(projectId: string): Promise<GameSaves | undefined>
   connect(): Link
   mount(display: Display): OffscreenCanvas
   release(): void
@@ -44,6 +46,13 @@ export class Controller {
   private host: Host
   private serial = 0
   private worker?: Link
+  private saves?: GameSaves['commit']
+  private stopped?: () => void
+  private writing?: Promise<void>
+  saveError?: string
+  get saving() {
+    return !!this.writing
+  }
   private seq = 0
   private held = new Set<Key>()
   progress = 0
@@ -108,6 +117,8 @@ export class Controller {
   }
 
   private async start(request: Request) {
+    this.saveError = undefined
+    this.saves = undefined
     this.current = request
     this.actual = undefined
     this.frame = this.seq = 0
@@ -117,8 +128,15 @@ export class Controller {
     this.host.log(request, '실행본 준비 중')
     this.host.render()
     try {
-      const files = await game(request.snapshot)
+      const [files, saves] = await Promise.all([
+        game(request.snapshot),
+        this.host.loadSaves?.(request.projectId).catch((e) => {
+          if (this.current === request) this.saveFailed(request, String(e))
+          return undefined
+        }),
+      ])
       if (this.current !== request) return
+      this.saves = saves?.commit
       this.state = 'Starting'
       this.phase = 'Worker 시작'
       this.observe()
@@ -139,7 +157,7 @@ export class Controller {
         ...request.display,
         projectId,
         runtimeURL: '',
-        saveScope: projectId + '-' + runId,
+        saves: saves?.entries,
       }
       // Structured clone the files. Only transfer ownership of this run's canvas.
       worker.postMessage(command, [canvas])
@@ -159,6 +177,14 @@ export class Controller {
       signal.revision !== run.revision
     )
       return
+    // A final delta may arrive between Stop and Stopped.
+    if (signal.type === 'Save' || signal.type === 'SaveError') {
+      if (this.saves && !this.saveError) {
+        if (signal.type === 'SaveError') this.saveFailed(run, signal.message)
+        else this.save(run, this.saves, signal.changes)
+      }
+      return
+    }
     if (this.state === 'Stopping') {
       if (signal.type === 'Stopped') this.finish(!!signal.forced, signal.released)
       return
@@ -226,6 +252,32 @@ export class Controller {
     this.host.render()
   }
 
+  private saveFailed(run: Request, message: string) {
+    this.saveError = '게임 기록을 저장할 수 없어요. 이번 실행의 변경은 임시로만 유지돼요. ' + message
+    this.host.log(run, this.saveError)
+    this.host.render()
+  }
+
+  private save(run: Request, commit: GameSaves['commit'], changes: SaveChanges) {
+    const write = (this.writing ?? Promise.resolve()).then(async () => {
+      if (this.saveError) return
+      try {
+        await commit(changes)
+        if (this.current === run && this.state !== 'Stopping') this.post({ type: 'Saved' })
+      } catch (e) {
+        this.saveFailed(run, String(e))
+      }
+    })
+    this.writing = write
+    this.host.render()
+    void write.then(() => {
+      if (this.writing === write) {
+        this.writing = undefined
+        this.host.render()
+      }
+    })
+  }
+
   observe() {
     this.progress = performance.now()
   }
@@ -273,6 +325,17 @@ export class Controller {
     this.pending = undefined
     this.cleanup()
   }
+  async stopAndWait() {
+    this.stop()
+    if (!this.current) return
+    await new Promise<void>((resolve) => {
+      const previous = this.stopped
+      this.stopped = () => {
+        previous?.()
+        resolve()
+      }
+    })
+  }
   private cleanup() {
     if (!this.current || this.state === 'Stopping') return
     this.blur()
@@ -307,6 +370,12 @@ export class Controller {
       this.worker.terminate()
       this.worker = undefined
     }
+    if (this.writing) {
+      // Release the worker immediately, but a restart must read the committed generation.
+      void this.writing.then(() => this.finish(forced, confirmed))
+      return
+    }
+    this.saves = undefined
     const run = this.current!
     this.current = undefined
     this.state = 'Idle'
@@ -317,6 +386,8 @@ export class Controller {
       'stop',
       ms,
     )
+    this.stopped?.()
+    this.stopped = undefined
     const next = this.pending
     this.pending = undefined
     if (next && confirmed) void this.start(next)

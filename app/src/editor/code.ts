@@ -22,26 +22,46 @@ import {
   closeCompletion,
   closeBrackets,
   closeBracketsKeymap,
+  snippet,
   type CompletionResult,
   type CompletionContext,
 } from '@codemirror/autocomplete'
 import { searchKeymap } from '@codemirror/search'
+import { callbackNames } from './love-signatures.ts'
+import { receiverMethods, resolveModule, resolveSymbol } from './symbols.ts'
+import { callHelp, currentCall } from './call-help.ts'
 import { api } from './api.ts'
 import { loaders, moduleName, type Proposal, analyze, task } from '../analysis/lua.ts'
 import { decode, encode, paths, change, extension, type Entry } from '../project/model.ts'
 import type { Session } from '../storage/session.ts'
 
+const functions = Object.keys(api).filter((key) => !key.includes(':'))
+function callback(label: string, detail: string) {
+  const body = label + detail + '\n\t${}'
+  return {
+    option: { label, type: 'function', detail, info: api[label].text },
+    block: snippet(body + '\nend'),
+    beforeEnd: snippet(body),
+  }
+}
+const callbacks = callbackNames.map((label) => {
+  const detail = api[label].signatures![0].split(' → ')[0]
+  return callback(label, detail)
+})
+
 export function completion(context: CompletionContext, available: string[]): CompletionResult | null {
   const { state, pos } = context
   const token = syntaxTree(state).resolveInner(pos, -1).name
   if (/comment/i.test(token)) return null
-  const match = context.matchBefore(/(?:require|love\.(?:audio|graphics)\.\w+)\s*\(?\s*["'][^"'\n]*/)
+  const match = context.matchBefore(/(?:require|(?:love\.)?\w+\.\w+)\s*\(?\s*["'][^"'\n]*/)
   if (match) {
     const [name, quote, prefix] = match.text.split(/(["'])/)
-    const fn = name.trim().replace(/\($/, '').trim()
-    if (!Object.hasOwn(loaders, fn)) return null
+    const fn = resolveModule(state, match.from, name.trim().replace(/\($/, '').trim())
+    const projectPath =
+      /^love\.filesystem\.(read|load|lines|getInfo|getRealDirectory|newFile|newFileData)$/.test(fn)
+    if (!projectPath && !Object.hasOwn(loaders, fn)) return null
     const options = available
-      .filter((path) => extension(path) === loaders[fn])
+      .filter((path) => projectPath || extension(path) === loaders[fn])
       .map((path) => {
         const label = fn === 'require' ? moduleName(path) : path
         return {
@@ -57,18 +77,55 @@ export function completion(context: CompletionContext, available: string[]): Com
   if (/string/i.test(token)) return null
   const word = context.matchBefore(/[\w.:]+/)
   if (!word && !context.explicit) return null
-  const prefix = word?.text ?? ''
-  if (!context.explicit && !prefix.startsWith('love') && !prefix.endsWith(':')) return null
+  const typed = word?.text ?? ''
+  const from = word?.from ?? pos
+  const line = state.doc.lineAt(pos)
+  const declaration = state.sliceDoc(line.from, from).match(/^([ \t]*)function[ \t]+$/)
+  if (declaration && (/^love\.\w*$/.test(typed) || 'love'.startsWith(typed))) {
+    // Preserve an existing parameter list or other code on the same line.
+    const nameOnly = !!state.sliceDoc(pos, line.to).trim()
+    const next = line.number < state.doc.lines ? state.doc.line(line.number + 1).text : ''
+    const hasEnd = next.trimEnd() === declaration[1] + 'end'
+    // Mouse coordinates must not hide a game object's existing x/y in the callback.
+    const before = state.sliceDoc(Math.max(0, line.from - 8192), line.from)
+    const hasPosition = /\blocal\s+(?:\w+\s*,\s*)*[xy]\b/.test(before)
+    return {
+      from,
+      options: callbacks.map((item) => {
+        const { label, detail } = item.option
+        if (nameOnly) return item.option
+        if (hasPosition && label.startsWith('love.mouse') && detail.startsWith('(x, y,'))
+          item = callback(label, detail.replace('(x, y,', '(mx, my,'))
+        return { ...item.option, apply: hasEnd ? item.beforeEnd : item.block }
+      }),
+    }
+  }
+  const prefix = resolveModule(state, pos, typed)
+  if (!context.explicit && !prefix.startsWith('love') && !prefix.includes(':')) return null
   const method = prefix.includes(':')
-  const options = Object.keys(api)
-    .filter((key) => method === key.includes(':'))
-    .map((key) => ({
-      label: method ? key.split(':')[1] : key,
-      type: 'function',
-      detail: '(' + api[key].args + ')',
-      info: api[key].text,
-    }))
-  return { from: method ? pos - prefix.split(':')[1].length : (word?.from ?? pos), options }
+  const module = prefix.match(/^love\.\w+\./)?.[0]
+  const keys = method ? receiverMethods(state, pos, prefix.split(':')[0]) : functions
+  const options = keys
+    .filter((key) =>
+      module
+        ? key.startsWith(module)
+        : !prefix.startsWith('love.') || (key.startsWith('love.') && key.split('.').length === 2),
+    )
+    .map((key) => {
+      const item = api[key]
+      return {
+        label: method
+          ? key.split(':')[1]
+          : module && prefix !== typed
+            ? typed.split('.')[0] + '.' + key.slice(module.length)
+            : key,
+        type: item.module ? 'namespace' : 'function',
+        boost: item.module ? 8 : 0,
+        detail: item.module ? '모듈' : (method ? key.split(':')[0] + ' ' : '') + '(' + item.args + ')',
+        info: item.text,
+      }
+    })
+  return { from: method ? pos - prefix.split(':')[1].length : from, options }
 }
 const colors = HighlightStyle.define([
   { tag: tags.keyword, color: '#e8a2eb' },
@@ -148,6 +205,7 @@ export class Editors {
           },
         }),
       ),
+      callHelp,
       autocompletion({
         override: [(ctx) => (this.composing ? null : completion(ctx, paths(this.session.project)))],
       }),
@@ -191,15 +249,14 @@ export class Editors {
   position(v: EditorView) {
     const pos = v.state.selection.main.head
     const line = v.state.doc.lineAt(pos)
-    const token = Array.from(line.text.matchAll(/(?:love\.[\w.]+|\w+:[\w]+)/g)).find(
+    const token = Array.from(line.text.matchAll(/(?:\w+\.[\w.]*|\w+:[\w]+)/g)).find(
       (m) => line.from + m.index! <= pos && line.from + m.index! + m[0].length >= pos,
     )?.[0]
-    const method = token?.split(':')[1]
-    const key = method ? Object.keys(api).find((name) => name.endsWith(':' + method)) : token
+    const key = token && resolveSymbol(v.state, pos, token)
     this.onPosition({
       line: line.number,
       column: pos - line.from + 1,
-      api: key && api[key] ? key : undefined,
+      api: key && api[key] ? key : currentCall(v.state)?.api,
     })
   }
   jump(f: Entry, line?: number) {

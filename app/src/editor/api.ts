@@ -1,4 +1,14 @@
-type Help = { args: string; result: string; text: string; example: string; asset?: string; url?: string }
+import { signatures } from './love-signatures.ts'
+type Help = {
+  module?: boolean
+  signatures?: string[]
+  args: string
+  result: string
+  text: string
+  example: string
+  asset?: string
+  url?: string
+}
 const draw = (line: string) => 'function love.draw()\n  ' + line + '\nend'
 const hero = 'assets/hero.png',
   font = 'assets/ko.ttf',
@@ -354,3 +364,214 @@ help(
   'function love.load()\n  print(love.system.getOS())\nend',
   'string',
 )
+
+const visits = `function love.load()
+  local fs = love.filesystem
+  local saved = fs.read("visits.txt")
+  local visits = (tonumber(saved) or 0) + 1
+  local ok, err = fs.write("visits.txt", tostring(visits))
+  print(ok and visits or err)
+end`
+const storage =
+  '웹은 이 브라우저의 프로젝트별 IndexedDB에, 데스크톱은 LÖVE 저장 폴더에 기록합니다. 두 환경의 기록은 서로 동기화되지 않습니다.'
+const records = `function love.load()
+  local fs = love.filesystem
+  fs.createDirectory("records")
+  fs.append("records/log.txt", "start\\n")
+  for line in fs.lines("records/log.txt") do
+    print(line)
+  end
+end`
+const fileExample = `function love.load()
+  local file = assert(love.filesystem.newFile("notes.txt", "a"))
+  file:write("hello\\n")
+  file:flush()
+  file:close()
+end`
+help(
+  'love.filesystem.write',
+  'name, data [, size]',
+  '파일을 만들거나 덮어씁니다. 하위 폴더는 먼저 만드세요. ' + storage,
+  visits,
+  '성공 시 true, 실패 시 nil과 오류 메시지',
+)
+help(
+  'love.filesystem.read',
+  '[container,] name [, size]',
+  '저장 폴더와 게임 파일에서 상대 경로로 읽습니다. ' + storage,
+  visits,
+  '문자열 또는 FileData와 바이트 수, 실패 시 nil과 오류 메시지',
+)
+help(
+  'love.filesystem.getInfo',
+  'path [, filtertype, info]',
+  '파일이나 폴더의 종류, 크기와 수정 시각을 확인합니다.',
+  'local info = love.filesystem.getInfo("main.lua")\nif info then print(info.type, info.size) end',
+  'table 또는 nil',
+)
+help(
+  'love.filesystem.createDirectory',
+  'name',
+  '저장 영역에 폴더를 만듭니다. 중간 폴더도 함께 만듭니다.',
+  records,
+  'boolean',
+)
+help(
+  'love.filesystem.append',
+  'name, data [, size]',
+  '기존 파일 끝에 데이터를 추가합니다. 파일이 없으면 새로 만듭니다.',
+  records,
+  '성공 시 true, 실패 시 nil과 오류 메시지',
+)
+help(
+  'love.filesystem.lines',
+  'name',
+  '파일을 한 줄씩 읽습니다. 파일 존재 여부는 getInfo로 확인하세요.',
+  records,
+  '반복 함수',
+)
+help(
+  'love.filesystem.remove',
+  'name',
+  '저장 영역의 파일 또는 빈 폴더를 삭제합니다. 프로젝트 원본 파일은 지워지지 않습니다.',
+  'love.filesystem.write("temp.txt", "test")\nprint(love.filesystem.remove("temp.txt"))',
+  'boolean',
+)
+help(
+  'love.filesystem.getDirectoryItems',
+  'dir',
+  '폴더의 파일과 하위 폴더 이름을 가져옵니다. 빈 문자열은 루트를 뜻합니다.',
+  'for _, name in ipairs(love.filesystem.getDirectoryItems("")) do\n  print(name)\nend',
+  'table',
+)
+help(
+  'love.filesystem.setIdentity',
+  'name [, appendToPath]',
+  '저장 폴더 이름을 정합니다. 웹에서는 같은 프로젝트 안에서 이름별로 분리됩니다.',
+  'love.filesystem.setIdentity("my-game")\nprint(love.filesystem.getSaveDirectory())',
+)
+help(
+  'love.filesystem.getIdentity',
+  '',
+  '현재 게임의 저장 폴더 이름을 확인합니다.',
+  'print(love.filesystem.getIdentity())',
+  'string',
+)
+help(
+  'love.filesystem.getSaveDirectory',
+  '',
+  '웹에서는 가상 경로, 데스크톱에서는 실제 저장 경로를 돌려줍니다.',
+  'print(love.filesystem.getSaveDirectory())',
+  'string',
+)
+help(
+  'love.filesystem.getRealDirectory',
+  'filename',
+  '지정한 파일을 찾은 디렉터리를 확인합니다.',
+  'print(love.filesystem.getRealDirectory("main.lua"))',
+  'string',
+)
+help(
+  'love.filesystem.newFile',
+  'filename [, mode]',
+  'File 객체를 만듭니다. 읽기는 r, 덮어쓰기는 w, 이어쓰기는 a를 사용하세요.',
+  fileExample,
+  'File 또는 nil과 오류 메시지',
+)
+help(
+  'love.filesystem.newFileData',
+  'contents, name',
+  '이름이 있는 바이너리 데이터를 만듭니다.',
+  'local data = love.filesystem.newFileData("ABC", "sample.bin")\nprint(data:getSize())',
+  'FileData',
+)
+help(
+  'love.filesystem.load',
+  'name',
+  'Lua 파일을 실행 가능한 함수로 불러옵니다. 신뢰하는 코드에만 사용하세요.',
+  'local chunk, err = love.filesystem.load("main.lua")\nprint(type(chunk), err)',
+  'function 또는 nil과 오류 메시지',
+)
+help('File:write', 'data [, size]', '열린 파일에 데이터를 씁니다.', fileExample, 'boolean, string')
+help('File:flush', '', '버퍼에 모인 데이터를 파일에 반영합니다.', fileExample, 'boolean, string')
+help('File:close', '', '파일에 남은 쓰기를 마치고 닫습니다.', fileExample, 'boolean')
+help(
+  'love.keyreleased',
+  'key, scancode',
+  '키를 뗄 때 호출됩니다.',
+  'function love.keyreleased(key)\n  print(key)\nend',
+)
+help(
+  'love.mousemoved',
+  'x, y, dx, dy, istouch',
+  '마우스가 움직인 위치와 이동 거리를 받습니다.',
+  'function love.mousemoved(x, y, dx, dy)\n  print(x, y, dx, dy)\nend',
+)
+help(
+  'love.touchmoved',
+  'id, x, y, dx, dy, pressure',
+  '터치가 움직일 때 위치와 이동 거리를 받습니다.',
+  'function love.touchmoved(id, x, y)\n  print(id, x, y)\nend',
+)
+help(
+  'love.resize',
+  'w, h',
+  '게임 창의 크기가 바뀔 때 호출됩니다.',
+  'function love.resize(w, h)\n  print(w, h)\nend',
+)
+help(
+  'love.quit',
+  '',
+  '게임 종료 요청 시 호출됩니다. 웹 실행기의 정지 버튼은 Worker를 종료하므로 게임 진행 중에 저장하세요.',
+  'function love.quit()\n  print("bye")\nend',
+  'true를 반환하면 종료 취소',
+)
+
+const modules: Record<string, string> = {
+  audio: '소리 재생과 음량',
+  data: '바이너리 데이터와 인코딩',
+  event: '게임 이벤트',
+  filesystem: '파일과 폴더',
+  font: '글꼴과 글리프',
+  graphics: '화면 그리기',
+  image: '이미지 데이터',
+  joystick: '조이스틱과 게임패드',
+  keyboard: '키보드 입력',
+  math: '난수와 수학 연산',
+  mouse: '마우스 입력',
+  physics: '물리 시뮬레이션',
+  sound: '오디오 데이터',
+  system: '운영체제 정보',
+  thread: '스레드와 채널',
+  timer: '시간과 프레임',
+  touch: '터치 입력',
+  video: '동영상',
+  window: '창과 화면 설정',
+}
+for (const [name, text] of Object.entries(modules)) {
+  api['love.' + name] = {
+    module: true,
+    args: '',
+    text: name === 'filesystem' ? text + '. ' + storage : text,
+    result: '',
+    example: name === 'filesystem' ? visits : '',
+  }
+}
+for (const line of signatures.split('\n')) {
+  const split = line.indexOf(' ')
+  const key = line.slice(0, split)
+  const variants = line.slice(split + 1).split(' | ')
+  const [args, result = '없음'] = variants[0].split(' → ')
+  if (!api[key]) {
+    const module = modules[key.split('.')[1]]
+    const topic = module || (key.includes(':') ? key.split(':')[0] + ' 메서드' : '기본 함수와 콜백')
+    help(
+      key,
+      args.slice(1, -1),
+      topic + ' · LÖVE 11.5. 운영체제와 장치에 따라 웹에서 동작이 달라질 수 있습니다.',
+      '',
+      result,
+    )
+  }
+  api[key].signatures = variants
+}

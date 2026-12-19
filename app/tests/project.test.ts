@@ -91,6 +91,28 @@ test('M1-04 help covers both templates, parse all snippets and limit path sugges
     ['assets/hero.png'],
   )
 })
+test('callback declarations offer LÖVE signatures without changing references or existing parameters', () => {
+  function suggest(doc: string, pos = doc.length) {
+    const state = EditorState.create({ doc, extensions: [StreamLanguage.define(lua)] })
+    return completion(new CompletionContext(state, pos, true), [])?.options
+  }
+  const options = suggest('function love.')!
+  assert.equal(options.length, 36)
+  for (const option of options) {
+    assert.equal(typeof option.apply, 'function')
+    assert.equal(option.detail, api[option.label].signatures![0].split(' → ')[0])
+  }
+  assert.ok(!options.some((o) => ['love.graphics', 'love.getVersion'].includes(o.label)))
+  assert.equal(suggest('function ')?.find((o) => o.label === 'love.load')?.detail, '(arg, unfilteredArg)')
+  for (const doc of ['local tick = love.up', 'function love.up(seconds)\n  move(seconds)\nend']) {
+    const opt = suggest(doc, doc.indexOf('love.up') + 'love.up'.length)!.find(
+      (o) => o.label === 'love.update',
+    )
+    assert.ok(opt && !opt.apply)
+  }
+  assert.equal(suggest('-- function love.'), undefined)
+  assert.equal(suggest('local s = "function love.'), undefined)
+})
 test('M1-05 callback insertion is conservative and can combine load and playback', () => {
   function insert(text: string) {
     const f = file('main.lua', encode(text))

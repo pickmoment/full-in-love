@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import {
+  ArrowLeft,
   BookOpen,
   ChevronRight,
   Code2,
@@ -85,6 +86,7 @@ export function Icon({ path }: { path: string }) {
 }
 type TreeProps = {
   p: Project
+  backToCourse?: () => void
   current?: Entry
   open: (f: Entry) => void
   create?: () => void
@@ -96,6 +98,7 @@ type TreeProps = {
 }
 export function Tree({
   p,
+  backToCourse,
   current,
   open,
   create,
@@ -129,6 +132,12 @@ export function Tree({
   }
   return (
     <aside className="tree" hidden={!shown}>
+      {backToCourse && (
+        <button className="backToCourse" onClick={backToCourse}>
+          <ArrowLeft aria-hidden="true" />
+          수업으로 돌아가기
+        </button>
+      )}
       <div className="bar">
         <button className={!assets ? 'selected' : ''} onClick={() => setAssets(false)}>
           파일
@@ -258,6 +267,9 @@ export function Asset({ f, insert, actions }: { f: Entry; insert?: () => void; a
     </div>
   )
 }
+const apiOptions = Object.keys(api)
+  .sort()
+  .map((k) => <option key={k}>{k}</option>)
 export function Help({
   visible,
   dismiss,
@@ -285,9 +297,7 @@ export function Help({
         <BookOpen />
         API 도움말
         <select aria-label="API 도움말" className="push" value={key} onChange={(e) => setKey(e.target.value)}>
-          {Object.keys(api).map((k) => (
-            <option key={k}>{k}</option>
-          ))}
+          {apiOptions}
         </select>
         <button aria-label="도움말 닫기" title="도움말 닫기" onClick={dismiss}>
           <X />
@@ -295,12 +305,37 @@ export function Help({
       </div>
       <div className="helpBody">
         <code>
-          {key}({entry.args})
+          {key}
+          {!entry.module && '(' + entry.args + ')'}
         </code>
         <p>
-          {entry.text} <span className="muted">반환값 · {entry.result}</span>
+          {entry.text} {!entry.module && <span className="muted">반환값 · {entry.result}</span>}
         </p>
-        <pre>{entry.example}</pre>
+        {entry.example && <pre>{entry.example}</pre>}
+        {entry.signatures && entry.signatures.length > 1 && (
+          <details>
+            <summary>다른 호출 형태</summary>
+            {entry.signatures.map((signature) => (
+              <p key={signature}>
+                <code>
+                  {key}
+                  {signature}
+                </code>
+              </p>
+            ))}
+          </details>
+        )}
+        {entry.module && (
+          <div className="links">
+            {Object.keys(api)
+              .filter((name) => name.startsWith(key + '.'))
+              .map((name) => (
+                <button key={name} onClick={() => setKey(name)}>
+                  {name.slice(key.length + 1)}
+                </button>
+              ))}
+          </div>
+        )}
         <div className="links">
           <a
             href={entry.url ?? 'https://love2d.org/wiki/' + (key === 'love.conf' ? 'Config_Files' : key)}

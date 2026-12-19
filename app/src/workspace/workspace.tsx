@@ -27,6 +27,7 @@ import {
   luaFiles,
   target,
   template,
+  type AdvancedId,
   type Project,
   type Entry,
   type Bytes,
@@ -34,9 +35,10 @@ import {
 import { callbacks, propose, references, type Callback } from '../analysis/lua.ts'
 import { backup, zip } from '../archive/backup.ts'
 import { game } from '../build/game.ts'
-import { read } from '../storage/database.ts'
+import { clearGameSaves, read } from '../storage/database.ts'
 import { Session } from '../storage/session.ts'
 import { Editors, type Position } from '../editor/code.ts'
+import { advancedProject } from '../course/projects.ts'
 import { Course } from '../course/course.tsx'
 import { courseInfo, materials } from '../course/rain-lessons.ts'
 import { useLayout, ViewMenu } from './layout.tsx'
@@ -73,6 +75,7 @@ type DialogState =
   | { kind: 'recipeDiscard'; action: () => void }
   | { kind: 'recipeRetry'; recipe: Recipe; variant: Variant }
   | 'discard'
+  | 'clearSaves'
   | 'renameProject'
   | 'menu'
   | 'latest'
@@ -97,7 +100,10 @@ export function Workspace({
   const previewStop = useRef<(() => void) | undefined>(undefined)
   const [editors] = useState(() => new Editors(s))
   const main = p.files.find((f) => f.path === 'main.lua')
-  const initial = main ?? p.files.find((f) => f.owner !== 'source')
+  const initial =
+    (p.advancedCourse?.id === 'post' && p.files.find((f) => f.path === 'letter.lua')) ||
+    main ||
+    p.files.find((f) => f.owner !== 'source')
   const [tabs, setTabs] = useState<string[]>(initial ? [initial.id] : [])
   const [active, setActive] = useState<string | undefined>(initial?.id)
   const current = p.files.find((f) => f.id === active)
@@ -117,7 +123,7 @@ export function Workspace({
   const [pos, setPos] = useState<Position>({ line: 1, column: 1 })
   const course = courseInfo(p)
   // The first performance sample would move the target during a learner's first click.
-  const preview = usePreview(!course)
+  const preview = usePreview(p.projectId, !course)
   const ctrl = preview.controller
   const learning = !!course && course.completed < course.lessons.length
   const [guide, setGuide] = useState(learning)
@@ -125,7 +131,7 @@ export function Workspace({
     p.projectId,
     ctrl.metricsStatus === 'reported',
     learning,
-    course?.key === 'rainCourse',
+    !!course && course.key !== 'starCourse',
   )
   const { drawer, panel, setPanel, toggle, visible } = layout
   const [focus, setFocus] = useState(false)
@@ -247,7 +253,7 @@ export function Workspace({
     return true
   }
   function run() {
-    if (manipulating()) return
+    if (busy || manipulating()) return
     if (activeEditors.composing) return
     if (ctrl.current && ctrl.current.projectId !== document.projectId) show('recipeRun')
     else runNow()
@@ -391,6 +397,7 @@ export function Workspace({
       setError(String(e))
     }
   }
+  const [exported, setExported] = useState<Project>()
   async function download(format: Format, snapshot = s.project, dismiss = true) {
     if (manipulating() || activeEditors.composing) return
     const request = format === 'backup.zip' ? undefined : new AbortController()
@@ -409,6 +416,7 @@ export function Workspace({
       link.href = URL.createObjectURL(new Blob([data], { type: 'application/zip' }))
       link.download = snapshot.name.replace(/[\\/:*?"<>|]/g, '_') + '.' + format
       link.click()
+      if (format === 'love' && snapshot.advancedCourse?.id === 'release') setExported(snapshot)
       setTimeout(() => URL.revokeObjectURL(link.href), 30000)
       if (dismiss && !request) show()
       if (request && exportRequest.current === request) setGameExport(undefined)
@@ -425,11 +433,17 @@ export function Workspace({
     exportRequest.current = undefined
     setGameExport(undefined)
   }
-  async function startRain() {
+  async function startCourse(id: 'lab' | 'star' | 'rain' | AdvancedId) {
     if (busy || activeEditors.composing || manipulating()) return
     setBusy(true)
     try {
-      const fresh = await template('rain')
+      const original = s.project
+      const fresh =
+        id === 'lab' || id === 'rain' || id === 'star'
+          ? await template(id)
+          : await advancedProject(id, id === 'survival' ? original : undefined)
+      if (original !== s.project) throw Error('작업이 변경됐어요. 다시 시작하세요.')
+      await ctrl.stopAndWait()
       if ((await s.flush()) && !s.dirty) switchTo(new Session(fresh))
       else setError('기존 프로젝트를 저장한 뒤 다시 시작하세요.')
     } catch (e) {
@@ -449,6 +463,7 @@ export function Workspace({
   }
   async function leaveProject() {
     setBusy(true)
+    await ctrl.stopAndWait()
     const ok = await s.flush()
     setBusy(false)
     if (ok && !s.dirty) switchTo()
@@ -456,6 +471,7 @@ export function Workspace({
   }
   async function latest() {
     try {
+      await ctrl.stopAndWait()
       const { project, head } = await read(p.projectId)
       switchTo(new Session(project, head))
     } catch (e) {
@@ -514,6 +530,9 @@ export function Workspace({
           <p>
             {example.project.name} · v{example.project.revision} · LÖVE {target.loveVersion}
           </p>
+          <p className="muted">
+            예제의 게임 기록은 실행을 정지하면 사라지며 내보낸 파일에도 포함되지 않습니다.
+          </p>
           {(['backup.zip', 'zip', 'love'] as const).map((format, i) => (
             <button
               key={format}
@@ -570,6 +589,9 @@ export function Workspace({
           <p>
             {p.name} · 현재 편집본 v{p.revision} · LÖVE {target.loveVersion}
           </p>
+          <p className="muted">
+            플레이 중 저장한 게임 기록은 이 브라우저에 남고 내보낸 파일에는 포함되지 않습니다.
+          </p>
           <button className="choice" onClick={() => download('backup.zip')}>
             편집용 백업 ZIP<small>다른 브라우저에서 복원 · 원본, 패키지, 라이선스와 편집 정보</small>
           </button>
@@ -606,6 +628,9 @@ export function Workspace({
           <button className="choice" onClick={() => show('renameProject')}>
             프로젝트 이름 변경
           </button>
+          <button className="choice" disabled={!!ctrl.current || busy} onClick={() => show('clearSaves')}>
+            게임 저장 데이터 초기화{ctrl.current ? ' · 정지 후 가능' : ''}
+          </button>
           {current?.owner === 'user' && (
             <>
               <h3>{current.path}</h3>
@@ -626,6 +651,39 @@ export function Workspace({
               </button>
             </>
           )}
+        </>
+      )
+    if (modal === 'clearSaves')
+      return (
+        <>
+          <h2>게임 저장 데이터 초기화</h2>
+          <p>
+            이 브라우저에서 이 프로젝트의 모든 게임 기록과 설정을 삭제합니다. 코드, 에셋, 수업 진도는
+            유지됩니다. 삭제한 기록은 복구할 수 없습니다.
+          </p>
+          <div className="actions">
+            <button autoFocus disabled={busy} onClick={() => show()}>
+              취소
+            </button>
+            <button
+              className="danger"
+              disabled={busy || !!ctrl.current}
+              onClick={async () => {
+                setBusy(true)
+                try {
+                  await clearGameSaves(p.projectId)
+                  ctrl.saveError = undefined
+                  show()
+                } catch (e) {
+                  setError(String(e))
+                } finally {
+                  setBusy(false)
+                }
+              }}
+            >
+              게임 기록 삭제
+            </button>
+          </div>
         </>
       )
     if (modal === 'renameProject')
@@ -863,12 +921,13 @@ export function Workspace({
           <ChevronDown />
         </button>
         <div className="save" title={s.head ? formatDate(s.head.savedAt) : '저장된 버전 없음'}>
+          {ctrl.saving ? '게임 기록 저장 중 · ' : ''}
           {s.status} · {s.head ? new Date(s.head.savedAt).toTimeString().slice(0, 8) : '저장된 버전 없음'}
         </div>
         <span className={'push input ' + (focus ? 'green' : '')}>
           {focus ? (ctrl.current?.snapshot.name ?? '게임') + ' 입력 중' : '편집 중'}
         </span>
-        {course && !layout.narrow && (!guide || !visible.tree) && (
+        {course && !layout.narrow && !visible.tree && (
           <button className="pink" onClick={() => showTree(true)}>
             수업 열기
           </button>
@@ -902,6 +961,11 @@ export function Workspace({
           <button className="push" onClick={cancelExport}>
             {gameExport.error ? '닫기' : '내보내기 취소'}
           </button>
+        </div>
+      )}
+      {ctrl.saveError && (
+        <div className="notice error" role="alert">
+          {ctrl.saveError}
         </div>
       )}
       {s.error ? (
@@ -1015,7 +1079,8 @@ export function Workspace({
               const { path, name, ...action } = m
               show({ ...action, practicePath: path })
             }}
-            nextCourse={() => replaceExample(() => void startRain())}
+            nextCourse={(id) => replaceExample(() => void startCourse(id))}
+            exported={exported === p}
             session={s}
             main={main}
             editors={editors}
@@ -1033,6 +1098,7 @@ export function Workspace({
         <Tree
           key={visibleExample ? 'example' : 'project'}
           p={document}
+          backToCourse={course ? () => setGuide(true) : undefined}
           current={editing}
           open={visibleExample ? openExampleFile : (f) => open(f)}
           visible={visible.tree && !guide}
@@ -1063,11 +1129,6 @@ export function Workspace({
           }
           catalog={
             <div className="bar catalogNav">
-              {course && (
-                <button className="pink" onClick={() => setGuide(true)}>
-                  수업
-                </button>
-              )}
               <button onClick={() => show('recipes')}>레시피</button>
               <button onClick={() => show('packages')}>패키지</button>
               {!!example && !visibleExample && <button onClick={revealExample}>예제로 돌아가기</button>}

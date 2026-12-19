@@ -1,3 +1,4 @@
+import type { SaveEntry, SaveChanges } from './saves.ts'
 export const keys: Record<string, readonly [string, number]> = {
   ...Object.fromEntries(
     Array.from('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', (char) => [
@@ -25,7 +26,7 @@ export type Start = Run & {
   width: number
   height: number
   integer: boolean
-  saveScope: string
+  saves?: SaveEntry[]
   runtimeURL: string
 }
 export type Pointer = {
@@ -54,6 +55,7 @@ export type PerformanceReport = {
 }
 export type Control =
   | Pointer
+  | { type: 'Saved' }
   | SetMetrics
   | { type: 'Input'; key: Key; down: boolean }
   | { type: 'Resize'; width: number; height: number }
@@ -79,6 +81,8 @@ export type Report =
   | { type: 'Ready'; frame: number; capabilities: string[] }
   | { type: 'Heartbeat'; frame: number; phase: string }
   | PerformanceReport
+  | { type: 'Save'; changes: SaveChanges }
+  | { type: 'SaveError'; message: string }
   | { type: 'Log'; text: string }
   | { type: 'Error'; raw: string; path?: string; line?: number }
   | { type: 'Stopped'; released: boolean; forced?: boolean }

@@ -122,6 +122,11 @@ export function analyze(t: Pick<Task, 'source' | 'path' | 'paths'>): Analysis {
         ref.target = found[0]
         ref.state = 'found'
       }
+      // LÖVE ships its own UTF-8 module. A local module still gets a file link.
+      if (!found.length && name === 'require' && value === 'utf8') {
+        result.refs.pop()
+        continue
+      }
       if (!found.length) {
         ref.target = possible[0]
         ref.state = 'missing'

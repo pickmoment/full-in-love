@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
 } from 'react'
 import { CircleAlert, CornerDownLeft, Gamepad2, Play, Terminal, TriangleAlert, X } from 'lucide-react'
+import { gameSaves } from '../storage/database.ts'
 import { Controller, type Request } from '../runtime/controller.ts'
 import { Output } from '../runtime/adapters/audio.ts'
 import { connect } from '../runtime/link.ts'
@@ -17,6 +18,7 @@ import { decode, paths, luaFiles, target, type Project, type Entry } from '../pr
 import type { Reference } from '../analysis/lua.ts'
 import { missingMessage } from '../build/game.ts'
 
+import { advanced } from '../course/advanced.ts'
 import { sizes, windowPoint, viewport } from '../runtime/viewport.ts'
 type Row = { text: string; kind?: string }
 type Log = { run: Request; rows: Row[] }
@@ -29,8 +31,10 @@ export class Preview {
   output = new Output()
   notify = () => {}
   private unlockFailure?: { run: Request; text: string }
-  constructor() {
+  constructor(projectId: string) {
     this.controller = new Controller({
+      // Recipe previews have independent, temporary projects.
+      loadSaves: async (id) => (id === projectId ? gameSaves(id) : undefined),
       connect,
       mount: ({ width, height }) => {
         const canvas = document.createElement('canvas')
@@ -81,16 +85,23 @@ export class Preview {
     })
   }
 }
-export function usePreview(initialMetrics = true) {
+export function usePreview(projectId: string, initialMetrics = true) {
   const [, refresh] = useReducer((n) => n + 1, 0)
   const [preview] = useState(() => {
-    const preview = new Preview()
+    const preview = new Preview(projectId)
     preview.controller.setMetricsEnabled(initialMetrics)
     return preview
   })
   useEffect(() => {
     preview.notify = refresh
     const blur = () => preview.controller.blur()
+    const warn = (e: BeforeUnloadEvent) => {
+      if (preview.controller.saving) {
+        e.preventDefault()
+        e.returnValue = ''
+      }
+    }
+    window.addEventListener('beforeunload', warn)
     const visibility = () => {
       blur()
       preview.controller.setVisibility(document.hidden)
@@ -106,6 +117,7 @@ export function usePreview(initialMetrics = true) {
       preview.controller.stop()
       preview.output.close()
       clearInterval(tick)
+      window.removeEventListener('beforeunload', warn)
       window.removeEventListener('blur', blur)
       document.removeEventListener('visibilitychange', visibility)
     }
@@ -231,7 +243,12 @@ export function Game({ preview, p, focus, edit, run, visible, height, dismiss }:
   const stale =
     current?.projectId === p.projectId &&
     p.revision !== current.revision &&
-    ((p.starCourse === undefined && p.rainCourse === undefined) || current.snapshot.files !== p.files)
+    ((!p.advancedCourse &&
+      p.starCourse === undefined &&
+      p.rainCourse === undefined &&
+      p.basicsCourse === undefined &&
+      p.labCourse === undefined) ||
+      current.snapshot.files !== p.files)
   const stalled = c.stalled(document.hidden)
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.nativeEvent.isComposing || e.metaKey || e.ctrlKey || e.altKey) return
@@ -382,6 +399,22 @@ export function Game({ preview, p, focus, edit, run, visible, height, dismiss }:
             <span>{p.name.startsWith('예제 · ') ? '예제 변경 사항 있음' : '변경 사항 있음'}</span>
             <button onClick={run}>다시 실행</button>
           </>
+        ) : p.labCourse !== undefined ? (
+          <span>
+            {p.labCourse < 1
+              ? '탐사차의 위치와 속도를 확인하세요.'
+              : p.labCourse < 5
+                ? '달 표면을 눌러 목표 깃발을 옮기세요.'
+                : '클릭·터치로 목표 지정 · 방향키나 화면 아래 버튼으로 이동'}
+          </span>
+        ) : p.basicsCourse !== undefined ? (
+          <span>
+            {p.basicsCourse < 8
+              ? '실행 후 이름과 위치, 설정 속도를 확인하세요.'
+              : '화면을 누르거나 터치해 출발하세요.'}
+          </span>
+        ) : p.advancedCourse ? (
+          <span>{advanced[p.advancedCourse.id].controls}</span>
         ) : p.rainCourse !== undefined ? (
           <span>좌우 방향키·클릭·터치로 이동 · 성공 후 Space 또는 터치로 새 판</span>
         ) : p.starCourse !== undefined ? (

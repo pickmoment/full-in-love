@@ -1,4 +1,4 @@
-import { advanced, type Exercise } from './advanced.ts'
+import { practiceCourses, type Exercise } from './advanced.ts'
 import { flight, expedition, foundationProgress } from './foundation.ts'
 import { labTitle } from './lab.ts'
 import { basicsTitle } from './basics.ts'
@@ -184,7 +184,7 @@ export function courseInfo(p: CourseProgress) {
     } as const
   if (p.advancedCourse) {
     const { id, completed } = p.advancedCourse
-    const course = advanced[id]
+    const course = practiceCourses[id]
     return {
       key: 'advancedCourse',
       id,

@@ -13,7 +13,7 @@ import {
 import { substitute } from '../recipes/merge.ts'
 import { Modal } from '../workspace/panels.tsx'
 import { GameScreen, usePreview } from '../workspace/runtime.tsx'
-import { advanced } from './advanced.ts'
+import { practiceCourses } from './advanced.ts'
 import { exercise } from './exercise.ts'
 import { lab } from './lab.ts'
 import { type MissionId } from './missions.ts'
@@ -23,7 +23,7 @@ import { built } from '../project/generation.ts'
 import { rainPractice } from './rain.ts'
 import { genreProject } from './genre-project.ts'
 
-type PreviewId = Exclude<MissionId, 'release'> | 'lab' | GenreId | MasterId
+type PreviewId = Exclude<MissionId, 'release' | 'solo'> | 'lab' | GenreId | MasterId
 
 export function practiceReference(source: string, index: number, rain: boolean) {
   for (let i = 1; i <= index; i++) {
@@ -58,7 +58,7 @@ async function completedCourse(id: PreviewId) {
       'sound:play()\n      speed = speed + 15',
     )
   } else {
-    for (const lesson of id === 'lab' ? lab : advanced[id].lessons) {
+    for (const lesson of id === 'lab' ? lab : practiceCourses[id].lessons) {
       const { edit } = exercise(source, lesson)
       if (!edit) throw Error(lesson.fn)
       source = substitute(source, [{ ...edit, insert: lesson.code ? edit.insert : '120, 230' }])

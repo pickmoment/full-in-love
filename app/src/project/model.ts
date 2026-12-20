@@ -39,6 +39,8 @@ export function isMasterId(id: string): id is MasterId {
 }
 export const advancedIds = ['survival', 'forest', 'post', 'magic', 'release'] as const
 export type AdvancedId = (typeof advancedIds)[number]
+export const practiceIds = [...advancedIds, 'orbit', 'solo'] as const
+export type PracticeId = (typeof practiceIds)[number]
 export const genreIds = [
   'breaker',
   'circuit',
@@ -67,7 +69,7 @@ export type CourseProgress = {
   labCourse?: number
   starCourse?: number
   rainCourse?: number
-  advancedCourse?: { id: AdvancedId; completed: number }
+  advancedCourse?: { id: PracticeId; completed: number }
   masterCourse?: { id: MasterId; completed: number; release?: ReleaseInfo }
   genreCourse?: { curriculum?: 2 | 3; id: GenreId; completed: number; release?: ReleaseInfo }
 }

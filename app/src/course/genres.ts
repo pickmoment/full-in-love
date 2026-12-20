@@ -40,7 +40,7 @@ export const genres: Record<GenreId, GenreCourse> = {
       {
         title: '장애물 배열로 세 라운드를 만드세요',
         fn: 'game.layout',
-        hint: '첫 칸에서 오른쪽으로 한 칸 옮기면 x는 157이에요. 첫 줄과 첫 칸의 이동 횟수는 각각 0부터 시작해요.',
+        hint: '기본기 4부의 운석 편대처럼 줄을 먼저 고르고 그 안에서 7칸을 채워요. 첫 줄과 첫 칸의 이동 횟수는 0이에요. 오른쪽 두 번째 칸은 x가 157이에요. 목록 끝은 #bricks+1이에요.',
         initial: 'return {}',
         task: '라운드 번호만큼 줄을 만들고 한 줄에 블록 7개를 놓으세요. 첫 중심은 (76, 83), 간격은 가로 81, 세로 25예요. 내구도 hp는 1로 두고 3라운드 첫 줄만 2로 정하세요.',
         check: '라운드별 장애물은 7·14·21개이고, 세 번째 라운드에 강화 장애물이 7개 보여요.',
@@ -51,9 +51,20 @@ for row = 1, level do
   end
 end
 return bricks`,
-        test: `expect("첫 배열",#rules.layout(1),7) expect("두 번째 배열",#rules.layout(2),14)
-local b=rules.layout(3) expect("세 번째 배열",#b,21)
-expect("강화 첫 줄",b[1].hp,2) expect("일반 줄",b[8].hp,1)`,
+        test: `for level=1,3 do
+  local bricks=rules.layout(level)
+  expect(level.."라운드 장애물 수",#bricks,7*level)
+  local seen={}
+  for _,b in ipairs(bricks) do
+    local col,row=(b.x-76)/81,(b.y-83)/25
+    expect("가로 위치 "..b.x,col>=0 and col<7 and col%1==0,true)
+    expect("세로 위치 "..b.y,row>=0 and row<level and row%1==0,true)
+    local cell=row*7+col
+    expect("겹친 장애물 ("..b.x..", "..b.y..")",seen[cell],nil)
+    seen[cell]=true
+    expect(level.."라운드 "..(row+1).."줄 내구도",b.hp,level==3 and row==0 and 2 or 1)
+  end
+end`,
       },
       {
         title: '반사 위치로 공의 각도를 바꾸세요',

@@ -1,6 +1,6 @@
 import {
   project,
-  type AdvancedId,
+  type PracticeId,
   type AssetLabId,
   type CourseProgress,
   type GenreId,
@@ -15,7 +15,7 @@ import { genreCount, genres } from './genres.ts'
 import { courseInfo } from './rain-lessons.ts'
 
 export type CourseId =
-  'assets' | 'basics' | 'lab' | 'star' | 'rain' | AdvancedId | GenreId | MasterId | AssetLabId
+  'assets' | 'basics' | 'lab' | 'star' | 'rain' | PracticeId | GenreId | MasterId | AssetLabId
 type Progress = { id: CourseId; title: string; completed: number; done: boolean }
 export type CourseRecord = Progress & { head: Head }
 

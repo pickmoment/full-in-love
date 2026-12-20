@@ -21,7 +21,7 @@ import type { Reference } from '../analysis/lua.ts'
 import { missingMessage } from '../build/game.ts'
 
 import { foundationProgress, flight, expedition } from '../course/foundation.ts'
-import { advanced } from '../course/advanced.ts'
+import { practiceCourses } from '../course/advanced.ts'
 import { genres } from '../course/genres.ts'
 import { sizes, windowPoint, viewport } from '../runtime/viewport.ts'
 type Row = { text: string; kind?: string }
@@ -451,7 +451,7 @@ export function Game({ preview, p, focus, edit, run, visible, height, dismiss }:
               : '화면을 누르거나 터치해 출발하세요.'}
           </span>
         ) : p.advancedCourse ? (
-          <span>{advanced[p.advancedCourse.id].controls}</span>
+          <span>{practiceCourses[p.advancedCourse.id].controls}</span>
         ) : p.rainCourse !== undefined ? (
           <span>좌우 방향키·클릭·터치로 이동 · 성공 후 Space 또는 터치로 새 판</span>
         ) : p.starCourse !== undefined ? (

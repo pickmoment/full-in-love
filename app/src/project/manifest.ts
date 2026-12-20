@@ -1,8 +1,9 @@
 import { masterCount } from '../course/master/index.ts'
+import { practiceCourses } from '../course/advanced.ts'
 import { assetLabs } from '../course/asset-labs.ts'
 import { isKitAsset } from './kit.ts'
 import {
-  advancedIds,
+  practiceIds,
   isAssetLabId,
   isMasterId,
   genreIds,
@@ -402,7 +403,7 @@ export async function hydrate(
     (m.foundationVersion !== undefined &&
       (m.foundationVersion !== 2 || (m.labCourse === undefined && m.basicsCourse === undefined))) ||
     (m.practiceNotes !== undefined &&
-      (m.foundationVersion !== 2 ||
+      ((m.foundationVersion !== 2 && progress?.id !== 'solo' && progress?.id !== 'release') ||
         !m.practiceNotes ||
         typeof m.practiceNotes !== 'object' ||
         Array.isArray(m.practiceNotes) ||
@@ -425,8 +426,10 @@ export async function hydrate(
   if (
     progress !== undefined &&
     (!progress ||
-      !advancedIds.includes(progress.id) ||
+      !practiceIds.includes(progress.id) ||
       !count(progress.completed) ||
+      ((progress.id === 'orbit' || progress.id === 'solo') &&
+        progress.completed > practiceCourses[progress.id].lessons.length) ||
       m.rainCourse !== undefined ||
       m.starCourse !== undefined)
   )

@@ -1,6 +1,6 @@
-import type { AdvancedId } from '../project/model.ts'
+import type { PracticeId } from '../project/model.ts'
 
-export type MissionId = 'star' | 'rain' | AdvancedId
+export type MissionId = 'star' | 'rain' | PracticeId
 
 type Mission = {
   goal: string
@@ -9,6 +9,20 @@ type Mission = {
 }
 
 export const missions: Record<MissionId, Mission> = {
+  orbit: {
+    goal: '운석 편대를 만들고 탄환으로 수비선을 지키는 슈팅 게임을 완성해요.',
+    reuse:
+      '탐사차의 위치, 목록과 충돌을 여러 물체에 적용해요. 열 장에 걸쳐 게임을 조립하고 매번 앞에서 만든 규칙도 함께 검사해요.',
+    play: [
+      'Space나 클릭으로 시작하세요.',
+      '좌우로 움직이며 Space로 발사하거나 원하는 위치를 누르세요. 주황 운석은 두 번 맞혀야 해요.',
+      '운석이 선에 닿기 전에 모두 없애세요. 결과 화면에서 다시 시작해 보세요.',
+    ],
+  },
+  solo: {
+    goal: '빈 프로젝트에 직접 정한 입력, 판정과 결과를 연결해 작은 게임 한 편을 만들어요.',
+    reuse: '막히면 기본기 4부의 상태와 모듈을 떠올리세요. 매 단계 실행 후 직접 플레이하며 확인해요.',
+  },
   star: {
     goal: '누른 위치를 판정해 별콩을 모으는 게임을 만들어요. 목표 점수를 넘어도 끝나고, 다음 판은 정해 둔 별 위치에서 다시 시작해야 해요.',
     reuse: '첫 비행에서 사용한 클릭·터치와 재출발, 달 기지에서 사용한 좌표 비교를 한 판의 규칙으로 묶어요.',

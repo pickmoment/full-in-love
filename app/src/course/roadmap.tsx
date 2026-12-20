@@ -4,6 +4,8 @@ import { advancedIds, assetLabIds, genreIds, isAssetLabId, masterIds } from '../
 import type { CourseId, CourseRecord } from './progress.ts'
 import type { Head } from '../storage/database.ts'
 import { advanced } from './advanced.ts'
+import { orbit } from './orbit.ts'
+import { solo } from './solo.ts'
 import { flight as basics, expedition as lab, sectionsOf } from './foundation.ts'
 import { basicsTitle } from './basics.ts'
 import { labTitle } from './lab.ts'
@@ -21,7 +23,7 @@ const courses = [
   { id: 'lab', title: labTitle, topic: '기본기 2부', lessons: lab },
   { id: 'star', title: '별콩 잡기', topic: '입력 판정과 한 판의 규칙', lessons },
   { id: 'rain', title: '슬라임과 보석비', topic: '플레이에 반응하는 그림과 소리', lessons: rainLessons },
-  ...advancedIds.map((id) => ({ id, ...advanced[id] })),
+  ...advancedIds.filter((id) => id !== 'release').map((id) => ({ id, ...advanced[id] })),
 ] as const
 
 export function Roadmap({
@@ -119,6 +121,9 @@ export function Roadmap({
     basics: '기본기 시작',
     lab: '기본기 2부 시작',
     assets: '기본기 3부 시작',
+    orbit: '기본기 4부 시작',
+    solo: '미니 게임 시작',
+    release: '졸업 프로젝트 시작',
     media: '연출 실습 시작',
     island: '월드 실습 시작',
     balance: '규칙 표 실습 시작',
@@ -143,7 +148,11 @@ export function Roadmap({
           {done && !ongoing ? <Check aria-label="완료" /> : number}
         </span>
         <div>
-          <small>{number.startsWith('0-') || isAssetLabId(id) ? topic : number + '과정 · ' + topic}</small>
+          <small>
+            {number.startsWith('0-') || isAssetLabId(id) || id === 'release'
+              ? topic
+              : number + '과정 · ' + topic}
+          </small>
           <h2>{title}</h2>
           {id === 'basics' && <small>{sectionsOf(basics).join(' → ')}</small>}
           {id === 'lab' && <small>{sectionsOf(lab).join(' · ')}</small>}
@@ -193,14 +202,15 @@ export function Roadmap({
         '0-3',
         '픽셀 → 애니메이션 → 효과음 → 음악 → 시각 효과 → 채집 게임',
       )}
-      <h2>고급 에셋 편집</h2>
-      <p>
-        관심 있는 도구부터 골라 보세요. 각 실습은 별도 게임에서 시작하며, 편집한 결과를 바로 실행할 수 있어요.
-      </p>
-      {assetLabIds.map((id, i) => {
-        const lab = assetLabs[id]
-        return row(id, lab.title, lab.topic, lab.steps.length, 'A' + (i + 1), lab.focus)
-      })}
+      {row(
+        'orbit',
+        orbit.title,
+        orbit.topic,
+        orbit.lessons.length,
+        '0-4',
+        '운석 배열 → 좌표와 충돌 → 시간과 상태 → 모듈 → 슈팅 게임',
+      )}
+      {row('solo', solo.title, solo.topic, solo.lessons.length, '0-5', missions.solo.goal)}
       <h2>장르별 게임 제작</h2>
       {genreIds.map((id) =>
         row(id, genres[id].title, genres[id].genre, genreCount(id), String(genreNumber(id)), genreFocus[id]),
@@ -213,6 +223,24 @@ export function Roadmap({
       {masterIds.map((id, i) =>
         row(id, masters[id].title, masters[id].genre, masterCount(id), String(8 + i), masters[id].pitch),
       )}
+      <h2>졸업 프로젝트</h2>
+      {row(
+        'release',
+        advanced.release.title,
+        advanced.release.topic,
+        advanced.release.lessons.length,
+        '졸업',
+        '빈 프로젝트로 시작하거나 장르별·고급 게임 완성 화면에서 사본을 가져오세요. 규칙을 설계하고 두 판을 시험한 뒤 실행 파일을 만들어요.',
+      )}
+      <h2>고급 에셋 편집</h2>
+      <p>
+        제작 중 필요한 도구부터 골라 보세요. 각 실습은 별도 게임에서 시작하며, 편집한 결과를 바로 실행할 수
+        있어요.
+      </p>
+      {assetLabIds.map((id, i) => {
+        const lab = assetLabs[id]
+        return row(id, lab.title, lab.topic, lab.steps.length, 'A' + (i + 1), lab.focus)
+      })}
       <details className="legacyCourses">
         <summary>이전 연습 과정</summary>
         {courses

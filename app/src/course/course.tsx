@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { StepNavigation, useCourseNavigation } from './step-navigation.tsx'
 import { ArrowRight, Check, ChevronDown, FolderTree, List, Play, X } from 'lucide-react'
 import { courseAssetPath } from './asset-practice.ts'
-import { advanced } from './advanced.ts'
+import { practiceCourses } from './advanced.ts'
+import { designPrompts, soloChecks } from './solo.ts'
 import { flight, expedition } from './foundation.ts'
 import { drills } from './drills.ts'
 import { verify, type Verdict } from './verify.ts'
@@ -19,7 +20,7 @@ import {
   advancedIds,
   decode,
   scenePath,
-  type AdvancedId,
+  type PracticeId,
   type GenreId,
   type Entry,
 } from '../project/model.ts'
@@ -39,7 +40,7 @@ type Props = {
   createMaterial: (key: Material) => void
   register: () => void
   restart: () => void
-  nextCourse: (id: 'assets' | 'lab' | 'star' | 'rain' | AdvancedId | GenreId, reuse?: boolean) => void
+  nextCourse: (id: 'assets' | 'lab' | 'star' | 'rain' | PracticeId | GenreId, reuse?: boolean) => void
   exported: boolean
   session: Session
   main?: Entry
@@ -92,9 +93,11 @@ export function Course({
   const missionId = id ?? (rain ? 'rain' : key === 'starCourse' ? 'star' : undefined)
   const mission = missionId && missions[missionId]
   const playback = lab ? labPlay : mission ? mission.play : undefined
-  const previewId = lab ? 'lab' : missionId === 'release' ? undefined : missionId
+  const previewId = lab ? 'lab' : missionId === 'release' || missionId === 'solo' ? undefined : missionId
   const hasBrief = lab || !!mission
-  const nextId = id ? advancedIds[advancedIds.indexOf(id) + 1] : undefined
+  const legacyIndex = id ? advancedIds.findIndex((item) => item === id) : -1
+  const nextId = id === 'orbit' ? 'solo' : legacyIndex >= 0 ? advancedIds[legacyIndex + 1] : undefined
+  const prompts = id === 'solo' || id === 'release' ? designPrompts[id] : undefined
   const last = completed === lessons.length - 1
   const release = id === 'release'
   const navigation = useCourseNavigation(completed)
@@ -119,9 +122,20 @@ export function Course({
       const replay = intro && basicsPractice(source, flight.at(-1)!.original!)
       return replay && replay.shadowedX ? replay : { ready: false }
     }
+    if (id === 'solo' && !reviewing) {
+      if (!main?.version)
+        return { ready: false, tip: 'main.lua에서 인사말을 내 게임의 안내로 바꾸고 실행하세요.' }
+      if (
+        index >= 2 &&
+        !p.files.some(
+          (f) => f.owner === 'user' && f.path.endsWith('.lua') && !['main.lua', 'conf.lua'].includes(f.path),
+        )
+      )
+        return { ready: false, tip: '파일에서 판정 규칙을 담을 Lua 파일을 하나 만드세요.' }
+    }
     if (release && !reviewing) {
       if (index === 0 && (p.name === title || !main?.version))
-        return { ready: false, tip: '실습 이름과 main.lua의 제목을 바꿔 보세요.' }
+        return { ready: false, tip: '실습 이름을 바꾸고 main.lua에 한 판의 규칙을 적어 보세요.' }
       if (last && !exported) return { ready: false, tip: '최종 편집본을 실행용 .love로 내보내세요.' }
     }
     if (id || lab) return exercise(source, lesson)
@@ -141,6 +155,7 @@ export function Course({
     id,
     release,
     p.name,
+    p.files,
     title,
     main,
     last,
@@ -190,7 +205,7 @@ export function Course({
   }, [checkRun, test, mainCode])
   const verdict = checkRun && checked?.run === checkRun ? checked.result : undefined
   const [checkedRelease, setCheckedRelease] = useState<{ run: typeof ctrl.current; items: string[] }>()
-  const checklist = release ? releaseChecks[index] : undefined
+  const checklist = release ? releaseChecks[index] : id === 'solo' ? soloChecks[index] : undefined
   const checkedItems = checkedRelease?.run === ctrl.current ? (checkedRelease?.items ?? []) : []
   const confirmRelease = checklist && running && ready && !failed && !reviewing && editable
   const solved =
@@ -203,7 +218,8 @@ export function Course({
     session.update({
       ...p,
       ...progress,
-      ...(sections ? { foundationVersion: 2 as const, practiceNotes } : {}),
+      ...(sections ? { foundationVersion: 2 as const } : {}),
+      ...(practiceNotes ? { practiceNotes } : {}),
       revision: p.revision + 1,
     })
   }
@@ -403,7 +419,12 @@ export function Course({
             ) : id ? (
               <>
                 <strong>
-                  {advancedIds.indexOf(id) + 3}과정 · {lessons.length}단계 완료
+                  {id === 'release'
+                    ? '졸업 프로젝트'
+                    : legacyIndex >= 0
+                      ? legacyIndex + 3 + '과정'
+                      : practiceCourses[id].topic}{' '}
+                  · {lessons.length}단계 완료
                 </strong>
                 <h2>{title} 완료!</h2>
                 <p>
@@ -416,10 +437,10 @@ export function Course({
                 </button>
                 {nextId && (
                   <>
-                    <h3>다음 과정 · {advanced[nextId].topic}</h3>
+                    <h3>다음 과정 · {practiceCourses[nextId].topic}</h3>
                     <p>{missions[nextId].goal}</p>
                     <button className="courseBack" onClick={() => nextCourse(nextId)}>
-                      {advanced[nextId].title} 시작 <ArrowRight />
+                      {practiceCourses[nextId].title} 시작 <ArrowRight />
                     </button>
                     {nextId === 'release' && (
                       <button className="courseBack" onClick={() => nextCourse('release', true)}>
@@ -428,8 +449,27 @@ export function Course({
                     )}
                   </>
                 )}
+                {id === 'solo' && (
+                  <button className="courseBack" onClick={() => nextCourse('breaker')}>
+                    1과정 · 성층권 반사대 시작 <ArrowRight />
+                  </button>
+                )}
+                {prompts && p.practiceNotes && (
+                  <details className="courseWhy">
+                    <summary>제작 기록 모아 보기</summary>
+                    {prompts.map(
+                      (prompt, i) =>
+                        p.practiceNotes?.['step' + i] && (
+                          <div key={prompt}>
+                            <h3>{prompt}</h3>
+                            <p style={{ whiteSpace: 'pre-wrap' }}>{p.practiceNotes['step' + i]}</p>
+                          </div>
+                        ),
+                    )}
+                  </details>
+                )}
                 <h3>혼자 도전하기</h3>
-                <p>{advanced[id].challenge}</p>
+                <p>{practiceCourses[id].challenge}</p>
                 <button className="courseBack" onClick={showFiles}>
                   파일과 에셋 열기
                 </button>
@@ -514,7 +554,7 @@ export function Course({
                     ? index === 0
                       ? '완성 게임 먼저 해보기'
                       : '완성 게임과 조작법 보기'
-                    : release
+                    : prompts
                       ? '완성할 게임'
                       : '과정 목표와 완성 게임'}
                 </summary>
@@ -541,9 +581,30 @@ export function Course({
                 {step.chapter + 1}장 · {step.section}
               </strong>
             )}
+            {id === 'orbit' && <strong>기본기 4부 · {index + 1}장</strong>}
             <h2>{lesson.title}</h2>
             {!drill && brief}
             {(!lab || !drill) && explanation}
+            {prompts && (
+              <div className="notebook">
+                <label>
+                  제작 기록 · 선택
+                  <textarea
+                    rows={3}
+                    maxLength={8192}
+                    placeholder="여기에 설계와 테스트 결과를 적으세요."
+                    readOnly={!editable || reviewing}
+                    value={p.practiceNotes?.[noteKey] ?? ''}
+                    onChange={(e) =>
+                      saveProgress(completed, { ...p.practiceNotes, [noteKey]: e.target.value })
+                    }
+                  />
+                </label>
+                <small>
+                  {prompts[index]} · 학습 기록과 편집용 백업에 저장돼요. 수정 뒤에는 다시 실행하세요.
+                </small>
+              </div>
+            )}
             {drill ? (
               <>
                 <Notebook

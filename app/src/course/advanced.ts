@@ -1,4 +1,6 @@
-import { scenePath, type AdvancedId } from '../project/model.ts'
+import { scenePath, type AdvancedId, type PracticeId } from '../project/model.ts'
+import { orbit } from './orbit.ts'
+import { solo } from './solo.ts'
 
 export type Exercise = {
   title: string
@@ -446,8 +448,8 @@ export const advanced: Record<AdvancedId, Curriculum> = {
           '종이배 그림이 없어도 네모 하나와 도착선으로 시험할 수 있어요. 먼저 한 판을 끝낼 수 있는 가장 작은 규칙을 골라요.',
         ],
         concept:
-          '빈 실습에서 만들거나 수련장 복사본에서 새 규칙을 설계해요. 무엇을 조작하고 어떻게 한 판이 끝나는지 정하면 처음 만들 범위가 보여요.',
-        task: '실습 이름과 main.lua의 제목을 정하세요. 조작법과 목표를 첫 화면에 보여 주고, 어떤 행동으로 한 판이 끝나는지 코드에 주석 한 줄로 남기세요.',
+          '빈 실습이나 완성작 복사본에서 시작해요. 조작, 판정, 결과를 작은 기능으로 나누고 이번에 만들 범위와 다음 버전으로 미룰 일을 정하세요.',
+        task: '상단 실습 이름을 눌러 이름을 바꾸고 게임 제목도 정하세요. 장르별·고급 게임 사본은 edition.lua의 title을 바꾸세요. 조작법과 목표를 첫 화면에 보여 주고, 어떤 행동으로 한 판이 끝나는지 main.lua에 주석 한 줄로 남기세요.',
         hint: '“화면을 누르면 ___이 움직이고, ___에 닿으면 한 판이 끝난다”에서 빈칸을 내 게임에 맞게 채워 보세요.',
         check: '게임을 실행하면 제목이 보이고 한 문장으로 목표를 말할 수 있나요?',
       },
@@ -460,7 +462,7 @@ export const advanced: Record<AdvancedId, Curriculum> = {
         ],
         concept:
           '한 번 누르면 어떤 값이 달라져야 할까요? 화면에 그 변화를 보여 주면 입력이 전달됐는지 바로 알 수 있어요.',
-        task: '게임에서 가장 중요한 행동 한 가지를 구현하세요. 기존 게임을 복사했다면 처음과 다른 행동이나 판정 결과를 하나 만드세요. 입력하기 전과 같은 입력을 두 번 한 뒤를 비교하세요.',
+        task: '게임에서 가장 중요한 행동 한 가지를 구현하세요. 입력과 그림, 판정을 어느 파일에서 맡을지 정하고 바뀌는 값과 초기값을 적어 보세요. 복사한 게임은 새 행동이나 판정을 하나 만드세요. 같은 입력을 두 번 시험하세요.',
         hint: 'love.mousepressed나 love.keypressed로 값을 바꾸고 love.draw에서 결과를 확인할 수 있어요.',
         check: '입력했을 때와 가만히 있을 때 차이를 확인했나요?',
       },
@@ -484,7 +486,7 @@ export const advanced: Record<AdvancedId, Curriculum> = {
           '성공 화면은 매번 다시 그려야 하지만 소리는 성공으로 바뀌는 순간에만 내요. 소리를 꺼도 결과를 알 수 있는지 보세요.',
         ],
         concept: '그림과 소리로 성공과 실패를 알려 주면 규칙을 더 빨리 이해할 수 있어요.',
-        task: '플레이에 중요한 사건 하나에 눈에 보이는 신호를 넣으세요. 성공이나 실패, 목표에 가까워진 순간 중 하나를 골라 그림·모양·문구로 전달하고 소리를 끈 상태도 시험하세요.',
+        task: '목표에 가까워진 순간이나 결과를 그림·모양·문구로 전달하고 소리를 꺼도 알아볼 수 있게 하세요. 속도나 제한 시간 한 가지를 두 가지 값으로 시험하고 신호를 보고 대응할 시간이 충분한 쪽을 고르세요.',
         hint: '에셋의 Lua로 사용을 열면 코드 변경을 미리 볼 수 있어요. 사용할 권리가 있는 자료만 넣으세요.',
         check: '성공한 순간을 화면 한 장만 보고도 알아볼 수 있나요?',
       },
@@ -517,3 +519,5 @@ export const advanced: Record<AdvancedId, Curriculum> = {
     ],
   },
 }
+
+export const practiceCourses: Record<PracticeId, Curriculum> = { ...advanced, orbit, solo }

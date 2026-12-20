@@ -1,4 +1,5 @@
 import { recordReview } from './checks.ts'
+import { orbit } from './orbit.ts'
 import type { MissionId } from './missions.ts'
 
 const starLocation = `local drawnX,drawnY
@@ -176,6 +177,12 @@ const magic = [
 ]
 
 export const missionChecks: Partial<Record<MissionId, (string | undefined)[]>> = {
+  orbit: orbit.lessons.map((_, i) =>
+    orbit.lessons
+      .slice(0, i + 1)
+      .map(({ test }) => 'do\n' + test + '\nend')
+      .join('\n'),
+  ),
   star,
   rain,
   survival,

@@ -34,7 +34,7 @@ export function AssetCourse({
   register: () => void
   restart: () => void
   showMapTarget: (target?: { entryId: string; piece: Piece }) => void
-  nextCourse: (id: AssetLabId | 'breaker') => void
+  nextCourse: (id: AssetLabId | 'breaker' | 'orbit') => void
 }) {
   const p = session.project
   const lab = p.assetLab
@@ -140,8 +140,13 @@ export function AssetCourse({
                 <p>{challenge}</p>
               </details>
             )}
+            {!lab && (
+              <button className="primary" onClick={() => nextCourse('orbit')}>
+                기본기 4부 시작 <ArrowRight />
+              </button>
+            )}
             {next && (
-              <button className="primary" onClick={() => nextCourse(next)}>
+              <button className={lab ? 'primary' : 'courseBack'} onClick={() => nextCourse(next)}>
                 고급 에셋 편집 · {assetLabs[next].topic} 시작 <ArrowRight />
               </button>
             )}

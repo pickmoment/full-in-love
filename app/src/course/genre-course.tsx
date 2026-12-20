@@ -47,7 +47,7 @@ export function GenreCourse({
 }: {
   register: () => void
   restart: () => void
-  nextCourse: (id: GenreId | MasterId) => void
+  nextCourse: (id: GenreId | MasterId | 'release', reuse?: boolean) => void
   copyMaster: (id: MasterId) => void
   session: Session
   editors: Editors
@@ -422,6 +422,9 @@ export function GenreCourse({
                     <ArrowRight />
                   </button>
                 )}
+                <button className="courseBack" onClick={() => nextCourse('release', true)}>
+                  이 게임의 복사본으로 졸업 프로젝트 시작 <ArrowRight />
+                </button>
                 <details className="labGuide">
                   <summary>출시 패키지 만들기 · 선택</summary>
                   {problems.map((problem) => (

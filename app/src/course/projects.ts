@@ -7,10 +7,10 @@ import {
   project,
   template,
   loadTemplate,
-  type AdvancedId,
+  type PracticeId,
   type Project,
 } from '../project/model.ts'
-import { advanced } from './advanced.ts'
+import { practiceCourses } from './advanced.ts'
 
 export function rainAssets(p: Project, rain?: Project) {
   // Copy only the three editable sources. Scripts, identity and progress stay in the original project.
@@ -37,12 +37,18 @@ export function rainAssets(p: Project, rain?: Project) {
   )
 }
 
-export async function advancedProject(id: AdvancedId, previous?: Project) {
-  const name = advanced[id].title
+export async function advancedProject(id: PracticeId, previous?: Project) {
+  const name = practiceCourses[id].title
   const progress = { id, completed: 0 }
-  if (id === 'release') {
-    if (previous?.advancedCourse?.id === 'magic')
-      return { ...previous, projectId: crypto.randomUUID(), revision: 1, name, advancedCourse: progress }
+  if (id === 'release' || id === 'solo') {
+    if (
+      id === 'release' &&
+      previous &&
+      (previous.advancedCourse?.id === 'magic' || previous.masterCourse || previous.genreCourse)
+    ) {
+      const { files, assets, packages, licenses } = previous
+      return { ...project(name, files), assets, packages, licenses, advancedCourse: progress }
+    }
     return { ...(await template('blank')), name, advancedCourse: progress }
   }
   async function resource(folder: string, path: string) {
@@ -53,9 +59,11 @@ export async function advancedProject(id: AdvancedId, previous?: Project) {
     resource(id, 'main.lua'),
     resource('story', 'assets/ko.ttf'),
     resource('story', notice),
-    ...(id === 'survival'
-      ? [resource('rain', 'rain.lua')]
-      : [resource('walk', 'assets/hero.png'), resource('walk', 'assets/dusk.png')]),
+    ...(id === 'orbit'
+      ? [resource(id, 'pilot.lua')]
+      : id === 'survival'
+        ? [resource('rain', 'rain.lua')]
+        : [resource('walk', 'assets/hero.png'), resource('walk', 'assets/dusk.png')]),
     ...(id === 'post' ? [resource(id, 'letter.lua')] : []),
   ]
   const conf = `function love.conf(t)

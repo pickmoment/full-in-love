@@ -1274,7 +1274,7 @@ export function Workspace({
           <GenreCourse
             register={register}
             restart={askRestart}
-            nextCourse={(id) => replaceExample(() => void startCourse(id))}
+            nextCourse={(id, reuse) => replaceExample(() => void startCourse(id, reuse))}
             copyMaster={(id) => replaceExample(() => void startCourse(id, false, true))}
             session={s}
             editors={editors}

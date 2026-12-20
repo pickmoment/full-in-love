@@ -48,7 +48,7 @@ love.graphics.draw = function(object, ...)
     local g = love.graphics
     local s, x, y = viewport.fit(g.getWidth(), g.getHeight(), integer)
     local px, py = g.transformPoint(1, 1)
-    assert(math.abs(px - x - s) < 0.001 and math.abs(py - y - s) < 0.001)
+    assert(math.abs(px - x - (1-camera)*s) < 0.001 and math.abs(py - y - s) < 0.001)
     if nativeParticles:getCount() > 0 then sparkDraws = sparkDraws + 1 end
   end
   return draw(object, ...)
@@ -161,6 +161,7 @@ function love.update(dt)
     overlap(stars[3], 0)
     assert(count == 3 and sparkDraws > 0)
     baseKey("space")
+    baseUpdate(1/60)
     assert(tonePlays == 1)
     for i = 1, 3 do
       local star = stars[i]

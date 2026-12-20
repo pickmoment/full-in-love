@@ -72,7 +72,7 @@ local function check(x,y,w,h,i,ex,ey)
 end
 ${cases}
 local load, draw=love.load,love.draw
-local images,quadsMade=0,0
+local images,quadsMade,initialQuads=0,0,0
 local image,quad=love.graphics.newImage,love.graphics.newQuad
 love.graphics.newImage=function(path,...)
  if path=="assets/hero_walk.png" then images=images+1 end
@@ -81,6 +81,12 @@ end
 love.graphics.newQuad=function(...) quadsMade=quadsMade+1 return quad(...) end
 function love.load(args)
  load(args)
+ initialQuads=quadsMade
+ local terrainQuads = 0
+ for _,b in ipairs(trail.platforms) do
+   terrainQuads = terrainQuads + math.ceil(b[3]/(b[4] and 96 or 192))
+ end
+ assert(initialQuads==5+terrainQuads)
  local w,h=love.graphics.getDimensions()
  print("actual",w,h,"texture",love.graphics.getSystemLimits().texturesize)
  assert(w==tonumber(args[1]) and h==tonumber(args[2]))
@@ -121,7 +127,7 @@ function love.load(args)
 end
 function love.draw()
  for i=1,100 do draw() end
- assert(images==1 and quadsMade==5)
+ assert(images==1 and quadsMade==initialQuads)
  print("M3 verified")
  love.event.quit()
 end

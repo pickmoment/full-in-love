@@ -451,6 +451,8 @@ export function Game({ preview, p, focus, edit, run, visible, height, dismiss }:
                 ? '클릭하거나 터치해서 점수를 확인하세요.'
                 : '별콩을 눌러 5점 모으기 · 성공 후 누르면 새 판'}
           </span>
+        ) : p.files.some((f) => f.path === 'game/trail.lua') ? (
+          <span>← → 또는 클릭·터치로 이동 · Space / ↑ 점프 · Enter 가기·닫기</span>
         ) : p.files.some((f) => f.path === 'game/dialogue.lua') ? (
           <span>방향키·클릭·터치로 이동 · Enter 가기/닫기 · Backspace 남기</span>
         ) : p.files.some((f) => f.path === 'game/move.lua') ? (

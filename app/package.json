@@ -29,6 +29,8 @@
     "test:image-sizing": "node tests/e2e/image-sizing.mjs",
     "test:graphics": "node tests/e2e/graphics.mjs",
     "test:content": "node tests/e2e/content.mjs",
+    "test:trail": "node tests/e2e/trail.mjs",
+    "test:trail:desktop": "node tests/desktop/trail.mjs",
     "test:workshop": "node tests/e2e/workshop.mjs",
     "test:workshop:desktop": "node tests/desktop/workshop.mjs",
     "test:asset-presets": "node tests/e2e/asset-presets.mjs",

@@ -150,7 +150,7 @@ function checkPeriods(rows, frames) {
 }
 
 async function restore(path) {
-  await p.goto('http://localhost:4174/')
+  await p.goto(process.env.EDITOR_URL || 'http://localhost:4174/')
   await p.locator('input[type=file]').setInputFiles(path)
   await p.locator('#run').waitFor()
 }

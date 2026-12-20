@@ -23,7 +23,7 @@ const engine = process.env.M5_BROWSER ?? 'chrome'
 assert.ok(['chrome', 'firefox'].includes(engine))
 const incoming = process.env.M5_RESTORE_FROM
 const dir = process.env.M5_RESULTS ?? `test-output/m5-story-${engine}`
-const url = 'http://localhost:4174/'
+const url = process.env.EDITOR_URL || 'http://localhost:4174/'
 const viewport = { width: 1420, height: 960 }
 const browser = await (engine === 'firefox' ? firefox.launch() : chromium.launch({ channel: 'chrome' }))
 const evidence = {
@@ -157,9 +157,9 @@ async function roundTrip(speed) {
   await visibleLog('숲으로 가자!')
   await page.keyboard.press('Enter')
   await visibleLog('forest')
-  await page.keyboard.down('ArrowRight')
+  await page.keyboard.down('ArrowLeft')
   await page.waitForTimeout(800)
-  await page.keyboard.up('ArrowRight')
+  await page.keyboard.up('ArrowLeft')
   await page.keyboard.press('Enter')
   await visibleLog(returnLine)
   await page.keyboard.press('Enter')

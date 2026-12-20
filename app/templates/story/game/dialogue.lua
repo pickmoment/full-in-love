@@ -2,6 +2,7 @@
 local required = 3
 
 return function(stars, choice, place)
+  if choice == "hint" then return "별 " .. required .. "개로 숲 문 열기" end
   if place == "forest" then
     if choice == "stay" then return "숲에 남자.", "forest" end
     return "초원으로 가자!", "meadow"

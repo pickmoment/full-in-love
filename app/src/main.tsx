@@ -131,12 +131,11 @@ function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSe
           <div className="homeGrid">
             <section className="launch">
               <div className="landscape">
-                <img alt="" src="./templates/walk/assets/hero.png" />
-                <span>예제 프로젝트</span>
+                <span>횡스크롤 예제</span>
               </div>
               <div className="intro">
                 <h2>별을 모으는 산책</h2>
-                <p>걷기 그림을 바꾸고 별을 모아 숲으로 떠나 보세요.</p>
+                <p>별을 모으며 숲과 강을 뛰어넘어 달빛 산장까지 가 보세요.</p>
                 <button className="primary" disabled={busy} onClick={() => open('walk')}>
                   별을 모으는 산책 열기
                   <ArrowRight />

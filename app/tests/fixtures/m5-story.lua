@@ -19,7 +19,7 @@ function love.load(args)
   love.keyboard.isDown = function(key) return key == "right" end
   for i = 1, 5 do update(0.1) end
   love.keyboard.isDown = isDown
-  assert(math.abs(player.x - expectedX) < 0.001 and player.y == 85)
+  assert(math.abs(player.x - expectedX) < 0.001 and player.y > 190 and player.y < 195 and player.vy > 0)
   print("M5 movement", player.x, player.y, player.speed)
 
   tryEffect = function(label, action)

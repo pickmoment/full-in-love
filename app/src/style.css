@@ -232,14 +232,8 @@ header {
 .landscape {
   position: relative;
   aspect-ratio: 2.15;
-  background: url('/templates/walk/assets/dusk.png') center 42% / cover;
+  background: url('/templates/story/cover.png') center / cover;
   image-rendering: pixelated;
-}
-.landscape img {
-  width: 11%;
-  position: absolute;
-  bottom: 17%;
-  left: 32%;
 }
 .landscape span {
   position: absolute;

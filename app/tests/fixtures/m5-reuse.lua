@@ -72,7 +72,7 @@ local function storySteps()
   for i, f in ipairs(data.frames) do
     assert(f.pivotX == 16 and f.pivotY == 32 and f.x == (i-1)*32)
   end
-  player.x, player.y = 260, 100
+  player.x, player.y = 100, 220
   local tick = 1 / 16
   local function moveFor(direction, first, sign)
     for i = 1, 16 do
@@ -82,16 +82,16 @@ local function storySteps()
       end, function()
         local animationFrame = (math.floor(i * probe.fps / 16) % 4) + 1
         assert(displayQuad == animationFrame, direction .. " frame")
-        assert(player.x == first + sign * i * probe.speed / 16 and player.y == 100)
+        assert(player.x == first + sign * i * probe.speed / 16 and player.y == 220)
         if i == 16 or i == 5 then status(direction, place, displayQuad, probe.ids[displayQuad], player.x, player.y) end
       end)
     end
   end
-  moveFor("right", 260, 1)
-  moveFor("left", 260 + probe.speed, -1)
+  moveFor("right", 100, 1)
+  moveFor("left", 100 + probe.speed, -1)
   for i = 1, 4 do
     step(function() key = nil runtimeUpdate(tick) end, function()
-      assert(displayQuad == 1 and player.x == 260)
+      assert(displayQuad == 1 and player.x == 100)
       if i == 4 then status("stopped", place, displayQuad, probe.ids[displayQuad], player.x, player.y) end
     end)
   end
@@ -104,10 +104,10 @@ local function storySteps()
   for visit = 1, 6 do
     local origin = visit % 2 == 1 and "meadow" or "forest"
     local target = origin == "meadow" and "forest" or "meadow"
-    local starting = visit == 1 and 100 or 440
-    local moves = math.ceil((494 - starting) * 16 / probe.speed)
+    local distance = visit == 1 and 394 or origin == "forest" and 40 or 54
+    local moves = math.ceil(distance * 16 / probe.speed)
     for _ = 1, moves do
-      step(function() key = "right" runtimeUpdate(tick) end)
+      step(function() key = origin == "forest" and "left" or "right" runtimeUpdate(tick) end)
     end
     step(function()
       key = nil
@@ -119,7 +119,7 @@ local function storySteps()
       status("dialogue", place, displayQuad, line)
     end)
     step(function() love.keypressed("return") end, function()
-      assert(not talking and place == target and player.x == 440)
+      assert(not talking and place == target and player.x == (target == "forest" and 610 or 440))
       status("visit", place, displayQuad, visit)
     end)
   end

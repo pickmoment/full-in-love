@@ -9,11 +9,22 @@ export async function story(load: (path: string) => Promise<Bytes>) {
         'main.lua',
         'game/dialogue.lua',
         'game/viewport.lua',
+        'game/trail.lua',
+        'game/scenery.lua',
+        'assets/dusk.png',
+        'assets/pines.png',
+        'assets/cliff.png',
+        'assets/ledge.png',
+        'assets/star.png',
+        'assets/glow.png',
+        'assets/gate.png',
+        'assets/flag.png',
+        'assets/cabin.png',
         'assets/ko.ttf',
         'conf.lua',
         'licenses/NotoSansKR.txt',
       ],
-      walk: ['game/move.lua', 'assets/dusk.png', 'assets/tone.wav'],
+      walk: ['game/move.lua', 'assets/tone.wav'],
     }).flatMap(([folder, paths]) =>
       paths.map(async (path) => file(path, await load('templates/' + folder + '/' + path))),
     ),
@@ -32,6 +43,8 @@ export async function story(load: (path: string) => Promise<Bytes>) {
   const d = { ...strip('animation', 'assets/hero_walk.png'), frames, fps: 8 }
   const spark = newEffect('spark', 'assets/spark.png')
   const coin = newEffect('sfx', 'assets/coin.wav', 'coin')
+  const flag = newEffect('sfx', 'assets/flag.wav', 'checkpoint')
+  const arrival = newEffect('sfx', 'assets/arrival.wav', 'chime')
   const music = {
     ...newEffect('music', 'assets/meadow_loop.wav'),
     notes: [
@@ -41,7 +54,7 @@ export async function story(load: (path: string) => Promise<Bytes>) {
       { midiNote: 64, startBeat: 2.75, lengthBeats: 0.75 },
     ],
   }
-  const ready = await built([spark, coin, music].reduce(putEffect, putArt(p, d)))
+  const ready = await built([spark, coin, music, flag, arrival].reduce(putEffect, putArt(p, d)))
   const items = ['assets/dusk.png', d.path].map((lastPath, i) => ({
     id: crypto.randomUUID(),
     assetId: ready.files.find((f) => f.path === lastPath)!.id,

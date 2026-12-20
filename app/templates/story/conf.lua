@@ -1,7 +1,7 @@
 function love.conf(t)
   t.identity = "full-in-love-walk"
   t.version = "11.5"
-  t.window.title = "Full in Love"
+  t.window.title = "별을 모으는 산책"
   t.window.width, t.window.height = 640, 360
   t.window.resizable = true
   -- Read the last three launch arguments before creating the first graphics context.

@@ -1,5 +1,6 @@
-import { ArrowRight, Check, FolderOpen } from 'lucide-react'
-import { advancedIds, genreIds, type AdvancedId, type GenreId } from '../project/model.ts'
+import { ArrowRight, BookOpen, Check, Trophy, Trash2, Upload } from 'lucide-react'
+import { advancedIds, genreIds } from '../project/model.ts'
+import type { CourseId, CourseRecord } from './progress.ts'
 import type { Head } from '../storage/database.ts'
 import { advanced } from './advanced.ts'
 import { flight as basics, expedition as lab, sectionsOf } from './foundation.ts'
@@ -7,11 +8,12 @@ import { basicsTitle } from './basics.ts'
 import { labTitle } from './lab.ts'
 import { lessons } from './lessons.ts'
 import { missions } from './missions.ts'
-import { courseInfo, rainLessons } from './rain-lessons.ts'
+import { rainLessons } from './rain-lessons.ts'
 import { assetTitle, assetSteps } from './asset-practice.ts'
 import { genreFocus, genreCount, genreNumber, genres } from './genres.ts'
 
-export type CourseId = 'assets' | 'basics' | 'lab' | 'star' | 'rain' | AdvancedId | GenreId
+const tabs = ['전체 과정', '진행 중', '완성작'] as const
+export type LearningTab = (typeof tabs)[number]
 const courses = [
   { id: 'basics', title: basicsTitle, topic: '기본기 1부', lessons: basics },
   { id: 'lab', title: labTitle, topic: '기본기 2부', lessons: lab },
@@ -21,78 +23,102 @@ const courses = [
 ] as const
 
 export function Roadmap({
-  list,
+  records,
   busy,
   open,
-  gallery,
+  tab,
+  select,
+  register,
+  remove,
+  restore,
 }: {
-  list: Head[]
+  records: CourseRecord[]
   busy: boolean
   open: (choice: Head | CourseId) => void
-  gallery: boolean
+  tab: LearningTab
+  select: (tab: LearningTab) => void
+  register: (head: Head) => void
+  remove: (head: Head) => void
+  restore: () => void
 }) {
-  const projects = list.flatMap<{
-    head: Head
-    title: string
-    id: CourseId
-    completed: number
-    done: boolean
-  }>((head) => {
-    if (head.assetCourse !== undefined)
-      return [
-        {
-          head,
-          id: 'assets',
-          title: assetTitle,
-          completed: head.assetCourse,
-          done: head.assetCourse >= assetSteps.length,
-        },
-      ]
-    if (head.genreCourse) {
-      const { id, completed } = head.genreCourse
-      return [
-        {
-          id,
-          head,
-          title: genres[id].title,
-          completed: Math.min(completed, genreCount(id)),
-          done: completed >= genreCount(id),
-        },
-      ]
-    }
-    const info = courseInfo(head)
-    if (!info) return []
-    const id =
-      info.key === 'advancedCourse'
-        ? info.id
-        : info.key === 'labCourse'
-          ? 'lab'
-          : info.key === 'basicsCourse'
-            ? 'basics'
-            : info.key === 'rainCourse'
-              ? 'rain'
-              : 'star'
-    return [{ id, head, ...info, done: info.completed === info.lessons.length }]
-  })
-  if (gallery) {
-    const finished = projects.filter((item) => item.done)
+  const inProgress = records.filter((item) => !item.done)
+  const finished = records.filter((item) => item.done)
+  const gallery = tab === '완성작'
+  const entries = gallery ? finished : inProgress
+  const navigation = (
+    <nav className="learningNav" aria-label="학습 메뉴">
+      {tabs.map((label) => (
+        <button key={label} aria-pressed={tab === label} onClick={() => select(label)}>
+          {label}
+          {label !== '전체 과정' && (
+            <span aria-hidden>{label === '진행 중' ? inProgress.length : finished.length}</span>
+          )}
+        </button>
+      ))}
+      <button className="push" disabled={busy} onClick={restore}>
+        <Upload /> 백업 복원
+      </button>
+    </nav>
+  )
+  if (tab !== '전체 과정') {
     return (
-      <div className="finishedGames">
-        {finished.length === 0 && <p>수업을 끝낸 게임이 여기에 모여요. 완성작은 이 브라우저에 저장돼요.</p>}
-        {finished.map(({ head, title }) => (
-          <button key={head.projectId} disabled={busy} onClick={() => open(head)}>
-            <FolderOpen />
-            <span>
-              {head.name}
-              <small>
-                {title} · {new Date(head.savedAt).toLocaleDateString('ko-KR')}
-              </small>
-            </span>
-            <ArrowRight className="push" />
-          </button>
-        ))}
-      </div>
+      <section className="roadmap">
+        {navigation}
+        <p>
+          {gallery
+            ? '과정을 마친 게임이 여기에 모여요. 프로젝트로 등록하면 복사본에서 자유롭게 개발할 수 있어요.'
+            : '실습은 이 브라우저에 자동 저장돼요. 같은 과정을 여러 번 시작해도 각각 이어갈 수 있어요.'}
+        </p>
+        <div className={gallery ? 'finishedGames' : 'ongoingCourses'}>
+          {entries.length === 0 && (
+            <div className="empty">
+              {gallery ? '아직 완성작이 없어요.' : '진행 중인 실습이 없어요.'}
+              <button className="courseBack" onClick={() => select('전체 과정')}>
+                과정 둘러보기 <ArrowRight />
+              </button>
+            </div>
+          )}
+          {entries.map(({ head, title, completed }) => (
+            <div className="learningItem" key={head.projectId}>
+              <button className="learningOpen" disabled={busy} onClick={() => open(head)}>
+                {gallery ? <Trophy /> : <BookOpen />}
+                <span>
+                  {head.name}
+                  <small>
+                    {head.name !== title && title + ' · '}
+                    {new Date(head.savedAt).toLocaleString('ko-KR')} · v{head.revision}
+                  </small>
+                </span>
+                <span className="push">
+                  {gallery ? '완성작 열기' : completed + 1 + '단계 이어하기'} <ArrowRight />
+                </span>
+              </button>
+              {gallery && (
+                <button className="courseBack" disabled={busy} onClick={() => register(head)}>
+                  프로젝트로 등록
+                </button>
+              )}
+              <button
+                className="recentDelete"
+                disabled={busy}
+                title={gallery ? '완성작 삭제' : '학습 기록 삭제'}
+                aria-label={head.name + ' 삭제'}
+                onClick={() => remove(head)}
+              >
+                <Trash2 />
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
     )
+  }
+  const startLabels: Partial<Record<CourseId, string>> = {
+    basics: '기본기 시작',
+    lab: '기본기 2부 시작',
+    assets: '기본기 3부 시작',
+    star: '첫 게임 만들기',
+    rain: '에셋 과정 시작',
   }
   function row(
     id: CourseId,
@@ -102,16 +128,16 @@ export function Roadmap({
     number: string,
     description?: string,
   ) {
-    const ongoing = projects.find((item) => item.id === id && !item.done)
-    const done = projects.some((item) => item.id === id && item.done)
+    const ongoing = inProgress.find((item) => item.id === id)
+    const done = finished.some((item) => item.id === id)
     const completed = ongoing?.completed ?? (done ? total : 0)
     return (
       <div className="roadStep" key={id} data-course={id}>
-        <span className={done ? 'finished' : ''}>{done ? <Check aria-label="완료" /> : number}</span>
+        <span className={done && !ongoing ? 'finished' : ''}>
+          {done && !ongoing ? <Check aria-label="완료" /> : number}
+        </span>
         <div>
-          <small>
-            {number.startsWith('0-') ? '기본기' : number + '과정'} · {topic}
-          </small>
+          <small>{number.startsWith('0-') ? topic : number + '과정 · ' + topic}</small>
           <h2>{title}</h2>
           {id === 'basics' && <small>{sectionsOf(basics).join(' → ')}</small>}
           {id === 'lab' && <small>{sectionsOf(lab).join(' · ')}</small>}
@@ -132,7 +158,11 @@ export function Roadmap({
             disabled={busy}
             onClick={() => open(ongoing?.head ?? id)}
           >
-            {ongoing ? completed + 1 + '단계 이어하기' : done ? '다시 만들기' : '시작하기'}
+            {ongoing
+              ? completed + 1 + '단계 이어하기'
+              : done
+                ? '다시 만들기'
+                : (startLabels[id] ?? '시작하기')}
             <ArrowRight />
           </button>
         </div>
@@ -141,10 +171,10 @@ export function Roadmap({
   }
   return (
     <section className="roadmap">
+      {navigation}
       <p>
-        기본기를 마쳤다면 만들고 싶은 장르를 고르세요. 연습판에서 시작해 규칙을 하나씩 바꿔요. 코드를 직접
-        작성하거나 힌트에서 예시 코드를 넣을 수 있어요. 그림과 소리가 준비된 게임에서 장르별 심화 문제를 풀고
-        여섯 판을 검사해요.
+        코딩이 처음이라면 기본기 1부부터 시작하세요. 장르별 과정에서는 연습판의 게임 규칙을 Lua로 바꾸며 한
+        편의 게임을 완성해요.
       </p>
       {courses
         .slice(0, 2)

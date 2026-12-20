@@ -87,7 +87,11 @@ try {
     const lessons = genreLessons(id)
     for (const step of lessons) {
       await course.getByRole('heading', { name: step.title, exact: true }).waitFor()
-      const hint = course.locator('.courseHint')
+      const exampleCode = course.locator('.courseHint')
+      const clue = course.locator('.lessonClue')
+      await clue.locator('summary').click()
+      assert.equal(await clue.locator('p').innerText(), step.hint)
+      assert.equal(await exampleCode.locator('pre').isVisible(), false)
       assert.equal(await button('프리셋 적용').count(), 0)
       assert.ok((await page.locator('.tabs .active').innerText()).includes(step.file))
       // Every starter must leave a real problem to solve, including the final task.
@@ -117,11 +121,11 @@ try {
         await page.locator('#run').click()
         await course.locator('.courseCheck .warning').filter({ hasText: '반사 위치' }).waitFor()
       }
-      await hint.locator('summary').click()
-      assert.equal(await hint.locator('pre').innerText(), step.code)
+      await exampleCode.locator('summary').click()
+      assert.equal(await exampleCode.locator('pre').innerText(), step.code)
       if (id === 'breaker' && step.fn === 'game.rebound')
-        await hint.getByText(/직접 작성한 game.rebound/).waitFor()
-      await hint.getByRole('button', { name: '코드에 넣기', exact: true }).click()
+        await exampleCode.getByText(/직접 작성한 game.rebound/).waitFor()
+      await exampleCode.getByRole('button', { name: '코드에 넣기', exact: true }).click()
       await play()
       await click(step === lessons.at(-1) ? '과정 마치기' : '확인했어요 · 다음 단계')
     }

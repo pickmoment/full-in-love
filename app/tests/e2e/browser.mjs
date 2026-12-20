@@ -179,9 +179,9 @@ async function restore(data) {
     .setInputFiles({ name: 'walk.backup.zip', mimeType: 'application/zip', buffer: data })
 }
 async function file(path) {
-  await p.locator('.search input').fill(path)
+  await p.getByRole('searchbox', { name: '파일 검색' }).fill(path)
   await p.locator('.file').filter({ hasText: path }).first().click()
-  await p.locator('.search input').fill('')
+  await p.getByRole('searchbox', { name: '파일 검색' }).fill('')
 }
 async function manage(name) {
   await click('파일 관리')
@@ -400,7 +400,7 @@ async function more() {
   await write('return 1')
   await create('two/a.lua')
   await write('return 2')
-  await p.locator('.search input').fill('a.lua')
+  await p.getByRole('searchbox', { name: '파일 검색' }).fill('a.lua')
   assert.equal(await p.locator('.file').count(), 2)
   await file('one/a.lua')
   assert.match(await p.locator('.cm-content').innerText(), /return 1/)

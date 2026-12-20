@@ -33,7 +33,7 @@ export const flight = sequence(basics, [
   [
     '명령과 자료형',
     [1, 2, 'types'],
-    '이름은 문자열, 속도는 숫자, 출발 여부는 불리언으로 고치세요.',
+    'name에는 따옴표로 감싼 이름을, speed에는 숫자 90을, ready에는 참을 뜻하는 true를 넣으세요.',
     'local name = 1\nlocal speed = "90"\nlocal ready = "true"',
     'expect("이름",type(name),"string") expect("속도",speed,90) expect("출발",ready,true)',
   ],
@@ -54,7 +54,7 @@ export const flight = sequence(basics, [
   [
     '반복과 조건',
     [5, 'compare', 6],
-    '속도 0에서 40씩 세 번 올리고 120 이상인지 ready에 담으세요.',
+    '반복문으로 speed를 0에서 40씩 세 번 올리세요. 반복이 끝나면 속도가 120 이상인지 비교한 결과를 ready에 담으세요.',
     'local speed = 0\nlocal ready = false',
     'expect("속도",speed,120) expect("출발",ready,true)',
   ],
@@ -68,7 +68,7 @@ export const flight = sequence(basics, [
   [
     '입력과 화면 출력',
     [9, 10, 11, 'repair', 12],
-    '도착 후 누르면 120, 비행 중 누르면 원래 위치를 돌려주세요.',
+    '누른 순간 위치 x가 520 이상이면 출발점 120을, 그 전이면 현재 위치를 그대로 돌려주세요.',
     'local function press(x)\n  return x\nend',
     'expect("비행 중",press(320),320) expect("달 도착",press(520),120) expect("지나친 경우",press(521),120)',
   ],

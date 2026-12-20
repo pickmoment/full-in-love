@@ -1,6 +1,7 @@
+import { LessonHelp } from './lesson-help.tsx'
 import { useEffect, useMemo, useState } from 'react'
 import { StepNavigation, useCourseNavigation } from './step-navigation.tsx'
-import { ArrowRight, Check, ChevronDown, FolderTree, Lightbulb, List, Play, X } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, FolderTree, List, Play, X } from 'lucide-react'
 import { courseAssetPath } from './asset-practice.ts'
 import { advanced } from './advanced.ts'
 import { flight, expedition } from './foundation.ts'
@@ -36,6 +37,8 @@ import starter from '../../templates/star/main.lua?raw'
 type Props = {
   course: NonNullable<ReturnType<typeof courseInfo>>
   createMaterial: (key: Material) => void
+  register: () => void
+  restart: () => void
   nextCourse: (id: 'assets' | 'lab' | 'star' | 'rain' | AdvancedId | GenreId, reuse?: boolean) => void
   exported: boolean
   session: Session
@@ -61,6 +64,8 @@ const labPlay = [
 export function Course({
   course,
   createMaterial,
+  register,
+  restart,
   nextCourse,
   exported,
   session,
@@ -116,7 +121,7 @@ export function Course({
     }
     if (release && !reviewing) {
       if (index === 0 && (p.name === title || !main?.version))
-        return { ready: false, tip: '프로젝트 이름과 main.lua의 제목을 바꿔 보세요.' }
+        return { ready: false, tip: '실습 이름과 main.lua의 제목을 바꿔 보세요.' }
       if (last && !exported) return { ready: false, tip: '최종 편집본을 실행용 .love로 내보내세요.' }
     }
     if (id || lab) return exercise(source, lesson)
@@ -259,7 +264,7 @@ export function Course({
       {intro && original === 4 && <Trace kind="boost" />}
       {intro && original === 5 && <Trace kind="speed" />}
       {lab && lesson.fn === 'sector' && <Trace kind="sector" />}
-      {lab && (lesson.fn === 'blocks' || lesson.fn === 'pings') && <Trace kind="distance" />}
+      {lab && lesson.fn === 'pings' && <Trace kind="distance" />}
       {drill === drills.lifecycle && <GameLoop />}
     </>
   )
@@ -295,6 +300,7 @@ export function Course({
       </div>
       <StepNavigation
         navigation={navigation}
+        restart={!example ? restart : undefined}
         total={lessons.length}
         title={lab ? '기본기 2부' : intro ? '기본기' : title}
         titleAt={(i) => lessons[i].title}
@@ -332,6 +338,9 @@ export function Course({
           </>
         ) : !lesson ? (
           <>
+            <button className="courseBack registerResult" onClick={register}>
+              프로젝트로 등록 <ArrowRight />
+            </button>
             {intro || lab ? (
               <>
                 <strong>
@@ -360,7 +369,7 @@ export function Course({
                     <h3>기본기 2부 · 달 기지 탐사</h3>
                     <p>
                       탐사차를 움직이며 조건문과 반복문을 비교하고, 테이블에 담은 광석을 모아 보세요. 우주선은
-                      별도 프로젝트로 남아요.
+                      완성작에 남아요.
                     </p>
                     <button className="primary" onClick={() => nextCourse('lab')}>
                       기본기 2부 시작 <ArrowRight />
@@ -436,8 +445,8 @@ export function Course({
                 <p>다시 편집하려면 원본이 담긴 편집용 백업 ZIP을, 플레이하려면 실행용 .love를 받으세요.</p>
                 <h3>3과정 · 슬라임의 생존기</h3>
                 <p>
-                  그림과 애니메이션, 효과음을 새 프로젝트에 복사해 목숨과 폭탄, 콤보를 만들어요. 보석비는
-                  그대로 남아요.
+                  그림과 애니메이션, 효과음을 새 실습에 복사해 목숨과 폭탄, 콤보를 만들어요. 보석비는 그대로
+                  남아요.
                 </p>
                 <button className="courseBack" onClick={() => nextCourse('survival')}>
                   슬라임의 생존기 시작 <ArrowRight />
@@ -468,7 +477,7 @@ export function Course({
                   내 게임 내보내기 <ArrowRight />
                 </button>
                 <h3>응용 과정 · 보석비</h3>
-                <p>새 프로젝트에서 보석을 그리고 슬라임 애니메이션과 획득 소리를 만들어 보세요.</p>
+                <p>다음 실습에서 보석을 그리고 슬라임 애니메이션과 획득 소리를 만들어 보세요.</p>
                 <button className="courseBack" onClick={() => nextCourse('rain')}>
                   에셋 과정 시작 <ArrowRight />
                 </button>
@@ -597,7 +606,7 @@ export function Course({
                       </button>
                     )}
                     {narrow && <p>편집 후 위쪽 수업을 눌러 돌아오세요.</p>}
-                    {!reviewing && <p>다음 단계에서 Lua로 연결하면 게임에 반영돼요.</p>}
+                    {!reviewing && <p>{materials[asset].next}</p>}
                   </>
                 )}
                 {resource && !example && (
@@ -625,13 +634,7 @@ export function Course({
                   </button>
                 )}
                 {!independent && (
-                  <details className="courseHint">
-                    <summary>
-                      <Lightbulb />
-                      {code ? '힌트와 예시 코드 보기' : '힌트 보기'}
-                    </summary>
-                    <p>{lesson.hint}</p>
-                    {code && <pre>{code}</pre>}
+                  <LessonHelp hint={lesson.hint} code={code}>
                     {!reviewing && editable && edit && code && (
                       <button className="courseBack insertExample" onClick={() => focus(true)}>
                         코드에 넣기
@@ -640,7 +643,7 @@ export function Course({
                     {!asset && !id && !sections && (
                       <button onClick={() => setCompare(true)}>전체 예시와 비교</button>
                     )}
-                  </details>
+                  </LessonHelp>
                 )}
                 <div className="courseCheck">
                   <strong>{asset ? '에셋 확인하기' : '실행해서 확인하기'}</strong>

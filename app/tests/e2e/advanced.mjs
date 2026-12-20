@@ -48,8 +48,8 @@ try {
     await shot(id + '-start')
     if (id === 'release') {
       await by('.project').click()
-      await click('프로젝트 이름 변경')
-      await page.getByLabel('프로젝트 이름', { exact: true }).fill('한 번 누르기')
+      await click('실습 이름 변경')
+      await page.getByLabel('실습 이름', { exact: true }).fill('한 번 누르기')
       await click('변경')
     }
     for (const [i, lesson] of course.lessons.entries()) {
@@ -220,8 +220,9 @@ try {
   await click('내 게임 내보내기')
   await download('편집용 백업', 'final.zip')
   await page.reload()
+  await click('학습 로드맵')
   await click('완성작')
-  await by('.finishedGames button').nth(4).waitFor()
+  await by('.finishedGames .learningOpen').nth(4).waitFor()
   await shot('gallery')
   await page.setViewportSize({ width: 390, height: 844 })
   await click('학습 로드맵')

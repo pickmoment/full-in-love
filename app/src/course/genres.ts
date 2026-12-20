@@ -5,6 +5,7 @@ import { workshops } from './genre-workshop.ts'
 import type { Exercise } from './advanced.ts'
 
 type GenreLesson = Required<Pick<Exercise, 'title' | 'task' | 'check' | 'fn' | 'initial' | 'code'>> & {
+  hint: string
   test: string
   links?: { label: string; file: string; match: string }[]
 }
@@ -39,8 +40,9 @@ export const genres: Record<GenreId, GenreCourse> = {
       {
         title: '장애물 배열로 세 라운드를 만드세요',
         fn: 'game.layout',
+        hint: '첫 칸에서 오른쪽으로 한 칸 옮기면 x는 157이에요. 첫 줄과 첫 칸의 이동 횟수는 각각 0부터 시작해요.',
         initial: 'return {}',
-        task: '라운드가 높아질수록 줄을 한 줄 늘리세요. 기본 3판을 기준으로 각 줄에 장애물 7개를 놓고, 세 번째 라운드의 첫 줄은 두 번 맞혀야 부서지게 만드세요.',
+        task: '라운드 번호만큼 줄을 만들고 한 줄에 블록 7개를 놓으세요. 첫 중심은 (76, 83), 간격은 가로 81, 세로 25예요. 내구도 hp는 1로 두고 3라운드 첫 줄만 2로 정하세요.',
         check: '라운드별 장애물은 7·14·21개이고, 세 번째 라운드에 강화 장애물이 7개 보여요.',
         code: `local bricks = {}
 for row = 1, level do
@@ -56,8 +58,9 @@ expect("강화 첫 줄",b[1].hp,2) expect("일반 줄",b[8].hp,1)`,
       {
         title: '반사 위치로 공의 각도를 바꾸세요',
         fn: 'game.rebound',
+        hint: '가운데와 왼쪽 끝의 중간은 offset이 −0.5예요. 왼쪽으로 초당 120픽셀 움직이려면 가로 속도에 어떤 부호가 필요할까요?',
         initial: 'return 0, -170',
-        task: '반사대 왼쪽 끝을 -1, 가운데를 0, 오른쪽 끝을 1로 받습니다. 가로 속도는 최대 240으로 비례하게 하고, 공은 위쪽으로 초당 225픽셀씩 보내세요.',
+        task: '공이 맞은 위치 offset은 왼쪽 끝이 −1, 가운데가 0, 오른쪽 끝이 1이에요. 가로 속도는 위치에 비례해 −240부터 240까지, 세로 속도는 위로 초당 225픽셀이 되게 하세요.',
         check: '중앙에서는 곧게, 끝에서는 왼쪽과 오른쪽으로 벌어져요.',
         code: 'return offset * 240, -225',
         test: `for _,n in ipairs({-1,-0.5,0,0.5,1}) do
@@ -67,8 +70,9 @@ end`,
       {
         title: '부서진 장애물만 세고 마지막에 끝내세요',
         fn: 'game.hit',
+        hint: '내구도가 0인 블록도 목록에 남아요. 하나라도 hp가 양수면 승리 처리를 건너뛰세요.',
         initial: 'return',
-        task: '남은 내구도를 하나 낮추세요. 내구도가 처음 0이 될 때만 점수를 올리고 배열에 남은 장애물이 없으면 승리 상태로 바꾸세요.',
+        task: '이미 깨진 블록은 건너뛰세요. 맞은 블록의 hp를 1 줄이고 처음 0이 되면 s.score를 1 올리세요. 모든 블록이 깨졌다면 s.outcome에 "win"을 넣으세요.',
         check:
           '강화 장애물은 한 번 맞아도 점수가 그대로예요. 마지막 장애물을 부쉈을 때 다음 라운드를 열 수 있어요.',
         code: `if brick.hp <= 0 then return end
@@ -105,8 +109,9 @@ rules.hit(s,b) expect("마지막 장애물",s.outcome,"win") expect("최종 점�
       {
         title: '모서리와 중앙의 이웃을 계산하세요',
         fn: 'game.neighbors',
+        hint: '4번과 5번은 줄이 달라요. (cell−1)%4가 3이면 오른쪽 끝, 0이면 왼쪽 끝이에요.',
         initial: 'return {cell}',
-        task: '자기 자신과 상하좌우 이웃을 구하세요. 4×4 판 바깥이나 반대쪽 줄로 넘어가는 이웃은 넣지 마세요.',
+        task: '4×4 판의 번호는 첫 줄이 1~4, 둘째 줄이 5~8로 이어져요. 누른 칸과 바로 위·아래·왼쪽·오른쪽 칸의 번호를 모으세요. 판을 벗어나거나 대각선에 있는 칸은 빼세요.',
         check: '왼쪽 위 1번은 1·2·5번, 안쪽 6번은 다섯 칸에 영향을 줘요.',
         code: `local out = {cell}
 local col = (cell-1)%4+1
@@ -123,6 +128,7 @@ end`,
       {
         title: '같은 스위치를 두 번 누르면 되돌아오게 하세요',
         fn: 'game.toggle',
+        hint: 'game.neighbors가 돌려준 값은 칸 번호예요. 그 번호로 board에서 현재 값을 읽고 not으로 뒤집어요.',
         initial: 'return',
         task: '구한 이웃만 방문해 보드 값을 각각 반대로 바꾸세요. 켜진 칸은 꺼지고 꺼진 칸은 켜져야 합니다.',
         check: '모서리를 누르면 세 칸만 바뀌고 한 번 더 누르면 세 칸이 모두 처음으로 돌아가요.',
@@ -136,6 +142,7 @@ expect("위치 8",b[8],true) rules.toggle(b,4) expect("같은 칸 재입력",b[4
       {
         title: '모든 칸을 확인해 완료를 선언하세요',
         fn: 'game.solved',
+        hint: '첫 칸이 꺼져 있어도 마지막 칸은 켜져 있을 수 있어요. true를 돌려줄 자리는 반복문 바깥이에요.',
         initial: 'return false',
         task: '칸 수가 달라져도 배열 끝까지 확인하세요. 켜진 칸이 하나라도 있으면 진행을 계속하세요.',
         check: '마지막 불 하나를 끌 때만 다음 라운드로 넘어가요.',
@@ -167,8 +174,9 @@ expect("다 꺼짐",rules.solved(b),true) b[16]=true expect("끝 칸이 켜져 �
       {
         title: '땅을 딛고 있을 때만 뛰게 하세요',
         fn: 'game.jump',
+        hint: '화면 위로 갈수록 y가 작아져요. 뛰는 순간 ground를 꺼야 바로 다시 눌러도 두 번 뛰지 않아요.',
         initial: 'return false',
-        task: '발판 위라면 세로 속도를 -340으로 바꾸고 공중 상태가 되었다고 기록하세요. 공중에서 추가 점프는 건너뛰세요.',
+        task: '발판 위라면 s.vy를 −340으로, s.ground를 false로 바꾸고 true를 돌려주세요. 이미 공중이면 그대로 두고 false를 돌려주세요.',
         check: '지상에서는 뛰고 공중에서 여러 번 눌러도 더 높이 날지 않아요.',
         code: `if not s.ground then return false end
 s.vy, s.ground = -340,false
@@ -179,8 +187,9 @@ expect("위로 솟는 속도",s.vy,-340) expect("공중 재입력",rules.jump(s)
       {
         title: '발판 위를 지나 내려올 때 착지하세요',
         fn: 'game.land',
+        hint: '발판 높이가 200이라면 발이 198에서 203으로 갈 때 착지해요. 반대로 203에서 198로 갈 때는 통과시켜요.',
         initial: 'return false',
-        task: '발의 가로 좌표가 발판에 들어오고, 이번 프레임에서 위쪽에서 아래로 발판 높이를 통과했을 때만 착지를 승인하세요.',
+        task: 'platform에는 왼쪽 x, 발판의 y, 폭이 차례로 들어 있어요. 발이 양 끝 사이에 있고 이전 높이 oldY에서 새 높이 newY로 내려오며 발판에 닿거나 통과한 경우에만 true를 돌려주세요.',
         check: '위에서 내려오면 멈추고 아래에서 올라가거나 가장자리 밖으로 떨어지면 통과해요.',
         code: `return x>=platform[1] and x<=platform[1]+platform[3]
   and oldY<=platform[2] and newY>=platform[2] and newY>oldY`,
@@ -192,6 +201,7 @@ expect("발판 바깥",rules.land(199,201,191,p),false)`,
       {
         title: '봉투와 도착 위치를 함께 검사하세요',
         fn: 'game.delivery',
+        hint: '우체통 바로 위를 점프하는 중에도 x는 맞을 수 있어요. s.ground와 네 번째 발판의 y까지 확인하세요.',
         initial: 'return false',
         task: '봉투를 둘 다 갖고 있고 마지막 발판 위에 서서 우체통 중심 x=582에서 22픽셀 이내일 때 배달을 완료하세요.',
         check: '같은 자리에 서도 봉투가 부족하거나 공중에 있으면 다음 구간이 열리지 않아요.',
@@ -222,8 +232,9 @@ expect("두 봉투",rules.delivery(s),true) s.ground=false expect("공중",rules
       {
         title: '세 점을 이어 서킷의 코너를 둥글게 만들어요',
         fn: 'game.corner',
+        hint: 't가 0.5라면 a와 b의 중간, b와 c의 중간을 먼저 구해요. 그 두 값의 중간이 곡선 위의 점이에요.',
         initial: 'return a+(c-a)*t',
-        task: '진입점 a, 꼭짓점 b, 탈출점 c로 이차 베지에 곡선을 그리세요. a와 b 사이, b와 c 사이에서 각각 비율 t만큼 이동한 뒤 두 결과 사이를 다시 t만큼 이동해요. track.lua가 x와 y에 같은 함수를 적용해요.',
+        task: '진입점 a에서 꼭짓점 b까지, b에서 탈출점 c까지 각각 비율 t만큼 간 값을 구하세요. 그 두 값 사이를 다시 t만큼 간 값을 돌려주세요. track.lua가 이 계산을 x와 y에 적용하면 부드러운 곡선이 돼요.',
         check: 't가 0이면 진입점, 1이면 탈출점이에요. 미니맵에서도 직선 사이의 각진 모서리가 둥글어져요.',
         code: `local ab=a+(b-a)*t
 local bc=b+(c-b)*t
@@ -236,6 +247,7 @@ expect("반대쪽 코너",rules.corner(0,-100,0,0.25),-37.5)`,
       {
         title: '도로와 브레이크에 따라 속도를 정하세요',
         fn: 'game.speed',
+        hint: '도로 밖에서 브레이크도 밟은 경우를 먼저 생각해 보세요. 순서대로 검사하다가 첫 조건에 맞으면 바로 반환해요.',
         initial: 'return 85',
         task: '도로 밖이면 60, 브레이크를 밟으면 82, 달릴 때는 152픽셀/초를 돌려주세요. 도로 밖 규칙이 우선이에요.',
         check: '브레이크를 놓으면 빨라지고 도로 밖에 나가면 브레이크 여부와 관계없이 가장 느려져요.',
@@ -248,6 +260,7 @@ expect("이탈 우선",rules.speed(true,true),60)`,
       {
         title: '정방향으로 통과한 게이트와 결승선을 판정해요',
         fn: 'game.cross',
+        hint: '목표가 100이면 99에서 101로 건너뛰어도 통과예요. 100에서 101로 갈 때 다시 세면 안 돼요.',
         initial: 'return false',
         task: '트랙을 4등분하면 1~3번은 게이트, 4번은 출발선이에요. 다음 목표 거리 s.route.length × s.next ÷ 4를 이전 거리에서 현재 거리까지 정방향으로 넘었고 도로 위에 있을 때만 s.next를 1 올리고 true를 돌려주세요.',
         check:
@@ -286,8 +299,9 @@ expect("한 바퀴 완료 신호",s.next,5)`,
       {
         title: '적 편성표로 세 물결을 예고해요',
         fn: 'game.wave',
+        hint: '온실 2의 첫 물결은 온실만 하나 늘었어요. 간격은 0.9초, 체력은 12예요. level과 index에서 각각 1을 빼 보세요.',
         initial: 'return {order="N",count=1,gap=1,hp=6}',
-        task: 'field.maps[level].waves[index]에서 물결 문자열을 읽어 order와 길이 count를 정하세요. 간격은 0.95초에서 온실마다 0.05초, 물결마다 0.1초씩 줄여요. 첫 체력 10에 온실마다 2, 물결마다 3을 더해요.',
+        task: 'field.maps[level].waves[index]에서 적 순서 order와 그 길이 count를 구하세요. 첫 온실 첫 물결은 간격 gap이 0.95초, 체력 hp가 10이에요. 온실이 하나 늘면 간격은 0.05초 줄고 체력은 2 늘어요. 물결이 하나 늘면 각각 0.1초 줄고 3 늘어요.',
         check: '첫 물결은 8마리예요. 여섯 번째 온실의 마지막 물결에는 B(여왕)가 두 번 등장해요.',
         code: `local order=field.maps[level].waves[index]
 return {order=order,count=#order,gap=0.95-(level-1)*0.05-(index-1)*0.1,
@@ -302,6 +316,7 @@ expect("마지막 간격",last.gap,0.5) expect("마지막 체력",last.hp,26)`,
       {
         title: '선택한 포탑의 가격과 자리를 확인해요',
         fn: 'game.place',
+        hint: '잔액이 가격과 같으면 살 수 있어요. 자리를 먼저 확인하고 설치할 수 없을 때는 돈을 빼기 전에 false를 반환하세요.',
         initial: 'return false',
         task: 's.map.slots에 있는 빈 자리인지 확인하세요. 선택한 종류 s.kind의 가격 kits[s.kind].cost 이상이 있을 때만 자원을 빼고 makeTower(s,slot)으로 설치해요. 성공하면 true를 돌려주세요.',
         check: '연사 8, 냉각 9, 포격 12를 쓰고 같은 자리에는 다시 설치할 수 없어요.',
@@ -321,8 +336,9 @@ end`,
       {
         title: '합류 지점에서 선두와 강적을 구별해요',
         fn: 'game.target',
+        hint: '가로 3, 세로 4만큼 떨어진 적은 거리의 제곱이 9+16=25예요. 사거리 5의 경계에 있으니 후보에 넣어요.',
         initial: 'return nil',
-        task: '살아 있는 적의 가로·세로 거리 제곱합을 tower.range의 제곱과 비교해요. 기본은 남은 거리 left가 가장 짧은 적, tower.strong이면 hp와 shield 합이 가장 큰 적을 돌려주세요.',
+        task: '가로 거리와 세로 거리를 각각 제곱해 더하세요. 이 값이 사거리의 제곱 이내인 살아 있는 적만 살펴봐요. 평소에는 남은 거리 left가 가장 짧은 적을, tower.strong이 참이면 hp와 shield의 합이 가장 큰 적을 고르세요.',
         check:
           '다른 입구에서 온 적도 같은 기준으로 비교해요. 사거리 경계는 포함하고 후보가 없으면 nil이에요.',
         code: `local best,score
@@ -364,12 +380,13 @@ expect("대상 없음",rules.target({c,d},t),nil)`,
       {
         title: '반 박 악보를 네 레인의 노트로 바꿔요',
         fn: 'game.chart',
+        hint: '한 기호에 두 줄이 연결되면 같은 시각에 음표 두 개가 생겨요. 쉼표인 점도 한 칸을 차지하므로 다음 음표의 시각은 뒤로 밀려요.',
         links: [
           { label: '여섯 역의 패드 악보', file: 'score.lua', match: 'local stops=' },
           { label: '긴 음과 연결음 만들기', file: 'rules.lua', match: 'local function makeNote' },
         ],
         initial: 'return {}',
-        task: 'score.stops[level].bars를 이어 붙여 한 칸씩 읽으세요. i번째 칸의 시각은 (i−1)×beat/2예요. score.lanes[기호]의 각 레인에 makeNote(기호, 레인, 시각, beat)로 노트를 하나씩 추가하고 점은 쉬어요.',
+        task: '음표를 노트, 음표가 내려오는 줄을 레인이라고 해요. score.stops[level].bars를 이어 붙여 한 칸씩 읽으세요. i번째 칸의 시각은 (i−1) × beat / 2예요. 점은 쉬고, 그 밖의 기호는 score.lanes[기호]의 각 줄에 makeNote(기호, 줄 번호, 시각, beat)로 음표를 추가하세요.',
         check:
           '첫 마디는 네 박을 쉬고 F와 J로 시작해요. 연결음은 같은 시각에 두 개, 긴 음은 한 박 반 길이로 만들어져요.',
         code: `local notes={}
@@ -394,6 +411,7 @@ expect("두 레인",d[1].lane~=d[2].lane,true)`,
       {
         title: '빠르거나 늦은 입력을 같은 기준으로 판정하세요',
         fn: 'game.grade',
+        hint: '0.06초 빠른 입력도 0.06초 늦은 입력도 2점이에요. math.abs로 부호를 없앤 뒤 좁은 구간부터 확인하세요.',
         initial: 'return 0',
         task: '노트 시점과의 차이 절댓값이 0.08초 이하면 2점, 0.16초 이하면 1점, 그 밖이면 0점을 주세요.',
         check: '0.08초 빠른 입력과 늦은 입력이 둘 다 2점이고 0.17초 늦으면 0점이에요.',
@@ -408,6 +426,7 @@ end`,
       {
         title: '노트 수가 달라도 같은 통과 기준을 쓰세요',
         fn: 'game.cleared',
+        hint: '음표 5개의 만점은 10점이에요. 7점이면 통과해야 하므로 경계값을 포함하세요.',
         initial: 'return false',
         task: '노트마다 최대 2점을 얻어요. 노트가 하나 이상이고, 얻은 점수가 최대 점수의 70% 이상이면 통과로 돌려주세요.',
         check: '노트 10개라면 13점은 실패, 14점은 성공이에요.',
@@ -436,6 +455,7 @@ expect("빈 차트",rules.cleared(0,0),false)`,
       {
         title: '책상 위 물건을 조사해 수첩에 남겨요',
         fn: 'game.inspect',
+        hint: '번호가 수첩에 없다는 사실만으로는 부족해요. s.case.evidence에 실제로 있는 기록인지 먼저 보세요.',
         initial: 'return false',
         task: '사건의 evidence에 기록이 있고 아직 보지 않은 번호라면 seen에 true를 저장하고 true를 반환하세요. 이미 읽었거나 없는 번호면 false예요.',
         check: '같은 물건을 다시 눌러도 처음 한 번만 빛나고 수첩에는 읽은 내용이 남아요.',
@@ -449,6 +469,7 @@ expect("다시 읽음",rules.inspect(s,1),false) expect("없는 물건",rules.in
       {
         title: '핵심 기록이 모이면 장치를 열어요',
         fn: 'game.ready',
+        hint: 'keys가 {2,5}라면 seen에서 확인할 칸도 2와 5예요. 반복 횟수와 단서 번호를 구별하세요.',
         initial: 'return false',
         task: '사건의 keys에 들어 있는 번호를 하나씩 확인하세요. 필요한 단서를 모두 조사했을 때만 true를 돌려주세요.',
         check:
@@ -464,6 +485,7 @@ local a=rules.new(2) a.seen[2]=true expect("암호 쪽지",rules.ready(a),true)`
       {
         title: '정비 순서를 비교해 비상등을 켜요',
         fn: 'game.sequence',
+        hint: '{1,2}와 {1,2,1}은 앞부분만 같아요. 길이가 다르면 각 자리를 비교하기 전에 끝낼 수 있어요.',
         initial: 'return false',
         task: '조작 기록 input과 정답 pattern의 길이와 각 위치의 숫자가 모두 같아야 true예요. 신호 답신도 이 함수를 쓰므로 길이를 고정하지 마세요.',
         check:

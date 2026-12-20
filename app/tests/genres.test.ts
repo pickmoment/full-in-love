@@ -16,6 +16,17 @@ import { parse, substitute } from '../src/recipes/merge.ts'
 
 const nativeFetch = globalThis.fetch
 
+test('each coding step offers a distinct clue before showing the example', () => {
+  const hints = new Set<string>()
+  for (const id of genreIds) {
+    for (const { fn, hint, task, check, code } of genreLessons(id)) {
+      assert.ok(hint.trim() && !hints.has(hint), fn)
+      assert.ok(![task, check, code].includes(hint), fn)
+      hints.add(hint)
+    }
+  }
+})
+
 test('all genre courses build distinctive, editable assets and a portable release package', async () => {
   const fetch = mock.method(globalThis, 'fetch', async (path: string) =>
     path.startsWith('data:') ? nativeFetch(path) : new Response(readFileSync(path)),

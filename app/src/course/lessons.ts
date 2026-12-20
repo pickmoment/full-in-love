@@ -9,9 +9,9 @@ export const lessons: (Exercise & { feedback: string })[] = [
       'LÖVE가 love.draw를 부를 때마다 sky.background()가 밤하늘을 먼저 칠하고 sky.star(x, y)가 그 위에 별을 그려요. 순서를 바꾸면 배경이 별을 덮어요.',
     ],
     concept:
-      '달 기지에서는 이동 규칙과 화면을 그리는 코드를 나눴어요. 여기서도 게임의 상태는 main.lua가, 화면 표현은 sky.lua가 맡아요.',
-    task: '완성판에서 빈 곳과 별을 눌러 본 뒤 실습을 실행하세요. 시작 코드에서 별을 그리는 줄을 찾아, 누른 위치를 판정하는 코드가 어디에 들어가야 할지 생각해 보세요.',
-    hint: 'love.draw는 가만히 있어도 불려요. 한 번 누른 입력은 그리기와 다른 함수에서 처리해요.',
+      'main.lua는 별의 위치와 점수를 기억해요. sky.lua에는 그 값으로 화면을 그리는 도구가 들어 있어요.',
+    task: '완성판에서 빈 곳과 별을 번갈아 눌러 보세요. 실습으로 돌아와 실행한 뒤 main.lua에서 노란 별을 그리는 줄을 찾아보세요.',
+    hint: 'sky.background는 밤하늘을 그려요. 그다음에 x와 y를 함께 받는 함수 이름을 살펴보세요.',
     feedback: 'love.draw 안에 sky.star(x, y)가 있는지 확인하세요.',
     check: '밤하늘 왼쪽에 노란 별콩이 보이나요?',
   },
@@ -24,14 +24,14 @@ export const lessons: (Exercise & { feedback: string })[] = [
     ],
     concept:
       '변수는 값에 붙인 이름이에요. local x = 160은 x라는 변수를 만들고 160을 넣어요. sky.star(x, y)는 그 위치에 별을 그려요.',
-    task: '처음 하는 사람이 표적을 쉽게 찾도록 160보다 오른쪽의 여유 있는 자리로 옮기세요. 고른 x는 마지막 단계에서 새 판의 출발 위치로도 써요.',
-    hint: '왼쪽 위가 (0, 0)이에요. x가 커지면 오른쪽으로, y가 커지면 아래로 가요. 이 화면의 가로는 640, 세로는 360이에요.',
+    task: '높이 y는 180에 두고 x만 161~608 중에서 골라 별을 오른쪽으로 옮기세요. 새 판을 만들 때도 이 위치를 쓸 거예요.',
+    hint: '별의 중심에서 오른쪽 끝까지는 32픽셀이에요. 화면 너비 640에서 32를 빼면 별이 잘리지 않는 마지막 위치예요.',
     code: '320',
     feedback: '별이 화면 안에 있도록 x에 161부터 608 사이의 숫자를 넣어 보세요.',
     check: 'x를 늘린 만큼 별콩이 오른쪽으로 갔나요?',
   },
   {
-    title: '입력이 성공했는지 보여 줄 점수판을 만들어요',
+    title: '점수가 바뀌는 자리를 만들어요',
     why: [
       '따옴표를 어디까지 쓸까요?',
       '“점수 ”는 항상 같은 글자예요. score는 게임을 하면서 바뀔 숫자의 이름이에요.',
@@ -48,16 +48,16 @@ export const lessons: (Exercise & { feedback: string })[] = [
   {
     title: '클릭과 터치가 한 번씩 처리되는지 봐요',
     why: [
-      '한 번 눌렀는데 왜 딱 1점일까요?',
-      'love.draw는 가만히 있어도 계속 불려요. 그 안에서 더하면 누르지 않아도 점수가 올라가요.',
-      'love.mousepressed는 누르는 순간 불려요. 점수가 2였다면 오른쪽에서 2 + 1을 계산하고 그 결과 3을 score에 넣어요.',
+      '손가락으로 한 번 눌렀는데 왜 2점이 될까요?',
+      '이 게임은 sky.lua가 터치를 클릭처럼 한 번 처리해 줘요. 기기에 따라 같은 터치에서 마우스 입력도 따라와요.',
+      '따라온 입력에는 touch가 true로 표시돼요. 이때 점수를 더하기 전에 돌아가면 처음 들어온 입력 한 번만 점수에 반영돼요.',
     ],
     concept:
       '화면을 누르면 LÖVE가 love.mousepressed 함수를 불러요. = 오른쪽에서 먼저 계산하고, 그 결과를 왼쪽 변수에 다시 넣어요.',
     challengeTask:
       'love.mousepressed에서 score를 1 늘리세요. 터치로 생긴 중복 클릭은 네 번째 인자가 참일 때 건너뛰세요.',
-    task: 'love.mousepressed를 만들고 일단 모든 입력에 1점을 주세요. 같은 터치에서 마우스 이벤트도 생기면 건너뛰세요. 다음 단계에서 빈 곳의 득점을 막기 전에, 여기서는 한 번에 몇 점이 오르는지 확인해요.',
-    hint: 'mx, my는 누른 위치이고 button은 누른 버튼이에요. sky.lua가 터치도 클릭으로 보내 줘요. if touch then return end는 중복 입력을 건너뛰어요.',
+    task: 'love.mousepressed에서 어디를 눌러도 score가 1씩 오르게 하세요. 터치 한 번에서 클릭까지 따라오면 그 클릭은 건너뛰세요.',
+    hint: '네 번째 값 touch를 살펴보세요. 이 값이 참이면 점수를 더하기 전에 return으로 끝내세요.',
     code: 'function love.mousepressed(mx, my, button, touch)\n  if touch then return end\n  score = score + 1\nend',
     feedback: 'love.mousepressed 안에 score = score + 1이 필요해요.',
     check: '별과 빈 곳 중 어디를 눌러도 1점씩 오르나요?',
@@ -72,7 +72,7 @@ export const lessons: (Exercise & { feedback: string })[] = [
     concept:
       'if와 then 사이의 조건이 참일 때만 end까지 실행해요. sky.hit은 누른 곳과 별의 위치를 비교해 맞았는지 알려 줘요.',
     challengeTask: 'sky.hit에 클릭 좌표와 별의 좌표를 순서대로 보내고, 맞았을 때만 점수를 올리세요.',
-    task: '기본기에서 두 축을 함께 검사한 규칙을 떠올려 보세요. 이 게임의 sky.hit에 누른 위치와 별 중심을 전달하고, 맞았을 때만 점수를 더하세요.',
+    task: '지난 단계에서는 어디를 눌러도 점수가 올랐어요. 이제 sky.hit에 누른 위치와 별의 중심을 차례로 넘기고, 맞았을 때만 1점을 주세요.',
     hint: 'mx, my는 누른 곳이고 x, y는 별의 중심이에요. 가로와 세로 거리가 각각 32 이하면 맞은 것으로 정했어요. 빈 곳도 눌러 비교해 보세요.',
     code: 'if sky.hit(mx, my, x, y) then\n  score = score + 1\nend',
     feedback: 'sky.hit을 검사하는 if와 end 사이에 점수를 더하는 줄을 넣으세요.',
@@ -88,10 +88,10 @@ export const lessons: (Exercise & { feedback: string })[] = [
     concept:
       'math.random(a, b)는 a부터 b까지의 정수 중 하나를 뽑아요. x와 y를 바꾸면 다음에 그릴 때 새 위치가 쓰여요.',
     task: '별을 맞힌 조건 안에서 점수를 더한 다음, x는 40~600, y는 90~320 사이에서 뽑아 보세요.',
-    hint: '테두리와 점수 글자를 피하려면 x는 40~600, y는 90~320 사이가 좋아요. love.draw 안에서 바꾸면 매 순간 이동해 버려요.',
+    hint: '별이 가만히 있지 못하나요? 새 좌표를 뽑는 두 줄이 love.draw가 아니라 득점하는 조건 안에 있는지 보세요.',
     code: 'x = math.random(40, 600)\ny = math.random(90, 320)',
     feedback: 'sky.hit 조건 안에서 x와 y에 각각 math.random의 결과를 넣으세요.',
-    check: '별을 잡을 때마다 위치가 바뀌고 빈 곳에서는 멈춰 있나요?',
+    check: '별을 잡으면 새 위치에 나타나고 빈 곳을 누르면 그 자리에 있나요?',
   },
   {
     title: '다섯 점에 성공 화면을 띄워요',
@@ -108,7 +108,7 @@ export const lessons: (Exercise & { feedback: string })[] = [
     check: '다섯 번 잡으면 별 하나와 성공 문구가 나오나요?',
   },
   {
-    title: '한 번 더 놀 수 있게 해요',
+    title: '성공 화면을 누르면 점수를 지워요',
     why: [
       '새 판이 1점에서 시작한다면?',
       '성공한 뒤에도 같은 클릭을 처리하는 함수가 불려요. 먼저 점수를 0으로 바꿔 새 판을 준비해요.',
@@ -116,14 +116,14 @@ export const lessons: (Exercise & { feedback: string })[] = [
     ],
     concept:
       '같은 클릭도 게임 상태에 따라 의미가 달라져요. 성공한 뒤에는 어디를 누르든 새 판을 시작하게 해 봐요.',
-    task: 'love.mousepressed 안에서 sky.hit을 검사하기 전에, 5점 이상이면 점수를 0으로 돌리고 함수를 끝내세요.',
-    hint: '성공 조건은 그릴 때와 똑같이 써요. 이번에는 sky.win() 대신 score에 0을 넣어요. return으로 이번 클릭의 득점도 막아요.',
+    task: 'love.mousepressed에서 5점 이상이면 score를 0으로 돌리고 바로 함수를 끝내세요. 이번에는 별의 위치를 그대로 두세요.',
+    hint: '점수를 지우는 조건이 sky.hit보다 앞에 있어야 해요. 그래야 성공 화면의 빈 곳을 눌러도 새 판이 열려요.',
     code: 'if score >= 5 then\n  score = 0\n  return\nend',
     feedback: 'sky.hit 앞에서 score >= 5를 확인하고 0을 넣은 뒤 return 하세요.',
     check: '성공한 다음 화면을 누르면 0점으로 다시 시작하나요?',
   },
   {
-    title: '목표를 넘겨도 끝나고 같은 자리에서 다시 시작해요',
+    title: '보상을 바꾸고 첫 별의 위치를 복원해요',
     why: [
       '딱 5점이 되지 않으면 어떻게 될까요?',
       '한 번에 3점이면 첫 번째 별에서 3점, 두 번째 별에서 6점이 돼요. 5와 같은지만 확인하면 성공 화면이 나오지 않아요.',
@@ -131,7 +131,7 @@ export const lessons: (Exercise & { feedback: string })[] = [
     ],
     concept:
       '한 판의 길이는 목표 점수와 한 번에 받는 점수로 정해져요. 5점을 넘겨도 성공하도록 만든 이유를 떠올려 보세요.',
-    task: '별 하나의 보상을 2점 또는 3점으로 정하고 끝나는 횟수를 예상하세요. 성공 화면을 눌러 새 판을 열 때는 점수와 별의 가로·세로 좌표를 모두 첫 실행의 값으로 되돌리세요.',
+    task: '별 하나에 2점이나 3점을 준다면 몇 번 만에 5점을 넘을까요? 보상을 바꿔 확인하세요. 새 판에서는 점수와 함께 x, y도 첫 실행 때의 값으로 돌려놓으세요.',
     hint: '파일 위쪽에 첫 좌표를 따로 기억해 두면 처음 그릴 때와 새 판에서 같은 값을 쓸 수 있어요. 좌표를 되돌리는 줄은 새 판 조건의 return 앞에 와야 해요.',
     feedback: '맞았을 때 2점 또는 3점을 주고, 새 판에서는 x와 y를 첫 실행 위치로 되돌리세요.',
     check:

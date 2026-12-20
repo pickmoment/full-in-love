@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, CornerUpRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, CornerUpRight, RotateCcw } from 'lucide-react'
 
 // Browsing lessons never changes the saved completion count.
 export function useCourseNavigation(completed: number, selectFile?: (index: number) => void) {
@@ -18,11 +18,13 @@ export function useCourseNavigation(completed: number, selectFile?: (index: numb
 export function StepNavigation({
   navigation: { index, completed, reviewing, outline, goTo },
   total,
+  restart,
   title,
   titleAt,
 }: {
   navigation: ReturnType<typeof useCourseNavigation>
   total: number
+  restart?: () => void
   title: string
   titleAt: (index: number) => string
 }) {
@@ -44,6 +46,16 @@ export function StepNavigation({
         <div className="courseCount" aria-live="polite">
           {reviewing ? '복습' : title} · {index === total ? '완료' : `${index + 1} / ${total}단계`}
         </div>
+        {!reviewing && !finish && restart && (
+          <button
+            className="restartStep"
+            title="이번 단계 처음부터 다시 하기"
+            aria-label="이번 단계 처음부터 다시 하기"
+            onClick={restart}
+          >
+            <RotateCcw /> 다시 하기
+          </button>
+        )}
         {reviewing && (
           <button title={destination(index + 1)} onClick={() => goTo(index + 1)}>
             {index + 1 === total ? '완료 화면' : '다음 단계'} <ChevronRight />

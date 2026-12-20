@@ -5,12 +5,14 @@ import {
   type SaveEntry,
   type SaveChanges,
 } from '../runtime/saves.ts'
+import { currentStep } from '../course/progress.ts'
 import { describe, hydrate, type Manifest } from '../project/manifest.ts'
 import type { Project, Bytes, Files, CourseProgress } from '../project/model.ts'
 
 export type Head = CourseProgress & {
   projectId: string
   headId: string
+  stepStart?: { headId: string; resumed?: boolean }
   savedAt: number
   revision: number
   name: string
@@ -137,15 +139,25 @@ export async function removeProject(head: Head): Promise<void> {
   }
 }
 
-export async function read(id: string) {
+export function read(id: string) {
+  return loadVersion(id)
+}
+
+async function loadVersion(id: string, startFor?: Head) {
   const db = await open()
   try {
     const tx = db.transaction(stores)
     const head: Head = await result(tx.objectStore('projects').get(id))
     if (!head) throw Error('프로젝트를 찾을 수 없습니다.')
-    const row = await result(tx.objectStore('versions').get([id, head.headId]))
+    if (startFor && head.headId !== startFor.headId) throw new Conflict()
+    const version = startFor ? (head.stepStart?.headId ?? head.headId) : head.headId
+    const row = await result(tx.objectStore('versions').get([id, version]))
     const m: Manifest = row?.manifest
-    if (!m || m.projectId !== id || m.revision !== head.revision || m.name !== head.name)
+    if (!m || m.projectId !== id) throw Error('저장 목록이 손상되었습니다.')
+    if (startFor) {
+      if (!currentStep(head) || currentStep(m) !== currentStep(head) || m.revision > head.revision)
+        throw Error('현재 단계의 시작 기록을 확인할 수 없어요.')
+    } else if (m.revision !== head.revision || m.name !== head.name)
       throw Error('저장 목록이 손상되었습니다.')
     const get = (hash: string): Promise<Bytes> => result(tx.objectStore('blobs').get(hash))
     const [lock, entries] = await Promise.all([
@@ -158,7 +170,15 @@ export async function read(id: string) {
     db.close()
   }
 }
-export async function write(p: Project, baseHead?: string): Promise<Head> {
+// The old head remains intact unless reconstruction and the guarded write both succeed.
+export async function restartStep(current: Head) {
+  const { head: saved, project: start } = await loadVersion(current.projectId, current)
+  const project = { ...start, revision: saved.revision + 1 }
+  const head = await write(project, current.headId)
+  return { head, project }
+}
+
+export async function write(p: Project, baseHead?: string, origin?: 'backup'): Promise<Head> {
   const { manifest, lock, bytes } = await describe(p)
   const db = await open()
   try {
@@ -198,6 +218,14 @@ export async function write(p: Project, baseHead?: string): Promise<Head> {
             revision: p.revision,
             headId: crypto.randomUUID(),
             savedAt: Date.now(),
+          }
+          // Versions are immutable and already share their file data via the blob store.
+          const step = currentStep(p)
+          if (step) {
+            head.stepStart =
+              current && currentStep(current) === step
+                ? (current.stepStart ?? { headId: current.headId, resumed: true })
+                : { headId: head.headId, ...(origin === 'backup' ? { resumed: true } : {}) }
           }
           const contents = new Map(manifest.files.map((f) => [f.hash, bytes[f.path]]))
           contents.set(manifest.packageLockHash, lock)

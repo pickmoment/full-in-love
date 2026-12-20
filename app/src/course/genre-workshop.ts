@@ -12,14 +12,14 @@ type Workshop = {
     task: string
     check: string
     code: string
+    hint: string
     test: string
   }
 }
 
 export const workshops: Record<GenreId, Workshop> = {
   breaker: {
-    intro:
-      '공 아래로 반사대를 옮겨 보세요. 연습판은 장애물이 하나뿐이고 어디에 맞아도 공이 같은 방향으로 가요.',
+    intro: '공을 반사대 가운데와 끝에 각각 맞혀 보세요. 맞은 자리에 따라 공이 튀는 방향도 바뀌나요?',
     starter: [
       'return {{x=401,y=83,hp=1}}',
       'return 90, -170',
@@ -35,6 +35,7 @@ export const workshops: Record<GenreId, Workshop> = {
     extra: {
       title: '남은 공을 결산 점수에 더해요',
       fn: 'game.total',
+      hint: 's.score는 부순 개수예요. 먼저 이 값을 점수로 바꾸고, s.outcome이 "win"일 때만 s.lives를 쓰세요.',
       initial: 'return s.score',
       task: '부순 장애물 하나당 100점, 승리한 판에서만 남은 공 하나당 50점을 더하세요.',
       check: '7개를 깨고 공 3개를 남기면 850점, 실패하면 700점이에요.',
@@ -60,6 +61,7 @@ export const workshops: Record<GenreId, Workshop> = {
     extra: {
       title: '한 수 되돌리기를 붙여요',
       fn: 'game.undo',
+      hint: 'table.remove에 위치를 주지 않으면 맨 끝 값을 꺼내요. 기록이 비어 있을 때는 입력 수도 그대로여야 해요.',
       initial: 'return false',
       task: 'history 끝에서 칸 번호를 꺼내 다시 뒤집고 입력 수를 하나 줄이세요. 기록이 없으면 false를 돌려주세요.',
       check: 'Z 또는 되돌리기로 직전 배치와 입력 수를 복원해요. 첫 수 이전으로는 갈 수 없어요.',
@@ -86,8 +88,9 @@ export const workshops: Record<GenreId, Workshop> = {
     extra: {
       title: '마지막 봉투에서 한 번 구조해요',
       fn: 'game.rescue',
+      hint: '발판 중앙은 왼쪽 끝에 폭의 절반을 더한 곳이에요. 옮긴 뒤 s.saved에 구조받았다는 표시를 남기세요.',
       initial: 'return false',
-      task: '마지막으로 봉투를 주운 발판 번호가 있고 아직 구조받지 않았다면, 그 발판 중앙으로 옮겨 이동과 낙하를 멈추세요.',
+      task: '마지막 봉투를 주운 발판 번호 s.last가 있고 아직 구조받지 않았다면 그 발판 중앙에 세우세요. s.dir과 s.vy를 0으로 바꾸고 구조 여부를 기록하세요. 구조에 성공했을 때만 true를 돌려주세요.',
       check: '첫 봉투 전에는 추락해요. 주운 뒤 한 번만 발판으로 돌아오며 두 번째 추락은 실패예요.',
       code: 'if not s.last or s.saved then return false end\nlocal p=s.platforms[s.last]\ns.x,s.y=p[1]+p[3]/2,p[2]\ns.vy,s.dir,s.ground,s.saved=0,0,true,true\nreturn true',
       test: 'local s=rules.new(2) expect("수집 전",rules.rescue(s),false) s.last=2 s.vy=100 expect("구조",rules.rescue(s),true) expect("발판",s.y,s.platforms[2][2]) expect("낙하 정지",s.vy,0) expect("두 번째",rules.rescue(s),false)',
@@ -95,7 +98,7 @@ export const workshops: Record<GenreId, Workshop> = {
   },
   coast: {
     intro:
-      '←·→를 눌러 한 바퀴 돌아 보세요. 손을 떼면 방향을 유지해요. 연습판은 꺾이는 곳을 직선으로 잇고 게이트 밖으로 지나도 인정해요. R로 도로 위에 복귀할 수 있어요.',
+      '첫 코너에서 도로가 꺾이는 모양을 살펴보세요. 도로 밖으로 돌아서 게이트를 지나도 통과로 인정되나요?',
     starter: [
       'return a+(c-a)*t',
       'return 110',
@@ -111,6 +114,7 @@ export const workshops: Record<GenreId, Workshop> = {
     extra: {
       title: '도로 이탈을 기록에 반영해요',
       fn: 'game.record',
+      hint: '도로 밖에서 보낸 시간도 이미 elapsed에 들어 있어요. outside가 4초면 추가할 시간은 2초예요.',
       initial: 'return elapsed',
       task: '주행 시간에 도로 밖에서 보낸 시간의 절반을 벌점으로 더하세요. 단위는 초예요.',
       check: '12초를 달리며 3초 이탈했다면 결산은 13.5초예요.',
@@ -137,6 +141,7 @@ export const workshops: Record<GenreId, Workshop> = {
     extra: {
       title: '세 단계까지 사거리와 위력을 키워요',
       fn: 'game.upgrade',
+      hint: '빈 자리라면 t.rank를 읽을 수 없어요. 포탑이 있는지 먼저 확인한 뒤 다음 단계의 가격을 찾아보세요.',
       initial: 'return false',
       task: '포탑의 현재 rank로 prices에서 비용을 찾으세요. 빈 자리, 최고 단계, 잔액 부족이면 false예요. 성공하면 비용을 빼고 spent에 더한 뒤 rank를 1, range를 8, power를 포탑별 gain만큼 올리세요.',
       check: '강화 두 번에 6과 10을 사용해요. 최고 단계에서는 돈과 능력치가 그대로예요.',
@@ -174,6 +179,7 @@ expect("사거리",t.range,r+16) expect("위력",t.power,p+2*t.gain)`,
     extra: {
       title: '최고 연속 기록을 남겨요',
       fn: 'game.streak',
+      hint: '새 연주가 끝나 연속 수가 0이 돼도 최고 기록은 남아요. math.max는 두 값 중 큰 쪽을 골라 줘요.',
       initial: 'return 0',
       task: '현재 연속 수가 이전 최고 기록보다 높을 때만 새 기록을 돌려주세요.',
       check: '연속 5회 뒤에 한 번 놓치고 다시 1회가 되어도 최고 기록은 5회예요.',
@@ -196,6 +202,7 @@ expect("사거리",t.range,r+16) expect("위력",t.power,p+2*t.gain)`,
     extra: {
       title: '조사 진도에 따라 도움말을 바꿔요',
       fn: 'game.hint',
+      hint: '앞에서는 빠진 단서가 있으면 false였어요. 이번에는 같은 자리에서 빠진 단서의 번호를 알려 주세요.',
       initial: 'return nil',
       task: 'keys 순서대로 아직 읽지 않은 첫 핵심 단서 번호를 반환하세요. 모두 읽었다면 nil을 돌려 장치 도움말이 나오게 하세요.',
       check: 'H를 누르면 먼저 조사할 물건이 나와요. 두 기록을 다 읽은 뒤에는 정비 순서를 알려 줘요.',

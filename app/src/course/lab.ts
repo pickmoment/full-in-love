@@ -5,16 +5,16 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
   {
     title: '탐사차의 위치와 속도를 묶어요',
     context:
-      '실습의 시작 화면에는 탐사차와 노란 깃발이 있어요. 아직 눌러도 차가 움직이지 않아요. 먼저 차가 어디서 출발하고 얼마나 빠르게 달릴지 정해요.',
+      '우주선에서는 위치와 속도를 따로 기억했어요. 탐사차에서는 두 값을 중괄호 { } 안에 모아 한 대의 차를 나타내요. 이런 묶음을 테이블이라고 해요.',
     concept:
-      '한 탐사차의 위치와 속도를 테이블에 모아요. 중괄호 안에서 이름과 값을 짝지은 한 항목을 필드라고 해요.',
+      'x = 80처럼 이름과 값을 짝지은 항목을 필드라고 해요. rover.x는 rover라는 테이블에서 x를 읽으라는 뜻이에요.',
     why: [
       '점 하나로 어떻게 위치를 읽을까요?',
       '실행하면 파일 아래쪽의 love.load가 reset을 불러 한 판을 준비해요. reset은 newRover가 돌려준 테이블을 rover에 담아요. love.draw는 rover.x를 읽어 화면에 차를 그려요.',
       'rover.x가 100이면 왼쪽에서 100픽셀인 곳에 차가 그려져요. rover.speed는 1초에 갈 수 있는 거리예요. 이동 규칙은 2장에서 만들어요.',
     ],
-    task: '먼저 실행해 화면 위쪽의 위치 80, 속도 0을 확인하세요. main.lua의 newRover에서 출발 위치를 100, 속도를 120으로 바꾸세요.',
-    hint: '바꿀 부분 선택을 누르면 함수 안의 줄만 선택돼요. 중괄호 안의 두 항목은 쉼표로 나눠요. 위쪽 함수는 규칙이고, 파일 아래쪽은 그 규칙을 부르는 코드예요.',
+    task: '실습 시작 화면에서 위치 80, 속도 0을 찾아보세요. newRover 안의 x를 100, speed를 120으로 바꾸세요.',
+    hint: '바꿀 부분 선택을 누르면 함수 안의 줄만 선택돼요. return과 중괄호는 남겨 두고 두 숫자를 고쳐 보세요.',
     fn: 'newRover',
     initial: 'return { x = 80, speed = 0 }',
     code: 'return { x = 100, speed = 120 }',
@@ -22,17 +22,16 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
   },
   {
     title: '누른 곳과 차의 위치를 구분해요',
-    context:
-      '차와 노란 깃발이 같은 자리에 있어요. 누른 곳을 목적지로 기억해야 차를 어디로 보낼지 알 수 있어요.',
+    context: '연습장에서 두 x를 구분했지요. 이번에는 차를 그대로 두고 깃발만 옮겨 볼게요.',
     concept:
-      '함수 괄호에 적은 매개변수는 그 함수 안에서만 쓰는 이름이에요. 이름이 보이는 범위를 유효 범위라고 해요. local로 파일 위쪽에 만든 변수는 그 아래 함수들도 사용할 수 있어요.',
+      'rover.x는 지금 차가 있는 곳, mx는 방금 누른 곳이에요. choose가 돌려준 값으로 깃발의 위치 target을 정해요.',
     why: [
       '클릭해도 처음에는 왜 깃발이 그대로일까요?',
       '화면의 가로 400을 누르면 press가 choose(400)을 불러요. 이번 호출 동안 mx에는 400이 들어가지만 지금은 rover.x인 100을 돌려줘요.',
-      'mx를 돌려주면 그 값이 target에 담겨 깃발만 옮겨져요. 첫 비행에서 바깥 변수 x와 클릭 좌표 x가 겹쳤던 것처럼, 함수 안에서는 같은 이름의 매개변수가 먼저 보여요.',
+      'choose가 400을 돌려주면 깃발은 400으로 가요. 차를 움직이는 move는 아직 비어 있어서 차는 100에 남아요.',
     ],
     task: 'choose에서 현재 위치 대신 받은 mx를 돌려주세요. 실행 후 화면의 산이나 하늘을 여러 번 누르세요.',
-    hint: 'return 뒤에 값을 쓰면 함수를 부른 곳에서 그 값을 받아요. mx는 마우스와 터치 모두에서 누른 곳의 가로 좌표예요.',
+    hint: 'choose의 return 뒤에 누른 곳의 가로 좌표를 담은 이름을 쓰세요.',
     fn: 'choose',
     initial: 'return rover.x',
     code: 'return mx',
@@ -40,8 +39,7 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
   },
   {
     title: '목표를 화면 안으로 제한해요',
-    context:
-      '깃발을 화면 끝에 꽂을 수 있어요. 차가 깃발까지 달리게 되면 바퀴가 잘릴 수 있어 양쪽에 여유를 둬요.',
+    context: '화면 맨 끝을 눌러 보세요. 깃발까지 차가 달려가면 바퀴가 화면 밖으로 나가겠어요.',
     concept:
       '함수를 다른 함수의 괄호 안에 넣으면 안쪽 결과가 바깥 함수의 입력이 돼요. math.min은 작은 수를, math.max는 큰 수를 돌려줘요.',
     why: [
@@ -49,7 +47,7 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
       '차의 중심이 벽까지 닿으면 바퀴가 잘려요. 폭 640에서 양쪽 40을 남겨 목표가 40~600에만 오도록 해요.',
       '630을 누르면 min(600, 630)은 600, max(40, 600)도 600이에요. 10이라면 먼저 10, 다음에는 40이 돼요. 300은 그대로예요.',
     ],
-    task: 'limit에서 x를 최대 600, 최소 40으로 제한하세요. 실행한 뒤 화면 왼쪽과 오른쪽 끝을 번갈아 누르세요.',
+    task: 'limit에서 40보다 작은 값은 40으로, 600보다 큰 값은 600으로 바꾸세요. 사이에 있는 값은 그대로 돌려주세요.',
     hint: 'target = limit(choose(mx))도 같은 구조예요. choose가 누른 위치를 보내고 limit이 범위를 고쳐요.',
     fn: 'limit',
     initial: 'return x',
@@ -66,7 +64,7 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
       '위치가 100일 때 목표가 300이면 오른쪽이니 1, 60이면 왼쪽이니 -1이에요. 같은 위치라면 0이에요.',
       '다음 단계에서 방향에 거리 12를 곱하면 각각 12, -12, 0이 돼요. 같은 덧셈으로 오른쪽, 왼쪽, 정지를 모두 처리할 수 있어요.',
     ],
-    task: 'direction에서 목표가 더 크면 1, 작으면 -1, 같으면 0을 돌려주세요. 실행 직후와 양쪽을 누른 뒤의 방향을 비교하세요.',
+    task: 'target과 rover.x를 비교하세요. 목표가 차보다 오른쪽이면 1, 왼쪽이면 -1, 같은 곳이면 0을 돌려주세요.',
     hint: '>와 <는 두 값의 크기를 비교해요. elseif는 한 단어예요. 세 갈래 전체를 end 하나로 닫아요.',
     fn: 'direction',
     initial: 'return 0',
@@ -84,8 +82,8 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
       '현재 103에서 목표 100까지 남은 거리는 abs(100 - 103)인 3이에요. 0.1초 동안 12를 모두 움직이면 91까지 지나쳐 다음에는 반대로 가요.',
       '3과 12 중 작은 3만 움직여요. 방향은 -1이라서 103 + (-1 × 3)은 정확히 100이에요. 다음에는 방향이 0이에요.',
     ],
-    task: 'move에서 남은 거리와 이번 이동량을 차례로 계산하고 rover.x를 바꾸세요. 실행하고 가까운 곳과 먼 곳을 눌러 보세요.',
-    hint: 'left와 step은 이번 호출에서만 필요해서 local로 만들어요. 다음 화면까지 남아야 하는 위치는 rover.x에 다시 담아요.',
+    task: '목표까지 남은 거리와 한 프레임에 갈 수 있는 거리 중 작은 쪽을 고르세요. 그 거리에 direction()을 곱해 rover.x에 더하세요.',
+    hint: '남은 거리는 math.abs(target - rover.x), 한 번에 갈 수 있는 거리는 rover.speed * dt예요. 두 값 중 작은 쪽은 math.min으로 골라요.',
     fn: 'move',
     initial: 'return',
     code: 'local left = math.abs(target - rover.x)\nlocal step = math.min(left, rover.speed * dt)\nrover.x = rover.x + direction() * step',
@@ -99,7 +97,7 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
       'love.keypressed는 키를 누르는 순간 키 이름을 받아요. ==는 두 값이 같은지 비교하고, or는 조건 중 하나라도 맞으면 참이에요.',
     why: [
       '키를 떼도 왜 계속 움직일까요?',
-      '키를 눌렀을 때 목표만 바꿔요. 매번 love.update가 그 목표까지 움직여 줘요. 누르는 동안만 움직이려면 love.update에서 매 프레임 love.keyboard.isDown("left")로 확인해요. 키를 떼면 false가 돼요.',
+      '키를 한 번 누르면 target에 목적지가 남아요. 키를 떼도 move는 그곳에 도착할 때까지 계속 불려요.',
       '화면 아래 양쪽 버튼도 press에서 같은 함수에 "left" 또는 "right"를 보내요. 두 입력이 한 가지 규칙을 사용해요.',
     ],
     task: '왼쪽 방향키나 A를 누르면 목표를 40으로, 오른쪽 방향키나 D를 누르면 600으로 바꾸세요. 화면 아래 화살표로도 시험하세요.',
@@ -112,17 +110,17 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
   {
     title: 'if, elseif, else로 구역을 나눠요',
     context:
-      '차가 어디로 가도 화면 왼쪽 위에는 미확인이라고 나와요. 현재 위치를 읽어 어느 구역을 지나는지 알려줘요.',
+      '지금 화면 왼쪽 위에는 어디를 달려도 “미확인”이 떠요. 위치가 100이면 서쪽과 중앙 중 어디에 속해야 할까요?',
     concept:
-      'if는 첫 번째 질문, elseif는 앞의 답이 거짓일 때 이어지는 질문, else는 남은 모든 경우예요. elseif를 여러 번 쓸 수 있고, 한 번에 한 갈래만 실행돼요.',
+      '방향을 고를 때는 목표가 동시에 왼쪽과 오른쪽일 수 없었어요. 이번에는 한 위치가 두 조건에 모두 맞을 수 있어요. 먼저 맞는 조건이 결과를 정해요.',
     why: [
       '넓은 조건을 먼저 쓰면 왜 서쪽이 사라질까요?',
       '위치 100은 220보다 작고 420보다도 작아요. 먼저 rover.x < 420을 검사해 중앙으로 정하면 서쪽 조건까지 내려가지 않아요.',
       '작은 경계부터 검사하면 219는 서쪽, 220은 중앙, 420은 동쪽이에요. <와 <=를 바꿨을 때 경계가 어느 쪽에 들어갈지도 생각해 보세요.',
-      'elseif는 같은 조건문 안의 다음 질문이에요. else 다음에 별도의 if를 시작하면 조건문이 둘이라서 end도 두 개 필요해요.',
+      '아래 실험에서 219를 고른 뒤 넓은 조건부터 검사해 보세요. 위치는 그대로인데 선택한 줄이 달라져요.',
     ],
     task: 'sector에서 위치가 220 미만이면 서쪽, 그다음 420 미만이면 중앙, 나머지는 동쪽으로 표시하세요. 차를 왼쪽 끝에서 오른쪽 끝까지 보내세요.',
-    hint: '두 번째 질문을 할 때는 이미 220 이상임을 알아요. else 뒤에는 조건과 then을 쓰지 않아요. 두 비교식의 순서를 바꿔 본 뒤 원래대로 돌려 보세요.',
+    hint: '첫 질문에서 220 미만을 이미 골랐어요. 두 번째에는 420 미만인지만 확인해도 돼요.',
     fn: 'sector',
     initial: 'return "미확인"',
     code: 'if rover.x < 220 then\n  return "서쪽"\nelseif rover.x < 420 then\n  return "중앙"\nelse\n  return "동쪽"\nend',
@@ -132,7 +130,7 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
     title: '두 조건이 모두 맞아야 기지예요',
     context: '차가 출발 지점에 있어도 왼쪽 발판이 회색이에요. 차가 기지 안에 있는 동안 발판에 불을 켜요.',
     concept:
-      'and는 양쪽 조건이 모두 참일 때만 참이에요. or는 한쪽만 참이어도 돼요. not은 참과 거짓을 뒤집어요. not, and, or 순서로 계산하므로 A or B and C는 A or (B and C)와 같아요. Lua에서 false와 nil(값 없음)만 거짓으로 취급하고 숫자 0도 참이에요.',
+      '왼쪽 경계를 지났고 오른쪽 경계도 넘지 않아야 기지 안이에요. 이렇게 두 조건을 모두 만족해야 할 때는 and로 이어요.',
     why: [
       '40 이상 또는 140 이하라고 쓰면 어떻게 될까요?',
       '위치 300에서는 40 이상이 참이고 140 이하가 거짓이에요. or로 이으면 한쪽이 참이라 기지 밖인데도 불이 켜져요.',
@@ -148,14 +146,14 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
   {
     title: '기지 안에서 한 번 더 판단해요',
     context:
-      '발판 색으로 기지 안인지 알 수 있어요. 왼쪽 위에 차가 기지로 들어오는 중인지, 서서 충전 중인지도 보여줘요.',
+      '발판의 불빛은 차가 기지 안에 있는지만 알려 줘요. 움직여 들어오는 중인지, 멈춰서 충전하는 중인지 문구로 구별해 봐요.',
     concept:
-      '조건문 안에 다른 조건문을 넣을 수 있어요. 밖과 안을 나누고, 기지 안에서만 차가 멈췄는지 확인해요. ==는 같다, ~=는 다르다는 뜻이에요.',
+      'not은 조건의 답을 뒤집어요. not inBase()는 기지 밖인지 묻는 말이에요. 기지 안에 있을 때만 두 번째 질문이 필요해요.',
     why: [
-      '두 개의 if와 elseif는 어떻게 다를까요?',
-      '서로 다른 if 두 개는 원래 두 조건을 각각 검사해요. 앞의 if에서 return을 만나면 함수가 끝나므로 다음 if를 실행하지 않아요.',
-      'not inBase()는 기지 밖일 때 참이에요. 기지 안이라면 direction() ~= 0으로 이동 중인지 검사해요. 0도 참이라서 숫자를 직접 비교해야 해요.',
-      '예시에서는 if not inBase()의 else 안에 두 번째 if를 넣어요. 이때 안쪽 end와 바깥쪽 end를 들여쓰기로 구분해요.',
+      '차가 멈췄는지 왜 0과 비교할까요?',
+      'direction()은 왼쪽이면 -1, 오른쪽이면 1, 정지하면 0을 돌려줘요. Lua에서는 0도 참으로 취급해요.',
+      'direction() ~= 0은 방향 값이 0과 다른지 물어요. 움직일 때만 참이 돼요.',
+      '예를 들어 100에서 40으로 가는 동안에는 기지 안이면서 움직이므로 “진입 중”이에요. 40에 도착하면 “충전 중”으로 바뀌어요.',
     ],
     task: 'signal에서 기지 밖이면 탐사 중, 안에서 이동하면 진입 중, 안에서 멈추면 충전 중이라고 알려주세요.',
     hint: '바깥 if의 else 안에 두 번째 if를 넣어요. 한 줄 더 들여 쓰고 안쪽부터 end로 닫아요.',
@@ -185,9 +183,9 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
   {
     title: 'while로 남은 구간을 세요',
     context:
-      '오른쪽 끝으로 달려도 화면 왼쪽 위의 구간 수는 0이에요. 깃발까지 얼마나 남았는지 100픽셀씩 묶어 보여줘요.',
+      '깃발까지 250픽셀이 남았다면 100픽셀짜리 구간은 몇 개 필요할까요? 마지막 50픽셀도 한 구간으로 세어 봐요.',
     concept:
-      'while은 실행하기 전에 조건을 검사해요. 조건이 처음부터 거짓이면 한 번도 실행하지 않아요. 반복할 때마다 조건을 바꿀 값이 필요해요.',
+      '반복 횟수를 정했던 for와 달리 while은 매번 시작 전에 계속할지 물어요. 처음부터 거리가 0이면 한 번도 돌지 않아요.',
     why: [
       '거리가 250이면 왜 세 구간일까요?',
       '100픽셀을 한 구간으로 세요. 남은 거리를 250 → 150 → 50 → -50으로 줄이며 세 번 세면 left > 0이 거짓이 돼요.',
@@ -202,14 +200,13 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
   },
   {
     title: 'repeat로 최소 한 번은 전송해요',
-    context:
-      '멈추면 구간 수는 0이에요. 기지에 정지 상태를 알린다고 가정하고, 화면에 표시할 전송 수는 최소 1로 정해요.',
+    context: '도착하면 남은 구간은 0이에요. 그래도 기지에는 “도착했어요”라는 신호를 한 번 보내야 해요.',
     concept:
-      'repeat는 먼저 본문을 한 번 실행해요. 그다음 until 뒤의 조건이 참이면 멈추고 거짓이면 반복해요. 정지해 있어도 상태 신호를 한 번은 보내는 규칙을 만들어 봐요.',
+      'repeat는 먼저 한 번 실행하고, until 뒤의 조건이 참이면 멈춰요. while은 계속할 조건을 쓰고 until은 끝낼 조건을 써요.',
     why: [
       '같은 거리인데 왜 0과 1이 나올까요?',
       '거리 0에서 while은 0 > 0이 거짓이라 0번이에요. repeat는 먼저 n을 1로 만들고 100 >= 0이 참이라 멈춰요.',
-      '거리 250이라면 100, 200으로는 부족하고 300에서 멈춰요. 이번에는 구간도 전송도 3이에요. while은 계속할 조건, until은 끝낼 조건을 써요.',
+      '250픽셀을 알리려면 100, 200으로는 부족하고 300에서 멈춰요. 아래에서 거리를 0과 250으로 바꿔 두 반복문을 비교해 보세요.',
     ],
     task: 'pings에서 앞으로 보낼 신호의 수를 계산하세요. 신호 하나가 100픽셀을 담당하며, 도착한 뒤에도 하나가 필요해요.',
     hint: 'repeat에는 do가 없고 until이 반복을 닫으므로 end도 따로 쓰지 않아요. n을 늘려야 멈출 조건에 다가가요.',
@@ -229,12 +226,12 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
       'Lua에서 {200, 320, 480}은 1번에 200, 2번에 320, 3번에 480을 담아요. samples[2]는 값 320이에요.',
       '번호가 끊기지 않는 목록에서 #samples는 길이인 3이에요. 아래쪽 love.draw가 이 숫자를 화면에 보내요. 아직 광석을 그리는 규칙은 비어 있어요.',
     ],
-    task: 'newSamples가 돌려주는 빈 테이블에 광석 세 개의 가로 위치를 넣으세요. 실행해 남은 광석 수를 확인하세요.',
+    task: 'newSamples의 빈 중괄호 안에 가로 위치 200, 320, 480을 차례로 넣으세요.',
     hint: '중괄호는 목록을 만들고, 대괄호는 번호로 항목을 읽거나 바꿔요. 번호와 실제 좌표는 다른 값이에요.',
     fn: 'newSamples',
     initial: 'return {}',
     code: 'return { 200, 320, 480 }',
-    check: '남은 광석이 0에서 3으로 바뀌었나요? 테이블 공유를 연습한 뒤 광석을 직접 그려요.',
+    check: '아직 광석을 그리지 않았는데도 남은 개수가 3으로 바뀌었나요?',
   },
   {
     title: '목록을 훑으며 하나씩 그려요',
@@ -247,8 +244,8 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
       '첫 반복은 station.crystal(200, 1), 두 번째는 station.crystal(320, 2), 마지막은 station.crystal(480, 3)을 불러요.',
       '아래쪽 love.draw는 하늘, 광석, 탐사차 순으로 그려요. 뒤에 그린 차가 앞에 보이므로 광석을 지나가면 잠시 가려져요.',
     ],
-    task: 'drawSamples에서 samples를 차례로 읽고 각 위치에 번호가 붙은 광석을 그리세요.',
-    hint: 'station.crystal은 station.lua에 준비된 함수예요. 위치를 먼저 보내고 번호를 두 번째로 보내요.',
+    task: 'samples의 각 항목을 읽어 station.crystal에 위치와 번호를 순서대로 보내세요.',
+    hint: 'ipairs가 먼저 주는 값은 번호예요. 그림을 그릴 때는 두 값의 순서를 바꿔 보내세요.',
     fn: 'drawSamples',
     initial: 'return',
     code: 'for i, sx in ipairs(samples) do\n  station.crystal(sx, i)\nend',
@@ -259,13 +256,13 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
     context:
       '초록 광석을 볼 수 있어도 그 위로 차를 보내면 감지 없음이라고 나와요. 어떤 광석에 닿았는지 알아야 다음 장에서 주울 수 있어요.',
     concept:
-      '게임에서 두 물체가 닿았는지 검사하는 일을 충돌 판정이라고 해요. 차와 광석은 같은 높이에 있으니 가로 거리만 비교해요. 못 찾으면 값이 없다는 뜻인 nil을 돌려줘요.',
+      '두 물체가 닿았는지 확인하는 일을 충돌 판정이라고 해요. 아까 연습한 사각형과 달리 차와 광석은 같은 높이에 있어요. 가로 거리만 재면 돼요.',
     why: [
       'break와 return은 어디까지 끝낼까요?',
       '차가 310에 있다면 1번과의 거리는 110이지만 2번과는 10이에요. 첫 광석에서 실패하자마자 함수를 끝내면 2번을 놓쳐요.',
       '거리가 20 이하면 번호를 기억하고 break로 가장 안쪽 반복문만 나가요. 반복문 뒤의 return found가 함수를 끝내요. 못 찾으면 처음에 넣은 nil이 그대로 남아요.',
     ],
-    task: 'findSample에서 차와 거리가 20 이하인 첫 광석의 번호를 돌려주세요. 2번 광석을 눌러 감지 표시를 보세요.',
+    task: '차에서 20픽셀 이내에 있는 첫 광석의 번호를 돌려주세요. 하나도 없으면 값이 없다는 뜻의 nil을 돌려주세요.',
     hint: '찾은 번호를 반복문 밖에서도 읽으려면 found를 for 앞에서 만들어요. 첫 end는 if를, 다음 end는 for를 닫아요.',
     fn: 'findSample',
     initial: 'return nil',
@@ -288,7 +285,8 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
     fn: 'collect',
     initial: 'return',
     code: 'if not i then return end\ntable.remove(samples, i)\nscore = score + points',
-    check: '하나를 지나갈 때 점수는 1만 늘고 남은 개수는 1만 줄어드나요? 그 자리에 되돌아가 보세요.',
+    check:
+      '광석 하나를 지나면 1점이 오르고 광석이 한 개 줄어드나요? 같은 자리를 다시 지나도 점수는 그대로인가요?',
   },
   {
     title: '모두 모으면 한 판을 끝내요',
@@ -301,7 +299,7 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
       '처음에 목록을 만들기 전에도 비어 있을 수 있어요. 남은 개수가 0이고 점수도 얻었는지 함께 검사해요.',
       '마지막 광석을 모으면 #samples == 0과 score > 0이 모두 참이에요. reset이 새 목록을 만들고 점수를 0으로 바꾸면 다시 거짓이에요.',
     ],
-    task: 'cleared에서 남은 광석과 점수를 함께 검사하세요. 화면 오른쪽 아래 화살표를 눌러 모두 모은 뒤 화면을 다시 누르세요.',
+    task: '남은 광석이 0개이고 점수가 0보다 클 때만 cleared가 참을 돌려주게 하세요. 오른쪽 화살표로 광석을 모두 모은 뒤 화면을 누르세요.',
     hint: '비교식의 결과가 이미 true 또는 false라서 return 뒤에 조건을 바로 써도 돼요.',
     fn: 'cleared',
     initial: 'return false',
@@ -337,8 +335,8 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
       'setColor로 고른 색은 다음 그리기 명령에도 남아요. 네 번째 값은 불투명도예요. 0은 투명, 1은 불투명해요. 색을 바꾼 뒤 흰색으로 되돌리면 그 뒤 그림을 원래 색으로 그릴 수 있어요.',
       '원은 차보다 먼저 그려져요. 목표와 내 위치가 같으면 차가 일부를 덮으므로 멀리 눌러 먼저 확인하세요.',
     ],
-    task: 'mark에서 목표의 가로 위치, 높이 222를 중심으로 반지름 24인 금빛 원의 테두리를 그리세요. "line"을 "fill"로 바꿔 차이를 보고 다시 돌려놓으세요.',
-    hint: '중심 높이는 222, 반지름은 24예요. g.rectangle("line", target - 24, 198, 48, 48)은 왼쪽 위 좌표와 폭, 높이로 같은 크기의 사각형을 그려요. 함수 괄호 안에서 현재 필요한 값이 분홍색으로 표시돼요.',
+    task: '(target, 222)를 중심으로 반지름 24인 금빛 테두리를 그리세요. 다음 그림의 색이 달라지지 않도록 그린 뒤 흰색으로 돌려놓으세요.',
+    hint: 'g.circle의 첫 값은 테두리만 그릴 때 "line", 안을 채울 때 "fill"이에요. g.setColor(1, 1, 1)로 흰색을 고를 수 있어요.',
     fn: 'mark',
     initial: 'return',
     code: 'local g = love.graphics\ng.setColor(1, 0.8, 0.3)\ng.circle("line", target, 222, 24)\ng.setColor(1, 1, 1)',
@@ -349,14 +347,14 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
     context:
       '달 표면 위에 게임 제목을 넣어요. 제목을 다른 문구로 바꿔도 화면 가운데에 오도록 그릴 위치를 계산해요.',
     concept:
-      '점은 테이블에 담긴 값을 꺼내요. 콜론으로 메서드를 부르면 앞의 객체도 첫 번째 값으로 자동 전달돼요. 메서드는 특정 객체의 정보를 사용하는 함수예요.',
+      'g.getFont()는 현재 글꼴을 가져와요. font:getWidth(text)는 그 글꼴에 “이 글을 그리면 얼마나 넓을까?”라고 물어요. 콜론(:)은 앞에 있는 font도 함수에 함께 보내요.',
     why: [
       '글자 수 대신 왜 너비를 구할까요?',
       '한글, 숫자, 공백은 폭이 달라요. font:getWidth(text)는 지금 글꼴로 그릴 때 실제로 필요한 픽셀 수를 알려줘요. font.getWidth(font, text)와 같아요.',
       '글자의 너비가 100이면 가로 640에서 540이 남아요. 양쪽에 270씩 남기면 가운데에 놓여요.',
     ],
-    task: 'caption에서 글꼴과 제목을 준비하고 제목의 너비를 재서 가로 가운데에 그리세요. 다른 제목도 시험하세요.',
-    hint: 'getFont는 모듈에서 점으로 부르고 getWidth는 돌려받은 글꼴에서 콜론으로 불러요. /는 나눗셈이에요.',
+    task: '지금 글꼴로 제목의 너비를 재세요. 가로 640픽셀인 화면의 가운데, 세로 위치 60에 제목을 그리세요.',
+    hint: '화면 너비에서 글자 너비를 빼면 양쪽 여백의 합이에요. 반으로 나누면 글을 시작할 x가 돼요.',
     fn: 'caption',
     initial: 'return',
     code: 'local g = love.graphics\nlocal font = g.getFont()\nlocal text = "달 기지 탐사"\nlocal w = font:getWidth(text)\ng.print(text, (640 - w) / 2, 60)',
@@ -364,7 +362,8 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
   },
   {
     title: '다른 파일의 규칙을 읽어요',
-    context: '지금은 광석 하나에 1점이에요. 보상 규칙을 rules.lua에서 읽어 광석 하나에 10점을 주세요.',
+    context:
+      '보상만 바꾸려고 긴 main.lua를 매번 찾아보면 불편해요. 점수를 따로 적어 둔 rules.lua를 열어 보세요.',
     concept:
       '모듈은 다른 파일에서 불러와 쓸 수 있는 코드예요. require("rules")가 rules.lua를 실행해 돌려받은 테이블을 기억하고 다음 호출에도 사용해요.',
     why: [
@@ -372,7 +371,7 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
       'rules.lua의 return { value = 10 }은 한 필드가 있는 테이블을 돌려줘요. reward에서 그 테이블을 rule이라고 부르면 rule.value가 10이에요.',
       'station.lua도 끝에서 station을 돌려줘요. value 대신 그림을 그리는 함수들이 들어 있어요. 폴더 안이라면 require("game.rules")가 game/rules.lua를 찾아요.',
     ],
-    task: '파일에서 rules.lua를 읽고 수업으로 돌아와 main.lua의 reward를 고치세요. 광석 하나가 몇 점이 될지 예상해 보세요.',
+    task: 'rules.lua가 돌려주는 테이블에서 value를 읽어 reward의 결과로 쓰세요. 실행 전에 광석 세 개의 점수를 예상해 보세요.',
     hint: '모듈 이름에는 .lua를 붙이지 않아요. 코드에 넣기를 누르면 main.lua로 돌아가 reward 안을 바꿔요.',
     fn: 'reward',
     initial: 'return 1',
@@ -406,7 +405,7 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
     why: [
       '새 판과 다시 실행은 어떻게 다를까요?',
       'reset은 score만 0으로 돌리고 best는 건드리지 않아요. 게임을 다시 실행하면 love.load가 불려 best를 새로 정해요.',
-      '30이 최고점이면 그보다 낮은 10으로 파일을 덮어쓰지 않아요. 웹에서는 이 프로젝트의 브라우저 저장소에, 내려받은 게임에서는 LÖVE 저장 폴더에 써요. 두 저장소는 별개예요.',
+      '최고점이 30일 때 새 점수 10을 쓰면 더 좋은 기록이 사라져요. 점수를 비교한 뒤, 기록을 깼을 때만 파일에 써요.',
     ],
     task: 'record에서 최고점을 깼을 때만 best를 바꾸고 moon.txt에 저장하세요. 한 판을 끝낸 뒤 새 판을 시작하세요.',
     hint: 'write의 첫 값은 파일 이름, 두 번째는 저장할 내용이에요. 아직 읽는 코드는 없어서 실행 버튼으로 다시 켜면 표시되는 최고점은 0이에요.',
@@ -426,11 +425,11 @@ export const lab: (Exercise & { context: string; fn: string; initial: string; co
       'getInfo가 nil이면 not이 참이 되어 바로 0을 돌려줘요. 파일이 있으면 text에 내용이, size에는 읽은 바이트 수가 들어와요.',
       '내용이 "30"이면 tonumber(text)가 숫자 30을 돌려줘요. 숫자로 바꿀 수 없는 내용이면 nil or 0에서 0을 골라요. 숫자 0 자체도 Lua에서는 참이에요.',
     ],
-    task: 'loadBest에서 파일을 확인한 뒤 내용을 숫자로 바꿔 돌려주세요. 정지하고 다시 실행해서 첫 광석을 줍기 전의 최고점을 확인하세요.',
-    hint: 'read가 돌려준 두 값을 먼저 나눠 받아요. 문자열 앞의 #도 바이트 수를 세요. UTF-8에서 "달"은 한 글자지만 3바이트예요. 이번 계산에는 내용만 사용해요. 파일이 없었다면 한 판을 끝내고 다시 실행해 보세요.',
+    task: 'moon.txt의 내용을 숫자로 바꿔 돌려주세요. 파일이 없거나 숫자로 읽을 수 없으면 0을 돌려주세요.',
+    hint: 'love.filesystem.getInfo로 파일이 있는지 먼저 확인해요. 파일이 있다면 read의 첫 번째 결과를 tonumber에 보내세요.',
     fn: 'loadBest',
     initial: 'return 0',
     code: 'if not love.filesystem.getInfo("moon.txt") then\n  return 0\nend\nlocal text, size = love.filesystem.read("moon.txt")\nreturn tonumber(text) or 0',
-    check: '처음 위치에서 점수는 0이고 이전에 저장한 최고점이 표시되나요?',
+    check: '한 판을 마친 뒤 정지하고 다시 실행하세요. 광석을 줍기 전 점수는 0, 최고점은 30인가요?',
   },
 ]

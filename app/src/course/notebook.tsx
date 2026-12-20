@@ -1,3 +1,4 @@
+import { LessonHelp } from './lesson-help.tsx'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Challenge } from './foundation.ts'
 import type { Drill } from './drills.ts'
@@ -55,20 +56,16 @@ export function Notebook({
         onChange={(e) => change(e.target.value)}
       />
       <small>
-        {save ? '연습 내용은 프로젝트에 따로 저장해요.' : '이 연습은 임시로 실행해요.'} 게임 코드는 바뀌지
-        않아요.
+        {save ? '연습 내용은 학습 기록에 저장해요.' : '이 연습은 임시로 실행해요.'} 게임 코드는 바뀌지 않아요.
       </small>
       {drill && (
-        <details className="courseHint">
-          <summary>힌트와 예시 코드 보기</summary>
-          <p>{item.hint}</p>
-          <pre>{item.code}</pre>
+        <LessonHelp hint={item.hint} code={item.code}>
           {source === item.starter && (
             <button className="courseBack insertExample" onClick={() => change(item.code)}>
               코드에 넣기
             </button>
           )}
-        </details>
+        </LessonHelp>
       )}
       <div className="courseCheck">
         {drill && !intro && <p>{item.check}</p>}

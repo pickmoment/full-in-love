@@ -1,4 +1,5 @@
 import { write, Conflict, DeletedProject, type Head } from './database.ts'
+import { currentStep } from '../course/progress.ts'
 import type { Project } from '../project/model.ts'
 import { buildGroup, publish, supportsGeneration } from '../project/generation.ts'
 export class Session {
@@ -15,9 +16,11 @@ export class Session {
   private running?: Promise<boolean>
   private publication = 0
   private savedPublication = 0
+  private stepStart?: Project
   constructor(p: Project, head?: Head, save = write) {
     this.project = p
     this.head = head
+    if (!head && currentStep(p)) this.stepStart = p
     this.save = save
   }
   get dirty() {
@@ -34,6 +37,8 @@ export class Session {
     return this.saving ? '저장 중' : this.dirty ? '저장 대기' : '로컬 저장됨'
   }
   update(p: Project) {
+    const step = currentStep(p)
+    if (step !== currentStep(this.project)) this.stepStart = step ? p : undefined
     this.project = p
     for (const a of p.assets) {
       if (!supportsGeneration(a) || a.status !== 'pending' || this.building.has(a)) continue
@@ -79,9 +84,11 @@ export class Session {
   private async drain() {
     try {
       while (this.dirty) {
-        const snapshot = this.project
-        const publication = this.publication
+        // Keep the exact entry state even when the first edit beats the autosave timer.
+        const snapshot = this.stepStart ?? this.project
+        const publication = snapshot === this.project ? this.publication : this.savedPublication
         this.head = await this.save(snapshot, this.head?.headId)
+        if (this.stepStart === snapshot) this.stepStart = undefined
         this.savedPublication = publication
         this.notify()
       }

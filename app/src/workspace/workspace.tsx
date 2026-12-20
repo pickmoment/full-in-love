@@ -41,7 +41,7 @@ import { containingItem } from '../analysis/outline.ts'
 import { callbacks, propose, references, type Callback } from '../analysis/lua.ts'
 import { backup, zip } from '../archive/backup.ts'
 import { game } from '../build/game.ts'
-import { clearGameSaves, read } from '../storage/database.ts'
+import { clearGameSaves, read, restartStep } from '../storage/database.ts'
 import { Session } from '../storage/session.ts'
 import { Editors, type Position } from '../editor/code.ts'
 import { advancedProject } from '../course/projects.ts'
@@ -50,7 +50,8 @@ import { GenreCourse } from '../course/genre-course.tsx'
 import { genreProject } from '../course/genre-project.ts'
 import { AssetCourse } from '../course/asset-course.tsx'
 import { assetProject, assetSteps } from '../course/asset-practice.ts'
-import { genreCount } from '../course/genres.ts'
+import { courseStatus, currentStep } from '../course/progress.ts'
+import { RegisterProject } from '../course/register-project.tsx'
 import { courseInfo, materials } from '../course/rain-lessons.ts'
 import { useLayout, ViewMenu } from './layout.tsx'
 import { Console, Game, Compare, usePreview, type Location } from './runtime.tsx'
@@ -87,6 +88,8 @@ type DialogState =
   | { kind: 'recipeRetry'; recipe: Recipe; variant: Variant }
   | 'discard'
   | 'clearSaves'
+  | 'restartStep'
+  | 'register'
   | 'renameProject'
   | 'menu'
   | 'latest'
@@ -140,16 +143,14 @@ export function Workspace({
   const [helpVisit, refreshHelp] = useReducer((n) => n + 1, 0)
   const [pos, setPos] = useState<Position>({ line: 1, column: 1 })
   const course = courseInfo(p)
-  const hasCourse = !!course || !!p.genreCourse || p.assetCourse !== undefined
+  const status = courseStatus(p)
+  const hasCourse = !!status
+  const nameLabel = hasCourse ? '실습 이름' : '프로젝트 이름'
+  const homeLabel = hasCourse ? '학습 로드맵' : '프로젝트 목록'
   // The first performance sample would move the target during a learner's first click.
   const preview = usePreview(p.projectId, !hasCourse)
   const ctrl = preview.controller
-  const learning =
-    p.assetCourse !== undefined
-      ? p.assetCourse < assetSteps.length
-      : p.genreCourse
-        ? p.genreCourse.completed < genreCount(p.genreCourse.id)
-        : !!course && course.completed < course.lessons.length
+  const learning = hasCourse && !status.done
   const [guide, setGuide] = useState(learning)
   const layout = useLayout(
     p.projectId,
@@ -498,12 +499,22 @@ export function Workspace({
       if (original !== s.project) throw Error('작업이 변경됐어요. 다시 시작하세요.')
       await ctrl.stopAndWait()
       if ((await s.flush()) && !s.dirty) switchTo(new Session(fresh))
-      else setError('기존 프로젝트를 저장한 뒤 다시 시작하세요.')
+      else setError('현재 실습을 저장한 뒤 다시 시작하세요.')
     } catch (e) {
       setError(String(e))
     } finally {
       setBusy(false)
     }
+  }
+  function register() {
+    if (busy || activeEditors.composing || manipulating()) return
+    replaceExample(() => show('register'))
+  }
+  async function saveResult() {
+    previewStop.current?.()
+    await ctrl.stopAndWait()
+    if (!(await s.flush()) || s.dirty || !s.head) throw s.error ?? Error('완성작을 먼저 저장하세요.')
+    return s.head
   }
   function leave() {
     if (busy || activeEditors.composing) return
@@ -521,6 +532,28 @@ export function Workspace({
     setBusy(false)
     if (ok && !s.dirty) switchTo()
     else show('discard')
+  }
+  function askRestart() {
+    if (busy || !learning || manipulating() || activeEditors.composing) return
+    replaceExample(() => show('restartStep'))
+  }
+  async function confirmRestart() {
+    if (busy || !learning) return
+    setBusy(true)
+    setError('')
+    try {
+      previewStop.current?.()
+      await ctrl.stopAndWait()
+      if (!(await s.flush()) || s.dirty || !s.head) throw s.error ?? Error('현재 편집본을 저장할 수 없어요.')
+      if (currentStep(s.head) !== currentStep(p))
+        throw Error('진도가 바뀌었어요. 현재 단계를 다시 확인하세요.')
+      const { project, head } = await restartStep(s.head)
+      // Remount editors and checks so undo, cached assets and pass results cannot leak across the reset.
+      switchTo(new Session(project, head))
+    } catch (e) {
+      setError(String(e))
+      setBusy(false)
+    }
   }
   async function latest() {
     try {
@@ -676,10 +709,15 @@ export function Workspace({
           <h2>{p.name}</h2>
           <button className="choice" onClick={leave}>
             <ArrowLeft />
-            프로젝트 목록
+            {homeLabel}
           </button>
+          {status?.done && (
+            <button className="choice" onClick={register}>
+              프로젝트로 등록
+            </button>
+          )}
           <button className="choice" onClick={() => show('renameProject')}>
-            프로젝트 이름 변경
+            {nameLabel} 변경
           </button>
           <button className="choice" disabled={!!ctrl.current || busy} onClick={() => show('clearSaves')}>
             게임 저장 데이터 초기화{ctrl.current ? ' · 정지 후 가능' : ''}
@@ -706,13 +744,38 @@ export function Workspace({
           )}
         </>
       )
+    if (modal === 'restartStep' && status) {
+      const resumed =
+        s.head && currentStep(s.head) === currentStep(p) && (!s.head.stepStart || s.head.stepStart.resumed)
+      return (
+        <>
+          <h2 id="restart-step-title">{status.completed + 1}단계를 처음부터 다시 할까요?</h2>
+          <p>
+            {resumed
+              ? '이 실습은 단계 시작 기록이 없어 처음 다시 열거나 백업을 불러온 시점으로 돌아가요.'
+              : '이번 단계에 들어왔을 때의 상태로 돌아가요.'}{' '}
+            그 뒤에 수정한 코드와 에셋, 연습장 내용은 사라져요.
+          </p>
+          <p>이전 단계의 작업과 학습 진도, 게임 저장 기록은 그대로 남아요.</p>
+          <div className="actions">
+            <button autoFocus disabled={busy} onClick={() => show()}>
+              취소
+            </button>
+            <button className="danger" disabled={busy} onClick={() => void confirmRestart()}>
+              {busy ? '되돌리는 중…' : '처음부터 다시 하기'}
+            </button>
+          </div>
+        </>
+      )
+    }
     if (modal === 'clearSaves')
       return (
         <>
           <h2>게임 저장 데이터 초기화</h2>
           <p>
-            이 브라우저에서 이 프로젝트의 모든 게임 기록과 설정을 삭제합니다. 코드, 에셋, 수업 진도는
-            유지됩니다. 삭제한 기록은 복구할 수 없습니다.
+            이 브라우저에서 현재 {hasCourse ? '실습' : '프로젝트'}의 모든 게임 기록과 설정을 삭제합니다.
+            {hasCourse ? '코드와 에셋, 수업 진도는' : '코드와 에셋은'} 유지됩니다. 삭제한 기록은 복구할 수
+            없습니다.
           </p>
           <div className="actions">
             <button autoFocus disabled={busy} onClick={() => show()}>
@@ -750,13 +813,8 @@ export function Workspace({
             }
           }}
         >
-          <h2>프로젝트 이름 변경</h2>
-          <input
-            autoFocus
-            aria-label="프로젝트 이름"
-            value={path}
-            onChange={(e) => setPath(e.target.value)}
-          />
+          <h2>{nameLabel} 변경</h2>
+          <input autoFocus aria-label={nameLabel} value={path} onChange={(e) => setPath(e.target.value)} />
           <button className="primary">변경</button>
         </form>
       )
@@ -965,11 +1023,12 @@ export function Workspace({
       data-state={ctrl.state}
     >
       <header>
-        <button className="brand" aria-label="프로젝트 목록" onClick={leave}>
+        <button className="brand" aria-label={homeLabel} onClick={leave}>
           <img src="./heart.svg" alt="" />
           <span>Full in Love</span>
         </button>
         <button className="project" onClick={() => show('menu')}>
+          {hasCourse && <BookOpen className="green" aria-label="학습" />}
           <span>{p.name}</span>
           <ChevronDown />
         </button>
@@ -1132,6 +1191,8 @@ export function Workspace({
               const { path, name, ...action } = m
               show({ ...action, practicePath: path })
             }}
+            register={register}
+            restart={askRestart}
             nextCourse={(id, reuse) => replaceExample(() => void startCourse(id, reuse))}
             exported={exported === p}
             session={s}
@@ -1158,11 +1219,15 @@ export function Workspace({
             run={run}
             showFiles={() => setGuide(false)}
             close={() => toggle('tree')}
+            register={register}
+            restart={askRestart}
             nextCourse={() => replaceExample(() => void startCourse('breaker'))}
           />
         )}
         {p.genreCourse && (
           <GenreCourse
+            register={register}
+            restart={askRestart}
             nextCourse={(id) => replaceExample(() => void startCourse(id))}
             session={s}
             editors={editors}
@@ -1434,18 +1499,25 @@ export function Workspace({
           dismiss={() => toggle('console')}
         />
       </div>
-      {modal && (
-        <Modal
-          close={() => show()}
-          wide={
-            modal === 'recipes' ||
-            modal === 'recipeUse' ||
-            (typeof modal === 'object' && ['compare', 'insert'].includes(modal.kind))
-          }
-        >
-          {dialog()}
-          {error && modal !== 'recipes' && <p className="error">{error}</p>}
-        </Modal>
+      {modal === 'register' ? (
+        <RegisterProject title={p.name} source={saveResult} enter={switchTo} close={() => show()} />
+      ) : (
+        modal && (
+          <Modal
+            labelledBy={modal === 'restartStep' ? 'restart-step-title' : undefined}
+            close={() => {
+              if (modal !== 'restartStep' || !busy) show()
+            }}
+            wide={
+              modal === 'recipes' ||
+              modal === 'recipeUse' ||
+              (typeof modal === 'object' && ['compare', 'insert'].includes(modal.kind))
+            }
+          >
+            {dialog()}
+            {error && modal !== 'recipes' && <p className="error">{error}</p>}
+          </Modal>
+        )
       )}
     </main>
   )

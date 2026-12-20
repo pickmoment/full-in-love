@@ -1,6 +1,7 @@
+import { LessonHelp } from './lesson-help.tsx'
 import { useEffect, useMemo, useState } from 'react'
 import { StepNavigation, useCourseNavigation } from './step-navigation.tsx'
-import { ArrowRight, Check, FolderTree, Lightbulb, List, Play, X } from 'lucide-react'
+import { ArrowRight, Check, FolderTree, List, Play, X } from 'lucide-react'
 import type { Editors } from '../editor/code.ts'
 import { validRelease } from '../project/manifest.ts'
 import { decode, genreIds, type GenreId, type Bytes, type Entry, type ReleaseInfo } from '../project/model.ts'
@@ -13,10 +14,12 @@ import { assetStatus } from './asset-practice.ts'
 import { introTest, simulateRounds, workshops } from './genre-workshop.ts'
 import { exercise } from './exercise.ts'
 import { draftFor, assetsForGenre, genreFlowTest, genreRelease } from './genre-project.ts'
-import { genreFocus, genreNumber, genres, genreIntro, genreTuning, genreLessons } from './genres.ts'
+import { genreNumber, genres, genreIntro, genreTuning, genreLessons } from './genres.ts'
 import { verify, type Verdict } from './verify.ts'
 
 export function GenreCourse({
+  register,
+  restart,
   nextCourse,
   session,
   editors,
@@ -29,6 +32,8 @@ export function GenreCourse({
   showFiles,
   close,
 }: {
+  register: () => void
+  restart: () => void
   nextCourse: (id: GenreId) => void
   session: Session
   editors: Editors
@@ -203,7 +208,9 @@ export function GenreCourse({
     : (verdict?.message ??
       (candidate
         ? '임시 LÖVE 실행기에서 코드를 확인하고 있어요…'
-        : '게임을 실행해 현재 편집본을 검사하세요.'))
+        : intro
+          ? '연습판이 준비됐어요.'
+          : '실행하면 방금 고친 규칙을 검사해요.'))
   return (
     <aside className="tree course" hidden={!visible} aria-label={spec.title + ' 수업'}>
       <div className="bar">
@@ -219,6 +226,7 @@ export function GenreCourse({
       </div>
       <StepNavigation
         navigation={navigation}
+        restart={editable ? restart : undefined}
         total={genreCount}
         title={genreNumber(id) + '과정 · ' + spec.genre}
         titleAt={titleAt}
@@ -246,6 +254,11 @@ export function GenreCourse({
         ) : (
           <>
             <h2>{done ? spec.title + ' · 과정 완료' : titleAt(index)}</h2>
+            {done && (
+              <button className="courseBack registerResult" onClick={register}>
+                프로젝트로 등록 <ArrowRight />
+              </button>
+            )}
             <details className="labGuide" open={index === 0}>
               <summary>만들 게임과 완성 예제</summary>
               <p>{spec.goal}</p>
@@ -255,16 +268,12 @@ export function GenreCourse({
             </details>
             {intro && (
               <div className="labBrief">
-                <h3>먼저 연습판을 실행하세요</h3>
+                <h3>연습판에서 살펴볼 점</h3>
+                <p>게임을 실행하고 Enter를 누르거나 화면을 터치해 시작하세요.</p>
                 <p>{workshop.intro}</p>
                 <p>
                   <strong>조작</strong>
                   {spec.controls}
-                </p>
-                <p>현재 게임 실행 → Enter 또는 화면 터치로 시작하세요. P로 멈추고 다시 눌러 이어 가세요.</p>
-                <p>
-                  rules.lua에서 기본 규칙을 구현한 뒤 {genreFocus[id]} 마지막 과제에서는 기본 3판과 도전 3판을
-                  자동으로 검사해요.
                 </p>
               </div>
             )}
@@ -316,11 +325,7 @@ export function GenreCourse({
                     바꿀 부분 선택
                   </button>
                 )}
-                <details className="courseHint">
-                  <summary>
-                    <Lightbulb /> 힌트와 예시 코드 보기
-                  </summary>
-                  <pre>{rule.code}</pre>
+                <LessonHelp hint={rule.hint} code={rule.code}>
                   {edit && editable && (
                     <>
                       {retry && <p>직접 작성한 {rule.fn} 함수 내용을 위 예시로 바꿔요.</p>}
@@ -329,7 +334,7 @@ export function GenreCourse({
                       </button>
                     </>
                   )}
-                </details>
+                </LessonHelp>
               </>
             )}
             {done && (

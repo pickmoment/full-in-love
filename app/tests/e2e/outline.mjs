@@ -104,6 +104,7 @@ try {
     .getByText(/Lua · 4행 5열/)
     .waitFor()
   await page.goto(base)
+  await click('학습 로드맵')
   await click('기본기 시작')
   await click('코드')
   await click('코드 구조')

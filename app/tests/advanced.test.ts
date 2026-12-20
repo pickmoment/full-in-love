@@ -22,7 +22,7 @@ test.before(() => {
   )
 })
 test.after(() => mock.restoreAll())
-test('all 97 lessons have a question and worked explanation', () => {
+test('all 97 lessons have distinct questions, tasks and hints with worked explanations', () => {
   const lessons = [
     ...courseInfo({ basicsCourse: 0 })!.lessons,
     ...courseInfo({ labCourse: 0 })!.lessons,
@@ -31,9 +31,16 @@ test('all 97 lessons have a question and worked explanation', () => {
     ...advancedIds.flatMap((id) => advanced[id].lessons),
   ]
   assert.equal(lessons.length, 97)
-  assert.equal(new Set(lessons.map((lesson) => lesson.why[0])).size, lessons.length)
+  for (const lines of [
+    lessons.map((lesson) => lesson.why[0]),
+    lessons.map((lesson) => lesson.task),
+    lessons.map((lesson) => lesson.hint),
+  ]) {
+    assert.equal(new Set(lines.map((line) => line.trim())).size, lessons.length)
+  }
   for (const lesson of lessons) {
     assert.match(lesson.why[0], /\?$/)
+    assert.ok(lesson.hint.trim() && lesson.hint !== lesson.task, lesson.title)
     assert.ok(lesson.why.length >= 3 && lesson.why.every((line) => line.trim()), lesson.title)
   }
 })

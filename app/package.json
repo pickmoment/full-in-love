@@ -17,6 +17,8 @@
     "test:e2e": "node tests/e2e/browser.mjs",
     "test:rain": "node tests/e2e/rain.mjs",
     "test:course": "node tests/e2e/course.mjs",
+    "test:restart": "node tests/e2e/restart-step.mjs",
+    "test:library": "node tests/e2e/library.mjs",
     "test:layout": "node tests/e2e/layout.mjs",
     "test:outline": "node tests/e2e/outline.mjs",
     "test:lua-help": "node tests/e2e/lua-help.mjs",

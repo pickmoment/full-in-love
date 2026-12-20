@@ -17,6 +17,8 @@ export function AssetCourse({
   run,
   showFiles,
   close,
+  register,
+  restart,
   nextCourse,
 }: {
   session: Session
@@ -27,6 +29,8 @@ export function AssetCourse({
   run: () => void
   showFiles: () => void
   close: () => void
+  register: () => void
+  restart: () => void
   nextCourse: () => void
 }) {
   const p = session.project
@@ -85,6 +89,7 @@ export function AssetCourse({
       </div>
       <StepNavigation
         navigation={navigation}
+        restart={editable ? restart : undefined}
         total={assetSteps.length}
         title="기본기 3부 · 에셋 편집"
         titleAt={(i) => assetSteps[i].title}
@@ -108,6 +113,9 @@ export function AssetCourse({
           </>
         ) : !step ? (
           <>
+            <button className="courseBack registerResult" onClick={register}>
+              프로젝트로 등록 <ArrowRight />
+            </button>
             <strong>기본기 3부 완료</strong>
             <h2>{assetTitle}</h2>
             <p>
@@ -139,14 +147,7 @@ export function AssetCourse({
                   >
                     편집기 열기
                   </button>
-                  <p>
-                    상단의 <strong>프리셋 적용</strong>으로 시작하세요.{' '}
-                    {index === 0
-                      ? '내 그림이 있다면 이미지 픽셀화에서 긴 변을 32px로 맞춰 보세요.'
-                      : index === 1
-                        ? '크기 조절에서 너비를 바꾸면 모든 프레임이 같은 비율로 바뀌어요.'
-                        : '직접 편집해도 돼요.'}
-                  </p>
+                  <p>{step.tip}</p>
                 </>
               )}
               <p>

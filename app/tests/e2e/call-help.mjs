@@ -27,6 +27,7 @@ async function arg(name) {
 }
 try {
   await page.goto(process.env.EDITOR_URL || 'http://localhost:4174/')
+  await page.getByRole('button', { name: '학습 로드맵' }).click()
   await page.getByRole('button', { name: '기본기 시작' }).click()
   await input.waitFor()
   await code('function love.draw()\n  love.graphics.rect')

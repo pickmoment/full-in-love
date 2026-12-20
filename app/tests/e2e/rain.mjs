@@ -65,6 +65,7 @@ try {
     await (await download).saveAs(dir + '/' + name)
   }
   await page.goto(url)
+  await click('학습 로드맵')
   await page.getByText('이전 연습 과정', { exact: true }).click()
   await click('에셋 과정 시작')
   await click('완성 게임 플레이')
@@ -100,7 +101,9 @@ try {
   await add()
   await save()
   await page.reload()
-  await click('보석비 5단계 이어하기')
+  await click('학습 로드맵')
+  await page.getByText('이전 연습 과정', { exact: true }).click()
+  await click('5단계 이어하기')
   await add()
   await add()
   await click('획득 효과음 만들기')

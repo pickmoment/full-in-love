@@ -1,3 +1,4 @@
+import { MaximizeButton } from './layout.tsx'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowLeft,
@@ -164,6 +165,7 @@ export function Tree({
             <Upload />
           </button>
         )}
+        <MaximizeButton mode="tree" push={!create} />
         <button aria-label="탐색기 닫기" title="탐색기 닫기" onClick={dismiss}>
           <X />
         </button>
@@ -353,6 +355,7 @@ export function Help({
           {luaOptions}
           <optgroup label="LÖVE API">{apiOptions}</optgroup>
         </select>
+        <MaximizeButton mode="help" />
         <button aria-label="도움말 닫기" title="도움말 닫기" onClick={dismiss}>
           <X />
         </button>

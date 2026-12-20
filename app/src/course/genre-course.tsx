@@ -1,3 +1,4 @@
+import { MaximizeButton } from '../workspace/layout.tsx'
 import { LessonHelp } from './lesson-help.tsx'
 import { useEffect, useMemo, useState } from 'react'
 import { StepNavigation, useCourseNavigation } from './step-navigation.tsx'
@@ -256,6 +257,7 @@ export function GenreCourse({
         <button className="push" onClick={showFiles}>
           <FolderTree /> 파일
         </button>
+        <MaximizeButton mode="tree" name="수업" />
         <button aria-label="수업 닫기" onClick={close}>
           <X />
         </button>

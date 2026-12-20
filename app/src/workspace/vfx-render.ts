@@ -100,9 +100,9 @@ function stage(ctx: Ctx, background: string, clock: number, sprite?: Sprite) {
     return
   }
   if (background === 'checker') {
-    ctx.fillStyle = '#33354a'
+    ctx.fillStyle = '#ccc'
     ctx.fillRect(0, 0, 640, 360)
-    ctx.fillStyle = '#42455a'
+    ctx.fillStyle = '#fff'
     for (let y = 0; y < 360; y += 20)
       for (let x = y % 40 ? 0 : 20; x < 640; x += 40) ctx.fillRect(x, y, 20, 20)
     return

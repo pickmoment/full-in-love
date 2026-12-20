@@ -135,7 +135,7 @@ dialog .presetPicker select {
   padding: 2px;
   border: 1px solid #515161;
   border-radius: 4px;
-  background: repeating-conic-gradient(#424250 0 25%, #aaaab6 0 50%) 50% / 8px 8px;
+  background: repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 50% / 8px 8px;
 }
 .paintSwatch > span {
   width: 100%;

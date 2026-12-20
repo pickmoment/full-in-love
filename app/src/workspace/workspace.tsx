@@ -55,7 +55,7 @@ import { practiceEntry } from '../course/asset-labs.ts'
 import { courseStatus, currentStep, type CourseId } from '../course/progress.ts'
 import { RegisterProject } from '../course/register-project.tsx'
 import { courseInfo, materials } from '../course/rain-lessons.ts'
-import { useLayout, ViewMenu } from './layout.tsx'
+import { MaximizeButton, useLayout, ViewMenu, WorkspaceGrid } from './layout.tsx'
 import { Console, Game, Compare, usePreview, type Location } from './runtime.tsx'
 import { Asset, EditorPanel, Help, Tree, Icon, Modal, useAnalysis } from './panels.tsx'
 import { Example, ExampleBar, Packages, RecipeList, UseRecipe } from './m2.tsx'
@@ -166,6 +166,22 @@ export function Workspace({
   const { drawer, panel, setPanel, toggle, visible } = layout
   const [focus, setFocus] = useState(false)
   const [modal, setModal] = useState<DialogState>()
+  const { maximized, setMaximized } = layout
+  useEffect(() => {
+    if (!maximized || modal) return
+    function restoreArea(e: KeyboardEvent) {
+      if (e.key !== 'Escape' || e.isComposing || e.repeat || e.defaultPrevented || gesture.current) return
+      if (
+        e.target instanceof Element &&
+        e.target.closest('dialog, [popover], .sideTest, input, select, textarea')
+      )
+        return
+      if (window.document.querySelector('dialog[open], :popover-open')) return
+      setMaximized(undefined)
+    }
+    window.addEventListener('keydown', restoreArea)
+    return () => window.removeEventListener('keydown', restoreArea)
+  }, [maximized, modal, setMaximized])
   const [error, setError] = useState('')
   const [note, setNote] = useState(!s.head)
   const [path, setPath] = useState('')
@@ -181,6 +197,10 @@ export function Workspace({
     if (!isLua && layout.outline) layout.showOutline(false)
   }, [isLua, layout.outline])
   function closeOutline() {
+    if (maximized === 'tree') {
+      setMaximized(undefined)
+      return
+    }
     layout.showOutline(false)
     if (isLua && editing) activeEditors.get(editing).focus()
   }
@@ -272,6 +292,8 @@ export function Workspace({
   }
   useLayoutEffect(() => {
     window.document.querySelector('.tabs .active')?.scrollIntoView({ inline: 'nearest', block: 'nearest' })
+  }, [visit, editing?.id, layout.preset, panel, maximized])
+  useLayoutEffect(() => {
     if (editing && isLua && panel === 'code') activeEditors.jump(editing, selection.current)
     selection.current = undefined
   }, [visit, editing?.id, activeEditors, panel, mount])
@@ -1063,6 +1085,7 @@ export function Workspace({
   return (
     <main
       className={'workspace view-' + panel + (drawer ? ' drawer' : '')}
+      data-maximized={maximized}
       data-project={p.projectId}
       data-revision={p.revision}
       data-state={ctrl.state}
@@ -1219,7 +1242,7 @@ export function Workspace({
           도움말
         </button>
       </nav>
-      <div className="grid" ref={layout.grid} style={layout.style}>
+      <WorkspaceGrid layout={layout}>
         <input
           hidden
           type="file"
@@ -1342,6 +1365,7 @@ export function Workspace({
             close={closeOutline}
             go={(line, column) => {
               if (activeEditors.composing || analyzing) return
+              if (maximized === 'tree') setMaximized(undefined)
               if (layout.narrow) layout.showOutline(false)
               activeEditors.navigate(editing, line, column)
             }}
@@ -1349,40 +1373,43 @@ export function Workspace({
         )}
         {layout.left}
         <section className="editing" hidden={!layout.editing}>
-          {visibleExample ? (
-            <ExampleBar
-              example={visibleExample}
-              change={changeVariant}
-              close={() => replaceExample(unloadExample)}
-              reset={resetExample}
-              use={useExample}
-              exportExample={() => show('recipeExport')}
-              jump={goToValue}
-              help={(key) => {
-                setPos({ ...pos, api: key })
-                setPanel('help')
-              }}
-            />
-          ) : (
-            <div className="tabs">
-              {tabs
-                .map((id) => p.files.find((f) => f.id === id))
-                .map(
-                  (f) =>
-                    f && (
-                      <div key={f.id} className={f.id === active ? 'active' : ''}>
-                        <button onClick={() => open(f)}>
-                          <Icon path={f.path} />
-                          {assetTitle(f)}
-                        </button>
-                        <button aria-label={assetTitle(f) + ' 닫기'} onClick={() => close(f.id)}>
-                          <X />
-                        </button>
-                      </div>
-                    ),
-                )}
-            </div>
-          )}
+          <div className="editorHeading">
+            {visibleExample ? (
+              <ExampleBar
+                example={visibleExample}
+                change={changeVariant}
+                close={() => replaceExample(unloadExample)}
+                reset={resetExample}
+                use={useExample}
+                exportExample={() => show('recipeExport')}
+                jump={goToValue}
+                help={(key) => {
+                  setPos({ ...pos, api: key })
+                  setPanel('help')
+                }}
+              />
+            ) : (
+              <div className="tabs">
+                {tabs
+                  .map((id) => p.files.find((f) => f.id === id))
+                  .map(
+                    (f) =>
+                      f && (
+                        <div key={f.id} className={f.id === active ? 'active' : ''}>
+                          <button onClick={() => open(f)}>
+                            <Icon path={f.path} />
+                            {assetTitle(f)}
+                          </button>
+                          <button aria-label={assetTitle(f) + ' 닫기'} onClick={() => close(f.id)}>
+                            <X />
+                          </button>
+                        </div>
+                      ),
+                  )}
+              </div>
+            )}
+            <MaximizeButton mode="asset" />
+          </div>
           {editing?.owner !== 'source' && (
             <div className="bar tools">
               {activeKit && <button onClick={() => open(artEntry(p, activeKit))}>편집 원본 열기</button>}
@@ -1537,7 +1564,7 @@ export function Workspace({
             preview={preview}
             p={document}
             focus={setFocus}
-            edit={edit}
+            edit={maximized === 'game' ? () => setMaximized(undefined) : edit}
             run={run}
             visible={visible.game}
             height={layout.gameHeight}
@@ -1563,7 +1590,7 @@ export function Workspace({
           visible={visible.console}
           dismiss={() => toggle('console')}
         />
-      </div>
+      </WorkspaceGrid>
       {modal === 'register' ? (
         <RegisterProject title={p.name} source={saveResult} enter={switchTo} close={() => show()} />
       ) : (

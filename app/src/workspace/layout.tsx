@@ -1,10 +1,19 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { PanelsTopLeft, RotateCcw } from 'lucide-react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
+import { Maximize2, Minimize2, PanelsTopLeft, RotateCcw } from 'lucide-react'
 
 const names = { tree: '파일·에셋 탐색기', game: '게임 미리보기', help: 'API 도움말', console: '콘솔' }
 type Pane = keyof typeof names
 type View = 'code' | 'game' | 'help'
 type Focus = 'asset' | 'game'
+type Area = Pane | 'asset'
 type Size = 'left' | 'right' | 'bottom' | 'top'
 type Preferences = Record<Pane, boolean> & Partial<Record<Size, number>>
 const initial: Preferences = { tree: true, game: true, help: true, console: true }
@@ -31,7 +40,8 @@ const clamp = (n: number, min: number, max: number) => Math.round(Math.min(max, 
 export function useLayout(projectId: string, hasMetrics: boolean, course = false, artCourse = false) {
   const key = 'full-in-love:layout:1:' + projectId
   const [prefs, setPrefs] = useState(() => read(key, course, artCourse))
-  const [focus, setFocus] = useState<Focus>()
+  const [preset, setFocus] = useState<Focus>()
+  const [maximized, setMaximized] = useState<Area>()
   const [panel, select] = useState<View>('code')
   const [outline, setOutline] = useState(false)
   const [drawer, setDrawer] = useState(course && innerWidth <= 1120)
@@ -56,17 +66,27 @@ export function useLayout(projectId: string, hasMetrics: boolean, course = false
   // Temporary views never overwrite the desktop arrangement.
   const narrow = width <= 1120
   const mobile = width <= 800
-  const preset = mobile ? undefined : focus
-  const visible = {
-    tree: narrow ? drawer : !preset && (prefs.tree || outline),
-    game: mobile ? panel === 'game' : preset ? preset === 'game' : prefs.game,
-    help: mobile ? panel === 'help' : !preset && prefs.help,
-    console: !preset && prefs.console,
-  }
-  const editing = mobile ? panel === 'code' : preset !== 'game'
+  const visible = maximized
+    ? {
+        tree: maximized === 'tree',
+        game: maximized === 'game',
+        help: maximized === 'help',
+        console: maximized === 'console',
+      }
+    : {
+        tree: narrow ? drawer : !preset && (prefs.tree || outline),
+        game: preset ? preset === 'game' : mobile ? panel === 'game' : prefs.game,
+        help: !preset && (mobile ? panel === 'help' : prefs.help),
+        console: !preset && prefs.console,
+      }
+  const editing = maximized
+    ? maximized === 'asset'
+    : preset
+      ? preset === 'asset'
+      : !mobile || panel === 'code'
   const side = visible.game || visible.help
   const split = visible.game && visible.help
-  const hasLeft = visible.tree && !narrow
+  const hasLeft = visible.tree && !narrow && !maximized
   const hasRight = side && !mobile && editing
   const available = width - 360 - grip * (Number(hasLeft) + Number(hasRight))
   const defaultLeft = narrow ? 0 : clamp(width * 0.16, 201, 265)
@@ -77,34 +97,50 @@ export function useLayout(projectId: string, hasMetrics: boolean, course = false
     ? clamp(prefs.right ?? (width - defaultLeft) / (narrow ? 2.15 : 2.3), 340, available - left)
     : 0
   const maxBottom = Math.max(Math.floor(height * 0.3), height - 210 - grip)
-  const bottom = visible.console
-    ? clamp(prefs.bottom ?? (mobile ? 145 : clamp(innerHeight * 0.2, 140, 260)), 98, maxBottom)
-    : 0
+  const bottom =
+    visible.console && !maximized
+      ? clamp(prefs.bottom ?? (mobile ? 145 : clamp(innerHeight * 0.2, 140, 260)), 98, maxBottom)
+      : 0
   const maxTop = Math.max(Math.floor(height * 0.6), height - 120 - grip)
   // Reserve space for the toolbar and statistics around the default 16:9 canvas.
   const gameControls = 163 + (hasMetrics ? (right >= 594 ? 40 : 80) : 0)
   const top = clamp(prefs.top ?? (right * 9) / 16 + gameControls, 275, maxTop)
-  const style = {
-    gridTemplateColumns: `${left}px ${hasLeft ? grip : 0}px minmax(0, 1fr) ${hasRight ? grip : 0}px ${right}px`,
-    gridTemplateRows: `minmax(0, 1fr) ${bottom ? grip : 0}px ${bottom}px`,
+  const style = maximized
+    ? { gridTemplateColumns: 'minmax(0, 1fr)', gridTemplateRows: 'minmax(0, 1fr)' }
+    : {
+        gridTemplateColumns: `${left}px ${hasLeft ? grip : 0}px minmax(0, 1fr) ${hasRight ? grip : 0}px ${right}px`,
+        gridTemplateRows: `minmax(0, 1fr) ${bottom ? grip : 0}px ${bottom}px`,
+      }
+  function toggleFocus(mode: Focus) {
+    setDrawer(false)
+    setFocus(preset === mode ? undefined : mode)
+  }
+  function toggleMaximize(mode: Area) {
+    setMaximized((current) => (current === mode ? undefined : mode))
   }
   function setPanel(next: View, keepDrawer = false) {
+    if (maximized !== (next === 'code' ? 'asset' : next)) setMaximized(undefined)
     select(next)
     if (!keepDrawer) setDrawer(false)
     if (narrow) setOutline(false)
     if (next === 'code') {
       if (preset === 'game') setFocus(undefined)
-    } else if (!mobile && !visible[next]) {
+    } else if (!visible[next]) {
       setFocus(undefined)
-      setPrefs((old) => ({ ...old, [next]: true }))
+      if (!mobile && !prefs[next]) setPrefs((old) => ({ ...old, [next]: true }))
     }
   }
   function showOutline(next: boolean, keepDrawer = false) {
     setOutline(next)
+    if (next || maximized === 'tree') setMaximized(undefined)
     if (next) setFocus(undefined)
     if (narrow) setDrawer(next || keepDrawer)
   }
   function toggle(name: Pane) {
+    if (maximized) {
+      setMaximized(undefined)
+      return
+    }
     if (name === 'tree' && outline) {
       showOutline(false)
       if (!narrow && !preset) setPrefs((old) => ({ ...old, tree: false }))
@@ -118,6 +154,7 @@ export function useLayout(projectId: string, hasMetrics: boolean, course = false
   function restore() {
     setOutline(false)
     setFocus(undefined)
+    setMaximized(undefined)
     setDrawer(false)
     setPrefs(initial)
     select('code')
@@ -149,7 +186,10 @@ export function useLayout(projectId: string, hasMetrics: boolean, course = false
     restore,
     mobile,
     preset,
-    setFocus,
+    toggleFocus,
+    maximized,
+    toggleMaximize,
+    setMaximized,
     gameHeight: split ? top : undefined,
     left: hasLeft && divider('left', '탐색기 너비', left, 201, available - right),
     right: hasRight && divider('right', '게임·도움말 너비', right, 340, available - left),
@@ -212,8 +252,41 @@ function Divider({
   )
 }
 
+type Layout = ReturnType<typeof useLayout>
+const MaximizeContext = createContext<Pick<Layout, 'maximized' | 'toggleMaximize'> | null>(null)
+
+export function WorkspaceGrid({ layout, children }: { layout: Layout; children: ReactNode }) {
+  return (
+    <MaximizeContext value={layout}>
+      <div className="grid" ref={layout.grid} style={layout.style}>
+        {children}
+      </div>
+    </MaximizeContext>
+  )
+}
+
+const labels = { asset: '편집기', game: '게임', tree: '탐색기', help: '도움말', console: '콘솔' }
+
+export function MaximizeButton({ mode, name, push }: { mode: Area; name?: string; push?: boolean }) {
+  const layout = useContext(MaximizeContext)
+  if (!layout) return null
+  const maximized = layout.maximized === mode
+  const label = (name ?? labels[mode]) + (maximized ? ' 복원' : ' 최대화')
+  return (
+    <button
+      className={push ? 'maximize push' : 'maximize'}
+      data-maximized={maximized}
+      aria-label={label}
+      title={maximized ? '이전 배치로 복원 (Esc)' : label}
+      onClick={() => layout.toggleMaximize(mode)}
+    >
+      {maximized ? <Minimize2 /> : <Maximize2 />}
+    </button>
+  )
+}
+
 export function ViewMenu({ layout, errors }: { layout: ReturnType<typeof useLayout>; errors: number }) {
-  const { visible, toggle, preset, setFocus, mobile, restore } = layout
+  const { visible, toggle, preset, toggleFocus, mobile, restore } = layout
   return (
     <>
       <button className="viewButton" popoverTarget="layoutMenu" aria-label="보기">
@@ -238,7 +311,7 @@ export function ViewMenu({ layout, errors }: { layout: ReturnType<typeof useLayo
             {name === 'console' && errors > 0 && <span className="error push">오류 {errors}</span>}
           </label>
         ))}
-        {!mobile && (
+        {(!mobile || preset) && (
           <>
             <hr />
             {(['asset', 'game'] as const).map((mode) => (
@@ -247,7 +320,7 @@ export function ViewMenu({ layout, errors }: { layout: ReturnType<typeof useLayo
                 aria-pressed={preset === mode}
                 popoverTarget="layoutMenu"
                 popoverTargetAction="hide"
-                onClick={() => setFocus(preset === mode ? undefined : mode)}
+                onClick={() => toggleFocus(mode)}
               >
                 {mode === 'asset' ? '에셋 집중' : '게임 집중'}
                 {preset === mode && ' 해제'}

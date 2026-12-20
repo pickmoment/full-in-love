@@ -24,6 +24,7 @@ import { foundationProgress, flight, expedition } from '../course/foundation.ts'
 import { practiceCourses } from '../course/advanced.ts'
 import { genres } from '../course/genres.ts'
 import { sizes, windowPoint, viewport } from '../runtime/viewport.ts'
+import { MaximizeButton } from './layout.tsx'
 type Row = { text: string; kind?: string }
 type Log = { run: Request; rows: Row[] }
 export class Preview {
@@ -251,7 +252,7 @@ export function GameScreen({
     if (e.nativeEvent.isComposing || e.metaKey || e.ctrlKey || e.altKey) return
     if (e.key === 'Escape') {
       e.preventDefault()
-      onEscape()
+      if (e.type === 'keydown' && !e.repeat) onEscape()
       return
     }
     const name = (Object.keys(keys) as Key[]).find((k) => keys[k][0] === e.code)
@@ -352,7 +353,7 @@ export function Game({ preview, p, focus, edit, run, visible, height, dismiss }:
     <section className="game" hidden={!visible} style={{ height: height ?? '100%' }}>
       <div className="bar">
         <Gamepad2 />
-        게임{' '}
+        <span>게임</span>
         <span className="muted">
           {current
             ? current.snapshot.name + ' · #' + current.runId + ' · v' + current.revision
@@ -362,6 +363,7 @@ export function Game({ preview, p, focus, edit, run, visible, height, dismiss }:
           <CornerDownLeft />
           편집기로 <kbd>Esc</kbd>
         </button>
+        <MaximizeButton mode="game" />
         <button aria-label="게임 닫기" title="게임 닫기" onClick={dismiss}>
           <X />
         </button>
@@ -537,7 +539,8 @@ export function Console({
             ))}
           </select>
         )}
-        <button className={log ? '' : 'push'} aria-label="콘솔 닫기" title="콘솔 닫기" onClick={dismiss}>
+        <MaximizeButton mode="console" push={!log} />
+        <button aria-label="콘솔 닫기" title="콘솔 닫기" onClick={dismiss}>
           <X />
         </button>
       </div>

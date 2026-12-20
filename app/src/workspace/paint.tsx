@@ -287,6 +287,8 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
     return () => observer.disconnect()
   }, [d.w, d.h])
   const zoom = t.zoom || fit
+  // Near 20 CSS pixels per square, snapped to whole pixels when the edit grid appears.
+  const checkerTile = zoom < 8 ? 40 : 2 * zoom * Math.max(1, Math.round(20 / zoom))
   const color =
     '#' +
     t.color
@@ -776,7 +778,14 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
           })}
         </div>
         <div className="paper" ref={paper}>
-          <div className="pixels checker" style={{ width: d.w * zoom, height: d.h * zoom }}>
+          <div
+            className="pixels checker"
+            style={{
+              width: d.w * zoom,
+              height: d.h * zoom,
+              backgroundSize: `${checkerTile}px ${checkerTile}px`,
+            }}
+          >
             {t.onion && preview === undefined && selected > 0 && (
               <Picture bytes={d.frames[selected - 1].bytes} />
             )}

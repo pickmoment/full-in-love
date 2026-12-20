@@ -75,7 +75,6 @@ button {
   justify-content: center;
 }
 button:hover,
-select:hover,
 summary:hover {
   background: #ffffff0c;
   color: white;
@@ -534,6 +533,9 @@ dialog > button:not(.close, .choice) {
   gap: 2px;
   padding: 0 5px;
 }
+.tree > .bar:first-of-type button {
+  padding-inline: 4px;
+}
 .game > .bar,
 .help > .bar {
   white-space: nowrap;
@@ -569,8 +571,22 @@ dialog > button:not(.close, .choice) {
   color: white;
   background: var(--raised);
 }
+/* Native popups can paint transparent options over a light system background. */
+select,
+select optgroup,
+select option {
+  color: var(--fg);
+  background-color: var(--raised);
+}
+select:hover {
+  background-color: #2c2b39;
+}
+select:disabled,
+select optgroup:disabled,
+select option:disabled {
+  color: var(--sub);
+}
 select {
-  background: var(--raised);
   border: 1px solid #383845;
   padding: 5px 7px;
   font-size: 12px;
@@ -623,12 +639,71 @@ select {
   border-top: 1px solid var(--line);
   flex: none;
 }
+.editorHeading {
+  display: flex;
+  flex: none;
+  min-height: 42px;
+  max-height: 45%;
+  background: #1a1a23;
+}
+.editorHeading > .maximize {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin: 4px;
+  padding: 0;
+  color: var(--sub);
+}
+.editorHeading > .maximize:hover {
+  color: var(--fg);
+}
+.workspace[data-maximized] > :is(header, nav, .notice:not(.error)) {
+  display: none !important;
+}
+.workspace[data-maximized] > .grid > :is(.editing, .tree, .side, .console) {
+  grid-area: 1 / 1;
+  position: static;
+  width: 100%;
+}
+.workspace[data-maximized] .maximize {
+  color: var(--mint);
+}
+.workspace[data-maximized] .bar > .maximize + button {
+  display: none;
+}
+.workspace[data-maximized='asset'] .editorHeading,
+.workspace[data-maximized='game'] .game > .bar {
+  display: contents;
+}
+.workspace[data-maximized='asset'] .editorHeading > :not(.maximize),
+.workspace[data-maximized='asset'] .editing > .foot,
+.workspace[data-maximized='game'] .game > .bar > :not(.maximize),
+.workspace[data-maximized='game'] .game > :is(.outputSettings, .gamePerformance, .hint) {
+  display: none;
+}
+.workspace[data-maximized] :is(.editorHeading, .game > .bar) > .maximize {
+  position: absolute;
+  z-index: 5;
+  top: 3px;
+  right: 6px;
+  margin: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: var(--raised);
+  border: 1px solid #42424f;
+}
+.workspace[data-maximized] :is(.editorHeading, .game > .bar) > .maximize:hover {
+  background: #393946;
+}
+.workspace[data-maximized='asset'] :is(.tools, .artHeader) {
+  padding-right: 46px;
+}
 .tabs {
   height: 42px;
   overflow: auto;
   gap: 0;
-  background: #1a1a23;
-  flex: none;
+  flex: 1;
   scrollbar-width: thin;
 }
 .tabs > div {
@@ -754,7 +829,7 @@ select {
   white-space: pre-wrap;
 }
 .checker {
-  background: repeating-conic-gradient(#282835 0 25%, #39394a 0 50%) 50% /20px 20px;
+  background: repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 40px 40px;
 }
 .game {
   flex: none;
@@ -1145,11 +1220,10 @@ dialog .choice svg {
   margin: 0 0 6px;
 }
 .exampleBar {
+  flex: 1;
   padding: 9px 12px;
   border-bottom: 1px solid var(--line);
   overflow: auto;
-  max-height: 45%;
-  flex-shrink: 0;
 }
 .exampleActions,
 .resourceRow {

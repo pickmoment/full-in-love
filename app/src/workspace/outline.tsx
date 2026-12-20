@@ -1,3 +1,4 @@
+import { MaximizeButton } from './layout.tsx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Braces,
@@ -143,7 +144,8 @@ export function Outline({
       <div className="bar">
         <ListTree />
         코드 구조
-        <button className="push" title="코드 구조 닫기" aria-label="코드 구조 닫기" onClick={close}>
+        <MaximizeButton mode="tree" name="코드 구조" push />
+        <button title="코드 구조 닫기" aria-label="코드 구조 닫기" onClick={close}>
           <X />
         </button>
       </div>

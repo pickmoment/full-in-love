@@ -5,6 +5,28 @@ import { restore } from '../../src/archive/backup.ts'
 import { artEntry, readArt } from '../../src/project/art.ts'
 import { decode } from '../../src/project/model.ts'
 
+async function checkDropdown(field) {
+  await field.hover()
+  const colors = await field.evaluate((select) =>
+    [select, ...select.querySelectorAll('option, optgroup')].map((item) => {
+      const { color, backgroundColor } = getComputedStyle(item)
+      return [color, backgroundColor]
+    }),
+  )
+  const luminance = (rgb) => {
+    assert.match(rgb, /^rgb\(/, 'Native menus need opaque colors')
+    const [r, g, b] = rgb.match(/\d+/g).map((n) => {
+      const v = Number(n) / 255
+      return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+    })
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+  for (const pair of colors) {
+    const [low, high] = pair.map(luminance).sort((a, b) => a - b)
+    assert.ok((high + 0.05) / (low + 0.05) >= 4.5, 'Low dropdown contrast: ' + pair)
+  }
+}
+
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 970 } })
@@ -19,10 +41,14 @@ try {
   mkdirSync('test-output/assets', { recursive: true })
   await page.goto(process.env.EDITOR_URL || 'http://localhost:4174/')
   await click('빈 프로젝트')
+  await checkDropdown(field('출력 크기'))
+  await checkDropdown(field('화면 맞춤'))
   await click('에셋')
   await click('새 에셋 만들기')
   await click('배경', dialog)
   await dialog.getByRole('img', { name: '배경 생성 미리보기' }).waitFor()
+  await checkDropdown(field('프리셋', dialog))
+  await checkDropdown(field('색감', dialog))
   await field('색감', dialog).selectOption('2')
   await field('형태', dialog).selectOption('1')
   await click('다음 시드', dialog)
@@ -33,8 +59,18 @@ try {
   assert.equal(await canvas.getAttribute('width'), '1280')
   await page.waitForFunction(() => document.querySelector('.pixels')?.clientWidth < 1280)
   const zoom = field('확대율', studio)
+  await checkDropdown(zoom)
   assert.equal(await zoom.inputValue(), '0')
   await shot('graphics-fit')
+  const fitWidth = (await canvas.boundingBox()).width
+  const pixelCanvas = await canvas.elementHandle()
+  await click('편집기 최대화')
+  await page.waitForFunction((w) => document.querySelector('.pixels').clientWidth > w, fitWidth)
+  assert.deepEqual(await studio.boundingBox(), { x: 0, y: 0, ...page.viewportSize() })
+  await shot('graphics-maximized')
+  await click('편집기 복원')
+  await page.waitForFunction((w) => Math.abs(document.querySelector('.pixels').clientWidth - w) < 1, fitWidth)
+  assert.ok(await pixelCanvas.evaluate((el) => el.isConnected))
   await zoom.selectOption('1')
   await click('화면 이동', studio)
   const paper = studio.locator('.paper')
@@ -51,7 +87,14 @@ try {
   await click('미니맵', studio)
   await zoom.selectOption('0.25')
   assert.equal((await canvas.boundingBox()).width, 320)
+  await click('사각형', studio)
+  await checkDropdown(field('도형 모드', studio))
   await click('연필', studio)
+  const brush = field('브러시 크기', studio)
+  await checkDropdown(brush)
+  await brush.selectOption('4')
+  assert.equal(await brush.inputValue(), '4')
+  await brush.selectOption('1')
   await canvas.click({ position: { x: 2, y: 2 } })
   await click('생성 설정으로 새 그림')
   assert.equal(await field('색감', dialog).inputValue(), '2')
@@ -67,7 +110,18 @@ try {
   await click('+ 애니메이션')
   await click('애니메이션 만들기', dialog)
   await click('기준점 · 판정 영역')
+  const checkerSize = () =>
+    studio.locator('.pixels').evaluate((el) => parseFloat(getComputedStyle(el).backgroundSize) / 2)
+  for (const scale of [8, 12, 16, 24, 32]) {
+    await zoom.selectOption(String(scale))
+    const size = await checkerSize()
+    assert.ok(size > 0 && size % scale === 0, 'Transparent squares align to whole canvas pixels')
+  }
   await zoom.selectOption('4')
+  assert.equal(await checkerSize(), 20)
+  await click('편집기 최대화')
+  assert.equal(await zoom.inputValue(), '4')
+  await click('편집기 복원')
   await click('기준점 찍기')
   await canvas.click({ position: { x: 22, y: 34 } })
   assert.equal(await field('기준점 X').inputValue(), '5')

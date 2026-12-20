@@ -3,6 +3,15 @@ import { Redo2, Undo2, Code2 } from 'lucide-react'
 import { frame, groupFor, putArt, readArt, scenePath, strip, type Art, type Strip } from '../project/art.ts'
 import { artPresetFrames, artPresets, availableAssetPath } from '../project/asset-presets.ts'
 import { blank, png, raster } from '../project/png.ts'
+import {
+  subjects,
+  designFor,
+  illustration,
+  enlarge,
+  type Design,
+  type Purpose,
+} from '../project/illustration.ts'
+import { DesignPreview } from './illustration.tsx'
 import type { Entry, Project } from '../project/model.ts'
 import type { Session } from '../storage/session.ts'
 import type { Display } from '../runtime/viewport.ts'
@@ -46,6 +55,8 @@ export function title(p: Project, f: Entry) {
 }
 
 export type Creation = {
+  purpose?: Purpose
+  design?: Design
   preset?: string
   practicePath?: string
   kind: 'art'
@@ -67,6 +78,10 @@ export function NewArt({
   const isNew = !from && !source
   const presets = artPresets[type]
   const [presetId, setPreset] = useState(action.preset ?? '')
+  const [design, setDesign] = useState<Design | undefined>(
+    action.design ?? (action.purpose && designFor(action.purpose)),
+  )
+  const generated = useMemo(() => design && illustration(design), [design])
   const [customPath, setPath] = useState<string>()
   const [importPath, setImportPath] = useState<string>()
   const [pickerKey, resetPicker] = useReducer((n) => n + 1, 0)
@@ -90,7 +105,8 @@ export function NewArt({
     ? type === 'animation' && !source
       ? originalPath.slice(0, -4).replaceAll('.', '_') + '_walk.png'
       : originalPath.slice(0, -4) + '_copy.png'
-    : (importPath ?? 'assets/' + (selected?.id ?? (type === 'pixel' ? 'pixel' : 'walk')) + '.png')
+    : (importPath ??
+      'assets/' + (design?.purpose ?? selected?.id ?? (type === 'pixel' ? 'pixel' : 'walk')) + '.png')
   const path =
     action.practicePath ??
     (convert ? from!.path : (customPath ?? availableAssetPath(project, seedPath, suffix)))
@@ -105,13 +121,18 @@ export function NewArt({
               ...source,
               id: crypto.randomUUID(),
               path,
-              frames: source.frames.map((f) => frame(f.bytes.slice())),
+              frames: source.frames.map((f) => ({ ...f, ...frame(f.bytes.slice()) })),
             })
             return
           }
           const { result, size } = sizing
-          const bytes = convert ? from!.data : (pictures[0] ?? png(result ?? blank(size.width, size.height)))
+          const bytes = convert
+            ? from!.data
+            : design && generated
+              ? png(enlarge(generated, design.scale))
+              : (pictures[0] ?? png(result ?? blank(size.width, size.height)))
           const doc = strip(type, path, bytes)
+          if (design) doc.design = design
           if (selected) {
             doc.fps = selected.fps ?? doc.fps
             doc.frames.push(...pictures.slice(1).map(frame))
@@ -134,10 +155,13 @@ export function NewArt({
                 프리셋
                 <select
                   aria-label="프리셋"
-                  value={sizing.image ? 'imported' : presetId}
+                  value={sizing.image ? 'imported' : design ? 'draw-' + design.purpose : presetId}
                   disabled={sizing.busy}
                   onChange={(e) => {
-                    setPreset(e.target.value)
+                    const id = e.target.value
+                    const purpose = id.startsWith('draw-') ? (id.slice(5) as Purpose) : undefined
+                    setDesign(purpose ? designFor(purpose) : undefined)
+                    setPreset(purpose ? '' : id)
                     sizing.reset()
                     resetPicker()
                     setImportPath(undefined)
@@ -150,6 +174,15 @@ export function NewArt({
                     </option>
                   )}
                   <option value="">빈 {type === 'pixel' ? '그림' : '애니메이션'}</option>
+                  {type === 'pixel' && (
+                    <optgroup label="그림 생성">
+                      {Object.entries(subjects).map(([id, subject]) => (
+                        <option value={'draw-' + id} key={id}>
+                          {subject.name} 만들기
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
                   {presets.map((preset) => (
                     <option key={preset.id} value={preset.id}>
                       {preset.name}
@@ -157,6 +190,7 @@ export function NewArt({
                   ))}
                 </select>
               </label>
+              {design && generated && <DesignPreview value={design} set={setDesign} image={generated} />}
               {selected && (
                 <div
                   className="artPresetPreview"
@@ -175,6 +209,7 @@ export function NewArt({
                 sizing={sizing}
                 loaded={(file) => {
                   setPreset('')
+                  setDesign(undefined)
                   const stem = file.name.replace(/\.[^.]+$/, '').replaceAll('.', '_') || 'image'
                   setImportPath('assets/' + stem + '.png')
                   setError('')
@@ -201,7 +236,7 @@ export function NewArt({
               {initial.error}
             </p>
           )}
-          {!source && !selected && !initial.error && <ImageSizing sizing={sizing} importing />}
+          {!source && !design && !selected && !initial.error && <ImageSizing sizing={sizing} importing />}
           {selected && sizing.issue && (
             <p className="error" role="alert">
               {sizing.issue}
@@ -260,7 +295,8 @@ export function Studio({
       const initial = new Tools()
       if (f.path !== scenePath) {
         const art = readArt(p, f)
-        if (art.kind !== 'scene' && Math.max(art.w, art.h) <= 16) initial.zoom = 0
+        if (art.kind !== 'scene' && (Math.max(art.w, art.h) <= 16 || Math.max(art.w, art.h) > 64))
+          initial.zoom = 0
       }
       cache.set(f.id, initial)
     }
@@ -350,6 +386,14 @@ export function Studio({
                 onClick={() => copy({ kind: 'art', type: 'animation', from: output })}
               >
                 애니메이션 만들기
+              </button>
+            )}
+            {doc.kind === 'pixel' && doc.design && (
+              <button
+                title="현재 그림을 유지하고 처음 생성 설정에서 시작해요."
+                onClick={() => copy({ kind: 'art', type: 'pixel', design: doc.design })}
+              >
+                생성 설정으로 새 그림
               </button>
             )}
             <button onClick={() => copy({ kind: 'art', type: doc.kind, source: doc })}>복사본 만들기</button>

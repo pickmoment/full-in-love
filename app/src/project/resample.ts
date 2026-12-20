@@ -1,5 +1,5 @@
 import { blank, dimensions, png, raster, type Raster } from './png.ts'
-import { frame, type Strip } from './art.ts'
+import { frame, mapFrameInfo, type Strip } from './art.ts'
 
 export type Size = { width: number; height: number }
 export type Sampling = 'auto' | 'nearest'
@@ -92,9 +92,17 @@ export function resizeStrip(
   dimensions(w, h, doc.frames.length + Number(!!imported?.insert))
   const changed = w !== doc.w || h !== doc.h
   if (!changed && !imported) return doc
+  const fitted = fit({ width: doc.w, height: doc.h }, size)
   const frames = doc.frames.map((f, i) => {
-    if (imported && !imported.insert && imported.index === i) return { ...f, bytes: png(imported.image) }
-    return changed ? { ...f, bytes: png(resample(raster(f.bytes), size, sampling)) } : f
+    const replace = imported && !imported.insert && imported.index === i
+    if (!changed && !replace) return f
+    const info = changed
+      ? mapFrameInfo(f, (x, y) => ({
+          x: Math.floor((w - fitted.width) / 2) + (x * fitted.width) / doc.w,
+          y: Math.floor((h - fitted.height) / 2) + (y * fitted.height) / doc.h,
+        }))
+      : {}
+    return { ...f, ...info, bytes: png(replace ? imported.image : resample(raster(f.bytes), size, sampling)) }
   })
   if (imported?.insert) frames.splice(imported.index + 1, 0, frame(png(imported.image)))
   return { ...doc, w, h, frames }

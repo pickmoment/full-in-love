@@ -1,0 +1,125 @@
+.assetNav .assetStart {
+  color: var(--mint);
+  background: #233831;
+}
+.assetChoices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 12px;
+}
+.assetChoices section {
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 12px;
+}
+.assetChoices h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--mint);
+  margin-bottom: 10px;
+}
+.assetChoices h3 svg {
+  width: 18px;
+}
+.assetChoices button {
+  display: inline-flex;
+  margin: 3px;
+  background: #2b2a37;
+  font-size: 13px;
+}
+.assetChoices button:hover,
+.assetChoices button:focus-visible {
+  background: #48344a;
+  color: var(--pink);
+}
+.assetFilter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block: 14px;
+}
+.assetFilter input {
+  margin: 0;
+  flex: 1;
+}
+.assetResults section {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+  padding: 8px 0;
+}
+.assetResults button {
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  justify-content: flex-start;
+}
+.assetResults button:first-child {
+  min-width: min(100%, 210px);
+  color: var(--mint);
+}
+.assetResults small {
+  margin-right: auto;
+}
+.assetResults svg {
+  width: 15px;
+  flex-shrink: 0;
+}
+.kitStudio .kitCanvas {
+  width: min(100%, 640px);
+  height: auto;
+  align-self: center;
+  cursor: crosshair;
+  margin: 12px auto;
+  aspect-ratio: 16/9;
+}
+.kitStudio .artHeader strong {
+  overflow-wrap: anywhere;
+}
+.kitStudio .artRow select {
+  max-width: 100%;
+}
+.kitStudio .artRow label {
+  min-width: 0;
+  max-width: 100%;
+}
+.kitStudio .artRow input:not([type]) {
+  background: var(--bg);
+  padding: 6px;
+}
+.kitStudio > .warning,
+.kitStudio > .error {
+  overflow-wrap: anywhere;
+  padding: 6px 10px;
+}
+.atlasList {
+  max-height: 28vh;
+  overflow: auto;
+  margin: 14px 0;
+}
+.atlasList label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  background: var(--surface);
+}
+.atlasList input {
+  margin: 0;
+  width: auto;
+}
+.atlasSheet {
+  margin-bottom: 14px;
+  text-align: center;
+}
+.atlasSheet canvas {
+  max-width: 100%;
+  max-height: 30vh;
+  image-rendering: pixelated;
+}

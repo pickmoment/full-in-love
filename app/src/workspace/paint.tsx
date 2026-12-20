@@ -25,10 +25,22 @@ import {
   Download,
   Scaling,
   ImagePlus,
+  Hand,
 } from 'lucide-react'
+import { FrameGeometry, type Mark } from './frame-geometry.tsx'
+import { ImageMap } from './image-map.tsx'
 import { ImageDialog } from './image-sizing.tsx'
 import { Modal } from './panels.tsx'
-import { frame, indexAt, reorder, recolor, transformStrip, transforms, type Strip } from '../project/art.ts'
+import {
+  frame,
+  indexAt,
+  reorder,
+  recolor,
+  transformStrip,
+  transforms,
+  type FrameInfo,
+  type Strip,
+} from '../project/art.ts'
 import {
   blank,
   brushBounds,
@@ -75,6 +87,7 @@ const drawingTools = {
   line: { label: '직선', key: 'L', Icon: Slash },
   rectangle: { label: '사각형', key: 'R', Icon: Square },
   ellipse: { label: '타원', key: 'O', Icon: Circle },
+  hand: { label: '화면 이동', key: 'H', Icon: Hand },
 }
 export type DrawingTool = keyof typeof drawingTools
 type Stroke = {
@@ -145,7 +158,8 @@ function Swatches({
     </div>
   )
 }
-const zoomLevels = [1, 2, 4, 8, 12, 16, 24, 32]
+const zoomLevels = [1 / 16, 1 / 8, 1 / 4, 1 / 2, 1, 2, 4, 8, 12, 16, 24, 32]
+const zoomText = (value: number) => (value < 1 ? Number((value * 100).toFixed(2)) + '%' : value + '×')
 function Recolor({
   doc,
   selected,
@@ -230,6 +244,11 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
   const canvas = useRef<HTMLCanvasElement>(null)
   const stroke = useRef<Stroke | undefined>(undefined)
   const [cursor, setCursor] = useState<Point>()
+  const pan = useRef<{ pointer: number; x: number; y: number }>(undefined)
+  const boxStart = useRef<{ pointer: number; at: Point }>(undefined)
+  const [boxDraft, setBoxDraft] = useState<FrameInfo['hitbox']>()
+  const [inspecting, setInspecting] = useState(false)
+  const [mark, setMark] = useState<Mark>()
   const [playing, setPlaying] = useState(false)
   const [preview, setPreview] = useState<number>()
   const selected = Math.max(
@@ -246,7 +265,9 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
   const usedColors = useMemo(() => imageColors(frameImage), [frameImage])
   const animation = d.kind === 'animation'
   const paper = useRef<HTMLDivElement>(null)
-  const [fit, setFit] = useState(8)
+  const [fit, setFit] = useState(1)
+  const [overview, setOverview] = useState(false)
+  const large = Math.max(d.w, d.h) > 128
   const [all, setAll] = useState(false)
   const [dialog, setDialog] = useState<'resize' | 'import'>()
   function openImage(mode: 'resize' | 'import') {
@@ -256,15 +277,15 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
   }
   const [replace, setReplace] = useState<number[]>()
   useLayoutEffect(() => {
-    if (t.zoom !== 0) return
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect
       if (!width || !height || stroke.current) return
-      setFit(zoomLevels.findLast((z) => z * d.w <= width && z * d.h <= height) ?? 1)
+      const ratio = Math.min(width / d.w, height / d.h)
+      setFit(ratio < 1 ? ratio : zoomLevels.findLast((z) => z <= ratio)!)
     })
     observer.observe(paper.current!)
     return () => observer.disconnect()
-  }, [t.zoom, d.w, d.h])
+  }, [d.w, d.h])
   const zoom = t.zoom || fit
   const color =
     '#' +
@@ -295,8 +316,8 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
     tick(start)
     return () => cancelAnimationFrame(id)
   }, [playing, d])
-  function add(bytes = png(blank(d.w, d.h))) {
-    const next = frame(bytes)
+  function add(bytes?: Bytes) {
+    const next = bytes ? { ...current, ...frame(bytes) } : frame(png(blank(d.w, d.h)))
     const frames = d.frames.slice()
     frames.splice(selected + 1, 0, next)
     commit({ ...d, frames }, next.id)
@@ -329,6 +350,7 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
   function setTool(tool: DrawingTool) {
     gesture.current?.()
     stop()
+    setMark(undefined)
     t.tool = tool
     refresh()
   }
@@ -353,7 +375,31 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
       setTool(tool)
     }
   }
+  function geometry(info: FrameInfo, all = false) {
+    stop()
+    commit({ ...d, frames: d.frames.map((f) => (f === current || all ? { ...f, ...info } : f)) })
+  }
+  function boxAt(e: PointerEvent<HTMLCanvasElement>) {
+    const origin = boxStart.current?.at,
+      end = point(e, true)
+    if (!origin || !end) return
+    return {
+      x: Math.min(origin.x, end.x),
+      y: Math.min(origin.y, end.y),
+      w: Math.abs(origin.x - end.x) + 1,
+      h: Math.abs(origin.y - end.y) + 1,
+    }
+  }
   function sample(e: PointerEvent<HTMLCanvasElement>) {
+    if (pan.current) {
+      const drag = pan.current
+      if (drag.pointer === e.pointerId) paper.current?.scrollTo(drag.x - e.clientX, drag.y - e.clientY)
+      return
+    }
+    if (boxStart.current) {
+      if (boxStart.current.pointer === e.pointerId) setBoxDraft(boxAt(e))
+      return
+    }
     const s = stroke.current,
       p = point(e)
     if (s && e.pointerId !== s.pointer) return
@@ -382,21 +428,51 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
   }
   function cancel() {
     const s = stroke.current
+    const pointer = pan.current?.pointer ?? boxStart.current?.pointer ?? s?.pointer
+    pan.current = undefined
+    boxStart.current = undefined
+    setBoxDraft(undefined)
     stroke.current = undefined
     gesture.current = undefined
     const node = canvas.current
+    if (pointer !== undefined && node?.hasPointerCapture(pointer)) node.releasePointerCapture(pointer)
     if (node && s) {
-      if (node.hasPointerCapture(s.pointer)) node.releasePointerCapture(s.pointer)
       draw(node, s.base)
     }
     setCursor(undefined)
   }
   function start(e: PointerEvent<HTMLCanvasElement>) {
     const p = point(e)
-    if (e.button !== 0 || gesture.current || !p) return
+    if (gesture.current || !p) return
+    if (e.button === 1 || (e.button === 0 && t.tool === 'hand' && !mark)) {
+      e.preventDefault()
+      e.currentTarget.focus({ preventScroll: true })
+      const paperNode = paper.current!
+      pan.current = {
+        pointer: e.pointerId,
+        x: paperNode.scrollLeft + e.clientX,
+        y: paperNode.scrollTop + e.clientY,
+      }
+      e.currentTarget.setPointerCapture(e.pointerId)
+      gesture.current = cancel
+      return
+    }
+    if (e.button !== 0) return
     e.currentTarget.focus({ preventScroll: true })
     if (playing || preview !== undefined) {
       stop()
+      return
+    }
+    if (mark === 'pivot') {
+      geometry({ pivot: p })
+      setMark(undefined)
+      return
+    }
+    if (mark === 'hitbox') {
+      boxStart.current = { at: p, pointer: e.pointerId }
+      e.currentTarget.setPointerCapture(e.pointerId)
+      gesture.current = cancel
+      setBoxDraft(boxAt(e))
       return
     }
     if (t.tool === 'eyedropper') {
@@ -421,6 +497,18 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
     sample(e)
   }
   function finish(e: PointerEvent<HTMLCanvasElement>) {
+    if (pan.current?.pointer === e.pointerId) {
+      sample(e)
+      cancel()
+      return
+    }
+    if (boxStart.current?.pointer === e.pointerId) {
+      const hitbox = boxAt(e) ?? boxDraft
+      cancel()
+      if (hitbox) geometry({ hitbox })
+      setMark(undefined)
+      return
+    }
     const s = stroke.current
     if (!s || s.pointer !== e.pointerId) return
     sample(e)
@@ -433,15 +521,18 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
     } else draw(e.currentTarget, s.base)
   }
   const interrupt = (e: PointerEvent) => {
-    if (e.pointerId === stroke.current?.pointer) cancel()
+    if (e.pointerId === (stroke.current?.pointer ?? pan.current?.pointer ?? boxStart.current?.pointer))
+      cancel()
   }
   const readout = cursor
     ? `X ${cursor.x}  Y ${cursor.y} · RGBA ${pixelColor(stroke.current?.draft ?? image, cursor).join(', ')}`
     : d.path
   const footprint =
-    cursor && isBrush(t.tool) && preview === undefined
+    cursor && !mark && isBrush(t.tool) && preview === undefined
       ? brushBounds(frameImage, cursor, stroke.current?.size ?? t.brushSize)
       : undefined
+  const box = boxDraft ?? shown.hitbox
+  const anchor = shown.pivot ?? { x: d.w / 2, y: d.h }
   return (
     <>
       <div className="artRow palette">
@@ -516,14 +607,15 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
           aria-label="확대율"
           value={t.zoom}
           onChange={(e) => {
+            gesture.current?.()
             t.zoom = +e.target.value
             refresh()
           }}
         >
-          <option value="0">맞춤 {fit}×</option>
+          <option value="0">맞춤 {zoomText(fit)}</option>
           {zoomLevels.map((z) => (
             <option key={z} value={z}>
-              {z}×
+              {zoomText(z)}
             </option>
           ))}
         </select>
@@ -624,6 +716,11 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
             {animation && d.w !== d.h && <small>직사각형 그림은 모든 프레임을 함께 회전해요.</small>}
           </div>
         </details>
+        {large && (
+          <button aria-pressed={overview} onClick={() => setOverview(!overview)}>
+            미니맵
+          </button>
+        )}
         <button onClick={() => openImage('import')}>
           <ImagePlus />
           이미지 픽셀화
@@ -632,7 +729,34 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
           <Scaling />
           크기 조절
         </button>
+        {animation && (
+          <button
+            aria-pressed={inspecting}
+            onClick={() => {
+              gesture.current?.()
+              stop()
+              setMark(undefined)
+              setInspecting(!inspecting)
+            }}
+          >
+            기준점 · 판정 영역
+          </button>
+        )}
       </div>
+      {animation && inspecting && (
+        <FrameGeometry
+          key={current.id}
+          doc={d}
+          selected={selected}
+          mark={mark}
+          choose={(next) => {
+            gesture.current?.()
+            stop()
+            setMark(next)
+          }}
+          apply={geometry}
+        />
+      )}
       <div className="drawing">
         <div className="brushes" role="group" aria-label="그리기 도구">
           {(Object.keys(drawingTools) as DrawingTool[]).map((tool) => {
@@ -643,7 +767,7 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
                 aria-label={label}
                 aria-keyshortcuts={key}
                 title={`${label} (${key})`}
-                aria-pressed={t.tool === tool}
+                aria-pressed={!mark && t.tool === tool}
                 onClick={() => setTool(tool)}
               >
                 <Icon />
@@ -662,7 +786,7 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
               height={d.h}
               aria-label="픽셀 캔버스"
               tabIndex={0}
-              data-tool={t.tool}
+              data-tool={mark ?? t.tool}
               onKeyDown={canvasKeys}
               onPointerDown={start}
               onPointerMove={sample}
@@ -676,6 +800,27 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
             />
             {t.grid && zoom >= 8 && (
               <div className="pixelGrid" style={{ backgroundSize: zoom + 'px ' + zoom + 'px' }} />
+            )}
+            {animation && inspecting && (
+              <>
+                {box && (
+                  <div
+                    className="frameBox"
+                    aria-hidden
+                    style={{
+                      left: box.x * zoom,
+                      top: box.y * zoom,
+                      width: box.w * zoom,
+                      height: box.h * zoom,
+                    }}
+                  />
+                )}
+                <div
+                  className="framePivot"
+                  aria-hidden
+                  style={{ left: anchor.x * zoom, top: anchor.y * zoom }}
+                />
+              </>
             )}
             {footprint && (
               <div
@@ -691,9 +836,11 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
             )}
           </div>
         </div>
+        {large && overview && <ImageMap image={image} canvas={canvas} paper={paper} zoom={zoom} />}
       </div>
       <div className="readout">
-        {drawingTools[t.tool].label} · {readout}
+        {mark === 'pivot' ? '기준점' : mark === 'hitbox' ? '판정 영역' : drawingTools[t.tool].label} ·{' '}
+        {readout}
       </div>
       {animation && (
         <>

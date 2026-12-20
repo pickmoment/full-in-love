@@ -461,3 +461,119 @@ dialog:has(.imageSizing) {
 .imageSizing p:not(.error) {
   color: var(--sub);
 }
+.designSetup {
+  padding: 10px;
+  border: 1px solid var(--line);
+  margin-bottom: 12px;
+  border-radius: 9px;
+  background: var(--bg);
+}
+.designPreview {
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  overflow: hidden;
+  margin: auto;
+  height: clamp(116px, 22vh, 196px);
+}
+.designPreview canvas {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.designPreview[data-purpose='texture'] {
+  aspect-ratio: 1;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  max-width: 100%;
+}
+.designOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.designSeed,
+.designOptions label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+.designOptions select,
+.designOptions input {
+  min-width: 0;
+  font-size: 13px;
+  height: 32px;
+  margin: 0;
+  padding: 4px;
+}
+.designOptions span {
+  display: flex;
+  min-width: 0;
+  gap: 5px;
+}
+.designOptions button {
+  background: var(--raised);
+  padding: 4px 10px;
+  border-radius: 5px;
+}
+.designSetup small {
+  color: var(--sub);
+}
+.paper {
+  align-items: flex-start;
+}
+.pixels canvas[data-tool='hand'] {
+  cursor: grab;
+}
+.pixels canvas[data-tool='hand']:active {
+  cursor: grabbing;
+}
+.frameBox,
+.framePivot {
+  pointer-events: none;
+  position: absolute;
+}
+.frameBox {
+  background: #63e9c32e;
+  box-shadow:
+    inset 0 0 0 1px #5affd0,
+    0 0 0 1px #072d25;
+}
+.framePivot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid white;
+  background: #fa547f;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 1px #34142d;
+}
+.frameGeometry {
+  background: var(--surface);
+}
+.drawing {
+  position: relative;
+}
+.studio .imageMap {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  padding: 0;
+  cursor: crosshair;
+  touch-action: none;
+  background: #13131a;
+  box-shadow:
+    0 0 0 2px #101017,
+    0 2px 12px #000b;
+}
+.imageMap span {
+  position: absolute;
+  box-shadow:
+    inset 0 0 0 1px white,
+    0 0 0 1px #141422;
+  background: #ffffff1a;
+  pointer-events: none;
+}

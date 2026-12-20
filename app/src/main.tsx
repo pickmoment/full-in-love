@@ -9,7 +9,8 @@ import { RegisterProject } from './course/register-project.tsx'
 import { advancedProject } from './course/projects.ts'
 import { genreProject } from './course/genre-project.ts'
 import { assetProject } from './course/asset-practice.ts'
-import { isGenreId, target, template } from './project/model.ts'
+import { workshop } from './project/workshop.ts'
+import { isGenreId, target, template, loadTemplate } from './project/model.ts'
 import { restore } from './archive/backup.ts'
 import { Workspace } from './workspace/workspace.tsx'
 import { Modal } from './workspace/panels.tsx'
@@ -17,6 +18,22 @@ import './style.css'
 import './course/course.css'
 
 type HomeSection = '프로젝트' | LearningTab
+async function newProject(choice: 'workshop' | 'walk' | 'blank' | CourseId) {
+  if (choice === 'workshop') return workshop(loadTemplate)
+  if (choice === 'assets') return assetProject()
+  if (isGenreId(choice)) return genreProject(choice)
+  if (
+    choice === 'walk' ||
+    choice === 'blank' ||
+    choice === 'basics' ||
+    choice === 'lab' ||
+    choice === 'star' ||
+    choice === 'rain'
+  )
+    return template(choice)
+  return advancedProject(choice)
+}
+
 function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSection }) {
   const [list, setList] = useState<Head[]>([])
   const [section, setSection] = useState<HomeSection>(initial)
@@ -28,24 +45,12 @@ function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSe
   useEffect(() => {
     recent().then(setList, (e) => setError('최근 작업을 읽을 수 없습니다. ' + e))
   }, [])
-  async function open(choice: 'walk' | 'blank' | CourseId | Head | File) {
+  async function open(choice: 'workshop' | 'walk' | 'blank' | CourseId | Head | File) {
     if (busy) return
     setBusy(true)
     try {
       if (typeof choice === 'string') {
-        const fresh =
-          choice === 'assets'
-            ? await assetProject()
-            : isGenreId(choice)
-              ? await genreProject(choice)
-              : choice === 'walk' ||
-                  choice === 'blank' ||
-                  choice === 'basics' ||
-                  choice === 'lab' ||
-                  choice === 'star' ||
-                  choice === 'rain'
-                ? await template(choice)
-                : await advancedProject(choice)
+        const fresh = await newProject(choice)
         enter(new Session(fresh))
       } else if (choice instanceof File) {
         const p = await restore(new Uint8Array(await choice.arrayBuffer()))
@@ -174,6 +179,13 @@ function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSe
                   </div>
                 )}
               </div>
+              <button className="choice" disabled={busy} onClick={() => open('workshop')}>
+                <BookOpen />
+                <span>
+                  달빛 섬의 보석 열기<small>월드와 에셋 연결 예제</small>
+                </span>
+                <ArrowRight className="push" />
+              </button>
               <button className="choice" disabled={busy} onClick={() => open('blank')}>
                 <FilePlus2 />빈 프로젝트
                 <ArrowRight className="push" />

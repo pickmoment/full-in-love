@@ -10,13 +10,15 @@ import {
   type Files,
   type Entry,
 } from './model.ts'
-import { blank, dimensions, png, raster } from './png.ts'
+import { blank, dimensions, png, raster, type Point } from './png.ts'
+import { checkDesign, type Design } from './illustration.ts'
 import { assetSourceRoot as base, putGroup, sourceFiles } from './asset.ts'
 export { sourceFiles } from './asset.ts'
 export { buildGroup, built, publish } from './generation.ts'
 export const version = 'fullinlove-rgba-1/fast-png-8.0.0'
 export { scenePath }
-export type Frame = { id: string; bytes: Bytes }
+export type FrameInfo = { pivot?: Point; hitbox?: Point & { w: number; h: number } }
+export type Frame = FrameInfo & { id: string; bytes: Bytes }
 export type Strip = {
   id: string
   kind: 'pixel' | 'animation'
@@ -26,6 +28,7 @@ export type Strip = {
   fps: number
   loop: boolean
   frames: Frame[]
+  design?: Design
 }
 export type Item = {
   id: string
@@ -81,7 +84,23 @@ export function validateStrip(d: Strip) {
     (d.kind === 'pixel' && d.frames.length !== 1)
   )
     throw Error('프레임 ID 또는 FPS 오류 · FPS는 유한한 양수여야 합니다.')
+  if (d.design !== undefined) checkDesign(d.design)
   for (const f of d.frames) {
+    const { pivot, hitbox } = f
+    const inside = (p: Point) =>
+      p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.y >= 0 && p.x <= d.w && p.y <= d.h
+    if (pivot !== undefined && !inside(pivot)) throw Error('기준점을 프레임 안에 지정하세요.')
+    if (
+      hitbox !== undefined &&
+      (!inside(hitbox) ||
+        !Number.isFinite(hitbox.w) ||
+        !Number.isFinite(hitbox.h) ||
+        hitbox.w <= 0 ||
+        hitbox.h <= 0 ||
+        hitbox.x + hitbox.w > d.w + 1e-8 ||
+        hitbox.y + hitbox.h > d.h + 1e-8)
+    )
+      throw Error('판정 영역이 프레임을 벗어났습니다.')
     const { width, height } = validated.get(f.bytes) ?? raster(f.bytes)
     validated.set(f.bytes, { width, height })
     if (width !== d.w || height !== d.h) throw Error(`필요한 크기 ${d.w}×${d.h} · 실제 ${width}×${height}`)
@@ -130,11 +149,18 @@ function sources(d: Strip): Files {
   if (d.kind === 'pixel') {
     const rgbaPath = root + 'rgba.png'
     return {
-      [root + 'pixel.json']: encode(JSON.stringify({ schemaVersion: 1, width: d.w, height: d.h, rgbaPath })),
+      [root + 'pixel.json']: encode(
+        JSON.stringify({ schemaVersion: 1, width: d.w, height: d.h, rgbaPath, design: d.design }),
+      ),
       [rgbaPath]: d.frames[0].bytes,
     }
   }
-  const frames = d.frames.map((f) => ({ id: f.id, pngPath: root + f.id + '.png' }))
+  const frames = d.frames.map((f) => ({
+    id: f.id,
+    pngPath: root + f.id + '.png',
+    pivot: f.pivot,
+    hitbox: f.hitbox,
+  }))
   return {
     [root + 'animation.json']: encode(
       JSON.stringify({
@@ -165,9 +191,15 @@ export function readStrip(a: Asset, files: Files, verify = true): Strip {
       h: pixel ? j.height : j.cellH,
       fps: pixel ? 12 : j.fps,
       loop: pixel ? true : j.loop,
+      ...(pixel && j.design !== undefined ? { design: j.design } : {}),
       frames: pixel
         ? [{ id: 'rgba', bytes: files[j.rgbaPath] }]
-        : j.frames.map((f: { id: string; pngPath: string }) => ({ id: f.id, bytes: files[f.pngPath] })),
+        : j.frames.map((f: FrameInfo & { id: string; pngPath: string }) => ({
+            id: f.id,
+            bytes: files[f.pngPath],
+            ...(f.pivot !== undefined ? { pivot: f.pivot } : {}),
+            ...(f.hitbox !== undefined ? { hitbox: f.hitbox } : {}),
+          })),
     }
     if (verify) {
       if (
@@ -244,7 +276,7 @@ export function tableLua(d: Strip) {
   return `return {
   pages = { ${JSON.stringify(d.path)} },
   frames = {
-${d.frames.map((_, i) => `    { page = 1, x = ${i * w}, y = 0, w = ${w}, h = ${h}, originalW = ${w}, originalH = ${h}, trimX = 0, trimY = 0, pivotX = ${w / 2}, pivotY = ${h} },`).join('\n')}
+${d.frames.map((frame, i) => `    { page = 1, x = ${i * w}, y = 0, w = ${w}, h = ${h}, originalW = ${w}, originalH = ${h}, trimX = 0, trimY = 0, pivotX = ${frame.pivot?.x ?? w / 2}, pivotY = ${frame.pivot?.y ?? h}${frame.hitbox ? `, hitbox = { x = ${frame.hitbox.x}, y = ${frame.hitbox.y}, w = ${frame.hitbox.w}, h = ${frame.hitbox.h} }` : ''} },`).join('\n')}
   },
   clips = { walk = { loop = ${d.loop}, fps = ${d.fps}, frames = {
 ${d.frames.map((_, i) => `    { frame = ${i + 1}, duration = ${1 / d.fps} },`).join('\n')}
@@ -290,6 +322,23 @@ export function recolor(doc: Strip, selected: number, all: boolean, from: number
   return { ...doc, frames }
 }
 
+// Frame metadata uses pixel edges, so flipping a point is w - x (not w - 1 - x).
+export function mapFrameInfo(f: FrameInfo, map: (x: number, y: number) => Point) {
+  const result: FrameInfo = {}
+  if (f.pivot) result.pivot = map(f.pivot.x, f.pivot.y)
+  if (f.hitbox) {
+    const { x, y, w, h } = f.hitbox
+    const a = map(x, y),
+      b = map(x + w, y + h)
+    result.hitbox = {
+      x: Math.min(a.x, b.x),
+      y: Math.min(a.y, b.y),
+      w: Math.abs(a.x - b.x),
+      h: Math.abs(a.y - b.y),
+    }
+  }
+  return result
+}
 export const transforms = {
   left: '왼쪽 1px',
   right: '오른쪽 1px',
@@ -334,7 +383,19 @@ export function transformStrip(
         }
         to[dy * width + dx] = from[y * w + x]
       }
-    return { ...f, bytes: png(dest) }
+    const info = mapFrameInfo(f, (x, y) => ({
+      x: rotate
+        ? h - y
+        : operation === 'flipX'
+          ? w - x
+          : x + Number(operation === 'right') - Number(operation === 'left'),
+      y: rotate
+        ? x
+        : operation === 'flipY'
+          ? h - y
+          : y + Number(operation === 'down') - Number(operation === 'up'),
+    }))
+    return { ...f, ...info, bytes: png(dest) }
   })
   return { ...doc, w: width, h: height, frames }
 }

@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react'
 import { decode, extension, luaFiles, type Entry, type Project } from '../project/model.ts'
+import { kitReferences } from '../project/asset-links.ts'
 import { matches, task, type Analysis, type Task, type Reference } from '../analysis/lua.ts'
 import { luaReference } from '../editor/lua-reference.ts'
 import { api } from '../editor/api.ts'
@@ -43,7 +44,7 @@ export function useAnalysis(p: Project, activeId?: string) {
   }, [p, worker, activeId])
   const refs = Object.values(results)
     .filter((r) => matches(p, r))
-    .flatMap((r) => r.refs)
+    .flatMap((r) => kitReferences(p, r.path, r.refs))
   const analysis = activeId ? results[activeId] : undefined
   return { refs, analysis, pending: !analysis?.outline || !matches(p, analysis) }
 }

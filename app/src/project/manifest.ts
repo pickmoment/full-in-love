@@ -1,3 +1,4 @@
+import { isKitAsset } from './kit.ts'
 import {
   advancedIds,
   genreIds,
@@ -271,7 +272,10 @@ export async function hydrate(
       // putGroup identifies a single editable asset by its source directory.
       const source = a.sourcePaths[0]
       const root = source.slice(0, source.lastIndexOf('/'))
-      if (sourceRoots.has(root) || (isEffectAsset(a) && Object.keys(a.sourceHashes).length !== 1))
+      if (
+        sourceRoots.has(root) ||
+        ((isEffectAsset(a) || isKitAsset(a)) && Object.keys(a.sourceHashes).length !== 1)
+      )
         throw Error('원본 해시 또는 경로 오류 · ' + source)
       sourceRoots.add(root)
       if (!Array.isArray(a.outputIds) || a.outputIds.length !== a.outputPaths.length)
@@ -327,7 +331,7 @@ export async function hydrate(
   for (const f of files)
     if (
       f.owner === 'source' &&
-      /\/(pixel|animation|spark|sfx|music)\.json$/.test(f.path) &&
+      /\/(pixel|animation|spark|sfx|music|world|story|ui|data|light|cue)\.json$/.test(f.path) &&
       !knownSources.has(f.path)
     )
       throw Error('원본 등록 오류 · ' + f.path)

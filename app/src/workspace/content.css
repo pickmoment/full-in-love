@@ -1,0 +1,215 @@
+.contentDesigner {
+  min-width: 0;
+  color: var(--fg);
+}
+.contentDesigner .artRow {
+  gap: 8px 12px;
+  padding: 9px 12px;
+}
+.contentDesigner :is(select, input:not([type]), input[type='text'], textarea) {
+  border: 1px solid #444455;
+  border-radius: 6px;
+  padding: 5px 7px;
+  background: var(--bg);
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+  min-width: 0;
+}
+.contentDesigner .artRow :is(label, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+.contentDesigner .artRow select {
+  max-width: min(220px, 100%);
+  text-overflow: ellipsis;
+}
+.contentDesigner input:not([type]) {
+  width: 132px;
+}
+.contentDesigner .artRow audio {
+  height: 30px;
+  max-width: 100%;
+}
+.contentDesigner .artRow .contentIcon {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.contentCanvas {
+  display: grid;
+  justify-items: center;
+  background: #0e0e17;
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.contentDesigner .contentBoard,
+.contentScene {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  background: linear-gradient(135deg, #272d45, #191e34);
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px #40465c;
+}
+.contentDesigner .contentBoard {
+  background-image:
+    linear-gradient(#45496340 1px, transparent 1px), linear-gradient(90deg, #45496340 1px, transparent 1px);
+  background-size: 5% 8.8889%;
+  touch-action: none;
+  cursor: move;
+  user-select: none;
+}
+.contentBoard image,
+.contentScene img {
+  image-rendering: pixelated;
+}
+.contentNote {
+  display: grid;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.contentNote textarea {
+  resize: vertical;
+  line-height: 1.65;
+}
+.contentScene {
+  container-type: inline-size;
+}
+.contentBackdrop {
+  display: block;
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.contentPortrait {
+  position: absolute;
+  left: 3.75%;
+  bottom: 42.22%;
+  max-width: 22.5%;
+  max-height: 40%;
+}
+.contentScene.pan .contentBackdrop {
+  width: 110%;
+  animation: contentPan linear forwards;
+}
+.contentScene.fade {
+  animation: contentFade 0.45s ease-in;
+}
+@keyframes contentPan {
+  from {
+    left: 0;
+  }
+  to {
+    left: -10%;
+  }
+}
+@keyframes contentFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.contentBubble {
+  color: white;
+  position: absolute;
+  left: 2.5%;
+  right: 2.5%;
+  bottom: 3.333%;
+  min-height: 38.89%;
+  max-height: 95%;
+  border-radius: 1.56cqw;
+  background: #121426f0;
+  padding: 1.56cqw 2.5cqw;
+  display: flex;
+  flex-direction: column;
+  font-size: 2.66cqw;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.contentBubble strong {
+  color: var(--mint);
+  font-size: 2.34cqw;
+  min-height: 4cqw;
+  font-weight: 400;
+}
+.contentSpeech {
+  white-space: pre-wrap;
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+}
+.contentOptions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 1cqw;
+}
+.contentOptions button {
+  min-width: 0;
+  border-radius: 0.6cqw;
+  padding: 0.2cqw 0;
+  font-size: 2.34cqw;
+  color: #ffbdcc;
+  white-space: normal;
+  text-align: left;
+  justify-content: flex-start;
+}
+.contentCode {
+  padding: 12px;
+  line-height: 1.85;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+.contentCode code {
+  color: var(--mint);
+}
+.contentTable {
+  max-height: 280px;
+  overflow: auto;
+  border-bottom: 1px solid var(--line);
+}
+.contentTable table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.contentTable :is(th, td) {
+  padding: 7px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+}
+.contentTable :is(th, td):nth-child(-n + 2) {
+  text-align: left;
+}
+.contentTable th {
+  position: sticky;
+  top: 0;
+  background: var(--raised);
+  font-weight: 500;
+  color: var(--sub);
+}
+.contentTable tr {
+  cursor: pointer;
+}
+.contentTable button {
+  color: var(--mint);
+  font: 12px var(--mono);
+  padding: 4px 0;
+}
+.contentTable tr:hover {
+  background: #ffffff08;
+}
+.contentTable tr[aria-selected='true'] {
+  background: #323044;
+  box-shadow: inset 3px 0 var(--pink);
+}

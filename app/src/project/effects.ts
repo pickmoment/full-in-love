@@ -58,6 +58,8 @@ export type SfxPreset =
   | 'holdDamp'
   | 'clue'
   | 'knock'
+  | 'breeze'
+  | 'drizzle'
   | 'treasure'
   | 'slam'
   | 'warp'
@@ -117,6 +119,34 @@ export type Effect = Spark | Sfx | Music
 export type Effects = Effect
 export type AudioEffect = Sfx | Music
 export const sfxPresets: Readonly<Record<SfxPreset, SfxVoice & { layers?: SfxVoice[] }>> = {
+  breeze: {
+    waveform: 'sine',
+    pitchHz: 92,
+    durationSec: 2,
+    shape: { endPitchHz: 74, gainPercent: 22, noisePercent: 84, attackMs: 480, releaseMs: 600 },
+    layers: [
+      {
+        waveform: 'sine',
+        pitchHz: 170,
+        delayMs: 360,
+        durationSec: 1.42,
+        shape: { endPitchHz: 122, gainPercent: 10, noisePercent: 70, attackMs: 380, releaseMs: 760 },
+      },
+    ],
+  },
+  drizzle: {
+    waveform: 'sine',
+    pitchHz: 780,
+    durationSec: 2,
+    shape: { gainPercent: 15, noisePercent: 100, attackMs: 40, releaseMs: 60 },
+    layers: [185, 760, 1380].map((delayMs, i) => ({
+      waveform: 'sine',
+      pitchHz: 740 + i * 215,
+      delayMs,
+      durationSec: 0.09,
+      shape: { endPitchHz: 1120 + i * 460, gainPercent: 11, noisePercent: 30, attackMs: 4, releaseMs: 86 },
+    })),
+  },
   treasure: {
     waveform: 'triangle',
     pitchHz: 523,

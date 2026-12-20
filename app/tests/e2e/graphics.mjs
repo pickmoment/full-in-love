@@ -1,0 +1,112 @@
+import { chromium } from 'playwright'
+import { mkdirSync, readFileSync } from 'node:fs'
+import assert from 'node:assert/strict'
+import { restore } from '../../src/archive/backup.ts'
+import { artEntry, readArt } from '../../src/project/art.ts'
+import { decode } from '../../src/project/model.ts'
+
+const browser = await chromium.launch({ channel: 'chrome' })
+try {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 970 } })
+  page.setDefaultTimeout(8000)
+  const errors = []
+  page.on('pageerror', (e) => errors.push(String(e)))
+  const dialog = page.getByRole('dialog')
+  const studio = page.locator('.studio')
+  const click = (name, scope = page) => scope.getByRole('button', { name, exact: true }).click()
+  const field = (name, scope = page) => scope.getByLabel(name, { exact: true })
+  const shot = (name) => page.screenshot({ path: 'test-output/assets/' + name + '.png' })
+  mkdirSync('test-output/assets', { recursive: true })
+  await page.goto(process.env.EDITOR_URL || 'http://localhost:4174/')
+  await click('빈 프로젝트')
+  await click('에셋')
+  await click('새 에셋 만들기')
+  await click('배경', dialog)
+  await dialog.getByRole('img', { name: '배경 생성 미리보기' }).waitFor()
+  await field('색감', dialog).selectOption('2')
+  await field('형태', dialog).selectOption('1')
+  await click('다음 시드', dialog)
+  await shot('graphics-design')
+  await click('픽셀 만들기', dialog)
+  const canvas = field('픽셀 캔버스', studio)
+  await canvas.waitFor()
+  assert.equal(await canvas.getAttribute('width'), '1280')
+  await page.waitForFunction(() => document.querySelector('.pixels')?.clientWidth < 1280)
+  const zoom = field('확대율', studio)
+  assert.equal(await zoom.inputValue(), '0')
+  await shot('graphics-fit')
+  await zoom.selectOption('1')
+  await click('화면 이동', studio)
+  const paper = studio.locator('.paper')
+  const box = await paper.boundingBox()
+  await page.mouse.move(box.x + 200, box.y + 200)
+  await page.mouse.down()
+  await page.mouse.move(box.x + 100, box.y + 120, { steps: 4 })
+  await page.mouse.up()
+  assert.ok(await paper.evaluate((el) => el.scrollLeft > 90 && el.scrollTop > 70))
+  await click('미니맵', studio)
+  await studio.getByRole('button', { name: '전체 그림에서 이동' }).click({ position: { x: 143, y: 76 } })
+  assert.ok(await paper.evaluate((el) => el.scrollLeft > 300 && el.scrollTop > 150))
+  await shot('graphics-overview')
+  await click('미니맵', studio)
+  await zoom.selectOption('0.25')
+  assert.equal((await canvas.boundingBox()).width, 320)
+  await click('연필', studio)
+  await canvas.click({ position: { x: 2, y: 2 } })
+  await click('생성 설정으로 새 그림')
+  assert.equal(await field('색감', dialog).inputValue(), '2')
+  assert.equal(await field('형태', dialog).inputValue(), '1')
+  assert.equal(await field('출력 경로', dialog).inputValue(), 'assets/background_2.png')
+  await field('프리셋', dialog).selectOption('draw-character')
+  await field('장비', dialog).selectOption('0')
+  await shot('graphics-character')
+  await field('프리셋', dialog).selectOption('draw-tileset')
+  assert.equal(await field('출력 경로', dialog).inputValue(), 'assets/tileset.png')
+  await shot('graphics-tiles')
+  await click('픽셀 만들기', dialog)
+  await click('+ 애니메이션')
+  await click('애니메이션 만들기', dialog)
+  await click('기준점 · 판정 영역')
+  await zoom.selectOption('4')
+  await click('기준점 찍기')
+  await canvas.click({ position: { x: 22, y: 34 } })
+  assert.equal(await field('기준점 X').inputValue(), '5')
+  assert.equal(await field('기준점 Y').inputValue(), '8')
+  await click('판정 영역 그리기')
+  const rect = await canvas.boundingBox()
+  await page.mouse.move(rect.x + 14, rect.y + 22)
+  await page.mouse.down()
+  await page.mouse.move(rect.x + 42, rect.y + 66, { steps: 4 })
+  await page.mouse.up()
+  assert.equal(await field('영역 W').inputValue(), '8')
+  assert.equal(await field('영역 H').inputValue(), '12')
+  await shot('graphics-frame')
+  await click('복제', studio)
+  assert.equal(await field('영역 W').inputValue(), '8')
+  await click('영역 지우기')
+  await click('실행 취소', studio)
+  assert.equal(await field('영역 W').inputValue(), '8')
+  await click('내보내기')
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog.getByRole('button', { name: /^편집용 백업 ZIP/ }).click(),
+  ])
+  const restored = await restore(readFileSync(await download.path()))
+  const doc = (path) =>
+    readArt(
+      restored,
+      artEntry(
+        restored,
+        restored.assets.find((a) => a.outputPaths[0] === path),
+      ),
+    )
+  assert.equal(doc('assets/background.png').design.seed, 18)
+  assert.equal(doc('assets/tileset.png').design.purpose, 'tileset')
+  assert.deepEqual(doc('assets/walk.png').frames[1].hitbox, { x: 3, y: 5, w: 8, h: 12 })
+  const lua = decode(restored.files.find((f) => f.path === 'assets/walk_frames.lua').data)
+  assert.equal(lua.match(/hitbox =/g)?.length, 2)
+  assert.deepEqual(errors, [])
+  console.log('PASS generated artwork, source settings, fit, pan, hitbox drawing and backup')
+} finally {
+  await browser.close()
+}

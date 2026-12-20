@@ -1,3 +1,9 @@
+import { AssetLibrary, NewKit, AssetLinks } from './asset-library.tsx'
+import { AtlasExport } from './atlas-export.tsx'
+import { KitStudio, type KitCreation, type KitHistory } from './kit-studio.tsx'
+import { kitFor, kitNames, putKit, readKit, type KitKind } from '../project/kit.ts'
+import { assetLinks } from '../project/asset-links.ts'
+import { proposeKitUsage } from '../recipes/kit-usage.ts'
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import {
   ArrowLeft,
@@ -60,7 +66,7 @@ import { Example, ExampleBar, Packages, RecipeList, UseRecipe } from './m2.tsx'
 import { anim8, prepareRecipe, readStatic, type Recipe, type Variant } from '../recipes/catalog.ts'
 import { readEdits } from '../recipes/merge.ts'
 import { Studio, NewArt, title as tabTitle, type Tools, type Creation } from './studio.tsx'
-import { artEntry, groupFor, putArt, scenePath, version } from '../project/art.ts'
+import { artEntry, groupFor, putArt, scenePath } from '../project/art.ts'
 import { effectGroupFor, isEffectAsset, putEffect, readEffect } from '../project/effects.ts'
 import { retryGroup, supportsGeneration } from '../project/generation.ts'
 import { proposeEffectUsage } from '../recipes/effect-usage.ts'
@@ -78,6 +84,10 @@ type FileAction = {
   path: string
 }
 type DialogState =
+  | 'library'
+  | 'atlas'
+  | { kind: 'links'; initial?: string }
+  | KitCreation
   | 'export'
   | 'recipes'
   | 'packages'
@@ -108,6 +118,7 @@ export function Workspace({
   switchTo: (session?: Session) => void
 }) {
   const p = s.project
+  const [kitCache] = useState(() => new Map<string, KitHistory>())
   const [toolCache] = useState(() => new Map<string, Tools>())
   const [effectCache] = useState(() => new Map<string, EffectHistory>())
   const gesture = useRef<(() => void) | undefined>(undefined)
@@ -139,6 +150,7 @@ export function Workspace({
   const document = visibleExample?.project ?? p
   const activeEditors = visibleExample?.editors ?? editors
   const editing = visibleExample ? document.files.find((f) => f.id === visibleExample.active) : current
+  const activeKit = !visibleExample && editing && kitFor(p, editing.path)
   const isLua = editing && extension(editing.path) === 'lua'
   const [helpVisit, refreshHelp] = useReducer((n) => n + 1, 0)
   const [pos, setPos] = useState<Position>({ line: 1, column: 1 })
@@ -310,8 +322,11 @@ export function Workspace({
     const b = example?.project.files.find((f) => f.id === loc.file.id)
     const f = a ?? b
     if (f && f.path === loc.file.path && decode(f.data) === decode(loc.file.data)) {
-      if (a) open(a, loc.line)
-      else openExampleFile(f, loc.line)
+      if (a) {
+        const kit = kitFor(p, a.path)
+        if (kit) open(artEntry(p, kit))
+        else open(a, loc.line)
+      } else openExampleFile(f, loc.line)
     } else show({ kind: 'compare', loc })
   }
   function stopExample() {
@@ -573,11 +588,35 @@ export function Workspace({
     show({ kind: 'insert', id: f.id, asset, callback: 'load' })
   }
   function assetTitle(f: Entry) {
+    const kit = kitFor(p, f.path)
+    if (kit && f.owner === 'source')
+      return (
+        kitNames[kit.sourcePaths[0].split('/').at(-1)!.slice(0, -5) as KitKind] +
+        ' · ' +
+        kit.outputPaths[0].replace(/^assets\//, '')
+      )
     const group = effectGroupFor(p, f.path)
     return group ? effectTitle(group) : tabTitle(p, f)
   }
   function dialog() {
     if (!modal) return null
+    if (modal === 'library') return <AssetLibrary p={p} show={show} scene={openScene} />
+    if (modal === 'atlas') return <AtlasExport p={p} />
+    if (typeof modal === 'object' && modal.kind === 'links')
+      return <AssetLinks p={p} open={open} initial={modal.initial} />
+    if (typeof modal === 'object' && modal.kind === 'kit')
+      return (
+        <NewKit
+          action={modal}
+          project={p}
+          back={() => show('library')}
+          create={(doc) => {
+            const next = putKit(s.project, doc)
+            s.update(next)
+            open(artEntry(next, kitFor(next, doc.path)!))
+          }}
+        />
+      )
     if (modal === 'recipes')
       return (
         <RecipeList
@@ -862,15 +901,18 @@ export function Workspace({
       if (!f || (modal.asset && !asset)) return '파일을 다시 선택하세요.'
       const effect = asset && effectGroupFor(p, asset.path)
       if (effect && effect.status !== 'ready') return '효과 또는 오디오 출력이 준비되면 다시 선택하세요.'
-      const effectProposal =
-        effect && proposeEffectUsage(p, f, readEffect(p, asset!).kind, effect.outputPaths)
-      const proposal = effectProposal || propose(p, f, modal.callback, asset)
+      const kit = asset && kitFor(p, asset.path)
+      const assetProposal = kit
+        ? proposeKitUsage(p, f, readKit(p, kit))
+        : effect && proposeEffectUsage(p, f, readEffect(p, asset!).kind, effect.outputPaths)
+      const proposal = assetProposal || propose(p, f, modal.callback, asset)
       const locations: Record<string, string> = {
         declaration: '파일 상단',
         load: 'love.load',
         update: 'love.update',
         draw: 'love.draw',
-        selection: '이벤트 위치',
+        keypressed: 'love.keypressed',
+        selection: kit ? '사용 예' : '이벤트 위치',
       }
       return (
         <>
@@ -879,6 +921,20 @@ export function Workspace({
             {f.path} · v{p.revision}{' '}
             {effect ? ' · ' + effect.outputPaths.join(', ') : asset && ' · ' + asset.path}
           </p>
+          {asset && luaFiles(p).filter((file) => file.owner === 'user').length > 1 && (
+            <label>
+              대상 파일
+              <select value={f.id} onChange={(e) => show({ ...modal, id: e.target.value })}>
+                {luaFiles(p)
+                  .filter((file) => file.owner === 'user')
+                  .map((file) => (
+                    <option key={file.id} value={file.id}>
+                      {file.path}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          )}
           {!asset && (
             <select
               aria-label="콜백"
@@ -895,7 +951,7 @@ export function Workspace({
           {proposal.reason ? (
             <>
               <p>{proposal.reason}</p>
-              {!effectProposal && <pre>{proposal.copy}</pre>}
+              {!assetProposal && <pre>{proposal.copy}</pre>}
             </>
           ) : (
             <div className="comparison">
@@ -915,7 +971,7 @@ export function Workspace({
               </div>
             </div>
           )}
-          {effectProposal?.fragments
+          {assetProposal?.fragments
             .filter((part) => proposal.reason || part.target === 'selection')
             .map((part, i) => (
               <section key={i} className="effectFragment">
@@ -967,7 +1023,12 @@ export function Workspace({
     const replacement = modal.kind === 'upload' ? conflict : undefined
     const affected = modal.file ?? replacement
     const impact = affected
-      ? references(p).filter((r) => r.target === affected.path || r.state === 'unknown')
+      ? [
+          ...references(p).filter((r) => r.target === affected.path || r.state === 'unknown'),
+          ...assetLinks(p)
+            .links.filter((l) => !l.line && l.target === affected.path)
+            .map((l) => ({ path: l.from, line: '에셋', state: 'found', value: l.target })),
+        ]
       : []
     return (
       <form
@@ -1256,6 +1317,10 @@ export function Workspace({
           studio={
             !visibleExample && (
               <div className="assetNav">
+                <button className="assetStart" onClick={() => show('library')}>
+                  새 에셋 만들기
+                </button>
+                <button onClick={() => show({ kind: 'links' })}>사용처 확인</button>
                 <button onClick={() => show({ kind: 'art', type: 'pixel' })}>+ 픽셀</button>
                 <button onClick={() => show({ kind: 'art', type: 'animation' })}>+ 애니메이션</button>
                 <button onClick={openScene}>장면 배치</button>
@@ -1263,7 +1328,7 @@ export function Workspace({
                 <button onClick={() => show({ kind: 'effect', type: 'sfx' })}>+ 효과음</button>
                 <button onClick={() => show({ kind: 'effect', type: 'music' })}>+ 음악</button>
                 {p.assets
-                  .filter((a) => a.generatorVersion === version || isEffectAsset(a))
+                  .filter(supportsGeneration)
                   .sort((a, b) => Number(isEffectAsset(a)) - Number(isEffectAsset(b)))
                   .map((a) => (
                     <button className="assetLink" key={a.sourcePaths[0]} onClick={() => open(artEntry(p, a))}>
@@ -1334,6 +1399,7 @@ export function Workspace({
           )}
           {editing?.owner !== 'source' && (
             <div className="bar tools">
+              {activeKit && <button onClick={() => open(artEntry(p, activeKit))}>편집 원본 열기</button>}
               {editing && isLua && editing.owner === 'user' && (
                 <>
                   <button aria-label="실행 취소" onClick={() => undo(activeEditors.get(editing))}>
@@ -1375,7 +1441,19 @@ export function Workspace({
           )}
           {editing ? (
             editing.owner === 'source' ? (
-              effectGroupFor(p, editing.path) ? (
+              activeKit ? (
+                <KitStudio
+                  key={editing.id}
+                  s={s}
+                  f={editing}
+                  open={open}
+                  cache={kitCache}
+                  insert={insert}
+                  copy={show}
+                  stopRef={previewStop}
+                  links={() => show({ kind: 'links', initial: activeKit.outputPaths[0] })}
+                />
+              ) : effectGroupFor(p, editing.path) ? (
                 <EffectStudio
                   key={editing.id}
                   s={s}
@@ -1509,9 +1587,11 @@ export function Workspace({
               if (modal !== 'restartStep' || !busy) show()
             }}
             wide={
+              modal === 'library' ||
+              modal === 'atlas' ||
               modal === 'recipes' ||
               modal === 'recipeUse' ||
-              (typeof modal === 'object' && ['compare', 'insert'].includes(modal.kind))
+              (typeof modal === 'object' && ['compare', 'insert', 'links'].includes(modal.kind))
             }
           >
             {dialog()}

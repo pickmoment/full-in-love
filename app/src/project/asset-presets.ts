@@ -452,6 +452,8 @@ export const sfxPresetNames: Record<SfxPreset, string> = {
   holdDamp: '정거장 · 홀드 끊김 · 2겹',
   clue: '등대 · 단서 발견 · 3겹',
   knock: '등대 · 세 번의 노크 · 3겹',
+  breeze: '환경음 · 밤바람',
+  drizzle: '환경음 · 빗방울',
 }
 
 export { vfxPresets as sparkPresets } from './vfx-presets.ts'

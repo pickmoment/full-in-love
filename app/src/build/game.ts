@@ -1,3 +1,4 @@
+import { isKitAsset, kitDependencies, readKitSource } from '../project/kit.ts'
 import { dependencies } from '../project/vfx.ts'
 import { fluidLicense } from '../project/fluid-license.ts'
 import { isEffectAsset, readEffectSource } from '../project/effects.ts'
@@ -31,6 +32,18 @@ export async function game(p: Project, signal?: AbortSignal): Promise<Files> {
       if (!p.packages.some((item) => item.name === dep)) throw Error('패키지 누락 · ' + dep)
   }
   for (const a of p.assets) {
+    if (isKitAsset(a)) {
+      const doc = readKitSource(a, bytes)
+      for (const path of kitDependencies(doc.data)) {
+        if (!all.includes(path)) throw Error(doc.path + ' · ' + missingMessage(path, all))
+        if (doc.data.kind === 'cue' && path === doc.data.effect) {
+          const group = p.assets.find((g) => isEffectAsset(g) && g.outputPaths.includes(path))
+          const fx = group && readEffectSource(group, bytes)
+          if (fx?.kind !== 'spark' || !fx.layers) throw Error(doc.path + ' · 레이어 효과를 다시 선택하세요.')
+        }
+      }
+      continue
+    }
     if (!isEffectAsset(a) || !a.sourcePaths[0].endsWith('/spark.json')) continue
     const d = readEffectSource(a, bytes)
     if (d.kind === 'spark')

@@ -1,3 +1,4 @@
+import { isKitAsset, readKitSource, generateKit } from './kit.ts'
 import { sourceFiles } from './asset.ts'
 import { generateArt, readStrip, version } from './art.ts'
 import { generateSpark, isEffectAsset, readEffectSource } from './effects.ts'
@@ -8,15 +9,17 @@ import { encodeWav, requestPCM } from './pcm.ts'
 export type Generator = (a: Asset, sources: Files) => Promise<Files>
 
 export function supportsGeneration(a: Asset) {
-  return a.generatorVersion === version || isEffectAsset(a)
+  return a.generatorVersion === version || isEffectAsset(a) || isKitAsset(a)
 }
 
 export function validateSources(a: Asset, sources: Files) {
-  if (isEffectAsset(a)) readEffectSource(a, sources)
+  if (isKitAsset(a)) readKitSource(a, sources)
+  else if (isEffectAsset(a)) readEffectSource(a, sources)
   else readStrip(a, sources)
 }
 
 export async function generateAsset(a: Asset, sources: Files) {
+  if (isKitAsset(a)) return generateKit(a, sources)
   if (a.generatorVersion === version) return generateArt(a, sources)
   if (!isEffectAsset(a)) throw Error('지원하지 않는 생성기 · ' + a.generatorVersion)
   const d = readEffectSource(a, sources)

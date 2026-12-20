@@ -1,0 +1,233 @@
+.sideEditor,
+.sideTest {
+  min-width: 0;
+  padding-bottom: 14px;
+  background: #1b1b28;
+  color: var(--fg);
+}
+.sideEditor p,
+.sideTest p {
+  padding: 6px 10px;
+  margin: 0;
+  line-height: 1.65;
+  color: var(--sub);
+  word-break: keep-all;
+}
+.sideEditor .artRow {
+  gap: 5px;
+  padding: 6px 8px;
+}
+.sideEditor .artRow button {
+  padding: 6px;
+  gap: 4px;
+}
+.sideEditor .artRow svg,
+.sideTest svg {
+  width: 15px;
+  height: 15px;
+}
+.sideEditor .artRow select {
+  padding: 5px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+.sideEditor .sideProps select {
+  max-width: min(100%, 185px);
+}
+.sideEditor .artRow input[type='number'] {
+  width: 54px;
+}
+.sideEditor .sideTop,
+.sideTest > .artRow {
+  background: #20202d;
+}
+.sideEditor .playClip:not(:disabled),
+.sideTest .playClip {
+  color: #1e1b2d;
+  background: var(--mint);
+  font-weight: 700;
+}
+.sideEditor .playClip:not(:disabled):hover,
+.sideTest .playClip:hover {
+  background: #b0ffea;
+}
+.sideStrip {
+  display: flex;
+  gap: 4px;
+  padding: 6px 5px 0;
+}
+.sideStrip button {
+  flex: none;
+  padding: 4px;
+}
+.sideMini {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 0;
+  height: 44px;
+  border-radius: 4px;
+  background: #11121f;
+  cursor: pointer;
+  touch-action: none;
+}
+.sideStage {
+  position: relative;
+  width: min(100%, max(640px, 86vh));
+  margin: 0 auto;
+}
+.sideStage canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  outline-offset: -2px;
+}
+.sideStage output {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 4px 7px;
+  color: #fff4dc;
+  background: #181729cc;
+  border-radius: 5px;
+  font: 11px var(--mono);
+  pointer-events: none;
+}
+.sideStage .sidePos {
+  left: auto;
+  right: 8px;
+}
+.sideTest output {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  max-width: 95%;
+}
+.sideEditor .sideGood {
+  color: var(--mint);
+}
+.sideEditor .sideIssues {
+  max-height: 100px;
+  overflow: auto;
+  padding: 0 8px 4px;
+}
+.sideEditor .sideIssues button {
+  color: #ffcb90;
+  background: #4d3036;
+  padding: 6px 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  margin: 2px;
+}
+.sideSettings summary {
+  padding: 10px;
+  color: var(--mint);
+}
+.sideLayers > div {
+  display: flex;
+  gap: 2px;
+}
+.sideLayers > div button:first-child[aria-pressed='true'] {
+  color: #c5c7e2;
+  background: #2b2e42;
+}
+.sideLayers > div button:first-child[aria-pressed='false'] {
+  color: #9996b1;
+  text-decoration: line-through;
+}
+.sidePad button {
+  min-width: 60px;
+  min-height: 42px;
+  touch-action: none;
+  user-select: none;
+}
+.sideEditor {
+  container-type: inline-size;
+}
+.sideLayout > div {
+  min-width: 0;
+}
+.sideDepth {
+  position: relative;
+  margin: 0 10px;
+}
+.sideDepth output {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  font-size: 12px;
+  background: #181729dd;
+  padding: 3px 6px;
+  border-radius: 4px;
+  pointer-events: none;
+}
+.sideDepth .sideFall {
+  display: block;
+  width: 100%;
+  height: 128px;
+  border-radius: 6px;
+  background: #121324;
+  touch-action: none;
+  cursor: ns-resize;
+}
+@container (min-width: 1000px) {
+  .sideLayout {
+    display: grid;
+    grid-template-columns: 1fr clamp(336px, 28%, 430px);
+    align-items: start;
+    padding: 12px;
+    gap: 12px;
+  }
+  .sideInspector {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #20202d;
+  }
+  .sideInspector .artRow {
+    padding: 10px;
+    gap: 8px;
+  }
+  .sideInspector .sideProps select {
+    flex-basis: 100%;
+    max-width: 100%;
+  }
+  .sideInspector .sideArc span {
+    flex-basis: 100%;
+  }
+  .sideLayout .sideStage {
+    width: min(100%, 102vh);
+  }
+}
+.sideEditor .sideStage {
+  overflow: hidden;
+}
+.sideTarget {
+  position: absolute;
+  pointer-events: none;
+  border: 2px dashed #fff7b6;
+  box-shadow: 0 0 0 2px #32202e99;
+  background: #ffde6638;
+  height: 4%;
+}
+.sideTarget.marker {
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.sideTarget.marker::before,
+.sideTarget.marker::after {
+  content: '';
+  position: absolute;
+  inset: 50% 20% auto;
+  height: 2px;
+  background: #fff7b6;
+  box-shadow: 0 0 2px #17102c;
+}
+.sideTarget.marker::after {
+  transform: rotate(90deg);
+}
+.courseBody .mapHintButton {
+  margin-top: 6px;
+  color: #fff7b6;
+}

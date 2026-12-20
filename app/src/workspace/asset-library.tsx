@@ -51,6 +51,7 @@ export function AssetLibrary({
             월드와 장면
           </h3>
           {kit('world', 'world', '월드맵')}
+          {kit('side', 'coast', '횡스크롤 월드맵')}
           {kit('world', 'dungeon', '던전')}
           <button onClick={scene}>장면 배치</button>
           {p.files.some((f) => f.path === scenePath) && kit('world', 'scene', '장면에서 월드 만들기')}
@@ -124,6 +125,7 @@ export function NewKit({
     ),
   )
   const [error, fail] = useState('')
+  const [preset, setPreset] = useState(a.preset)
   const label = a.source ? '복사본 만들기' : a.label + (a.preset === 'scene' ? '' : ' 만들기')
   return (
     <form
@@ -133,7 +135,7 @@ export function NewKit({
           create(
             a.source
               ? { ...a.source, id: crypto.randomUUID(), path }
-              : makeKit(project, a.type, path, a.preset),
+              : makeKit(project, a.type, path, preset),
           )
         } catch (e) {
           fail(String(e))
@@ -146,6 +148,21 @@ export function NewKit({
           ? '기존 배치를 별도 월드에 복사합니다. 이후 변경은 서로 독립적입니다.'
           : '편집할 때마다 게임에서 불러올 Lua 모듈을 갱신합니다.'}
       </p>
+      {a.type === 'side' && !a.source && (
+        <>
+          <label>
+            시작 지도
+            <select value={preset} onChange={(e) => setPreset(e.target.value)}>
+              <option value="coast">마지막 배 · 해변과 절벽 1,920px</option>
+              <option value="blank">빈 길 · 평지 640px</option>
+            </select>
+          </label>
+          <p className="muted">
+            발판을 그린 뒤 점프 궤적과 구간 시험으로 건너 보세요. ‘Lua로 사용’을 적용하면 이동과 점프, 보석
+            수집, 깃발 부활을 게임에서 바로 쓸 수 있어요.
+          </p>
+        </>
+      )}
       <label>
         출력 경로
         <input required value={path} onChange={(e) => setPath(e.target.value)} />

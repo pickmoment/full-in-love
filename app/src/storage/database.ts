@@ -199,6 +199,7 @@ export async function write(p: Project, baseHead?: string, origin?: 'backup'): P
           head = {
             ...(p.foundationVersion ? { foundationVersion: p.foundationVersion } : {}),
             ...(p.assetCourse !== undefined ? { assetCourse: p.assetCourse } : {}),
+            ...(p.assetLab ? { assetLab: p.assetLab } : {}),
             ...(p.labCourse !== undefined ? { labCourse: p.labCourse } : {}),
             ...(p.basicsCourse !== undefined ? { basicsCourse: p.basicsCourse } : {}),
             ...(p.advancedCourse ? { advancedCourse: p.advancedCourse } : {}),

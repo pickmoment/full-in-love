@@ -24,6 +24,7 @@ export function proposeKitUsage(p: Project, target: Entry, doc: Kit): RecipeProp
   let v = {
     catalog: 'catalog',
     world: 'world',
+    side: 'coast',
     ui: 'hud',
     data: 'records',
     story: 'story',
@@ -50,7 +51,13 @@ export function proposeKitUsage(p: Project, target: Entry, doc: Kit): RecipeProp
     { target: 'declaration', text: 'local ' + v + ' = require(' + luaString(moduleName(doc.path)) + ')' },
     { target: 'load', text: v + ':load()' },
   ]
-  if (d.kind === 'world') fragments.push({ target: 'update', text: v + ':update(dt)' })
+  if (d.kind === 'side') {
+    fragments.push(
+      { target: 'keypressed', text: v + ':keypressed(key)' },
+      { target: 'mousepressed', text: v + ':mousepressed(x, y, button)' },
+    )
+  }
+  if (d.kind === 'world' || d.kind === 'side') fragments.push({ target: 'update', text: v + ':update(dt)' })
   if (d.kind === 'cue' || d.kind === 'story') {
     fragments.push({ target: 'update', text: v + ':update(dt)' })
     if (d.kind === 'story')
@@ -138,6 +145,14 @@ export function proposeKitUsage(p: Project, target: Entry, doc: Kit): RecipeProp
       }
       if (fn.type !== 'FunctionDeclaration' || hasReturn(fn.body))
         throw Error('love.' + key + '의 조기 반환을 확인하세요.')
+      if (
+        key === 'mousepressed' &&
+        ['x', 'y', 'button'].some((name, i) => {
+          const param = fn.parameters[i]
+          return param?.type !== 'Identifier' || param.name !== name
+        })
+      )
+        throw Error('love.mousepressed의 인자 x, y, button을 확인하세요.')
       if (key === 'update' || key === 'keypressed') {
         const param = fn.parameters[0]
         if (param?.type !== 'Identifier' || param.name !== (key === 'update' ? 'dt' : 'key'))

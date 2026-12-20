@@ -1,7 +1,6 @@
-import { type MasterId, isMasterId } from '../project/model.ts'
-import { masterProject } from '../course/master/project.ts'
 import { AssetLibrary, NewKit, AssetLinks } from './asset-library.tsx'
 import { AtlasExport } from './atlas-export.tsx'
+import type { Piece } from './side-tools.ts'
 import { KitStudio, type KitCreation, type KitHistory } from './kit-studio.tsx'
 import { kitFor, kitNames, putKit, readKit, type KitKind } from '../project/kit.ts'
 import { assetLinks } from '../project/asset-links.ts'
@@ -36,10 +35,6 @@ import {
   checkUserPath,
   luaFiles,
   target,
-  template,
-  isGenreId,
-  type AdvancedId,
-  type GenreId,
   type Project,
   type Entry,
   type Bytes,
@@ -52,13 +47,12 @@ import { game } from '../build/game.ts'
 import { clearGameSaves, read, restartStep } from '../storage/database.ts'
 import { Session } from '../storage/session.ts'
 import { Editors, type Position } from '../editor/code.ts'
-import { advancedProject } from '../course/projects.ts'
+import { courseProject } from '../course/start.ts'
 import { Course } from '../course/course.tsx'
 import { GenreCourse } from '../course/genre-course.tsx'
-import { genreProject } from '../course/genre-project.ts'
 import { AssetCourse } from '../course/asset-course.tsx'
-import { assetProject, assetSteps } from '../course/asset-practice.ts'
-import { courseStatus, currentStep } from '../course/progress.ts'
+import { practiceEntry } from '../course/asset-labs.ts'
+import { courseStatus, currentStep, type CourseId } from '../course/progress.ts'
 import { RegisterProject } from '../course/register-project.tsx'
 import { courseInfo, materials } from '../course/rain-lessons.ts'
 import { useLayout, ViewMenu } from './layout.tsx'
@@ -120,6 +114,7 @@ export function Workspace({
   switchTo: (session?: Session) => void
 }) {
   const p = s.project
+  const [mapTarget, showMapTarget] = useState<{ entryId: string; piece: Piece }>()
   const [kitCache] = useState(() => new Map<string, KitHistory>())
   const [toolCache] = useState(() => new Map<string, Tools>())
   const [effectCache] = useState(() => new Map<string, EffectHistory>())
@@ -127,12 +122,8 @@ export function Workspace({
   const previewStop = useRef<(() => void) | undefined>(undefined)
   const [editors] = useState(() => new Editors(s))
   const main = p.files.find((f) => f.path === 'main.lua')
-  const practicePath = p.assetCourse !== undefined ? assetSteps[p.assetCourse]?.path : undefined
   const initial =
-    (practicePath &&
-      p.files.find(
-        (f) => f.path === p.assets.find((a) => a.outputPaths[0] === practicePath)?.sourcePaths[0],
-      )) ||
+    practiceEntry(p) ||
     ((p.genreCourse || p.masterCourse) && p.files.find((f) => f.path === 'rules.lua')) ||
     (p.advancedCourse?.id === 'post' && p.files.find((f) => f.path === 'letter.lua')) ||
     main ||
@@ -497,27 +488,13 @@ export function Workspace({
     exportRequest.current = undefined
     setGameExport(undefined)
   }
-  async function startCourse(
-    id: 'assets' | 'lab' | 'star' | 'rain' | AdvancedId | GenreId | MasterId,
-    reuse = false,
-    complete = false,
-  ) {
+  async function startCourse(id: CourseId, reuse = false, complete = false) {
     if (busy || activeEditors.composing || manipulating()) return
     setBusy(true)
     try {
       const original = s.project
-      const fresh = isMasterId(id)
-        ? await masterProject(id, complete)
-        : id === 'assets'
-          ? await assetProject()
-          : isGenreId(id)
-            ? await genreProject(id)
-            : id === 'lab' || id === 'rain' || id === 'star'
-              ? await template(id)
-              : await advancedProject(
-                  id,
-                  id === 'survival' || (id === 'release' && reuse) ? original : undefined,
-                )
+      const previous = id === 'survival' || (id === 'release' && reuse) ? original : undefined
+      const fresh = await courseProject(id, previous, complete)
       if (original !== s.project) throw Error('작업이 변경됐어요. 다시 시작하세요.')
       await ctrl.stopAndWait()
       if ((await s.flush()) && !s.dirty) switchTo(new Session(fresh))
@@ -1277,8 +1254,9 @@ export function Workspace({
             exportGame={() => show('export')}
           />
         )}
-        {p.assetCourse !== undefined && (
+        {(p.assetCourse !== undefined || p.assetLab) && (
           <AssetCourse
+            showMapTarget={showMapTarget}
             session={s}
             preview={preview}
             visible={visible.tree && !outlineOpen && guide}
@@ -1289,7 +1267,7 @@ export function Workspace({
             close={() => toggle('tree')}
             register={register}
             restart={askRestart}
-            nextCourse={() => replaceExample(() => void startCourse('breaker'))}
+            nextCourse={(id) => replaceExample(() => void startCourse(id))}
           />
         )}
         {(p.genreCourse || p.masterCourse) && (
@@ -1451,6 +1429,7 @@ export function Workspace({
             editing.owner === 'source' ? (
               activeKit ? (
                 <KitStudio
+                  mapTarget={mapTarget?.entryId === editing.id ? mapTarget.piece : undefined}
                   key={editing.id}
                   s={s}
                   f={editing}

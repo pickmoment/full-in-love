@@ -341,6 +341,7 @@ export function Game({ preview, p, focus, edit, run, visible, height, dismiss }:
       p.basicsCourse === undefined &&
       p.masterCourse === undefined &&
       p.genreCourse === undefined &&
+      !p.assetLab &&
       p.assetCourse === undefined &&
       p.labCourse === undefined) ||
       current.snapshot.files !== p.files)
@@ -423,7 +424,13 @@ export function Game({ preview, p, focus, edit, run, visible, height, dismiss }:
             <span>{p.name.startsWith('예제 · ') ? '예제 변경 사항 있음' : '변경 사항 있음'}</span>
             <button onClick={run}>다시 실행</button>
           </>
-        ) : p.assetCourse !== undefined ? (
+        ) : p.assetLab?.id === 'island' ? (
+          <span>Enter 또는 클릭으로 출발 · 방향키나 클릭으로 이동 · 완주 후 Enter로 새 판</span>
+        ) : p.assetLab?.id === 'harbor' ? (
+          <span>← → 이동 · Space 점프 · 위쪽 터치로 점프 · R 다시 출발 · 도착 후 Enter</span>
+        ) : p.assetLab?.id === 'balance' ? (
+          <span>{masters.reels.controls}</span>
+        ) : p.assetCourse !== undefined || p.assetLab?.id === 'media' ? (
           <span>표본 클릭·터치 또는 Space로 채집 · 세 개를 모은 뒤 다시 시작</span>
         ) : p.masterCourse ? (
           <span>{masters[p.masterCourse.id].controls}</span>

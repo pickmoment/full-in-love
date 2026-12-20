@@ -1,3 +1,5 @@
+import { makeSideMap, validateSideMap, type SideMap } from './side-map.ts'
+import { sideLua } from './side-lua.ts'
 import { makeCatalog, validateCatalog, catalogLua, type Catalog } from './catalog.ts'
 import { assetSourceRoot, putGroup, sourceFiles } from './asset.ts'
 import { checkUserPath, decode, encode, type Project, type Asset, type Files } from './model.ts'
@@ -5,12 +7,13 @@ import { makeWorld, worldDependencies, validateWorld, worldLua, type World } fro
 import { makeContent, contentDependencies, validateContent, contentLua, type Content } from './content.ts'
 import { cueLua, lightLua, validateCue, validateLight, type Cue, type Light } from './cues.ts'
 
-export type KitData = { kind: 'world'; world: World } | Content | Cue | Light | Catalog
+export type KitData = { kind: 'world'; world: World } | Content | Cue | Light | Catalog | SideMap
 export type KitKind = KitData['kind']
 export type Kit = { id: string; path: string; data: KitData }
 export const kitNames = {
   catalog: '규칙 표',
   world: '월드',
+  side: '횡스크롤 월드맵',
   ui: 'UI',
   story: '스토리',
   data: '게임 데이터',
@@ -22,18 +25,25 @@ export const isKitAsset = (a: Asset) => a.generatorVersion === kitVersion
 export const kitFor = (p: Project, path: string) =>
   p.assets.find((a) => isKitAsset(a) && (a.sourcePaths[0] === path || a.outputPaths[0] === path))
 
+function makeData(p: Project, kind: KitKind, preset?: string): KitData {
+  switch (kind) {
+    case 'side':
+      return makeSideMap(preset)
+    case 'catalog':
+      return makeCatalog(preset)
+    case 'world':
+      return { kind, world: makeWorld(p, preset) }
+    case 'cue':
+      return { kind, key: 'space', text: '+100', sound: '', effect: '', x: 320, y: 180 }
+    case 'light':
+      return { kind, x: 320, y: 180, radius: 175, strength: 70, color: '#0c1233' }
+    default:
+      return makeContent(p, kind, preset)
+  }
+}
+
 export function makeKit(p: Project, kind: KitKind, path: string, preset?: string): Kit {
-  const data: KitData =
-    kind === 'catalog'
-      ? makeCatalog(preset)
-      : kind === 'world'
-        ? { kind, world: makeWorld(p, preset) }
-        : kind === 'cue'
-          ? { kind, key: 'space', text: '+100', sound: '', effect: '', x: 320, y: 180 }
-          : kind === 'light'
-            ? { kind, x: 320, y: 180, radius: 175, strength: 70, color: '#0c1233' }
-            : makeContent(p, kind, preset)
-  return { id: crypto.randomUUID(), path, data }
+  return { id: crypto.randomUUID(), path, data: makeData(p, kind, preset) }
 }
 
 function validate(doc: Kit) {
@@ -44,6 +54,8 @@ function validate(doc: Kit) {
   const data = doc.data
   if (!data || !Object.hasOwn(kitNames, data.kind)) throw Error('알 수 없는 에셋 종류입니다.')
   switch (data.kind) {
+    case 'side':
+      return validateSideMap(data)
     case 'catalog':
       return validateCatalog(data)
     case 'world':
@@ -95,23 +107,31 @@ export function kitDependencies(data: KitData): string[] {
     case 'cue':
       return [data.sound, data.effect].filter(Boolean)
     case 'catalog':
+    case 'side':
     case 'light':
       return []
     default:
       return contentDependencies(data)
   }
 }
+function kitLua(data: KitData) {
+  switch (data.kind) {
+    case 'side':
+      return sideLua(data)
+    case 'catalog':
+      return catalogLua(data)
+    case 'world':
+      return worldLua(data.world)
+    case 'cue':
+      return cueLua(data)
+    case 'light':
+      return lightLua(data)
+    default:
+      return contentLua(data)
+  }
+}
+
 export function generateKit(a: Asset, files: Files): Files {
   const { path, data } = readKitSource(a, files)
-  const source =
-    data.kind === 'catalog'
-      ? catalogLua(data)
-      : data.kind === 'world'
-        ? worldLua(data.world)
-        : data.kind === 'cue'
-          ? cueLua(data)
-          : data.kind === 'light'
-            ? lightLua(data)
-            : contentLua(data)
-  return { [path]: encode(source) }
+  return { [path]: encode(kitLua(data)) }
 }

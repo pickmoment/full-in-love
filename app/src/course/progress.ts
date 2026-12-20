@@ -1,6 +1,7 @@
 import {
   project,
   type AdvancedId,
+  type AssetLabId,
   type CourseProgress,
   type GenreId,
   type MasterId,
@@ -9,14 +10,21 @@ import {
 import { masters, masterCount } from './master/index.ts'
 import type { Head } from '../storage/database.ts'
 import { assetSteps, assetTitle } from './asset-practice.ts'
+import { assetLabs } from './asset-labs.ts'
 import { genreCount, genres } from './genres.ts'
 import { courseInfo } from './rain-lessons.ts'
 
-export type CourseId = 'assets' | 'basics' | 'lab' | 'star' | 'rain' | AdvancedId | GenreId | MasterId
+export type CourseId =
+  'assets' | 'basics' | 'lab' | 'star' | 'rain' | AdvancedId | GenreId | MasterId | AssetLabId
 type Progress = { id: CourseId; title: string; completed: number; done: boolean }
 export type CourseRecord = Progress & { head: Head }
 
 export function courseStatus(p: CourseProgress): Progress | undefined {
+  if (p.assetLab) {
+    const { id, completed } = p.assetLab
+    const { title, steps } = assetLabs[id]
+    return { id, title, completed, done: completed >= steps.length }
+  }
   if (p.assetCourse !== undefined)
     return {
       id: 'assets',

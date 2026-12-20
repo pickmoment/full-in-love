@@ -1,6 +1,6 @@
 import { ArrowRight, BookOpen, Check, Trophy, Trash2, Upload } from 'lucide-react'
 import { masters, masterCount } from './master/index.ts'
-import { advancedIds, genreIds, masterIds } from '../project/model.ts'
+import { advancedIds, assetLabIds, genreIds, isAssetLabId, masterIds } from '../project/model.ts'
 import type { CourseId, CourseRecord } from './progress.ts'
 import type { Head } from '../storage/database.ts'
 import { advanced } from './advanced.ts'
@@ -10,6 +10,7 @@ import { labTitle } from './lab.ts'
 import { lessons } from './lessons.ts'
 import { missions } from './missions.ts'
 import { rainLessons } from './rain-lessons.ts'
+import { assetLabs } from './asset-labs.ts'
 import { assetTitle, assetSteps } from './asset-practice.ts'
 import { genreFocus, genreCount, genreNumber, genres } from './genres.ts'
 
@@ -118,6 +119,10 @@ export function Roadmap({
     basics: '기본기 시작',
     lab: '기본기 2부 시작',
     assets: '기본기 3부 시작',
+    media: '연출 실습 시작',
+    island: '월드 실습 시작',
+    balance: '규칙 표 실습 시작',
+    harbor: '횡스크롤 실습 시작',
     star: '첫 게임 만들기',
     rain: '에셋 과정 시작',
   }
@@ -138,7 +143,7 @@ export function Roadmap({
           {done && !ongoing ? <Check aria-label="완료" /> : number}
         </span>
         <div>
-          <small>{number.startsWith('0-') ? topic : number + '과정 · ' + topic}</small>
+          <small>{number.startsWith('0-') || isAssetLabId(id) ? topic : number + '과정 · ' + topic}</small>
           <h2>{title}</h2>
           {id === 'basics' && <small>{sectionsOf(basics).join(' → ')}</small>}
           {id === 'lab' && <small>{sectionsOf(lab).join(' · ')}</small>}
@@ -188,6 +193,15 @@ export function Roadmap({
         '0-3',
         '픽셀 → 애니메이션 → 효과음 → 음악 → 시각 효과 → 채집 게임',
       )}
+      <h2>고급 에셋 편집</h2>
+      <p>
+        관심 있는 도구부터 골라 보세요. 각 실습은 별도 게임에서 시작하며, 편집한 결과를 바로 실행할 수 있어요.
+      </p>
+      {assetLabIds.map((id, i) => {
+        const lab = assetLabs[id]
+        return row(id, lab.title, lab.topic, lab.steps.length, 'A' + (i + 1), lab.focus)
+      })}
+      <h2>장르별 게임 제작</h2>
       {genreIds.map((id) =>
         row(id, genres[id].title, genres[id].genre, genreCount(id), String(genreNumber(id)), genreFocus[id]),
       )}

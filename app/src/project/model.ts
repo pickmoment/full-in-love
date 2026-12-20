@@ -27,6 +27,11 @@ export type Package = {
   license: string
   dependencies: string[]
 }
+export const assetLabIds = ['media', 'island', 'balance', 'harbor'] as const
+export type AssetLabId = (typeof assetLabIds)[number]
+export function isAssetLabId(id: string): id is AssetLabId {
+  return assetLabIds.some((v) => v === id)
+}
 export const masterIds = ['arena', 'constellation', 'expedition', 'reels'] as const
 export type MasterId = (typeof masterIds)[number]
 export function isMasterId(id: string): id is MasterId {
@@ -58,6 +63,7 @@ export type CourseProgress = {
   foundationVersion?: 2
   basicsCourse?: number
   assetCourse?: number
+  assetLab?: { id: AssetLabId; completed: number }
   labCourse?: number
   starCourse?: number
   rainCourse?: number

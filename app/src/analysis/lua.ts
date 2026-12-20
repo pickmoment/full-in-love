@@ -2,7 +2,13 @@ import lua, { type Node, type Expression } from 'luaparse'
 import { outlineOf, partialOutline, type OutlineItem } from './outline.ts'
 import { decode, luaFiles, paths, type Project, type Entry } from '../project/model.ts'
 
-export const callbacks = { load: '', update: 'dt', draw: '', keypressed: 'key, scancode, isrepeat' }
+export const callbacks = {
+  load: '',
+  update: 'dt',
+  draw: '',
+  keypressed: 'key, scancode, isrepeat',
+  mousepressed: 'x, y, button, istouch, presses',
+}
 export type Callback = keyof typeof callbacks
 export const loaders: Record<string, string[]> = {
   'love.graphics.newImage': ['png'],

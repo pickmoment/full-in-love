@@ -1,0 +1,183 @@
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { unzipSync } from 'fflate'
+import { restore } from '../../src/archive/backup.ts'
+import { readKit, kitFor } from '../../src/project/kit.ts'
+import { decode } from '../../src/project/model.ts'
+import { game } from '../../src/build/game.ts'
+
+const dir = 'test-output/side-map'
+mkdirSync(dir, { recursive: true })
+const url = process.env.EDITOR_URL || 'http://localhost:4174/'
+const browser = await chromium.launch({ channel: 'chrome' })
+let page
+const errors = []
+async function open() {
+  page = await browser.newPage({ viewport: { width: 1440, height: 930 }, hasTouch: true })
+  page.on('pageerror', (e) => errors.push(String(e)))
+  page.setDefaultTimeout(10000)
+  await page.goto(url)
+  studio = page.locator('.kitStudio')
+  canvas = field('횡스크롤 지도 캔버스')
+  item = field('편집할 물체')
+}
+const click = (name, scope = page) => scope.getByRole('button', { name, exact: true }).click()
+let studio, canvas, item
+const field = (name) => studio.getByLabel(name, { exact: true })
+const shot = (name) => page.screenshot({ path: dir + '/' + name + '.png' })
+const set = async (name, n) => {
+  await field(name).fill(String(n))
+  await field(name).press('Enter')
+}
+async function draw(x, y, x2 = x, y2 = y) {
+  await canvas.scrollIntoViewIfNeeded()
+  const b = await canvas.boundingBox()
+  await page.mouse.move(b.x + (x * b.width) / 640, b.y + (y * b.height) / 360)
+  await page.mouse.down()
+  await page.mouse.move(b.x + (x2 * b.width) / 640, b.y + (y2 * b.height) / 360, { steps: 5 })
+  await page.mouse.up()
+}
+async function newMap(empty = false) {
+  await click('새 에셋 만들기')
+  await click('횡스크롤 월드맵')
+  if (empty) await page.getByLabel('시작 지도').selectOption('blank')
+  await click('횡스크롤 월드맵 만들기')
+  await canvas.waitFor()
+}
+async function download(name) {
+  await click('내보내기')
+  const file = page.waitForEvent('download')
+  await page.locator('dialog .choice').filter({ hasText: name }).click()
+  return new Uint8Array(readFileSync(await (await file).path()))
+}
+try {
+  await open()
+  await click('빈 프로젝트')
+  await click('에셋')
+  await newMap()
+  await studio.getByText(/착지 · flag-road/).waitFor()
+  await shot('editor')
+  await click('보기')
+  await click('에셋 집중')
+  await shot('focus')
+  await click('다음 화면', studio)
+  assert.equal(await item.inputValue(), 'flag-road')
+  await click('이전 화면', studio)
+  assert.equal(await item.inputValue(), 'beach')
+  await studio.locator('.sideSettings summary').click()
+  const line = field('추락선 위치')
+  await line.scrollIntoViewIfNeeded()
+  const b = await line.boundingBox()
+  await page.mouse.move(b.x + b.width / 2, b.y + 71)
+  await page.mouse.down()
+  await page.mouse.move(b.x + b.width / 2, b.y + 104, { steps: 5 })
+  await page.mouse.up()
+  assert.equal(await field('추락선 Y').inputValue(), '600')
+  await click('실행 취소', studio)
+  assert.equal(await field('추락선 Y').inputValue(), '400')
+  await studio.locator('.sideSettings summary').click()
+  await draw(520, 220, 420, 220)
+  assert.equal(await field('너비').inputValue(), '420')
+  await studio.getByText(/추락 예상/).waitFor()
+  await click('실행 취소', studio)
+  assert.equal(await field('너비').inputValue(), '520')
+  await click('공중 발판', studio)
+  await draw(300, 120, 440, 120)
+  assert.equal(await field('너비').inputValue(), '140')
+  await draw(340, 125, 360, 145)
+  assert.equal(await field('X').inputValue(), '320')
+  await set('너비', 143)
+  await click('보석', studio)
+  await draw(360, 122)
+  assert.equal(await field('Y').inputValue(), '126')
+  await click('선택 복제')
+  await click('선택 삭제')
+  await item.selectOption('flag')
+  await set('Y', 180)
+  assert.ok(await studio.getByRole('button', { name: '전체 시험' }).isDisabled())
+  await click('실행 취소', studio)
+  await item.selectOption('flag-road')
+  assert.equal(await field('출발 X').inputValue(), '920')
+  await click('여기서 시험')
+  const status = studio.locator('.sideTest output')
+  await status.filter({ hasText: '시험 위치' }).waitFor()
+  await page.keyboard.down('ArrowRight')
+  await status.filter({ hasText: '추락 1' }).waitFor()
+  await page.keyboard.up('ArrowRight')
+  await page.keyboard.press('Escape')
+  assert.equal(await item.inputValue(), 'flag-road')
+  await click('전체 시험')
+  await page.keyboard.down('ArrowRight')
+  await status.filter({ hasText: '보석 1 / 4' }).waitFor()
+  await page.keyboard.up('ArrowRight')
+  await shot('play')
+  await click('편집으로 돌아가기')
+  await click('다음 화면', studio)
+  await shot('harbor')
+  await click('Lua로 사용', studio)
+  await click('적용', page.locator('dialog'))
+  await page.locator('.cm-content').waitFor()
+  await page.locator('#run').click()
+  await page.locator('[data-state=Running]').waitFor()
+  await page.keyboard.down('ArrowRight')
+  await page.waitForTimeout(650)
+  await page.keyboard.press('Space')
+  await page.waitForTimeout(250)
+  await page.keyboard.up('ArrowRight')
+  await shot('runtime')
+  assert.equal(await page.locator('.workspace').getAttribute('data-state'), 'Running')
+  await page.locator('#stop').click()
+  await page.locator('[data-state=Idle]').waitFor()
+  const backup = await download('편집용 백업 ZIP')
+  const restored = await restore(backup)
+  const map = readKit(restored, kitFor(restored, 'assets/coast.lua')).data
+  assert.equal(map.platforms.at(-1).w, 143)
+  assert.equal(map.markers.filter((m) => m.type === 'gem').length, 4)
+  assert.equal(map.runner, undefined)
+  const archive = await download('실행용')
+  writeFileSync(dir + '/coast.love', archive)
+  writeFileSync(dir + '/coast.backup.zip', backup)
+  const output = unzipSync(archive)
+  assert.match(decode(output['main.lua']), /coast:mousepressed\(x, y, button\)/)
+  assert.deepEqual(output['assets/coast.lua'], (await game(restored))['assets/coast.lua'])
+  await page.close()
+  await open()
+  await page
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'coast.backup.zip', mimeType: 'application/zip', buffer: Buffer.from(backup) })
+  await click('에셋')
+  await studio.waitFor({ state: 'hidden' })
+  await page.locator('.assetLink').filter({ hasText: 'coast.lua' }).first().click()
+  await item.selectOption('platform-1')
+  assert.equal(await field('너비').inputValue(), '143')
+  await newMap(true)
+  assert.equal(await field('너비').inputValue(), '640')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await studio.locator('.sideSettings summary').click()
+  await set('지도 너비', 1280)
+  await click('다음 화면', studio)
+  await click('지면', studio)
+  await draw(60, 220, 460, 220)
+  assert.equal(await field('X').inputValue(), '700')
+  assert.equal(await field('너비').inputValue(), '400')
+  await shot('mobile')
+  assert.ok(await studio.evaluate((el) => el.scrollWidth <= el.clientWidth + 1))
+  await click('여기서 시험')
+  await studio.locator('.sideTest output').filter({ hasText: '시험 위치' }).waitFor()
+  await studio.getByRole('button', { name: '점프', exact: true }).tap()
+  await studio.getByRole('button', { name: '편집으로 돌아가기' }).tap()
+  await canvas.waitFor()
+  assert.deepEqual(errors, [])
+  console.log('PASS · 횡스크롤 지도 편집, 구간 시험, Lua 실행, 백업 복원, 모바일')
+} catch (e) {
+  console.log(
+    errors,
+    await studio.innerText({ timeout: 500 }).catch(() => ''),
+    await page.locator('dialog').allTextContents(),
+  )
+  await shot('failure')
+  throw e
+} finally {
+  await browser.close()
+}

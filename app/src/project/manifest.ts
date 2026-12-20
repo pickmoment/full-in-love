@@ -1,7 +1,9 @@
 import { masterCount } from '../course/master/index.ts'
+import { assetLabs } from '../course/asset-labs.ts'
 import { isKitAsset } from './kit.ts'
 import {
   advancedIds,
+  isAssetLabId,
   isMasterId,
   genreIds,
   checkGeneratedModules,
@@ -333,12 +335,31 @@ export async function hydrate(
   for (const f of files)
     if (
       f.owner === 'source' &&
-      /\/(pixel|animation|spark|sfx|music|world|story|ui|data|light|cue|catalog)\.json$/.test(f.path) &&
+      /\/(pixel|animation|spark|sfx|music|world|side|story|ui|data|light|cue|catalog)\.json$/.test(f.path) &&
       !knownSources.has(f.path)
     )
       throw Error('원본 등록 오류 · ' + f.path)
   const progress = m.advancedCourse
   const master = m.masterCourse
+  const lab = m.assetLab
+  if (
+    lab !== undefined &&
+    (!lab ||
+      !isAssetLabId(lab.id) ||
+      !count(lab.completed) ||
+      lab.completed > assetLabs[lab.id].steps.length ||
+      [
+        m.assetCourse,
+        m.genreCourse,
+        m.basicsCourse,
+        m.labCourse,
+        m.rainCourse,
+        m.starCourse,
+        progress,
+        master,
+      ].some((v) => v !== undefined))
+  )
+    throw Error('고급 에셋 편집 과정 진도 오류')
   if (
     master !== undefined &&
     (!master ||
@@ -411,6 +432,7 @@ export async function hydrate(
   )
     throw Error('심화 과정 진도 오류')
   const project = {
+    ...(lab ? { assetLab: { id: lab.id, completed: lab.completed } } : {}),
     ...(master ? { masterCourse: master } : {}),
     ...(genre
       ? {

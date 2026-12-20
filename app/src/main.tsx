@@ -6,13 +6,9 @@ import { Conflict, read, recent, removeProject, write, type Head } from './stora
 import { Roadmap, type LearningTab } from './course/roadmap.tsx'
 import { courseStatus, splitLibrary, type CourseId } from './course/progress.ts'
 import { RegisterProject } from './course/register-project.tsx'
-import { advancedProject } from './course/projects.ts'
-import { genreProject } from './course/genre-project.ts'
-import { assetProject } from './course/asset-practice.ts'
-import { masterProject } from './course/master/project.ts'
-import { isMasterId } from './project/model.ts'
+import { courseProject } from './course/start.ts'
 import { workshop } from './project/workshop.ts'
-import { isGenreId, target, template, loadTemplate } from './project/model.ts'
+import { target, template, loadTemplate } from './project/model.ts'
 import { restore } from './archive/backup.ts'
 import { Workspace } from './workspace/workspace.tsx'
 import { Modal } from './workspace/panels.tsx'
@@ -22,19 +18,8 @@ import './course/course.css'
 type HomeSection = '프로젝트' | LearningTab
 async function newProject(choice: 'workshop' | 'walk' | 'blank' | CourseId) {
   if (choice === 'workshop') return workshop(loadTemplate)
-  if (choice === 'assets') return assetProject()
-  if (isMasterId(choice)) return masterProject(choice)
-  if (isGenreId(choice)) return genreProject(choice)
-  if (
-    choice === 'walk' ||
-    choice === 'blank' ||
-    choice === 'basics' ||
-    choice === 'lab' ||
-    choice === 'star' ||
-    choice === 'rain'
-  )
-    return template(choice)
-  return advancedProject(choice)
+  if (choice === 'walk' || choice === 'blank') return template(choice)
+  return courseProject(choice)
 }
 
 function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSection }) {

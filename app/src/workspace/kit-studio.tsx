@@ -17,6 +17,8 @@ import { duration, layer } from '../project/vfx.ts'
 import { artEntry } from '../project/art.ts'
 import { type Entry, type Project } from '../project/model.ts'
 import type { Session } from '../storage/session.ts'
+import type { Piece } from './side-tools.ts'
+import { SideEditor } from './side-editor.tsx'
 import { WorldEditor } from './world.tsx'
 import { ContentEditor } from './content.tsx'
 import { drawVfx, imagesFor } from './vfx-render.ts'
@@ -237,6 +239,7 @@ function downloadLua(output: Entry) {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000)
 }
 export function KitStudio({
+  mapTarget,
   s,
   f,
   cache,
@@ -248,6 +251,7 @@ export function KitStudio({
 }: {
   s: Session
   f: Entry
+  mapTarget?: Piece
   cache: Map<string, KitHistory>
   insert: (f: Entry) => void
   open: (f: Entry) => void
@@ -347,6 +351,8 @@ export function KitStudio({
       )}
       {d.kind === 'catalog' ? (
         <CatalogEditor data={d} change={change} />
+      ) : d.kind === 'side' ? (
+        <SideEditor target={mapTarget} data={d} change={change} stopRef={stopRef} />
       ) : d.kind === 'world' ? (
         <WorldEditor data={d.world} change={(world) => change({ kind: 'world', world })} project={p} />
       ) : d.kind === 'cue' || d.kind === 'light' ? (

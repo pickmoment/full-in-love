@@ -1,4 +1,5 @@
-import { cpSync, readFileSync, rmSync } from 'node:fs'
+import { copyFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { recipes, anim8 } from '../src/recipes/catalog.ts'
@@ -45,11 +46,9 @@ for (const f of Object.values(anim8.files)) verify(f)
 assert.match(verify(anim8.files[anim8.license]), /MIT LICENSE\s+Copyright.*Enrique García Cota/)
 assert.match(readFileSync('catalog/assets/NotoSansKR.txt', 'utf8'), /SIL OPEN FONT LICENSE/)
 rmSync('public/catalog', { recursive: true, force: true })
-cpSync('catalog', 'public/catalog', {
-  recursive: true,
-  filter: (path) =>
-    path.split('/').at(-1) === 'catalog' ||
-    !/\.[^/]+$/.test(path) ||
-    bySource.has(path.slice('catalog/'.length)),
-})
+for (const source of bySource.keys()) {
+  const output = join('public/catalog', source)
+  mkdirSync(dirname(output), { recursive: true })
+  copyFileSync(join('catalog', source), output)
+}
 console.log('Verified nine recipes, pinned anim8, media, and notices. Static catalog ready.')

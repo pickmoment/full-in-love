@@ -295,7 +295,10 @@ export class Editors {
     const v = this.get(f)
     if (line) {
       const target = v.state.doc.line(Math.min(v.state.doc.lines, line))
-      v.dispatch({ selection: { anchor: target.from, head: target.to }, scrollIntoView: true })
+      v.dispatch({
+        selection: { anchor: target.from, head: target.to },
+        effects: EditorView.scrollIntoView(target.from, { y: 'center' }),
+      })
     }
     v.focus()
     this.position(v)

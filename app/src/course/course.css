@@ -108,8 +108,58 @@
   margin: 20px 0 6px;
   font-size: 13px;
 }
+.courseSteps {
+  flex: none;
+  padding: 6px 12px 0;
+  container-type: inline-size;
+}
+.stepControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 34px;
+}
+.stepControls button,
+.resumeCourse {
+  flex: none;
+  gap: 2px;
+  font-size: 12px;
+  padding: 8px 5px;
+}
+.stepControls button {
+  background: #2c2c3b;
+}
+.stepControls button:not(:disabled):hover {
+  background: #39394f;
+}
+.courseCount {
+  text-align: right;
+  word-break: keep-all;
+}
+.resumeCourse {
+  width: 100%;
+  gap: 6px;
+  margin-top: 5px;
+  color: var(--mint);
+}
+.resumeCourse span {
+  font-weight: 400;
+  color: #cccbdc;
+}
+@container (max-width: 245px) {
+  .stepControls {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .courseCount {
+    order: -1;
+    width: 100%;
+    text-align: left;
+  }
+}
 .courseTrack {
-  margin: 10px 0 18px;
+  margin: 6px 0 0;
   display: flex;
   gap: 4px;
 }

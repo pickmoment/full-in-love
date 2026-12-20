@@ -3,15 +3,16 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { unzipSync } from 'fflate'
 import { backup, restore } from '../src/archive/backup.ts'
-import { genreAssetPaths, genreProject, genreRelease } from '../src/course/genre-project.ts'
-import { genreCount, genres } from '../src/course/genres.ts'
+import { assetsForGenre, genreProject, genreRelease, genreMusicReady } from '../src/course/genre-project.ts'
+import { genreCount, genreLessons, genres } from '../src/course/genres.ts'
 import { decode, genreIds } from '../src/project/model.ts'
-import { assetStatus, suggestedPreset } from '../src/course/asset-practice.ts'
+import { assetStatus, suggestedPreset, holdPresets } from '../src/course/asset-practice.ts'
 import { readArt } from '../src/project/art.ts'
 import { readEffect, soundVoices } from '../src/project/effects.ts'
 import { isSampled, musicTracks } from '../src/project/music.ts'
 import { raster } from '../src/project/png.ts'
-import { parse } from '../src/recipes/merge.ts'
+import { exercise } from '../src/course/exercise.ts'
+import { parse, substitute } from '../src/recipes/merge.ts'
 
 const nativeFetch = globalThis.fetch
 
@@ -21,7 +22,9 @@ test('all genre courses build distinctive, editable assets and a portable releas
   )
   try {
     const packs = new Set<string>()
+    const advancedFunctions = new Set<string>()
     for (const id of genreIds) {
+      const genreAssetPaths = assetsForGenre(id)
       const draft = await genreProject(id)
       assert.deepEqual(draft.genreCourse, { id, completed: 0, curriculum: 3 })
       const p = await genreProject(id, true)
@@ -31,11 +34,31 @@ test('all genre courses build distinctive, editable assets and a portable releas
           path,
         )
       }
-      assert.equal(genreCount, 14)
-      assert.equal(p.assets.length, 7)
+      assert.ok(genreCount(id) >= 9)
+      assert.equal(p.assets.length, id === 'pulse' ? 10 : id === 'lighthouse' ? 8 : 7)
       for (const path of genreAssetPaths) {
         assert.ok(suggestedPreset(draft, path))
-        assert.equal(assetStatus(draft, path).ready, false)
+        assert.equal(assetStatus(draft, path).ready, true, id + ' ' + path)
+        assert.deepEqual(
+          draft.files.find((f) => f.path === path)?.data,
+          p.files.find((f) => f.path === path)?.data,
+        )
+      }
+      const lessons = genreLessons(id)
+      assert.equal(lessons.length, genreCount(id) - 1)
+      for (const lesson of lessons.slice(4)) {
+        assert.equal(lesson.file, 'rules.lua')
+        assert.ok(!advancedFunctions.has(lesson.fn))
+        advancedFunctions.add(lesson.fn)
+      }
+      for (const file of ['main.lua', 'rules.lua']) {
+        let source = decode(draft.files.find((f) => f.path === file)!.data)
+        for (const step of lessons.filter((lesson) => lesson.file === file)) {
+          const edit = exercise(source, step).edit
+          assert.ok(edit, id + ' ' + step.fn)
+          source = substitute(source, [edit])
+        }
+        assert.equal(source, decode(p.files.find((f) => f.path === file)!.data))
       }
       const motion = readArt(p, assetStatus(p, 'assets/motion.png').entry!)
       assert.ok(motion.kind === 'animation')
@@ -62,7 +85,10 @@ test('all genre courses build distinctive, editable assets and a portable releas
         credits: 'Original pixels and music',
       }
       const restored = await restore(
-        await backup({ ...p, genreCourse: { id, completed: genreCount, curriculum: 3, release: details } }),
+        await backup({
+          ...p,
+          genreCourse: { id, completed: genreCount(id), curriculum: 3, release: details },
+        }),
       )
       assert.equal(restored.genreCourse?.id, id)
       assert.equal(restored.genreCourse?.curriculum, 3)
@@ -70,6 +96,48 @@ test('all genre courses build distinctive, editable assets and a portable releas
       const result = await genreRelease(restored, details)
       const outer = unzipSync(result.bytes)
       const love = unzipSync(outer[id + '-1.0.1.love'])
+      assert.equal('track.lua' in love, id === 'coast')
+      if (id === 'coast') {
+        parse(decode(love['track.lua']))
+        assert.deepEqual(love['track.lua'], draft.files.find((f) => f.path === 'track.lua')!.data)
+      }
+      for (const path of ['field.lua', 'hud.lua']) {
+        assert.equal(path in love, id === 'greenhouse')
+        if (id === 'greenhouse') {
+          parse(decode(love[path]))
+          assert.deepEqual(love[path], draft.files.find((f) => f.path === path)!.data)
+        }
+      }
+      assert.equal('watch.lua' in love, id === 'lighthouse')
+      if (id === 'lighthouse') {
+        const knock = readEffect(p, assetStatus(p, 'assets/knock.wav').entry!)
+        assert.ok(knock.kind === 'sfx' && knock.preset === 'knock')
+        assert.deepEqual(
+          soundVoices(knock).map((layer) => layer.delayMs ?? 0),
+          [0, 230, 508],
+        )
+        assert.deepEqual(
+          love['assets/knock.wav'],
+          draft.files.find((f) => f.path === 'assets/knock.wav')!.data,
+        )
+        parse(decode(love['watch.lua']))
+        assert.deepEqual(love['watch.lua'], draft.files.find((f) => f.path === 'watch.lua')!.data)
+        assert.equal(genreCount(id), 13)
+      }
+      if (id === 'greenhouse') assert.equal(genreCount(id), 13)
+      if (id === 'pulse') {
+        assert.ok(genreMusicReady(draft))
+        for (const [path, preset] of holdPresets) {
+          const cue = readEffect(p, assetStatus(p, path).entry!)
+          assert.ok(cue.kind === 'sfx' && cue.preset === preset && soundVoices(cue).length >= 2)
+          assert.deepEqual(love[path], p.files.find((f) => f.path === path)!.data)
+        }
+        assert.equal(genreCount(id), 13)
+        for (const path of ['score.lua', 'platform.lua']) {
+          parse(decode(love[path]))
+          assert.deepEqual(love[path], draft.files.find((f) => f.path === path)!.data)
+        }
+      }
       packs.add(decode(love['rules.lua']))
       for (const name of ['main.lua', 'conf.lua', 'edition.lua', 'rules.lua']) parse(decode(love[name]))
       assert.ok(decode(love['edition.lua']).includes(details.title))

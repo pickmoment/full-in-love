@@ -1,9 +1,11 @@
 import { visual } from '../project/vfx.ts'
-import { decode, file, loadTemplate, project, type Project } from '../project/model.ts'
+import { decode, file, loadTemplate, project, type Project, type GenreId } from '../project/model.ts'
 import { frame, putArt, strip, readArt } from '../project/art.ts'
 import { artPresetFrames, artPresets, musicPresets } from '../project/asset-presets.ts'
 import { audible, soundVoices, newEffect, putEffect, readEffect } from '../project/effects.ts'
 import { built } from '../project/generation.ts'
+import { stationBeats } from '../project/music-scores.ts'
+import type { Music } from '../project/effects.ts'
 import { hasAudibleNotes } from '../project/music.ts'
 import { raster } from '../project/png.ts'
 import { genreProps, genres } from './genres.ts'
@@ -92,11 +94,23 @@ export function courseAssetPath(p: Project, path: string) {
     : path
 }
 
+export const holdPresets = [
+  ['assets/hold-tone.wav', 'holdTone'],
+  ['assets/hold-clear.wav', 'holdClear'],
+  ['assets/hold-damp.wav', 'holdDamp'],
+] as const
+
+const knockPreset = [['assets/knock.wav', 'knock']] as const
+export const sceneSounds = (id: GenreId) =>
+  id === 'pulse' ? holdPresets : id === 'lighthouse' ? knockPreset : []
+
 export function suggestedPreset(p: Project, path: string) {
   if (p.assetCourse !== undefined)
     return assetSteps.find((step) => courseAssetPath(p, step.path) === path)?.preset
   if (!p.genreCourse) return
   const { id } = p.genreCourse
+  const cue = sceneSounds(id).find(([output]) => output === path)
+  if (cue) return cue[1]
   const [hero, sound, music] = genres[id].assets
   return new Map([
     ['assets/hero.png', hero + '-night'],
@@ -109,6 +123,11 @@ export function suggestedPreset(p: Project, path: string) {
   ]).get(path)
 }
 
+export const stationMusicReady = (d: Music) =>
+  !d.introOnce && d.loopStartBeat === 0 && d.loopEndBeat === stationBeats
+export const stationMusicGuide =
+  '정거장 4박은 도입부 없이 여섯 구간 전체를 사용해요. 반복 범위를 0~' + stationBeats + '박으로 맞추세요.'
+
 export function assetStatus(p: Project, path: string) {
   path = courseAssetPath(p, path)
   const group = p.assets.find((a) => a.outputPaths[0] === path)
@@ -116,7 +135,10 @@ export function assetStatus(p: Project, path: string) {
   const result = (message: string, ready = false) => ({ entry, message, ready, path })
   if (!group || !entry) return result('편집 원본을 찾을 수 없어요. ' + path)
   if (group.status !== 'ready') return result(group.error || '게임 파일을 만들고 있어요…')
-  if (!group.sourcePaths.some((path) => p.files.some((f) => f.path === path && f.version > 0)))
+  if (
+    !p.genreCourse &&
+    !group.sourcePaths.some((path) => p.files.some((f) => f.path === path && f.version > 0))
+  )
     return result('추천 프리셋을 적용하거나 직접 편집하세요.')
   if (/\/(pixel|animation)\.json$/.test(entry.path)) {
     const doc = readArt(p, entry)
@@ -135,8 +157,7 @@ export function assetStatus(p: Project, path: string) {
       return result('한 번만 재생하도록 반복을 꺼 주세요. 다음 동작이 잘 보여야 해요.')
     if (d.kind === 'music') {
       if (!hasAudibleNotes(d)) return result('반복 범위 안에 음표를 놓고 트랙의 음량과 음소거를 확인하세요.')
-      if (p.genreCourse?.id === 'pulse' && (d.introOnce || d.loopEndBeat - d.loopStartBeat !== 4))
-        return result('노트와 맞게 반복 범위를 0~4박으로 맞추세요.')
+      if (p.genreCourse?.id === 'pulse' && !stationMusicReady(d)) return result(stationMusicGuide)
     }
     if (d.kind === 'sfx' && !soundVoices(d).some(audible))
       return result('레이어의 음소거를 풀고 음량을 0보다 높여 주세요.')
@@ -155,7 +176,7 @@ export function assetStatus(p: Project, path: string) {
     )
       return result('그림 레이어를 켜고 크기와 불투명도를 확인하세요.')
   }
-  return result('편집한 게임 파일이 준비됐어요.', true)
+  return result('게임 파일이 준비됐어요.', true)
 }
 
 export const assetTest = `

@@ -440,16 +440,6 @@ const scenes: Theme[] = [
       ],
     ],
   },
-  // The rhythm course derives the beat interval from decoded loop duration / 4.
-  {
-    id: 'four-beat',
-    name: '정거장 · 리듬 4박',
-    bpm: 100,
-    chords: ['Am7'],
-    band: ['marimba', 'keys', 'bass', 'drums', 'pulse', 'pulse'],
-    remix: ['막차', 116, ['pluck', 'pizz', 'finger', 'kit', 'chop', 'pulse']],
-    tune: ['69:3 .:1 72 76 79:3 .:1 76 72'],
-  },
   {
     id: 'night-watch',
     name: '등대 · 자정 조사',
@@ -625,10 +615,165 @@ const forms: Record<string, Form> = {
   },
 }
 
+// The chart and the lead track share an eighth-note grid. Each stop opens with a count-in.
+export const stations: {
+  name: string
+  hint: string
+  chords: Chord[]
+  groove: keyof typeof grooves
+  style: Style
+  bars: string[]
+}[] = [
+  {
+    name: '첫차 승강장',
+    hint: '가운데 두 패드',
+    groove: 'pulse',
+    style: 'pulse',
+    chords: ['Am7', 'Am7', 'Fmaj7', 'C', 'G', 'Am7', 'Fmaj7', 'G7'],
+    bars: ['........', '2.3.2.3.', '2.2.3...', '3.2.3.2.', '3...2...', '2.3.3.2.', '2.2.3.3.', '2...3...'],
+  },
+  {
+    name: '강변 철교',
+    hint: '반 박 엇박',
+    groove: 'skip',
+    style: 'clave',
+    chords: ['C', 'Cmaj7', 'Em7', 'F', 'G', 'Em', 'Dm7', 'G7'],
+    bars: ['........', '2.3.23..', '3.2.32..', '2..32.3.', '3..23.2.', '23.2.3.2', '3.23.2.3', '2.3.2...'],
+  },
+  {
+    name: '환승 통로',
+    hint: '네 패드 이동',
+    groove: 'rock',
+    style: 'picking',
+    chords: ['Dm', 'Dm7', 'G', 'Cmaj7', 'Am', 'Dm7', 'Em', 'E7'],
+    bars: ['........', '1.2.3.4.', '4.3.2.1.', '1.23.4..', '4.32.1..', '12.34.2.', '43.21.3.', '1.2.4...'],
+  },
+  {
+    name: '달빛 터널',
+    hint: '꼬리 끝까지 누르기',
+    groove: 'clock',
+    style: 'echo',
+    chords: ['Am7', 'Am7', 'Em7', 'Fmaj7', 'C', 'Dm7', 'G', 'E7'],
+    bars: ['........', 'F...3.4.', 'J...2.1.', '1.2.K...', '4.3.D...', '2.34F...', '3.21J...', 'D...K...'],
+  },
+  {
+    name: '네온 광장',
+    hint: '연결된 두 음',
+    groove: 'disco',
+    style: 'chop',
+    chords: ['F', 'Fmaj7', 'G', 'Em7', 'Am7', 'F', 'Dm', 'G7'],
+    bars: ['........', 'C...1.4.', 'W...2.3.', 'A.2.B.3.', 'B.3.A.2.', '1.23W.3.', '4.32C.2.', 'A.B.W...'],
+  },
+  {
+    name: '종착역',
+    hint: '엇박 · 홀드 · 동시',
+    groove: 'coast',
+    style: 'gallop',
+    chords: ['Am', 'Am', 'F', 'C', 'G', 'Dm7', 'E7', 'Am'],
+    bars: ['........', '1.23B.4.', '43.2D...', 'A.2.34.2', 'K...C.12', '32.1B.3.', 'W.23A.4.', 'C...F...'],
+  },
+]
+export const stationBeats = stations.length * 32
+export const stationLanes: Record<string, number[]> = {
+  '1': [1],
+  '2': [2],
+  '3': [3],
+  '4': [4],
+  D: [1],
+  F: [2],
+  J: [3],
+  K: [4],
+  A: [1, 3],
+  B: [2, 4],
+  C: [2, 3],
+  W: [1, 4],
+}
+
+export function stationPitch(chord: Chord, bar: number, step: number, lane: number) {
+  const [root, a, b, c] = voicings[chord]
+  if (bar === 7 && step === 4) return root + 36
+  return [a + 12, b + 12, c + 12, a + 24][lane - 1]
+}
+
+function stationSong(remix: boolean) {
+  const tracks: MusicTrack[] = (
+    remix
+      ? (['pluck', 'keys', 'finger', 'kit', 'pizz', 'bell'] as const)
+      : (['marimba', 'clean', 'bass', 'drums', 'strings', 'celesta'] as const)
+  ).map((instrument, i) => ({ instrument, notes: [], gainPercent: [72, 28, 44, 51, 32, 30][i] }))
+  const sections = stations.map(({ name, chords, bars, groove, style }, index) => {
+    const start = index * 8
+    const backing = arrangeTheme({
+      id: 'station',
+      name,
+      bpm: 116,
+      chords,
+      tune: bars.map(() => '.:16'),
+      band: [
+        tracks[0].instrument,
+        tracks[1].instrument,
+        tracks[2].instrument,
+        remix ? 'kit' : 'drums',
+        style,
+        groove,
+      ],
+    })
+    for (const [i, track] of backing.settings.tracks.entries()) {
+      for (const note of track.notes) {
+        if (note.startBeat < 4) continue
+        tracks[i + 1].notes.push({ ...note, startBeat: start * 4 + note.startBeat })
+      }
+    }
+    for (let beat = 0; beat < 4; beat++) {
+      tracks[3].notes.push(hit(beat === 0 ? 36 : 38, start * 16 + beat * 4, 1, beat === 0 ? 112 : 78))
+      tracks[5].notes.push(hit(beat === 0 ? 84 : 79, start * 16 + beat * 4, 1, beat === 0 ? 90 : 60))
+    }
+    for (const [bar, line] of bars.entries()) {
+      const [, a, b, c] = voicings[chords[bar]]
+      const base = (start + bar) * 16
+      if (bar === 0) {
+        tracks[1].notes.push(...[a, b, c].map((m) => hit(m, base, 12, 60)))
+        continue
+      }
+      for (const [step, mark] of [...line].entries()) {
+        if (mark === '.') continue
+        const lanes = stationLanes[mark]
+        for (const [voice, lane] of lanes.entries()) {
+          const held = 'DFJK'.includes(mark)
+          const length = held ? 6 : line[step + 1] === '.' ? 3 : 2
+          const midi = stationPitch(chords[bar], bar, step, lane)
+          // Leave space for the player's lower octave on held notes.
+          const velocity = held ? 66 : step % 2 ? 87 : 103
+          tracks[voice === 0 ? 0 : 5].notes.push(hit(midi, base + step * 2, length, velocity))
+        }
+      }
+      if (index >= 2 || bar % 2 === 0) {
+        for (const step of index === 3 ? [0, 8] : [2, 10, 14]) {
+          tracks[4].notes.push(hit(step === 10 ? b : c, base + step, index === 3 ? 8 : 2, 73))
+        }
+      }
+    }
+    return { start, end: start + 8, name }
+  })
+  const [lead, ...rest] = tracks
+  return {
+    id: remix ? 'four-beat-duet' : 'four-beat',
+    name: '정거장 · ' + (remix ? '막차' : '첫차') + ' · 48마디',
+    settings: {
+      ...lead,
+      tracks: rest,
+      bpm: remix ? 116 : 100,
+      bars: stations.length * 8,
+      loopEndBeat: stationBeats,
+      sections,
+    },
+  }
+}
+
 function extended(theme: Theme, alternate = false) {
   const original = arrangeTheme(theme, alternate)
   const form = forms[theme.id]
-  if (!form) return original // Timing in the four-beat rhythm game is tied to its one-bar file.
+  if (!form) return original
   const order = form.order.replaceAll(' ', '')
   const variation = arrangeTheme({
     ...theme,
@@ -718,6 +863,8 @@ function extended(theme: Theme, alternate = false) {
     },
   }
 }
-export const scenePresets = [...lessons, ...scenes].flatMap((t) =>
-  t.remix ? [extended(t), extended(t, true)] : [extended(t)],
-)
+export const scenePresets = [
+  ...[...lessons, ...scenes].flatMap((t) => (t.remix ? [extended(t), extended(t, true)] : [extended(t)])),
+  stationSong(false),
+  stationSong(true),
+]

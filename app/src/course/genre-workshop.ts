@@ -4,8 +4,6 @@ type Workshop = {
   intro: string
   starter: [string, string, string]
   why: [string, string, string, string]
-  assets: [string, string, string, string, string, string, string]
-  checkEffects: string
   trial: string
   extra: {
     title: string
@@ -33,17 +31,7 @@ export const workshops: Record<GenreId, Workshop> = {
       '강화 블록도 한 번에 사라지네요. 충돌 횟수와 부순 개수를 나눠 세어야 해요.',
       '마지막 블록까지 공을 지킨 플레이어에게 여분의 공으로 보너스를 줘요.',
     ],
-    assets: [
-      '반사대의 중앙 표식',
-      '강화 줄과 구분되는 장애물',
-      '공 중심을 따라 도는 밝은 띠',
-      '공이 튕기는 순간',
-      '반사대에 닿을 때 위로 튀는 빛',
-      '마지막 내구도가 사라질 때 터지는 파편',
-      '반사를 방해하지 않는 짧은 리듬',
-    ],
-    checkEffects: '강화 블록을 두 번 맞혀 반사와 파괴가 구분되는지 확인했어요.',
-    trial: '공을 전부 놓쳐 재도전하고, 강화 블록을 두 번 맞혀 점수와 남은 공 보너스를 확인했어요.',
+    trial: '공을 놓치거나 반사대로 받은 뒤 연속 수가 0으로 돌아가는지, 누적 보너스는 남는지 확인하세요.',
     extra: {
       title: '남은 공을 결산 점수에 더해요',
       fn: 'game.total',
@@ -68,17 +56,7 @@ export const workshops: Record<GenreId, Workshop> = {
       '지금은 판을 16칸으로 고정해 검사해요. 다른 크기의 배열에도 통하는 종료 조건으로 바꿔요.',
       '실험한 수가 틀려도 처음부터 다시 풀 필요가 없도록 직전 입력을 기억해요.',
     ],
-    assets: [
-      '켜진 신호의 밝은 심지',
-      '꺼진 신호의 빈 고리',
-      '방향키를 따라 이동하는 전류 테두리',
-      '스위치 한 번의 짧은 클릭',
-      '누른 칸 한가운데서 번지는 민트색 접점',
-      'Z로 되돌린 칸으로 모이는 보라색 고리',
-      '생각할 시간을 주는 저음 반주',
-    ],
-    checkEffects: '한 칸을 누른 뒤 커서를 옮겨 Z를 눌러도 원래 칸에서 복원 효과가 보여요.',
-    trial: '한 수를 되돌리고 다시 배치한 뒤 여섯 판에서 마지막 불을 끌 때만 완료되는지 봤어요.',
+    trial: '아무 칸이나 누른 뒤 Z로 되돌려 보세요. 복구된 판에서 H로 추천받은 수를 끝까지 따라가 보세요.',
     extra: {
       title: '한 수 되돌리기를 붙여요',
       fn: 'game.undo',
@@ -103,17 +81,8 @@ export const workshops: Record<GenreId, Workshop> = {
       '길을 다 건넜으니 이제 배달물을 확인해요. 높이도 검사해야 아래쪽에서 잘못 도착하지 않아요.',
       '두 번째 틈에서 떨어져도 주운 봉투를 지키는 구조 기회를 한 번 줘요.',
     ],
-    assets: [
-      '진행 방향이 보이는 우편 배달부',
-      '발판 위에서 눈에 띄는 봉투',
-      '방향을 바꾸면 뒤로 날리는 목도리',
-      '땅을 박차는 순간',
-      'Space로 땅을 박찰 때 발밑의 돌풍',
-      '봉투가 사라지는 자리에 남는 별빛',
-      '걸음에 맞는 경쾌한 반주',
-    ],
-    checkEffects: '점프할 때 발밑에서 먼지가 일고 봉투를 집은 위치에 별이 떠요.',
-    trial: '봉투를 주운 뒤 떨어져 한 번만 구조되는지, 봉투가 없으면 배달이 안 되는지 봤어요.',
+    trial:
+      '발판에서 걸어 나가자마자 점프해 보세요. 다음 발판에 닿기 직전에 다시 눌러 곧바로 뛸 수 있는지도 확인하세요.',
     extra: {
       title: '마지막 봉투에서 한 번 구조해요',
       fn: 'game.rescue',
@@ -125,29 +94,20 @@ export const workshops: Record<GenreId, Workshop> = {
     },
   },
   coast: {
-    intro: '차를 움직여 표시선을 지나세요. 연습 도로는 곧고, 차가 밖에 있어도 통과로 처리돼요.',
+    intro:
+      '←·→를 눌러 한 바퀴 돌아 보세요. 손을 떼면 방향을 유지해요. 연습판은 꺾이는 곳을 직선으로 잇고 게이트 밖으로 지나도 인정해요. R로 도로 위에 복귀할 수 있어요.',
     starter: [
-      'return 320',
-      'return 85',
-      'if checkpoints[s.next] and s.distance>=checkpoints[s.next] then s.next=s.next+1 return true end\nreturn false',
+      'return a+(c-a)*t',
+      'return 110',
+      'if s.distance>=s.route.length*s.next/4 then s.next=s.next+1 return true end\nreturn false',
     ],
     why: [
-      '시간 대신 거리를 쓰면 감속해도 커브와 표시선이 함께 움직여요.',
-      '곧은 길과 굽은 길을 같은 속도로 통과하기 어려워요. 도로 안에서만 제동을 조절해요.',
-      '속도가 빨라지면 한 프레임에 선을 뛰어넘어요. 두 거리 사이에 선이 있는지 검사해요.',
-      '결승까지 걸린 시간에 이탈 벌점을 더하면 빠르면서 정확한 주행이 유리해요.',
+      '직선으로만 이으면 모서리에서 진행 방향이 갑자기 바뀌어요. 꼭짓점을 조절점으로 삼아 부드러운 코너를 만들어요.',
+      '긴 직선에서는 가속하고 헤어핀에서는 감속해야 빠르게 돌아 나올 수 있어요.',
+      '출발선이 결승선이기도 해요. 올바른 방향과 순서를 검사해야 거꾸로 선을 넘거나 게이트를 건너뛰어도 기록이 올라가지 않아요.',
+      '한 바퀴를 돈 시간에 코스 이탈 벌점을 더하면 빠르면서 정확한 주행이 유리해요.',
     ],
-    assets: [
-      '차체의 앞뒤를 구분하는 헤드라이트',
-      '도로 밖 체크포인트 깃발',
-      '차 뒤에서 길이가 달라지는 배기 불꽃',
-      '통과를 알리는 상승음',
-      '도로 밖으로 나서는 순간 튀는 모래',
-      '표시선을 지날 때 뒤로 흐르는 빛줄기',
-      '가속감을 주는 베이스',
-    ],
-    checkEffects: '갓길에 계속 머물러도 모래가 반복되지 않고 통과 신호와 구별돼요.',
-    trial: '표시선을 놓쳐 실패하고, 재도전에서 세 곳을 통과해 이탈 벌점과 기록을 비교했어요.',
+    trial: '헤어핀 직전에 감속해 보세요. 도전 코스에서 두 바퀴를 달리며 구간 기록과 최고 랩을 비교하세요.',
     extra: {
       title: '도로 이탈을 기록에 반영해요',
       fn: 'game.record',
@@ -159,63 +119,58 @@ export const workshops: Record<GenreId, Workshop> = {
     },
   },
   greenhouse: {
-    intro: '빈 자리에 포탑을 놓고 물결을 시작하세요. 지금은 무료로 설치하고 침입자 한 마리만 상대해요.',
+    intro:
+      '숫자 자리를 고르고 1~3과 Space로 무료 포탑을 세워 보세요. Enter를 누르면 일반 적 한 마리가 길을 따라 움직여요.',
     starter: [
-      'return {count=1, gap=1, hp=1, speed=50}',
-      's.towers[slot]={cool=0,flash=0}\nreturn true',
-      'for _,e in ipairs(enemies) do if math.abs(e.x-x)<range then return e end end',
+      'return {order="N",count=1,gap=1,hp=6}',
+      's.towers[slot]=makeTower(s,slot)\nreturn true',
+      'for _,e in ipairs(enemies) do if math.abs(e.x-tower.x)<tower.range then return e end end',
     ],
     why: [
-      '한 마리를 막았다면 다음 고민은 적이 얼마나 자주 오는지예요. 간격과 체력으로 압박을 조절해요.',
-      '무제한 설치로는 고민할 이유가 없어요. 자원 12로 시작해 세 자리부터 골라요.',
-      '포탑이 적은 만큼 출구에 가까운 침입자를 먼저 막아야 해요. 배열 순서와 실제 위치는 다를 수 있어요.',
-      '처치 보상으로 새 포탑을 살지, 길목의 포탑을 강화할지 고르게 해요.',
+      '미리 본 적에 맞춰 돈을 써야 해요. 예고 화면과 실제 출현에 같은 편성표를 사용해요.',
+      '시작 자원 20으로 연사와 포격을 살 수도, 냉각부터 지어 다음 물결에 대비할 수도 있어요.',
+      '굽은 길에서는 화면 오른쪽의 적보다 왼쪽으로 되돌아가는 적이 핵에 더 가까울 수 있어요.',
+      '같은 길을 여러 번 공격할 수 있는 자리는 비싸게 강화할 가치가 있어요. 나중에 팔 때를 위해 투자액도 기록해요.',
     ],
-    assets: [
-      '사격 위치를 보여 주는 포탑',
-      '길 위를 지나는 침입자',
-      '설치한 포탑 위에서 충전되는 결정',
-      '설치 성공을 알려 주는 타격음',
-      '포탑을 짓거나 강화할 때 켜지는 회로',
-      '체력이 다한 침입자 위치의 파편과 연기',
-      '물결 간격을 느끼는 낮은 반복음',
-    ],
-    checkEffects: '포탑을 설치하고 물결을 시작해 가동과 처치 효과가 각각 제자리에 뜨는지 봤어요.',
-    trial: '방어선이 뚫린 뒤 재도전하고, 추가 설치와 강화에 자원이 한 번씩만 드는지 봤어요.',
+    trial:
+      '냉각탑 뒤에 포격탑을 두고 돌진 무리가 뭉치는지 보세요. 여왕이 오면 연사탑에서 F를 눌러 표적을 바꿔 보세요.',
     extra: {
-      title: '기존 포탑을 한 번 강화해요',
+      title: '세 단계까지 사거리와 위력을 키워요',
       fn: 'game.upgrade',
       initial: 'return false',
-      task: '이미 지은 포탑을 다시 고르면 자원 3으로 공격력을 2로 만드세요. 빈 자리, 이미 강화한 자리, 자원 부족은 건너뛰세요.',
-      check: '기본 공격은 1, 강화 후 2예요. 같은 포탑을 또 눌러도 돈을 쓰지 않아요.',
-      code: 'local tower=s.towers[slot]\nif not tower or tower.power or s.money<3 then return false end\ns.money=s.money-3\ntower.power=2\nreturn true',
-      test: 'local s=rules.new(1) expect("빈 자리 강화",rules.upgrade(s,1),false) rules.place(s,1) expect("강화",rules.upgrade(s,1),true) expect("공격력",s.towers[1].power,2) expect("중복 강화",rules.upgrade(s,1),false) expect("잔액",s.money,5)',
+      task: '포탑의 현재 rank로 prices에서 비용을 찾으세요. 빈 자리, 최고 단계, 잔액 부족이면 false예요. 성공하면 비용을 빼고 spent에 더한 뒤 rank를 1, range를 8, power를 포탑별 gain만큼 올리세요.',
+      check: '강화 두 번에 6과 10을 사용해요. 최고 단계에서는 돈과 능력치가 그대로예요.',
+      code: `local t=s.towers[slot]
+local cost=t and prices[t.rank]
+if not cost or s.money<cost then return false end
+s.money,t.spent=s.money-cost,t.spent+cost
+t.rank,t.range,t.power=t.rank+1,t.range+8,t.power+t.gain
+return true`,
+      test: `local s=rules.new(1) expect("빈 자리",rules.upgrade(s,1),false)
+s.kind=3 rules.place(s,1) local t=s.towers[1] local r,p=t.range,t.power
+expect("첫 강화",rules.upgrade(s,1),true) expect("잔액 부족",rules.upgrade(s,1),false)
+s.money=20 expect("두 번째 강화",rules.upgrade(s,1),true)
+expect("최대 단계",rules.upgrade(s,1),false) expect("잔액",s.money,10)
+expect("단계",t.rank,3) expect("투자액",t.spent,28)
+expect("사거리",t.range,r+16) expect("위력",t.power,p+2*t.gain)`,
     },
   },
   pulse: {
-    intro: '두 박을 세고 왼쪽 패드를 눌러 보세요. 연습판은 왼쪽만 사용하고 빠른 입력에도 같은 점수를 줘요.',
+    intro:
+      '네 박을 듣고 F 패드를 세 번 눌러 보세요. 연습판은 한 패드로 시작해요. 완성 예제에서 여섯 역의 연주법을 확인하세요.',
     starter: [
-      'return {{lane=1,at=beat*2},{lane=1,at=beat*3},{lane=1,at=beat*4}}',
+      'return {makeNote("2",2,beat*4,beat),makeNote("2",2,beat*5,beat),makeNote("2",2,beat*6,beat)}',
       'return 2',
       'return earned>0',
     ],
     why: [
-      '화면 픽셀보다 먼저 박자를 정해요. 한 박의 초 수를 곱하면 편집한 BPM에 맞춰 노트가 와요.',
+      '같은 속도로 내려오는 노트도 쉬는 칸과 엇박에 따라 전혀 다르게 들려요. 음악과 같은 여덟 칸짜리 마디를 읽어 보세요.',
       '이제 양손을 쓰니 너무 빠른 입력을 걸러야 해요. 시간 차이의 부호와 관계없이 같은 허용 폭을 사용해요.',
       '한 노트만 맞혀도 통과하는 연습판을 졸업해요. 곡 길이가 다를 때는 점수의 비율을 비교해요.',
       '총점이 같아도 끊기지 않고 연주한 길이가 다를 수 있어요. 최고 연속 기록을 따로 남겨요.',
     ],
-    assets: [
-      '왼쪽과 오른쪽 패드 표식',
-      '판정선으로 내려오는 노트',
-      '한 박마다 다시 차오르는 중앙 표시등',
-      '반주를 가리지 않는 짧은 판정음',
-      '맞힌 패드의 판정선에서 번지는 고리',
-      '정확 판정에만 더해지는 금빛 별',
-      '첫 두 박을 셀 수 있는 4박 루프',
-    ],
-    checkEffects: '좋아요와 정확 판정을 비교하고 다음 노트를 가리지 않는지 봤어요.',
-    trial: '놓침 뒤 연속 수가 초기화되고 최고 기록은 남는지, 70% 경계에서 통과하는지 봤어요.',
+    trial:
+      '네 번째 역에서 긴 음을 일찍 놓아 보고 다섯 번째 역에서 연결된 두 키를 반대 순서로 눌러 보세요. 연주가 계속 늦게 나오면 +10으로 보정해 보세요.',
     extra: {
       title: '최고 연속 기록을 남겨요',
       fn: 'game.streak',
@@ -228,31 +183,22 @@ export const workshops: Record<GenreId, Workshop> = {
   },
   lighthouse: {
     intro:
-      '단서 하나를 읽고 곧바로 결론을 고르세요. 아직 읽은 카드가 표시되지 않고 증거가 없어도 답을 고를 수 있어요.',
-    starter: ['return true', 'return true', 'return answer==s.case.answer'],
+      '첫 무전을 읽고 Enter로 조사하세요. 책상 위 기름통을 두 번 눌러 보고 Enter로 장치를 여세요. 연습판은 수첩이 비어 있고 아무 순서로 세 번 눌러도 등불이 켜져요.',
+    starter: ['return true', 'return true', 'return #input==#pattern'],
     why: [
-      '다시 펼친 카드에도 소리가 나면 새 단서를 구분하기 어려워요. 조사한 번호를 기억해요.',
-      '단서의 개수만 세면 주변 정보로도 추리가 끝나요. 사건별로 필요한 번호를 찾아요.',
-      '버튼을 막는 것과 실제 결론을 검증하는 일은 달라요. 정답을 누른 시점에도 근거를 확인해요.',
-      '막힌 플레이어에게 답을 알려 주지 않고 아직 읽지 않은 핵심 단서로 안내해요.',
+      '처음 발견한 물건과 다시 살펴본 물건을 구분해야 수첩과 발견 효과가 같은 조사 상태를 보여 줘요.',
+      '등불을 수리할 때와 암호에 답할 때 꼭 읽어야 하는 기록이 달라요. 일지는 선택해서 모을 수 있어요.',
+      '장치를 누른 횟수만 비교하면 덮개를 닫은 뒤에도 급유할 수 있어요. 각 조작의 순서를 확인해요.',
+      '퍼즐을 풀기 전에는 아직 못 본 물건을, 조사 후에는 장치의 사용법을 안내해요.',
     ],
-    assets: [
-      '사건을 비추는 등대 랜턴',
-      '조사할 기록 카드',
-      '랜턴 옆에서 천천히 움직이는 빛줄기',
-      '새 단서에서만 울리는 발견음',
-      '처음 읽는 기록 카드 옆의 반짝임',
-      '근거를 모으고 결론을 열 때 랜턴에 뜨는 나침반',
-      '글을 읽기 좋은 느린 화음',
-    ],
-    checkEffects: '같은 기록을 다시 읽으면 빛나지 않고 결론을 열면 나침반이 보여요.',
-    trial: '근거 부족 안내와 오답 재도전을 거쳐 여섯 사건의 정답과 해설을 확인했어요.',
+    trial:
+      '제목에서 4를 누르고 무전을 읽은 뒤 조사 화면에서 B로 어선의 경로를 확인해요. 6장에서는 반사경 두 틈의 방향에 따라 빛이 어디서 멈추는지 관찰하고 일지 여섯 장을 모아 결말을 비교하세요.',
     extra: {
-      title: '답을 숨긴 조사 힌트를 만들어요',
+      title: '조사 진도에 따라 도움말을 바꿔요',
       fn: 'game.hint',
       initial: 'return nil',
-      task: 'keys 순서대로 아직 읽지 않은 첫 핵심 단서 번호를 반환하세요. 모두 읽었다면 nil을 돌려주세요.',
-      check: '결론을 너무 일찍 열면 다음에 볼 카드 번호가 나와요. 이미 읽은 카드는 추천하지 않아요.',
+      task: 'keys 순서대로 아직 읽지 않은 첫 핵심 단서 번호를 반환하세요. 모두 읽었다면 nil을 돌려 장치 도움말이 나오게 하세요.',
+      check: 'H를 누르면 먼저 조사할 물건이 나와요. 두 기록을 다 읽은 뒤에는 정비 순서를 알려 줘요.',
       code: 'for _,i in ipairs(s.case.keys) do\n  if not s.seen[i] then return i end\nend\nreturn nil',
       test: 'local s=rules.new(1) expect("첫 힌트",rules.hint(s),1) rules.inspect(s,1) expect("다음 힌트",rules.hint(s),2) rules.inspect(s,2) expect("조사 완료",rules.hint(s),nil)',
     },
@@ -311,33 +257,230 @@ const simulations: Record<GenreId, string> = {
     end
     expect("배달 수",s.carried,2)`,
   coast: `
-    s.x=28
-    rules.update(s,1/60,ui)
-    for i=1,1400 do
-      s.x=rules.center(s.distance,level)
-      rules.update(s,1/60,ui)
+    local track=require("track")
+    local drift=rules.new(level)
+    for i=1,24 do rules.drive(drift,1/60,ui,-1,false) end
+    local angle,x,y=drift.angle,drift.x,drift.y
+    for i=1,30 do rules.drive(drift,1/60,ui,0,false) end
+    expect("키를 놓으면 방향 유지",drift.angle,angle)
+    expect("왼쪽 대각선으로 전진",drift.x<x and drift.y<y,true)
+    expect("코스 이탈",drift.offRoad,true)
+    local time=drift.time
+    rules.press(drift,"r") expect("도로 복귀",drift.offset,0)
+    expect("복귀 벌점",math.abs(time-drift.time-2)<0.001,true)
+    local back=rules.new(level) back.angle=math.pi
+    rules.drive(back,0.05,ui,0,false)
+    expect("역주행 감지",back.reverse,true)
+    expect("역주행으로 결승 통과 금지",back.distance<0 and back.next==1,true)
+    local missed=rules.new(level)
+    missed.distance=s.route.length/4+50
+    rules.press(missed,"r")
+    expect("놓친 게이트 앞으로 복귀",missed.distance<s.route.length/4,true)
+    expect("코스별 랩 수",s.route.laps,level<=3 and 1 or 2)
+    -- Drive through the actual bends with the same steering inputs as the player.
+    for i=1,math.ceil(s.time*30)+1 do
+      local tx,ty=track.at(s.route,s.distance+72)
+      local desired=math.atan2(tx-s.x,s.y-ty)
+      local delta=(desired-s.angle+math.pi)%(2*math.pi)-math.pi
+      local axis=math.abs(delta)<0.05 and 0 or (delta>0 and 1 or -1)
+      rules.drive(s,1/30,ui,axis,false)
       if s.outcome then break end
     end
-    expect("표시선 세 곳",s.next,4)`,
+    expect("완주한 랩",s.laps,s.route.laps)
+    expect("구간 기록 수",#s.splits,4*s.laps)
+    expect("최고 랩",s.bestLap~=nil and s.bestLap>0,true)`,
   greenhouse: `
-    for _,slot in ipairs({1,3,5}) do s.selected=slot rules.press(s,"space",nil,nil,ui) end
-    rules.press(s,"return",nil,nil,ui)
-    for i=1,2000 do
-      if s.money>=3 then for _,slot in ipairs({1,3,5}) do rules.upgrade(s,slot) end end
-      rules.update(s,1/60,ui)
-      if s.outcome then break end
+    local field=require("field")
+    local probe=rules.new(level)
+    for slot=1,#probe.map.slots do
+      probe.money=8
+      rules.place(probe,slot)
+      local reachable=false
+      for _,path in ipairs(probe.map.paths) do
+        for d=0,path.length,10 do
+          local x,y=field.at(path,d)
+          local enemy={x=x,y=y,hp=1,shield=0,left=path.length-d}
+          if rules.target({enemy},probe.towers[slot]) then reachable=true break end
+        end
+        if reachable then break end
+      end
+      expect(level.."번 온실 "..slot.."번 연사탑의 사거리",reachable,true)
+    end
+    local previous=probe.selected
+    rules.press(probe,nil,600,162,ui)
+    expect("다음 설치 지점",probe.selected,previous+1)
+    rules.press(probe,nil,480,162,ui)
+    expect("이전 설치 지점",probe.selected,previous)
+    rules.press(probe,"f",nil,nil,ui)
+    expect("강적 우선 전환",probe.towers[probe.selected].strong,true)
+    rules.press(probe,nil,520,250,ui)
+    expect("터치로 선두 복귀",probe.towers[probe.selected].strong,false)
+    rules.press(probe,nil,520,285,ui)
+    expect("터치로 판매",probe.towers[probe.selected],nil)
+    probe.money=8
+    rules.press(probe,nil,400,335,ui)
+    expect("선택한 자리에 설치",probe.towers[probe.selected].kind,1)
+    local empty=rules.new(level)
+    rules.press(empty,"return",nil,nil,ui)
+    for frame=1,1200 do
+      rules.update(empty,1/30,ui)
+      if empty.outcome then break end
+    end
+    expect("무방비 상태의 핵",empty.outcome,"lose")
+    -- 각 온실에서 선두를 줄일 연사, 합류 지점을 덮는 포격, 냉각 순으로 설치해요.
+    local slots=({{2,3,6,1},{2,4,5,1},{2,6,5,1},{3,5,6,2},{2,5,6,1},{3,5,6,1}})[level]
+    local plan={{1,1},{2,3},{2},{1},{3,2},{2},{1},{3},{4,1}}
+    local cursor=1
+    local function invest()
+      local step=plan[cursor]
+      if not step then return end
+      local slot=slots[step[1]]
+      local p=s.map.slots[slot]
+      if step[2] then rules.press(s,tostring(step[2]),nil,nil,ui) end
+      rules.press(s,nil,p[1],p[2],ui)
+      local money=s.money
+      rules.press(s,"space",nil,nil,ui)
+      if s.money<money then cursor=cursor+1 end
+    end
+    invest() invest()
+    expect("초기 비용",s.money,0)
+    local first=s.towers[slots[1]]
+    for index=1,3 do
+      expect("물결 번호",s.index,index)
+      expect("준비 상태",s.started,false)
+      expect("기존 포탑 유지",s.towers[slots[1]],first)
+      rules.press(s,"return",nil,nil,ui)
+      if index==1 then
+        rules.press(s,nil,550,335,ui)
+        expect("배속",s.speed,2)
+      end
+      for frame=1,1200 do
+        if frame%15==1 then invest() end
+        rules.update(s,1/60,ui)
+        if frame==90 then rules.draw(s,ui) end
+        if s.outcome or not s.started then break end
+      end
+      expect(level.."번 온실 "..index.."차 방어",s.lives>0,true)
     end`,
   pulse: `
-    for _,note in ipairs(s.notes) do
-      rules.update(s,note.at-s.elapsed,ui)
-      rules.press(s,note.lane==1 and "f" or "j",nil,nil,ui)
+    if level==1 then
+      love.keypressed("p") love.keypressed("t") love.keypressed("6")
+      expect("종착역 자유 연습",round,6) expect("연습 모드",state.practice,true)
+      finish("win") expect("연습은 진행 기록 유지",best,1)
+      love.keypressed("return") expect("같은 역 다시 연습",round,6)
+      love.keypressed("p") love.keypressed("t") love.touchpressed(1,169,227)
+      expect("터치로 긴 음 연습",round,4)
+      state.elapsed=state.notes[1].at love.keypressed("f") love.keyreleased("f")
+      expect("키 해제 전달",state.misses,1)
+      begin(level) s=state
     end
-    rules.update(s,0,ui)
-    expect("완벽한 연주",s.points,#s.notes*2)`,
+    local keys={"d","f","j","k"}
+    expect("역별 시작 위치",s.musicStart,(level-1)*32*s.beat)
+    local silent=rules.new(level,s.beat)
+    rules.update(silent,32*s.beat,ui)
+    expect("연주 없이 통과 금지",silent.outcome,"lose")
+    expect("놓친 음 수",silent.misses,#s.notes)
+    local single=rules.new(level,s.beat)
+    for i,n in ipairs(s.notes) do
+      rules.update(s,n.at-s.elapsed,ui)
+      local key=keys[n.lane]
+      rules.press(s,key,nil,nil,ui)
+      if n.hold>0 then
+        rules.update(s,n.hold,ui)
+        rules.draw(s,ui)
+      end
+      rules.release(s,key,ui)
+      local tap=single.notes[i]
+      if not tap.used then
+        rules.update(single,tap.at-single.elapsed,ui)
+        rules.press(single,nil,require("platform").x(tap.lane),335,ui)
+        rules.update(single,tap.hold,ui)
+        rules.release(single,"pointer",ui)
+      end
+    end
+    rules.update(s,32*s.beat-s.elapsed,ui)
+    rules.update(single,32*s.beat-single.elapsed,ui)
+    expect("한 손 터치 연주",single.points,#single.notes*2)
+    expect("완벽한 연주",s.points,#s.notes*2)
+    expect("최고 연속",s.best,#s.notes)
+    expect("오입력",s.strays,0)`,
   lighthouse: `
-    for i=1,3 do rules.press(s,tostring(i),nil,nil,ui) end
-    rules.press(s,"return",nil,nil,ui)
-    rules.press(s,tostring(s.case.answer),nil,nil,ui)`,
+    local paths={{2,1,3},{2,1,2,2,1},{2,2,2,2,2,3},{2,2,4,4,2,4,4},{2,1},{1,2,2,2,3,3}}
+    local alternate={[3]={2,2,2,2,3},[4]={4,4,2,4,4,2,2},[5]={3,2}}
+    local function playScene(a,touch,choice)
+      local level=a.level
+      local function press(key)
+        if not touch then rules.press(a,key,nil,nil,ui) return end
+        local x,y
+        if key=="return" then x,y=120,335
+        elseif a.decision then x,y=320,155+(tonumber(key)-1)*83
+        elseif not a.working then x,y=74+(tonumber(key)-1)*120,178
+        elseif level==5 then x,y=180,125+(tonumber(key)-1)*52
+        else x,y=22+(tonumber(key)-0.5)*(level==4 and 87 or 116),240 end
+        rules.press(a,nil,x,y,ui)
+      end
+      expect("장별 무전",a.callOpen,true)
+      expect("대화 세 줄",#a.case.call,3)
+      rules.draw(a,ui)
+      rules.press(a,"l",nil,nil,ui)
+      rules.draw(a,ui)
+      press("return") expect("일지를 닫으면 무전으로",a.callOpen and not a.logOpen,true)
+      press("return") expect("교신에서 조사로",a.callOpen,false)
+      press("return") expect("기록 없이 조작 금지",not a.working,true)
+      for i=1,3 do press(tostring(i)) end
+      press("return") expect("장치 열기",a.working,true)
+      rules.press(a,"j",nil,nil,ui)
+      expect("무전 다시 보기",a.callOpen,true)
+      press("1") expect("무전 중 조작 차단",#a.input,0)
+      press("return") expect("장치로 복귀",a.working,true)
+      rules.draw(a,ui)
+      local moves=a.crew==2 and alternate[level] or paths[level]
+      for _,i in ipairs(moves) do press(tostring(i)) rules.draw(a,ui) end
+      if level==6 and a.rescue==2 then
+        expect("수색대 지원 중 남쪽 배 비추기",a.outcome,nil)
+        press("3")
+      end
+      if level==2 or level==5 then
+        expect("결정 대기",a.outcome,nil)
+        press("return") press("3")
+        expect("잘못된 선택 무시",a.decision~=nil,true)
+        press(tostring(choice))
+      end
+      expect("구조 단계 "..level,a.outcome,"win")
+    end
+    playScene(s,false,1)
+    local replay=rules.new(level,nil,true)
+    expect("일지 저장",replay.journal[level],true)
+    if level>=3 then
+      rules.press(replay,"return",nil,nil,ui)
+      rules.press(replay,"b",nil,nil,ui)
+      expect("변경한 경로의 무전",replay.callOpen,true)
+    end
+    playScene(replay,true,2)
+    expect("중복 일지 방지",replay.pages,s.pages)
+    expect("연습은 선택 저장 안 함",love.filesystem.read("rescue.txt"),"11")
+    if level==6 then
+      expect("여섯 장 수집",s.pages,6)
+      expect("일지 대사",rules.summary(s):find("아버지")~=nil,true)
+      local endings={}
+      for crew=1,2 do
+        for rescue=1,2 do
+          for chapter=2,6 do
+            local part=rules.new(chapter)
+            if chapter>=3 then expect("지원 요청 복원",part.crew,crew) end
+            if chapter==6 then expect("구조 방식 복원",part.rescue,rescue) end
+            playScene(part,crew==2,chapter==2 and crew or rescue)
+            if chapter==6 then
+              local story=rules.summary(part)
+              expect("경로마다 다른 뒷이야기",endings[story],nil)
+              endings[story]=true
+              part.pages=5
+              expect("수집 전에는 일지 후일담 숨김",rules.summary(part):find("아버지"),nil)
+            end
+          end
+        end
+      end
+    end`,
 }
 export function simulateRounds(id: GenreId) {
   return `

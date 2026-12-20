@@ -88,9 +88,9 @@ test('saved WAV course projects retain their lesson, generated file and Lua refe
     const restored = await restore(await backup(old))
     assert.equal(courseAssetPath(restored, 'assets/' + name + '.ogg'), path)
     assert.ok(suggestedPreset(restored, path))
-    assert.ok(genreMusicReady(restored))
+    assert.equal(genreMusicReady(restored), name !== 'theme')
     const edited = await built(putEffect(restored, { ...song, bpm: 140 }))
-    assert.ok(assetStatus(edited, 'assets/' + name + '.ogg').ready)
+    assert.equal(assetStatus(edited, 'assets/' + name + '.ogg').ready, name !== 'theme')
     assert.deepEqual((await game(edited))[path], encodeWav(renderPCM({ ...song, bpm: 140 })))
   }
 })

@@ -4,6 +4,7 @@ import { backup, restore } from '../src/archive/backup.ts'
 import { project, file, encode, decode } from '../src/project/model.ts'
 import { newEffect, putEffect, readEffect, validateAudio, type Music } from '../src/project/effects.ts'
 import { built } from '../src/project/generation.ts'
+import { stations, stationLanes } from '../src/project/music-scores.ts'
 import { musicPresets } from '../src/project/asset-presets.ts'
 import {
   arrange,
@@ -160,7 +161,7 @@ test('original and extended music sources keep editable tracks and matching outp
   }
 })
 
-test('each scene has a playable arrangement with a distinct second half or a synchronized four-beat pulse', () => {
+test('each scene has a playable arrangement with a distinct second half', () => {
   assert.deepEqual(Object.values(instrumentGroups).flat().sort(), Object.keys(instrumentNames).sort())
   const choices = musicPresets.filter((p) => p.id !== 'music')
   assert.equal(choices.length, 21)
@@ -171,12 +172,14 @@ test('each scene has a playable arrangement with a distinct second half or a syn
     const tracks = musicTracks(d)
     assert.ok(tracks.length >= 4 && tracks.every((t) => t.instrument !== 'sine'))
     assert.ok(isKit(tracks[3].instrument))
-    if (p.id.startsWith('four-beat')) assert.equal(d.loopEndBeat, 4)
-    else {
-      assert.ok(d.bars && d.bars >= 16 && d.bars <= 64)
-      assert.equal(d.sections?.at(-1)?.end, d.bars)
-      assert.notDeepEqual(barNotes(d, 0), barNotes(d, d.bars - 1))
+    if (p.id.startsWith('four-beat')) {
+      assert.equal(d.loopEndBeat, 192)
+      assert.equal(d.sections?.length, 6)
+      assert.equal(d.bars, 48)
     }
+    assert.ok(d.bars && d.bars >= 16 && d.bars <= 64)
+    assert.equal(d.sections?.at(-1)?.end, d.bars)
+    assert.notDeepEqual(barNotes(d, 0), barNotes(d, d.bars - 1))
     const pcm = renderPCM(d).samples
     assert.equal(pcm.length, Math.round((48000 * 60 * d.loopEndBeat) / d.bpm))
     assert.ok(pcm.some(Boolean) && pcm.every((x) => Math.abs(x) <= 31130))
@@ -190,6 +193,38 @@ test('each scene has a playable arrangement with a distinct second half or a syn
     assert.notDeepEqual(base.settings?.tracks, p.settings?.tracks)
   }
 })
+test('station charts follow the lead and chord onsets and leave enough time to release holds', () => {
+  for (const preset of musicPresets.filter((p) => p.id.startsWith('four-beat'))) {
+    const song = { ...empty, ...preset.settings }
+    const tracks = musicTracks(song)
+    assert.equal(tracks.length, 6)
+    for (const [index, station] of stations.entries()) {
+      assert.equal(station.bars.length, 8)
+      assert.ok(station.bars.every((b) => b.length === 8))
+      assert.equal(station.bars[0], '........')
+      const grid = station.bars.join('')
+      const start = index * 32
+      for (const [step, mark] of [...grid].entries()) {
+        const at = start + step / 2
+        const notes = tracks[0].notes.filter((n) => n.startBeat === at)
+        if (mark === '.') {
+          assert.equal(notes.length, 0)
+          continue
+        }
+        assert.equal(notes.length, 1)
+        assert.equal(
+          tracks[5].notes.some((n) => n.startBeat === at),
+          stationLanes[mark].length === 2,
+        )
+        if ('DFJK'.includes(mark)) {
+          assert.equal(notes[0].lengthBeats, 1.5)
+          assert.equal(grid.slice(step + 1, step + 4), '...')
+        }
+      }
+    }
+  }
+})
+
 test('sustained instruments keep sounding past the sample and fade after release at either sample rate', () => {
   for (const sampleRateHz of [44100, 48000] as const) {
     const song = {

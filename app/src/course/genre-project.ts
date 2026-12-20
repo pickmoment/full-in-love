@@ -1,4 +1,5 @@
-import { courseAssetPath } from './asset-practice.ts'
+import { stations, stationLanes, stationPitch } from '../project/music-scores.ts'
+import { sceneSounds, courseAssetPath, stationMusicGuide, stationMusicReady } from './asset-practice.ts'
 import { webRelease } from './web-release.ts'
 import { zip } from '../archive/backup.ts'
 import { game } from '../build/game.ts'
@@ -24,7 +25,7 @@ import {
 import { blank, png, raster } from '../project/png.ts'
 import { substitute } from '../recipes/merge.ts'
 import { exercise } from './exercise.ts'
-import { genreProps, genres, genreRules } from './genres.ts'
+import { genreLessons, genreProps, genres } from './genres.ts'
 
 export const genreAssetPaths = [
   'assets/hero.png',
@@ -35,6 +36,8 @@ export const genreAssetPaths = [
   'assets/reward.png',
   'assets/theme.ogg',
 ] as const
+export const assetsForGenre = (id: GenreId) => [...genreAssetPaths, ...sceneSounds(id).map(([path]) => path)]
+
 const [heroPath, objectPath, motionPath, soundPath, impactPath, rewardPath, themePath] = genreAssetPaths
 const fontNotice = 'licenses/NotoSansKR.txt'
 const quote = (value: string) => JSON.stringify(value.replace(/[\u0000-\u001f\u007f]/g, ' '))
@@ -46,7 +49,7 @@ export function genreMusicReady(p: Project) {
   const entry = p.files.find((file) => file.path === group?.sourcePaths[0])
   if (!entry) return false
   const music = readEffect(p, entry)
-  return music.kind === 'music' && !music.introOnce && music.loopEndBeat - music.loopStartBeat === 4
+  return music.kind === 'music' && stationMusicReady(music)
 }
 
 function edition(id: GenreId, details: Pick<ReleaseInfo, 'title' | 'creator' | 'version'>) {
@@ -76,16 +79,67 @@ export function draftFor(p: Project, id: GenreId): ReleaseInfo {
   )
 }
 
+function stationChart() {
+  const lanes = Object.entries(stationLanes).map(
+    ([mark, keys]) => '[' + quote(mark) + ']={' + keys.join(',') + '}',
+  )
+  const stops = stations.map(({ name, hint, bars, chords }) => {
+    const tones = bars.flatMap((line, bar) =>
+      [...line].flatMap((mark, step) => {
+        if (!'DFJK'.includes(mark)) return []
+        const midi = stationPitch(chords[bar], bar, step, stationLanes[mark][0])
+        return ['[' + (bar * 8 + step) + ']=' + midi]
+      }),
+    )
+    return (
+      '  {name=' +
+      quote(name) +
+      ',hint=' +
+      quote(hint) +
+      ',bars={' +
+      bars.map(quote).join(',') +
+      '},tones={' +
+      tones.join(',') +
+      '}},'
+    )
+  })
+  return encode(
+    [
+      '-- 한 칸은 반 박, 한 줄은 여덟 마디예요. 점은 쉬는 칸이에요.',
+      '-- 1~4는 D F J K 단타, 대문자 D F J K는 한 박 반 홀드예요.',
+      '-- A B C W는 아래 lanes 표에 적힌 두 패드를 함께 눌러요.',
+      '-- tones는 0부터 센 반 박 위치별 홀드 멜로디의 MIDI 음높이예요.',
+      'local lanes={' + lanes.join(',') + '}',
+      'local stops={',
+      ...stops,
+      '}',
+      'return {lanes=lanes,stops=stops}',
+      '',
+    ].join('\n'),
+  )
+}
+
 export async function genreProject(id: GenreId, complete = false) {
   const spec = genres[id]
-  const [main, rules, font, notice] = await Promise.all([
+  const helpers =
+    id === 'coast'
+      ? ['track.lua']
+      : id === 'greenhouse'
+        ? ['field.lua', 'hud.lua']
+        : id === 'pulse'
+          ? ['platform.lua']
+          : id === 'lighthouse'
+            ? ['watch.lua']
+            : []
+  const [main, rules, font, notice, ...modules] = await Promise.all([
     loadTemplate('templates/genre/main.lua'),
     loadTemplate('templates/genre/' + id + '.lua'),
     loadTemplate('templates/story/assets/ko.ttf'),
     loadTemplate('templates/story/licenses/NotoSansKR.txt'),
+    ...helpers.map((path) => loadTemplate('templates/genre/' + path)),
   ])
   let source = decode(rules)
-  for (const [index, step] of genreRules(id).entries()) {
+  for (const [index, step] of genreLessons(id).entries()) {
     const placeholder = spec.lessons[index] ?? step
     if (!complete && step.initial === placeholder.initial) continue
     const lesson = { ...placeholder, code: complete ? step.code : step.initial }
@@ -96,6 +150,8 @@ export async function genreProject(id: GenreId, complete = false) {
   let p = project(spec.title, [
     file('main.lua', main),
     file('rules.lua', encode(source)),
+    ...helpers.map((path, index) => file(path, modules[index])),
+    ...(id === 'pulse' ? [file('score.lua', stationChart())] : []),
     file('edition.lua', edition(id, { title: spec.title, creator: 'Full in Love', version: '0.1.0' })),
     file('assets/ko.ttf', font),
     file(fontNotice, notice),
@@ -104,9 +160,9 @@ export async function genreProject(id: GenreId, complete = false) {
   p.licenses = [fontNotice]
   const [sprite, sfx, music] = spec.assets
   for (const [path, kind, preset] of [
-    [heroPath, 'pixel', sprite + (complete ? '-night' : '')],
-    [objectPath, 'pixel', genreProps[id] + (complete ? '-night' : '')],
-    [motionPath, 'animation', id + '-motion' + (complete ? '-plus' : '')],
+    [heroPath, 'pixel', sprite + '-night'],
+    [objectPath, 'pixel', genreProps[id] + '-night'],
+    [motionPath, 'animation', id + '-motion-plus'],
   ] as const) {
     const choice = artPresets[kind].find((v) => v.id === preset)!
     const pictures = artPresetFrames(choice)
@@ -115,16 +171,17 @@ export async function genreProject(id: GenreId, complete = false) {
     doc.frames.push(...pictures.slice(1).map(frame))
     p = putArt(p, doc)
   }
-  p = putEffect(p, presetSound(soundPath, sfx + (complete ? '-plus' : '')))
+  p = putEffect(p, presetSound(soundPath, sfx + '-plus'))
+  for (const [path, preset] of sceneSounds(id)) p = putEffect(p, newEffect('sfx', path, preset))
   for (const [path, event] of [
     [impactPath, 'impact'],
     [rewardPath, 'reward'],
   ] as const) {
     const preset = vfxPresets.find((v) => v.id === id + '-' + event)!
     const layers = preset.settings.layers
-    p = putEffect(p, { ...newEffect('spark', path), ...settings(complete ? layers : layers.slice(0, 2)) })
+    p = putEffect(p, { ...newEffect('spark', path), ...settings(layers) })
   }
-  const pattern = musicPresets.find((preset) => preset.id === music + (complete ? '-duet' : ''))!
+  const pattern = musicPresets.find((preset) => preset.id === music + '-duet')!
   p = putEffect(p, { ...newEffect('music', themePath), ...pattern.settings })
   if (!complete) p.genreCourse = { id, completed: 0, curriculum: 3 }
   return built(p)
@@ -162,7 +219,7 @@ export async function genreRelease(
 ) {
   const id = p.genreCourse?.id
   if (!id || !validRelease(details)) throw Error('제목, 제작자, 버전, 소개, 에셋 출처를 확인하세요.')
-  if (!genreMusicReady(p)) throw Error('정거장 4박의 음악 반복 범위를 0박부터 4박까지 맞춰 주세요.')
+  if (!genreMusicReady(p)) throw Error(stationMusicGuide)
   const spec = genres[id]
   const files = await game(p)
   files['edition.lua'] = edition(id, details)

@@ -47,10 +47,10 @@ import { Editors, type Position } from '../editor/code.ts'
 import { advancedProject } from '../course/projects.ts'
 import { Course } from '../course/course.tsx'
 import { GenreCourse } from '../course/genre-course.tsx'
-import { genreAssetPaths, genreProject } from '../course/genre-project.ts'
+import { genreProject } from '../course/genre-project.ts'
 import { AssetCourse } from '../course/asset-course.tsx'
 import { assetProject, assetSteps } from '../course/asset-practice.ts'
-import { genreAssetStart, genreCount } from '../course/genres.ts'
+import { genreCount } from '../course/genres.ts'
 import { courseInfo, materials } from '../course/rain-lessons.ts'
 import { useLayout, ViewMenu } from './layout.tsx'
 import { Console, Game, Compare, usePreview, type Location } from './runtime.tsx'
@@ -111,12 +111,7 @@ export function Workspace({
   const previewStop = useRef<(() => void) | undefined>(undefined)
   const [editors] = useState(() => new Editors(s))
   const main = p.files.find((f) => f.path === 'main.lua')
-  const practicePath =
-    p.assetCourse !== undefined
-      ? assetSteps[p.assetCourse]?.path
-      : p.genreCourse
-        ? genreAssetPaths[p.genreCourse.completed - genreAssetStart]
-        : undefined
+  const practicePath = p.assetCourse !== undefined ? assetSteps[p.assetCourse]?.path : undefined
   const initial =
     (practicePath &&
       p.files.find(
@@ -153,7 +148,7 @@ export function Workspace({
     p.assetCourse !== undefined
       ? p.assetCourse < assetSteps.length
       : p.genreCourse
-        ? p.genreCourse.completed < genreCount
+        ? p.genreCourse.completed < genreCount(p.genreCourse.id)
         : !!course && course.completed < course.lessons.length
   const [guide, setGuide] = useState(learning)
   const layout = useLayout(
@@ -221,7 +216,7 @@ export function Workspace({
     s.update(next)
     open(next.files.find((f) => f.path === scenePath)!)
   }
-  function open(f: Entry, line?: number) {
+  function open(f: Entry, line?: number, keepGuide = false) {
     const group = effectGroupFor(s.project, f.path) ?? groupFor(s.project, f.path)
     if (group) f = artEntry(s.project, group)
     if (f.id !== active || visibleExample) previewStop.current?.()
@@ -231,7 +226,7 @@ export function Workspace({
     setExampleVisible(false)
     selection.current = line
     setVisit((n) => n + 1)
-    setPanel('code')
+    setPanel('code', keepGuide)
     show()
   }
   function close(id: string) {
@@ -1168,6 +1163,7 @@ export function Workspace({
         )}
         {p.genreCourse && (
           <GenreCourse
+            nextCourse={(id) => replaceExample(() => void startCourse(id))}
             session={s}
             editors={editors}
             main={main}

@@ -1,3 +1,4 @@
+import { genreCount } from '../../src/course/genres.ts'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
@@ -26,7 +27,7 @@ for (const id of [...genreIds, 'assets']) {
     checks = assetTest
   } else {
     const p = await genreProject(id, true)
-    p.genreCourse = { id, completed: 13, curriculum: 3 }
+    p.genreCourse = { id, completed: genreCount(id), curriculum: 3 }
     const result = await genreRelease(p, {
       title: p.name,
       creator: 'Test',

@@ -18,6 +18,25 @@ function game.total(s)
   return s.score
 end
 
+function game.steps(vx,vy,dt)
+  return 1
+end
+
+function game.reflect(s,b)
+  s.vy=-s.vy
+  s.by=b.y+(s.vy>0 and 13 or -13)
+end
+
+function game.chain(s,destroyed)
+  return
+end
+
+function game.strike(s,b,ui)
+  game.hit(s,b)
+  game.chain(s,true)
+  ui.impact(b.x,b.y)
+end
+
 function game.new(level)
   local bricks=game.layout(level)
   if level>3 then
@@ -26,7 +45,7 @@ function game.new(level)
       b.x=b.x+(math.floor((i-1)/7)%2==0 and -14 or 14)
     end
   end
-  return {x=320, bx=320, by=250, vx=90, vy=-170, bricks=bricks, lives=level>3 and 5 or 4, score=0}
+  return {x=320, bx=320, by=250, vx=90, vy=-170, bricks=bricks, lives=level>3 and 5 or 4, score=0, chain=0, bonus=0}
 end
 function game.press(s, key, x)
   if x then s.x = clamp(x, 75, 565) end
@@ -34,28 +53,28 @@ end
 function game.update(s, dt, ui)
   local axis = (love.keyboard.isDown("right") and 1 or 0) - (love.keyboard.isDown("left") and 1 or 0)
   s.x = clamp(s.x + axis*420*dt, 75, 565)
-  -- Substeps keep fast balls from jumping through a brick.
-  for i=1,5 do
-    local step = dt/5
+  local count=game.steps(s.vx,s.vy,dt)
+  for i=1,count do
+    local step = dt/count
     s.bx, s.by = s.bx+s.vx*step, s.by+s.vy*step
     if s.bx < left or s.bx > right then s.bx=clamp(s.bx,left,right) s.vx=-s.vx end
     if s.by < 57 then s.by=57 s.vy=math.abs(s.vy) end
     if s.vy > 0 and s.by >= 272 and s.by < 285 and math.abs(s.bx-s.x) <= 52 then
       s.vx, s.vy = game.rebound((s.bx-s.x)/52)
       s.by=271
+      game.chain(s,false)
       ui.impact(s.bx,271)
     end
     for _,b in ipairs(s.bricks) do
       if b.hp > 0 and math.abs(s.bx-b.x) < 38 and math.abs(s.by-b.y) < 13 then
-        game.hit(s,b)
-        s.vy=-s.vy
-        s.by=b.y+(s.vy>0 and 14 or -14)
-        if b.hp<=0 then ui.reward(b.x,b.y) else ui.impact(b.x,b.y) end
+        game.reflect(s,b)
+        game.strike(s,b,ui)
         break
       end
     end
     if s.outcome then return end
     if s.by > 307 then
+      game.chain(s,false)
       s.lives=s.lives-1
       if s.lives <= 0 then s.outcome="lose" return end
       s.bx,s.by,s.vx,s.vy=s.x,248,90,-170
@@ -82,7 +101,7 @@ function game.draw(s, ui)
   ui.box(s.x-49,275,98,9,0.31,0.85,0.91)
   ui.sprite(s.x,274,41)
   ui.motion(s.bx,s.by,16)
-  ui.text("파괴 "..s.score.."   공 "..s.lives,24,288)
+  ui.text("파괴 "..s.score.."   공 "..s.lives.."   연속 "..s.chain.."   보너스 +"..s.bonus,24,288)
 end
-function game.summary(s) return "부순 장애물 "..s.score.."개  ·  공 "..s.lives.."개  ·  "..game.total(s).."점" end
+function game.summary(s) return "부순 장애물 "..s.score.."개  ·  공 "..s.lives.."개  ·  "..(game.total(s)+s.bonus).."점" end
 return game

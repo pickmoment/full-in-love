@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { StepNavigation, useCourseNavigation } from './step-navigation.tsx'
 import { ArrowRight, Check, FolderTree, List, Play, X } from 'lucide-react'
 import { decode, type Entry } from '../project/model.ts'
 import type { Session } from '../storage/session.ts'
@@ -22,7 +23,7 @@ export function AssetCourse({
   preview: Preview
   visible: boolean
   editable: boolean
-  open: (f: Entry) => void
+  open: (f: Entry, line?: number, keepGuide?: boolean) => void
   run: () => void
   showFiles: () => void
   close: () => void
@@ -30,11 +31,13 @@ export function AssetCourse({
 }) {
   const p = session.project
   const completed = p.assetCourse!
-  const [review, setReview] = useState<number>()
-  const [outline, setOutline] = useState(false)
-  const index = review ?? completed
-  const step = assetSteps[index]
   const assets = useMemo(() => assetSteps.slice(0, -1).map((s) => assetStatus(p, s.path)), [p])
+  const navigation = useCourseNavigation(completed, (i) => {
+    const entry = assets[i]?.entry
+    if (entry) open(entry, undefined, true)
+  })
+  const { index, reviewing, outline, setOutline, goTo } = navigation
+  const step = assetSteps[index]
   const asset = assets[index]
   const missing = assets.findIndex((a) => !a.ready)
   const current = preview.controller.current
@@ -44,6 +47,7 @@ export function AssetCourse({
   const candidate =
     visible &&
     editable &&
+    !reviewing &&
     !asset &&
     step &&
     !failed &&
@@ -79,6 +83,12 @@ export function AssetCourse({
           <X />
         </button>
       </div>
+      <StepNavigation
+        navigation={navigation}
+        total={assetSteps.length}
+        title="기본기 3부 · 에셋 편집"
+        titleAt={(i) => assetSteps[i].title}
+      />
       <div className="courseBody" key={String(index) + outline}>
         {outline ? (
           <>
@@ -89,12 +99,7 @@ export function AssetCourse({
                 key={item.title}
                 disabled={i > completed}
                 aria-current={i === index ? 'step' : undefined}
-                onClick={() => {
-                  setReview(i === completed ? undefined : i)
-                  setOutline(false)
-                  const entry = assets[i]?.entry
-                  if (entry) open(entry)
-                }}
+                onClick={() => goTo(i)}
               >
                 <span>{i < completed ? <Check /> : i + 1}</span>
                 {item.title}
@@ -115,14 +120,6 @@ export function AssetCourse({
           </>
         ) : (
           <>
-            <div className="courseCount">
-              기본기 3부 · 에셋 편집 · {index + 1} / {assetSteps.length}
-            </div>
-            <div className="courseTrack" aria-hidden>
-              {assetSteps.map((s, i) => (
-                <i key={s.title} className={i < completed ? 'done' : i === index ? 'now' : ''} />
-              ))}
-            </div>
             <h2>{step.title}</h2>
             {index === 0 && (
               <p>
@@ -157,18 +154,14 @@ export function AssetCourse({
                 {step.check}
               </p>
             </div>
-            {review !== undefined ? (
-              <button className="courseBack" onClick={() => setReview(undefined)}>
-                현재 진도로 돌아가기
-              </button>
-            ) : (
+            {!reviewing && (
               <div className="courseCheck">
                 {asset ? (
                   <p role="status" className={asset.ready ? 'passed' : ''}>
                     {asset.message}
                   </p>
                 ) : missing >= 0 ? (
-                  <button className="courseBack" onClick={() => setReview(missing)}>
+                  <button className="courseBack" onClick={() => goTo(missing)}>
                     {assetSteps[missing].title} 확인하기
                   </button>
                 ) : (

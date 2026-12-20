@@ -24,8 +24,31 @@ function game.rescue(s)
   return false
 end
 
+function game.fall(vy,dt)
+  return vy+760*dt
+end
+
+function game.shadow(s)
+  return nil
+end
+
+function game.graceTime(s,wasGround,dt)
+  return 0
+end
+
+function game.takeoff(s,ui)
+  if s.buffer>0 and game.jump(s) then s.buffer=0 ui.impact(s.x,s.y) end
+end
+
+function game.collect(s,i,x,y,ui)
+  if s.ground and not s.items[i] and math.abs(s.x-x)<25 then
+    s.items[i],s.last=true,i
+    s.carried,s.dir=s.carried+1,0
+  end
+end
+
 function game.new(level)
-  return {x=54,y=275,vy=0,ground=true,dir=0,platforms=maps[level],items={},carried=0}
+  return {x=54,y=275,vy=0,ground=true,dir=0,platforms=maps[level],items={},carried=0,buffer=0,grace=0}
 end
 function game.press(s,key,x,y,ui)
   if x and y>=312 then
@@ -33,28 +56,30 @@ function game.press(s,key,x,y,ui)
     if x>426 then s.dir=s.dir==1 and 0 or 1 return end
     key="space"
   end
-  if key=="space" or key=="up" then if game.jump(s) then ui.impact(s.x,s.y) end end
+  if key=="space" or key=="up" then
+    s.buffer=0.12
+    game.takeoff(s,ui)
+  end
   if key=="down" then s.dir=0 end
 end
 function game.update(s,dt,ui)
   local axis=(love.keyboard.isDown("right") and 1 or 0)-(love.keyboard.isDown("left") and 1 or 0)
   if axis==0 then axis=s.dir end
   s.x=math.max(25,math.min(615,s.x+axis*205*dt))
-  s.vy=s.vy+760*dt
+  local wasGround=s.ground
+  s.vy=game.fall(s.vy,dt)
   local nextY=s.y+s.vy*dt
   s.ground=false
   for _,p in ipairs(s.platforms) do
     if game.land(s.y,nextY,s.x,p) then nextY,s.vy,s.ground=p[2],0,true break end
   end
   s.y=nextY
+  s.grace=game.graceTime(s,wasGround,dt)
+  s.buffer=math.max(0,s.buffer-dt)
+  game.takeoff(s,ui)
   for i=2,3 do
     local p=s.platforms[i]
-    if not s.items[i] and math.abs(s.x-(p[1]+p[3]/2))<25 and math.abs(s.y-18-(p[2]-24))<28 then
-      s.last=i
-      s.items[i],s.carried=true,s.carried+1
-      s.dir=0
-      ui.reward(p[1]+p[3]/2,p[2]-24)
-    end
+    game.collect(s,i,p[1]+p[3]/2,p[2]-24,ui)
   end
   if s.x<=25 or s.x>=615 then s.dir=0 end
   if s.y>306 then
@@ -82,6 +107,11 @@ function game.draw(s,ui)
   local p=s.platforms[4]
   ui.box(565,p[2]-39,33,10,0.98,0.67,0.38)
   ui.box(570,p[2]-32,23,32,0.95,0.39,0.39)
+  local floorY=game.shadow(s)
+  if floorY and not s.ground then
+    g.setColor(0.04,0.11,0.2,0.65)
+    g.ellipse("fill",s.x,floorY+2,12,3)
+  end
   local left=s.dir<0 or love.keyboard.isDown("left")
   ui.motion(s.x+(left and 18 or -18),s.y-18,28,nil,left and math.pi or 0)
   ui.sprite(s.x,s.y-18,42)

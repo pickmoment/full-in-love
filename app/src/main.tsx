@@ -44,7 +44,7 @@ function courseLabel(head: Head) {
     )
   if (head.genreCourse) {
     const { id, completed } = head.genreCourse
-    return genres[id].title + ' · ' + (completed >= genreCount ? '완료' : completed + 1 + '단계') + ' · '
+    return genres[id].title + ' · ' + (completed >= genreCount(id) ? '완료' : completed + 1 + '단계') + ' · '
   }
   const info = courseInfo(head)
   if (!info) return ''
@@ -101,7 +101,9 @@ function Home({ enter }: { enter: (s: Session) => void }) {
   const course = list.find((head) => head.starCourse !== undefined && head.starCourse < lessons.length)
   const assetHead = list.find((h) => h.assetCourse !== undefined && h.assetCourse < assetSteps.length)
   const assetDone = list.some((h) => h.assetCourse !== undefined && h.assetCourse >= assetSteps.length)
-  const genreHead = list.find((head) => head.genreCourse && head.genreCourse.completed < genreCount)
+  const genreHead = list.find(
+    (head) => head.genreCourse && head.genreCourse.completed < genreCount(head.genreCourse.id),
+  )
   const intro = list.find(
     (head) => head.basicsCourse !== undefined && foundationProgress(head) < basics.length,
   )
@@ -230,7 +232,9 @@ function Home({ enter }: { enter: (s: Session) => void }) {
                     ? genres[genreHead.genreCourse.id].title
                     : '게임 한 편을 만들어 출시까지'}
                 </h2>
-                <p>아케이드부터 추리 어드벤처까지, 장르마다 완성 게임과 편집할 에셋, 출시 패키지가 있어요.</p>
+                <p>
+                  공의 반사각부터 퍼즐 힌트 추천, 리듬 판정과 추리 분기까지 장르별 게임 규칙을 Lua로 구현해요.
+                </p>
               </div>
               <button
                 disabled={busy}

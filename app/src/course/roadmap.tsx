@@ -9,7 +9,7 @@ import { lessons } from './lessons.ts'
 import { missions } from './missions.ts'
 import { courseInfo, rainLessons } from './rain-lessons.ts'
 import { assetTitle, assetSteps } from './asset-practice.ts'
-import { genreCount, genreNumber, genres } from './genres.ts'
+import { genreFocus, genreCount, genreNumber, genres } from './genres.ts'
 
 export type CourseId = 'assets' | 'basics' | 'lab' | 'star' | 'rain' | AdvancedId | GenreId
 const courses = [
@@ -55,8 +55,8 @@ export function Roadmap({
           id,
           head,
           title: genres[id].title,
-          completed: Math.min(completed, genreCount),
-          done: completed >= genreCount,
+          completed: Math.min(completed, genreCount(id)),
+          done: completed >= genreCount(id),
         },
       ]
     }
@@ -142,9 +142,9 @@ export function Roadmap({
   return (
     <section className="roadmap">
       <p>
-        기본기를 마쳤다면 만들고 싶은 장르를 고르세요. 연습판에서 시작해 규칙을 하나씩 바꿔요. 코드와 에셋은
-        프리셋만으로도 완성할 수 있어요. 그림·애니메이션·소리·효과를 편집하고, 직접 시험한 뒤 실행 파일과 상점
-        소개 자료가 들어 있는 출시 패키지를 만들어요.
+        기본기를 마쳤다면 만들고 싶은 장르를 고르세요. 연습판에서 시작해 규칙을 하나씩 바꿔요. 코드를 직접
+        작성하거나 힌트에서 예시 코드를 넣을 수 있어요. 그림과 소리가 준비된 게임에서 장르별 심화 문제를 풀고
+        여섯 판을 검사해요.
       </p>
       {courses
         .slice(0, 2)
@@ -158,7 +158,7 @@ export function Roadmap({
         '픽셀 → 애니메이션 → 효과음 → 음악 → 시각 효과 → 채집 게임',
       )}
       {genreIds.map((id) =>
-        row(id, genres[id].title, genres[id].genre, genreCount, String(genreNumber(id)), genres[id].goal),
+        row(id, genres[id].title, genres[id].genre, genreCount(id), String(genreNumber(id)), genreFocus[id]),
       )}
       <details className="legacyCourses">
         <summary>이전 연습 과정</summary>

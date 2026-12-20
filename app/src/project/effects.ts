@@ -53,7 +53,11 @@ export type SfxPreset =
   | 'checkpoint'
   | 'turret'
   | 'beat'
+  | 'holdTone'
+  | 'holdClear'
+  | 'holdDamp'
   | 'clue'
+  | 'knock'
   | 'treasure'
   | 'slam'
   | 'warp'
@@ -374,6 +378,98 @@ export const sfxPresets: Readonly<Record<SfxPreset, SfxVoice & { layers?: SfxVoi
         durationSec: 0.03,
         delayMs: 0,
         shape: { endPitchHz: 1550, gainPercent: 12, attackMs: 1, releaseMs: 25, noisePercent: 60 },
+      },
+    ],
+  },
+  // E4 reference. The game transposes the whole sound to the current melody note.
+  holdTone: {
+    waveform: 'sine',
+    pitchHz: 330,
+    durationSec: 0.36,
+    shape: { gainPercent: 42, attackMs: 9, releaseMs: 339 },
+    layers: [
+      {
+        waveform: 'sine',
+        pitchHz: 660,
+        durationSec: 0.24,
+        shape: { gainPercent: 16, attackMs: 4, releaseMs: 231 },
+      },
+      {
+        waveform: 'sine',
+        pitchHz: 993,
+        durationSec: 0.16,
+        shape: { gainPercent: 7, attackMs: 3, releaseMs: 153 },
+      },
+      {
+        waveform: 'triangle',
+        pitchHz: 329,
+        durationSec: 0.3,
+        delayMs: 24,
+        shape: { gainPercent: 10, attackMs: 85, releaseMs: 215 },
+      },
+    ],
+  },
+  holdClear: {
+    waveform: 'sine',
+    pitchHz: 660,
+    durationSec: 0.22,
+    shape: { gainPercent: 31, attackMs: 5, releaseMs: 209 },
+    layers: [
+      {
+        waveform: 'sine',
+        pitchHz: 1322,
+        durationSec: 0.11,
+        shape: { gainPercent: 9, attackMs: 3, releaseMs: 103 },
+      },
+      {
+        waveform: 'sine',
+        pitchHz: 990,
+        durationSec: 0.18,
+        delayMs: 42,
+        shape: { gainPercent: 16, attackMs: 7, releaseMs: 170 },
+      },
+      {
+        waveform: 'sine',
+        pitchHz: 1320,
+        durationSec: 0.21,
+        delayMs: 82,
+        shape: { gainPercent: 10, attackMs: 10, releaseMs: 199 },
+      },
+    ],
+  },
+  holdDamp: {
+    waveform: 'sine',
+    pitchHz: 220,
+    durationSec: 0.105,
+    shape: { endPitchHz: 146, gainPercent: 36, attackMs: 4, releaseMs: 99 },
+    layers: [
+      {
+        waveform: 'triangle',
+        pitchHz: 445,
+        durationSec: 0.055,
+        shape: { endPitchHz: 297, gainPercent: 9, attackMs: 3, releaseMs: 51, noisePercent: 9 },
+      },
+    ],
+  },
+  knock: {
+    waveform: 'triangle',
+    pitchHz: 285,
+    durationSec: 0.098,
+    shape: { endPitchHz: 132, gainPercent: 60, attackMs: 1, releaseMs: 96, noisePercent: 13 },
+    layers: [
+      {
+        waveform: 'triangle',
+        pitchHz: 266,
+        durationSec: 0.085,
+        delayMs: 230,
+        shape: { endPitchHz: 129, gainPercent: 49, attackMs: 1, releaseMs: 83, noisePercent: 10 },
+      },
+      {
+        waveform: 'triangle',
+        pitchHz: 292,
+        durationSec: 0.115,
+        delayMs: 508,
+        shape: { endPitchHz: 137, gainPercent: 63, attackMs: 1, releaseMs: 113, noisePercent: 12 },
       },
     ],
   },

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { StepNavigation, useCourseNavigation } from './step-navigation.tsx'
 import { ArrowRight, Check, ChevronDown, FolderTree, Lightbulb, List, Play, X } from 'lucide-react'
 import { courseAssetPath } from './asset-practice.ts'
 import { advanced } from './advanced.ts'
@@ -75,8 +76,6 @@ export function Course({
   example,
   exportGame,
 }: Props) {
-  const [review, setReview] = useState<number>()
-  const [outline, setOutline] = useState(false)
   const [compare, setCompare] = useState(false)
   const [showPreview, setShowPreview] = useState(false)
   const { completed, lessons, title, key } = course
@@ -93,7 +92,8 @@ export function Course({
   const nextId = id ? advancedIds[advancedIds.indexOf(id) + 1] : undefined
   const last = completed === lessons.length - 1
   const release = id === 'release'
-  const index = review ?? completed
+  const navigation = useCourseNavigation(completed)
+  const { index, reviewing, outline, setOutline, goTo } = navigation
   const lesson = lessons[index]
   const step = sections?.[index]
   const original = step?.original
@@ -114,7 +114,7 @@ export function Course({
       const replay = intro && basicsPractice(source, flight.at(-1)!.original!)
       return replay && replay.shadowedX ? replay : { ready: false }
     }
-    if (release && review === undefined) {
+    if (release && !reviewing) {
       if (index === 0 && (p.name === title || !main?.version))
         return { ready: false, tip: '프로젝트 이름과 main.lua의 제목을 바꿔 보세요.' }
       if (last && !exported) return { ready: false, tip: '최종 편집본을 실행용 .love로 내보내세요.' }
@@ -140,7 +140,7 @@ export function Course({
     main,
     last,
     exported,
-    review,
+    reviewing,
   ])
   const { ready, edit, error } = plan
   const state = useMemo(() => (asset && visible ? materialState(p, asset) : undefined), [p, asset, visible])
@@ -174,7 +174,6 @@ export function Course({
       cursor: edit.from + (apply ? edit.insert.trimEnd().length : leading.length),
     })
   }
-  const reviewing = review !== undefined
   const test = step && !drill ? probe(step) : missionId ? missionChecks[missionId]?.[index] : undefined
   const canCheck = ready || (!error && visible && (missionId === 'star' || missionId === 'rain'))
   const checkRun = running && !failed && canCheck && !reviewing && test ? ctrl.current : undefined
@@ -294,6 +293,12 @@ export function Course({
           <X />
         </button>
       </div>
+      <StepNavigation
+        navigation={navigation}
+        total={lessons.length}
+        title={lab ? '기본기 2부' : intro ? '기본기' : title}
+        titleAt={(i) => lessons[i].title}
+      />
       <div className="courseBody" key={String(index) + outline}>
         {outline ? (
           <>
@@ -313,10 +318,7 @@ export function Course({
                   className="courseRow"
                   disabled={i > completed}
                   aria-current={i === index ? 'step' : undefined}
-                  onClick={() => {
-                    setReview(i === completed ? undefined : i)
-                    setOutline(false)
-                  }}
+                  onClick={() => goTo(i)}
                 >
                   <span>{i < completed ? <Check /> : i + 1}</span>
                   {item.title}
@@ -324,13 +326,7 @@ export function Course({
                 </button>
               </div>
             ))}
-            <button
-              className="courseBack"
-              onClick={() => {
-                setReview(undefined)
-                setOutline(false)
-              }}
-            >
+            <button className="courseBack" onClick={() => setOutline(false)}>
               돌아가기
             </button>
           </>
@@ -502,15 +498,6 @@ export function Course({
           </>
         ) : (
           <>
-            <div className="courseCount">
-              {reviewing ? '복습' : lab ? '기본기 2부' : intro ? '기본기' : title} · {index + 1} /{' '}
-              {lessons.length}단계
-            </div>
-            <div className="courseTrack" aria-hidden="true">
-              {lessons.map((l, i) => (
-                <i key={l.title} className={i < completed ? 'done' : i === index ? 'now' : ''} />
-              ))}
-            </div>
             {(mission || lab) && (
               <details className="labGuide" open={index === 0}>
                 <summary>
@@ -569,11 +556,6 @@ export function Course({
                     ) : undefined
                   }
                 />
-                {reviewing && (
-                  <button className="courseBack" onClick={() => setReview(undefined)}>
-                    현재 진도로 돌아가기
-                  </button>
-                )}
               </>
             ) : (
               <>
@@ -663,11 +645,7 @@ export function Course({
                 <div className="courseCheck">
                   <strong>{asset ? '에셋 확인하기' : '실행해서 확인하기'}</strong>
                   {!hasBrief && <p>{lesson.check}</p>}
-                  {reviewing ? (
-                    <button className="courseBack" onClick={() => setReview(undefined)}>
-                      현재 진도로 돌아가기
-                    </button>
-                  ) : !editable ? (
+                  {reviewing ? null : !editable ? (
                     <button className="courseBack" onClick={() => (main ? open(main) : showFiles())}>
                       {main ? '내 ' + path + ' 열기' : '파일에서 ' + path + ' 만들기'}
                     </button>

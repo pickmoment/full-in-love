@@ -88,9 +88,9 @@ export function useLayout(projectId: string, hasMetrics: boolean, course = false
     gridTemplateColumns: `${left}px ${hasLeft ? grip : 0}px minmax(0, 1fr) ${hasRight ? grip : 0}px ${right}px`,
     gridTemplateRows: `minmax(0, 1fr) ${bottom ? grip : 0}px ${bottom}px`,
   }
-  function setPanel(next: View) {
+  function setPanel(next: View, keepDrawer = false) {
     select(next)
-    setDrawer(false)
+    if (!keepDrawer) setDrawer(false)
     if (narrow) setOutline(false)
     if (next === 'code') {
       if (preset === 'game') setFocus(undefined)

@@ -39,7 +39,21 @@ export function isMasterId(id: string): id is MasterId {
 }
 export const advancedIds = ['survival', 'forest', 'post', 'magic', 'release'] as const
 export type AdvancedId = (typeof advancedIds)[number]
-export const practiceIds = [...advancedIds, 'orbit', 'solo'] as const
+export const academyIds = [
+  'motion',
+  'routes',
+  'systems',
+  'swarm',
+  'tunnel',
+  'gallery',
+  'vault',
+  'transfer',
+] as const
+export type AcademyId = (typeof academyIds)[number]
+export function isAcademyId(id: string): id is AcademyId {
+  return academyIds.some((item) => item === id)
+}
+export const practiceIds = [...advancedIds, 'orbit', 'solo', ...academyIds] as const
 export type PracticeId = (typeof practiceIds)[number]
 export const genreIds = [
   'breaker',

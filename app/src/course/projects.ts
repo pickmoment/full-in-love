@@ -3,6 +3,8 @@ import { newEffect, putEffect, readEffect } from '../project/effects.ts'
 import { artPresetFrames, artPresets } from '../project/asset-presets.ts'
 import {
   encode,
+  decode,
+  isAcademyId,
   file,
   project,
   template,
@@ -11,6 +13,8 @@ import {
   type Project,
 } from '../project/model.ts'
 import { practiceCourses } from './advanced.ts'
+import { academy } from './academy/index.ts'
+import { starter } from './academy/lesson.ts'
 
 export function rainAssets(p: Project, rain?: Project) {
   // Copy only the three editable sources. Scripts, identity and progress stay in the original project.
@@ -44,7 +48,10 @@ export async function advancedProject(id: PracticeId, previous?: Project) {
     if (
       id === 'release' &&
       previous &&
-      (previous.advancedCourse?.id === 'magic' || previous.masterCourse || previous.genreCourse)
+      (previous.advancedCourse?.id === 'magic' ||
+        previous.masterCourse ||
+        previous.genreCourse ||
+        isAcademyId(previous.advancedCourse?.id ?? ''))
     ) {
       const { files, assets, packages, licenses } = previous
       return { ...project(name, files), assets, packages, licenses, advancedCourse: progress }
@@ -55,17 +62,23 @@ export async function advancedProject(id: PracticeId, previous?: Project) {
     return file(path, await loadTemplate('templates/' + folder + '/' + path))
   }
   const notice = 'licenses/NotoSansKR.txt'
-  const resources = [
-    resource(id, 'main.lua'),
-    resource('story', 'assets/ko.ttf'),
-    resource('story', notice),
-    ...(id === 'orbit'
-      ? [resource(id, 'pilot.lua')]
-      : id === 'survival'
-        ? [resource('rain', 'rain.lua')]
-        : [resource('walk', 'assets/hero.png'), resource('walk', 'assets/dusk.png')]),
-    ...(id === 'post' ? [resource(id, 'letter.lua')] : []),
-  ]
+  const resources = [resource('story', 'assets/ko.ttf'), resource('story', notice)]
+  if (isAcademyId(id)) {
+    const scene = id === 'gallery' || id === 'vault'
+    resources.push(resource('academy', scene ? 'scene.lua' : 'sky.lua'))
+    const header = (scene ? '' : 'local sky = require("sky")\n') + starter(academy[id]) + '\n'
+    resources.unshift(
+      loadTemplate('templates/academy/' + id + '.lua').then((source) =>
+        file('main.lua', encode(header + decode(source))),
+      ),
+    )
+  } else {
+    resources.unshift(resource(id, 'main.lua'))
+    if (id === 'orbit') resources.push(resource(id, 'pilot.lua'))
+    else if (id === 'survival') resources.push(resource('rain', 'rain.lua'))
+    else resources.push(resource('walk', 'assets/hero.png'), resource('walk', 'assets/dusk.png'))
+    if (id === 'post') resources.push(resource(id, 'letter.lua'))
+  }
   const conf = `function love.conf(t)
   t.identity = "full-in-love-${id}"
   t.window.title = "${name}"

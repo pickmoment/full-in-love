@@ -61,6 +61,7 @@
     "test:basics": "node tests/e2e/basics.mjs",
     "test:lab": "node tests/e2e/lab.mjs",
     "test:bridge": "node tests/e2e/bridge.mjs",
+    "test:academy": "node tests/e2e/academy.mjs",
     "test:asset-labs": "node tests/e2e/media-practice.mjs && node tests/e2e/island-practice.mjs && node tests/e2e/balance-practice.mjs && node tests/e2e/coast-practice.mjs",
     "test:asset-course": "node tests/e2e/asset-course.mjs",
     "test:genres:desktop": "node tests/desktop/genres.mjs",

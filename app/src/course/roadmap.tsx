@@ -6,6 +6,8 @@ import type { Head } from '../storage/database.ts'
 import { advanced } from './advanced.ts'
 import { orbit } from './orbit.ts'
 import { solo } from './solo.ts'
+import { academy } from './academy/index.ts'
+import { isAcademyId, type AcademyId } from '../project/model.ts'
 import { flight as basics, expedition as lab, sectionsOf } from './foundation.ts'
 import { basicsTitle } from './basics.ts'
 import { labTitle } from './lab.ts'
@@ -123,6 +125,14 @@ export function Roadmap({
     assets: '기본기 3부 시작',
     orbit: '기본기 4부 시작',
     solo: '미니 게임 시작',
+    motion: '수학과 물리 시작',
+    routes: '알고리즘 시작',
+    systems: '게임 구조 설계 시작',
+    swarm: '2D 심화 시작',
+    tunnel: '3D 기본기 시작',
+    gallery: '3D 렌더링 시작',
+    vault: '3D 미로 제작 시작',
+    transfer: '엔진 이식 실습 시작',
     release: '졸업 프로젝트 시작',
     media: '연출 실습 시작',
     island: '월드 실습 시작',
@@ -149,7 +159,7 @@ export function Roadmap({
         </span>
         <div>
           <small>
-            {number.startsWith('0-') || isAssetLabId(id) || id === 'release'
+            {number.startsWith('0-') || isAssetLabId(id) || id === 'release' || isAcademyId(id)
               ? topic
               : number + '과정 · ' + topic}
           </small>
@@ -184,13 +194,33 @@ export function Roadmap({
       </div>
     )
   }
+  function labRow(id: AcademyId, number: string) {
+    const lab = academy[id]
+    return row(id, lab.title, lab.topic, lab.lessons.length, number, lab.goal)
+  }
   return (
     <section className="roadmap">
       {navigation}
       <p>
-        코딩이 처음이라면 기본기 1부부터 시작하세요. 장르별 과정에서는 연습판의 게임 규칙을 Lua로 바꾸며 한
-        편의 게임을 완성해요.
+        처음이라면 기본기 1부부터 시작하세요. 공통 과정을 익힌 뒤 2D와 3D 중 원하는 길을 고르고 졸업작으로
+        이어가세요.
       </p>
+      <nav className="learningNav" aria-label="과정 바로가기">
+        {['공통 원리', '2D 심화', '3D 기본기', '졸업 프로젝트', '엔진 이식', '고급 에셋 편집'].map(
+          (label) => (
+            <button
+              key={label}
+              onClick={() =>
+                document
+                  .getElementById('course-' + label.replaceAll(' ', '-'))
+                  ?.scrollIntoView({ block: 'start' })
+              }
+            >
+              {label}
+            </button>
+          ),
+        )}
+      </nav>
       {courses
         .slice(0, 2)
         .map(({ id, title, topic, lessons }, i) => row(id, title, topic, lessons.length, '0-' + (i + 1)))}
@@ -210,7 +240,14 @@ export function Roadmap({
         '0-4',
         '운석 배열 → 좌표와 충돌 → 시간과 상태 → 모듈 → 슈팅 게임',
       )}
+      <h2 id="course-공통-원리">공통 원리와 독립 제작</h2>
+      <p>기본기 4부의 이동과 충돌을 더 깊이 다뤄요. 매번 이전 단계의 동작도 함께 검사해요.</p>
+      {labRow('motion', 'C1')}
+      {labRow('routes', 'C2')}
+      {labRow('systems', 'C3')}
       {row('solo', solo.title, solo.topic, solo.lessons.length, '0-5', missions.solo.goal)}
+      <h2 id="course-2D-심화">2D 심화</h2>
+      {labRow('swarm', '2D')}
       <h2>장르별 게임 제작</h2>
       {genreIds.map((id) =>
         row(id, genres[id].title, genres[id].genre, genreCount(id), String(genreNumber(id)), genreFocus[id]),
@@ -223,16 +260,26 @@ export function Roadmap({
       {masterIds.map((id, i) =>
         row(id, masters[id].title, masters[id].genre, masterCount(id), String(8 + i), masters[id].pitch),
       )}
-      <h2>졸업 프로젝트</h2>
+      <h2 id="course-3D-기본기">3D 기본기와 게임 제작</h2>
+      <p>
+        벡터와 내적을 익혔다면 바로 시작할 수 있어요. 좌표와 투영을 직접 계산하고, 실제 메시와 셰이더로 1인칭
+        미로를 만들어요. 키보드와 마우스를 권장해요.
+      </p>
+      {labRow('tunnel', 'D1')}
+      {labRow('gallery', 'D2')}
+      {labRow('vault', 'D3')}
+      <h2 id="course-졸업-프로젝트">졸업 프로젝트</h2>
       {row(
         'release',
         advanced.release.title,
         advanced.release.topic,
         advanced.release.lessons.length,
         '졸업',
-        '빈 프로젝트로 시작하거나 장르별·고급 게임 완성 화면에서 사본을 가져오세요. 규칙을 설계하고 두 판을 시험한 뒤 실행 파일을 만들어요.',
+        '빈 프로젝트로 시작하거나 2D·3D 게임 완성 화면에서 사본을 가져오세요. 규칙을 설계하고 두 판을 시험한 뒤 실행 파일을 만들어요.',
       )}
-      <h2>고급 에셋 편집</h2>
+      <h2 id="course-엔진-이식">다른 엔진으로 확장</h2>
+      {labRow('transfer', 'E1')}
+      <h2 id="course-고급-에셋-편집">고급 에셋 편집</h2>
       <p>
         제작 중 필요한 도구부터 골라 보세요. 각 실습은 별도 게임에서 시작하며, 편집한 결과를 바로 실행할 수
         있어요.

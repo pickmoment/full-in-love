@@ -5,6 +5,9 @@ import { ArrowRight, Check, ChevronDown, FolderTree, List, Play, X } from 'lucid
 import { courseAssetPath } from './asset-practice.ts'
 import { practiceCourses } from './advanced.ts'
 import { designPrompts, soloChecks } from './solo.ts'
+import { academy, continuation } from './academy/index.ts'
+import { EngineGuide, GraduationGuide } from './academy/engine-guide.tsx'
+import { Projection } from './academy/projection.tsx'
 import { flight, expedition } from './foundation.ts'
 import { drills } from './drills.ts'
 import { verify, type Verdict } from './verify.ts'
@@ -18,6 +21,7 @@ import { missions, releaseChecks } from './missions.ts'
 import { exercise } from './exercise.ts'
 import {
   advancedIds,
+  isAcademyId,
   decode,
   scenePath,
   type PracticeId,
@@ -96,7 +100,8 @@ export function Course({
   const previewId = lab ? 'lab' : missionId === 'release' || missionId === 'solo' ? undefined : missionId
   const hasBrief = lab || !!mission
   const legacyIndex = id ? advancedIds.findIndex((item) => item === id) : -1
-  const nextId = id === 'orbit' ? 'solo' : legacyIndex >= 0 ? advancedIds[legacyIndex + 1] : undefined
+  const nextId = (id && continuation[id]) ?? (legacyIndex >= 0 ? advancedIds[legacyIndex + 1] : undefined)
+  const labId = id && isAcademyId(id) ? id : undefined
   const prompts = id === 'solo' || id === 'release' ? designPrompts[id] : undefined
   const last = completed === lessons.length - 1
   const release = id === 'release'
@@ -248,7 +253,7 @@ export function Course({
   const brief = hasBrief && lesson && (
     <div className="labBrief">
       {step?.context && <p>{step.context}</p>}
-      {lab && index === 0 && !reviewing && editable && !ready && !ctrl.current && !ctrl.last && (
+      {(lab || labId) && index === 0 && !reviewing && editable && !ready && !ctrl.current && !ctrl.last && (
         <button className="courseBack" onClick={run}>
           <Play /> 실습 시작 화면 실행
         </button>
@@ -256,7 +261,7 @@ export function Course({
       <h3>이번 과제</h3>
       {lesson.fn && (
         <code>
-          {path} · {lesson.fn}()
+          {path} · {labId ? academy[labId].lessons[index].signature : lesson.fn + '()'}
         </code>
       )}
       <p>{independent ? (lesson.challengeTask ?? lesson.task) : lesson.task}</p>
@@ -449,11 +454,38 @@ export function Course({
                     )}
                   </>
                 )}
+                {id === 'orbit' && (
+                  <button className="courseBack" onClick={() => nextCourse('solo')}>
+                    {practiceCourses.solo.title} 시작 <ArrowRight />
+                  </button>
+                )}
                 {id === 'solo' && (
+                  <>
+                    <h3>다음 실습 선택</h3>
+                    <button className="courseBack" onClick={() => nextCourse('swarm')}>
+                      2D 심화 · AI와 성능 최적화 <ArrowRight />
+                    </button>
+                    <button className="courseBack" onClick={() => nextCourse('tunnel')}>
+                      3D 기본기 시작 <ArrowRight />
+                    </button>
+                  </>
+                )}
+                {(id === 'solo' || id === 'swarm') && (
                   <button className="courseBack" onClick={() => nextCourse('breaker')}>
                     1과정 · 성층권 반사대 시작 <ArrowRight />
                   </button>
                 )}
+                {labId && labId !== 'transfer' && (
+                  <button className="courseBack" onClick={() => nextCourse('release', true)}>
+                    이 게임의 복사본으로 졸업 프로젝트 시작 <ArrowRight />
+                  </button>
+                )}
+                {id === 'vault' && (
+                  <button className="courseBack" onClick={() => nextCourse('release')}>
+                    빈 프로젝트로 졸업 작품 만들기 <ArrowRight />
+                  </button>
+                )}
+                {id === 'transfer' && <EngineGuide id="transfer" />}
                 {prompts && p.practiceNotes && (
                   <details className="courseWhy">
                     <summary>제작 기록 모아 보기</summary>
@@ -585,6 +617,9 @@ export function Course({
             <h2>{lesson.title}</h2>
             {!drill && brief}
             {(!lab || !drill) && explanation}
+            {(labId === 'tunnel' || labId === 'gallery') && <Projection />}
+            {labId && <EngineGuide id={labId} />}
+            {release && <GraduationGuide index={index} />}
             {prompts && (
               <div className="notebook">
                 <label>

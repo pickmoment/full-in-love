@@ -179,6 +179,29 @@
   background: #252636;
   border-radius: 0 6px 6px 0;
 }
+.courseBody .projection > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 10px 0;
+}
+.projection svg svg {
+  width: 144px;
+  height: 81px;
+}
+.projection label,
+.projection output {
+  display: block;
+  margin: 6px 0;
+  color: #d6e4ff;
+  font-size: 13px;
+}
+.projection input[type='range'] {
+  display: block;
+  width: 100%;
+  accent-color: var(--mint);
+  margin: 5px 0 10px;
+}
 .courseWhy summary {
   color: #c4d4ff;
   line-height: 1.5;

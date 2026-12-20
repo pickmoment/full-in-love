@@ -4,6 +4,7 @@ import { assetLabs } from '../course/asset-labs.ts'
 import { isKitAsset } from './kit.ts'
 import {
   practiceIds,
+  isAcademyId,
   isAssetLabId,
   isMasterId,
   genreIds,
@@ -428,7 +429,7 @@ export async function hydrate(
     (!progress ||
       !practiceIds.includes(progress.id) ||
       !count(progress.completed) ||
-      ((progress.id === 'orbit' || progress.id === 'solo') &&
+      ((progress.id === 'orbit' || progress.id === 'solo' || isAcademyId(progress.id)) &&
         progress.completed > practiceCourses[progress.id].lessons.length) ||
       m.rainCourse !== undefined ||
       m.starCourse !== undefined)

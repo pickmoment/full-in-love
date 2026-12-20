@@ -1,6 +1,7 @@
 import { scenePath, type AdvancedId, type PracticeId } from '../project/model.ts'
 import { orbit } from './orbit.ts'
 import { solo } from './solo.ts'
+import { academy } from './academy/index.ts'
 
 export type Exercise = {
   title: string
@@ -520,4 +521,4 @@ export const advanced: Record<AdvancedId, Curriculum> = {
   },
 }
 
-export const practiceCourses: Record<PracticeId, Curriculum> = { ...advanced, orbit, solo }
+export const practiceCourses: Record<PracticeId, Curriculum> = { ...advanced, orbit, solo, ...academy }

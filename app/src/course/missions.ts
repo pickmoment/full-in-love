@@ -1,4 +1,5 @@
 import type { PracticeId } from '../project/model.ts'
+import { academy } from './academy/index.ts'
 
 export type MissionId = 'star' | 'rain' | PracticeId
 
@@ -9,6 +10,7 @@ type Mission = {
 }
 
 export const missions: Record<MissionId, Mission> = {
+  ...academy,
   orbit: {
     goal: '운석 편대를 만들고 탄환으로 수비선을 지키는 슈팅 게임을 완성해요.',
     reuse:

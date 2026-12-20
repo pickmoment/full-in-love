@@ -47,7 +47,7 @@ export function GenreCourse({
 }: {
   register: () => void
   restart: () => void
-  nextCourse: (id: GenreId | MasterId | 'release', reuse?: boolean) => void
+  nextCourse: (id: GenreId | MasterId | 'release' | 'tunnel' | 'swarm', reuse?: boolean) => void
   copyMaster: (id: MasterId) => void
   session: Session
   editors: Editors
@@ -420,6 +420,16 @@ export function GenreCourse({
                   <button className="primary" onClick={() => nextCourse(nextId)}>
                     다음 과정 · {isMasterId(nextId) ? masters[nextId].title : genres[nextId].title}{' '}
                     <ArrowRight />
+                  </button>
+                )}
+                {!nextId && (
+                  <button className="courseBack" onClick={() => nextCourse('tunnel')}>
+                    3D 기본기 시작 <ArrowRight />
+                  </button>
+                )}
+                {id === 'greenhouse' && (
+                  <button className="courseBack" onClick={() => nextCourse('swarm')}>
+                    2D 심화 · AI와 성능 최적화 <ArrowRight />
                   </button>
                 )}
                 <button className="courseBack" onClick={() => nextCourse('release', true)}>

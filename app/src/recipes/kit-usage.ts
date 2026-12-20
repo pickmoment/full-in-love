@@ -21,7 +21,15 @@ export function proposeKitUsage(p: Project, target: Entry, doc: Kit): RecipeProp
     before = input.source,
     info = analyze(input)
   const d = doc.data
-  let v = { world: 'world', ui: 'hud', data: 'records', story: 'story', cue: 'cue', light: 'light' }[d.kind]
+  let v = {
+    catalog: 'catalog',
+    world: 'world',
+    ui: 'hud',
+    data: 'records',
+    story: 'story',
+    cue: 'cue',
+    light: 'light',
+  }[d.kind]
   while (new RegExp('\\b' + v + '\\b').test(before)) v += '_'
   const linked = info.refs.find((r) => r.target === doc.path)
   if (linked && !info.error) {
@@ -61,7 +69,12 @@ export function proposeKitUsage(p: Project, target: Entry, doc: Kit): RecipeProp
         text: 'if ' + v + '.key ~= "manual" and key == ' + v + '.key then ' + v + ':play() end',
       })
   }
-  if (d.kind !== 'data') fragments.push({ target: 'draw', text: v + ':draw()' })
+  if (d.kind === 'catalog')
+    fragments.push({
+      target: 'selection',
+      text: 'local first = ' + v + ':get(' + v + '.rows[1].id)\nlocal chosen = ' + v + ':pick(0)',
+    })
+  if (d.kind !== 'data' && d.kind !== 'catalog') fragments.push({ target: 'draw', text: v + ':draw()' })
   if (d.kind === 'cue') fragments.push({ target: 'selection', text: v + ':play(320, 180)' })
   if (d.kind === 'world')
     fragments.push({

@@ -1,3 +1,6 @@
+import { masters } from './master/index.ts'
+import { masterAssets, masterEdition } from './master/project.ts'
+import { isMasterId, type MasterId } from '../project/model.ts'
 import { stations, stationLanes, stationPitch } from '../project/music-scores.ts'
 import { sceneSounds, courseAssetPath, stationMusicGuide, stationMusicReady } from './asset-practice.ts'
 import { webRelease } from './web-release.ts'
@@ -36,7 +39,12 @@ export const genreAssetPaths = [
   'assets/reward.png',
   'assets/theme.ogg',
 ] as const
-export const assetsForGenre = (id: GenreId) => [...genreAssetPaths, ...sceneSounds(id).map(([path]) => path)]
+export const assetsForGenre = (id: GenreId | MasterId) =>
+  isMasterId(id)
+    ? id === 'reels'
+      ? [...masterAssets, 'assets/insignia.png']
+      : masterAssets
+    : [...genreAssetPaths, ...sceneSounds(id).map(([path]) => path)]
 
 const [heroPath, objectPath, motionPath, soundPath, impactPath, rewardPath, themePath] = genreAssetPaths
 const fontNotice = 'licenses/NotoSansKR.txt'
@@ -52,7 +60,8 @@ export function genreMusicReady(p: Project) {
   return music.kind === 'music' && stationMusicReady(music)
 }
 
-function edition(id: GenreId, details: Pick<ReleaseInfo, 'title' | 'creator' | 'version'>) {
+function edition(id: GenreId | MasterId, details: Pick<ReleaseInfo, 'title' | 'creator' | 'version'>) {
+  if (isMasterId(id)) return masterEdition(id, details)
   const color = genres[id].accent.join(', ')
   return encode(
     `return { genre=${quote(id)}, title=${quote(details.title)}, creator=${quote(details.creator)}, version=${quote(details.version)}, accent={${color}} }\n`,
@@ -66,15 +75,16 @@ function configuration(p: Project, title: string) {
 end\n`)
 }
 
-export function draftFor(p: Project, id: GenreId): ReleaseInfo {
+export function draftFor(p: Project, id: GenreId | MasterId, reset = false): ReleaseInfo {
   return (
-    p.genreCourse?.release ?? {
+    (!reset ? (p.masterCourse ?? p.genreCourse)?.release : undefined) ?? {
       title: p.name,
       creator: '',
       version: '1.0.0',
-      description: genres[id].pitch,
-      credits:
-        'Full in Love 장르 프리셋에서 만든 그림·애니메이션·효과와 음원\nNoto Sans KR · SIL Open Font License 1.1',
+      description: (isMasterId(id) ? masters[id] : genres[id]).pitch,
+      credits: isMasterId(id)
+        ? 'Full in Love 고급 제작 과정의 그림과 음원\nNoto Sans KR · SIL Open Font License 1.1'
+        : 'Full in Love 장르 프리셋에서 만든 그림·애니메이션·효과와 음원\nNoto Sans KR · SIL Open Font License 1.1',
     }
   )
 }
@@ -217,12 +227,16 @@ export async function genreRelease(
   includeWeb = false,
   screenshots: Bytes[] = [],
 ) {
-  const id = p.genreCourse?.id
+  const id = (p.masterCourse ?? p.genreCourse)?.id
   if (!id || !validRelease(details)) throw Error('제목, 제작자, 버전, 소개, 에셋 출처를 확인하세요.')
   if (!genreMusicReady(p)) throw Error(stationMusicGuide)
-  const spec = genres[id]
+  const spec = isMasterId(id) ? masters[id] : genres[id]
   const files = await game(p)
-  files['edition.lua'] = edition(id, details)
+  // Older projects predate their game's optional audio module and cue files.
+  files['edition.lua'] =
+    id === 'expedition' || id === 'reels'
+      ? masterEdition(id, details, !!files[id === 'reels' ? 'post_fx.lua' : 'ocean_fx.lua'])
+      : edition(id, details)
   files['conf.lua'] = configuration(p, details.title)
   const stem = id + '-' + details.version
   const controls =

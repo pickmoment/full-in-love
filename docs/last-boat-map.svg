@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -108 2000 540" role="img" aria-labelledby="title desc">
+  <title id="title">달빛 섬의 마지막 배 · 횡스크롤 지도 초안</title>
+  <desc id="desc">조개 해변에서 출발해 보석 두 개와 깃발을 지나 안개 부두에 도착한다. 바람 절벽에서 한 번 더 뛰면 구조 결말에 필요한 세 번째 보석을 얻는다. 점선은 점프 위치를 알려 주는 안내선이다.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#102040"/><stop offset="1" stop-color="#414d79"/>
+    </linearGradient>
+    <g id="gem" stroke="#d9fffc" stroke-width="3">
+      <path d="M-14 -4 -7 -14H7L14 -4 0 12Z" fill="#53dec9"/>
+      <path d="M-12 -4H12M-5 -4 0 10 5 -4" fill="none" stroke-width="2"/>
+    </g>
+    <pattern id="waves" width="80" height="24" patternUnits="userSpaceOnUse">
+      <path d="M5 8h30m14 12h23" stroke="#6185a7" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect x="-40" y="-108" width="2000" height="540" rx="24" fill="#101b33"/>
+  <rect width="1920" height="360" fill="url(#sky)"/>
+  <circle cx="1610" cy="63" r="38" fill="#ffe1a3"/>
+  <path d="M0 260H1920V360H0Z" fill="#28577d"/>
+  <path d="M0 260H1920V360H0Z" fill="url(#waves)"/>
+  <path d="M0 220H520V360H0ZM580 220H940V360H580ZM1000 180H1280V360H1000ZM1340 220H1560V360H1340ZM1620 220H1920V360H1620Z" fill="#1a2c4a"/>
+  <path d="M0 220H520M580 220H940M1000 180H1280M1340 220H1560M1620 220H1920" stroke="#71d2bf" stroke-width="8"/>
+  <path d="M1080 100H1200" stroke="#ffcb78" stroke-width="10"/>
+  <path d="M640 -76V360M1280 -76V360" stroke="#a8bcd8" stroke-dasharray="7 10" stroke-width="2" opacity=".55"/>
+  <g font-family="system-ui, sans-serif" text-anchor="middle" font-weight="bold" fill="#f2f5fc">
+    <g font-size="36">
+      <text x="320" y="-42">01　조개 해변</text>
+      <text x="960" y="-42">02　바람 절벽</text>
+      <text x="1600" y="-42">03　안개 부두</text>
+    </g>
+    <path d="M500 216q57 -184 114 0M920 216q49 -156 100 -40M1260 176q62 -204 124 40M1540 216q57 -184 114 0" stroke="#eaf0ff" stroke-width="4" stroke-dasharray="8 7" fill="none"/>
+    <path d="M1140 170V115m-10 12 10 -12 10 12" fill="none" stroke="#ffcf88" stroke-width="5"/>
+    <g font-size="30">
+      <text x="100" y="154">출발</text>
+      <circle cx="100" cy="200" r="16" fill="#f2f5fc"/>
+      <use href="#gem" x="260" y="206"/><text x="260" y="169">A</text>
+      <use href="#gem" x="760" y="206"/><text x="760" y="169">B</text>
+      <path d="M860 217V138" stroke="#fff" stroke-width="5"/>
+      <path d="M862 138l45 15 -45 15Z" fill="#ff916d"/>
+      <text x="852" y="112">깃발</text>
+      <use href="#gem" x="1140" y="86"/><text x="1140" y="50" fill="#ffdc9d">C · 선택</text>
+      <path d="M1755 190h90l-18 25h-54Z" fill="#e5ae70"/>
+      <path d="M1797 183v-58l-37 58ZM1804 183v-44l30 44Z" fill="#f8f5e1"/>
+      <text x="1800" y="102">선착장</text>
+      <g fill="#b9cce7" font-weight="normal">
+        <text x="320" y="315">첫 점프</text>
+        <text x="786" y="315">부활 지점</text>
+        <text x="1140" y="315">높은 길</text>
+        <text x="1450" y="315">징검다리</text>
+        <text x="1770" y="315">출항 · 구조</text>
+      </g>
+    </g>
+    <g fill="#afc4e2" font-size="26" font-weight="normal">
+      <text x="0" y="406">0</text><text x="640" y="406">640</text>
+      <text x="1280" y="406">1280</text><text x="1910" y="406" text-anchor="end">1920 px</text>
+    </g>
+  </g>
+</svg>

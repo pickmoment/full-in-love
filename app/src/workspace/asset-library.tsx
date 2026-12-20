@@ -90,6 +90,9 @@ export function AssetLibrary({
             <Database />
             게임 데이터와 연결
           </h3>
+          {kit('catalog', 'cards', '카드 규칙 표')}
+          {kit('catalog', 'symbols', '릴 심볼 표')}
+          {kit('catalog', 'waves', '웨이브 시간표')}
           {kit('data', 'character', '캐릭터 능력치')}
           {kit('data', 'monster', '몬스터 능력치')}
           {kit('data', 'item', '아이템')}

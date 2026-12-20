@@ -202,6 +202,9 @@ export async function write(p: Project, baseHead?: string, origin?: 'backup'): P
             ...(p.labCourse !== undefined ? { labCourse: p.labCourse } : {}),
             ...(p.basicsCourse !== undefined ? { basicsCourse: p.basicsCourse } : {}),
             ...(p.advancedCourse ? { advancedCourse: p.advancedCourse } : {}),
+            ...(p.masterCourse
+              ? { masterCourse: { id: p.masterCourse.id, completed: p.masterCourse.completed } }
+              : {}),
             ...(p.genreCourse
               ? {
                   genreCourse: {

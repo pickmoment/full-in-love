@@ -4,7 +4,19 @@ import { StepNavigation, useCourseNavigation } from './step-navigation.tsx'
 import { ArrowRight, Check, FolderTree, List, Play, X } from 'lucide-react'
 import type { Editors } from '../editor/code.ts'
 import { validRelease } from '../project/manifest.ts'
-import { decode, genreIds, type GenreId, type Bytes, type Entry, type ReleaseInfo } from '../project/model.ts'
+import { originalObservatoryLessons } from './master/constellation.ts'
+import { masters, masterChecks } from './master/index.ts'
+import {
+  decode,
+  masterIds,
+  isMasterId,
+  type MasterId,
+  genreIds,
+  type GenreId,
+  type Bytes,
+  type Entry,
+  type ReleaseInfo,
+} from '../project/model.ts'
 import { substitute } from '../recipes/merge.ts'
 import type { Request } from '../runtime/controller.ts'
 import type { Session } from '../storage/session.ts'
@@ -21,6 +33,7 @@ export function GenreCourse({
   register,
   restart,
   nextCourse,
+  copyMaster,
   session,
   editors,
   main,
@@ -34,7 +47,8 @@ export function GenreCourse({
 }: {
   register: () => void
   restart: () => void
-  nextCourse: (id: GenreId) => void
+  nextCourse: (id: GenreId | MasterId) => void
+  copyMaster: (id: MasterId) => void
   session: Session
   editors: Editors
   main?: Entry
@@ -47,13 +61,32 @@ export function GenreCourse({
   close: () => void
 }) {
   const p = session.project
-  const { id, completed } = p.genreCourse!
-  const spec = genres[id]
-  const workshop = workshops[id]
-  const lessons = useMemo(() => genreLessons(id), [id])
+  const { id, completed } = (p.masterCourse ?? p.genreCourse)!
+  const master = isMasterId(id) ? masters[id] : undefined
+  const spec = isMasterId(id) ? { ...masters[id], goal: masters[id].pitch } : genres[id]
+  const workshop = isMasterId(id)
+    ? { intro: masters[id].play.join(' '), trial: masters[id].tuning }
+    : workshops[id]
+  const legacyStars = id === 'constellation' && !p.files.some((file) => file.path === 'guide.lua')
+  const lessons = useMemo(
+    () =>
+      isMasterId(id)
+        ? (legacyStars ? originalObservatoryLessons() : masters[id].lessons).map((step) => ({
+            ...step,
+            file: 'rules.lua',
+            links: [],
+          }))
+        : genreLessons(id),
+    [id, legacyStars],
+  )
   const list = [genreIntro, ...lessons.map((step) => step.title)]
   const genreCount = list.length
-  const nextId = genreIds[genreNumber(id)]
+  const nextId = isMasterId(id)
+    ? masterIds[masterIds.indexOf(id) + 1]
+    : (genreIds[genreNumber(id)] ?? masterIds[0])
+  const catalog = p.files.find(
+    (f) => f.path === p.assets.find((a) => a.outputPaths[0] === 'assets/catalog.lua')?.sourcePaths[0],
+  )
   const [showDemo, setShowDemo] = useState(false)
   const [release, setRelease] = useState(() => draftFor(p, id))
   const [web, setWeb] = useState(true)
@@ -107,7 +140,8 @@ export function GenreCourse({
     : lessons
         .slice(0, index)
         .map((step) => 'do\n' + step.test + '\nend')
-        .join('\n') + (last || done ? genreFlowTest + simulateRounds(id) : '')
+        .join('\n') +
+      (last || done ? (isMasterId(id) ? masterChecks(id) : genreFlowTest + simulateRounds(id)) : '')
   const candidate = visible && editable && !reviewing && test && running && mainSource ? current : undefined
   const [checked, setChecked] = useState<{ run: Request; test: string; result: Verdict }>()
   useEffect(() => {
@@ -166,7 +200,9 @@ export function GenreCourse({
     session.update({
       ...p,
       revision: p.revision + 1,
-      genreCourse: { ...p.genreCourse!, completed: next, ...(details ? { release: details } : {}) },
+      ...(p.masterCourse
+        ? { masterCourse: { ...p.masterCourse, completed: next, ...(details ? { release: details } : {}) } }
+        : { genreCourse: { ...p.genreCourse!, completed: next, ...(details ? { release: details } : {}) } }),
     })
   }
   async function exportRelease() {
@@ -228,7 +264,7 @@ export function GenreCourse({
         navigation={navigation}
         restart={editable ? restart : undefined}
         total={genreCount}
-        title={genreNumber(id) + '과정 · ' + spec.genre}
+        title={(isMasterId(id) ? masterIds.indexOf(id) + 8 : genreNumber(id)) + '과정 · ' + spec.genre}
         titleAt={titleAt}
       />
       <div className="courseBody" key={String(index) + outline}>
@@ -265,7 +301,25 @@ export function GenreCourse({
               <button className="courseBack" onClick={() => setShowDemo(true)}>
                 <Play /> 완성 게임 플레이
               </button>
+              {isMasterId(id) && (
+                <button className="courseBack" disabled={!editable} onClick={() => copyMaster(id)}>
+                  완성 예제를 새 프로젝트로 열기 <ArrowRight />
+                </button>
+              )}
             </details>
+            {master && catalog && (
+              <details className="courseWhy">
+                <summary>규칙 표로 게임 조정하기</summary>
+                <p>{master.tuning}</p>
+                <button className="courseBack" onClick={() => open(catalog)}>
+                  규칙 표 열기
+                </button>
+                <p>
+                  수업 검사는 처음 제공한 수치를 기준으로 해요. 자유롭게 실험하려면 완성 예제를 새 프로젝트로
+                  여세요.
+                </p>
+              </details>
+            )}
             {intro && (
               <div className="labBrief">
                 <h3>연습판에서 살펴볼 점</h3>
@@ -291,7 +345,13 @@ export function GenreCourse({
                     <strong>확인할 결과</strong> {rule.check}
                   </p>
                 </div>
-                {last && <p>이번에는 앞서 작성한 코드와 여섯 라운드의 진행도 함께 확인해요.</p>}
+                {last && (
+                  <p>
+                    {master
+                      ? '앞서 작성한 모든 규칙과 게임 진행, 저장과 재시작을 함께 검사해요.'
+                      : '이번에는 앞서 작성한 코드와 여섯 라운드의 진행도 함께 확인해요.'}
+                  </p>
+                )}
                 {exerciseState?.error && <p className="warning">{exerciseState.error}</p>}
                 {target?.entry && (
                   <button className="courseBack" onClick={() => showLesson(index, false)}>
@@ -341,7 +401,7 @@ export function GenreCourse({
               <>
                 <div className="labBrief">
                   <h3>직접 만든 게임으로 더 해보기</h3>
-                  <p>{genreTuning[id]}</p>
+                  <p>{isMasterId(id) ? masters[id].tuning : genreTuning[id]}</p>
                   {rules && (
                     <button className="courseBack" onClick={() => open(rules)}>
                       rules.lua 열기
@@ -358,7 +418,8 @@ export function GenreCourse({
                 </div>
                 {nextId && (
                   <button className="primary" onClick={() => nextCourse(nextId)}>
-                    다음 과정 · {genres[nextId].title} <ArrowRight />
+                    다음 과정 · {isMasterId(nextId) ? masters[nextId].title : genres[nextId].title}{' '}
+                    <ArrowRight />
                   </button>
                 )}
                 <details className="labGuide">
@@ -406,7 +467,7 @@ export function GenreCourse({
                     className="courseBack"
                     onClick={() =>
                       setRelease({
-                        ...draftFor({ ...p, genreCourse: { ...p.genreCourse!, release: undefined } }, id),
+                        ...draftFor(p, id, true),
                         creator: release.creator || '인디 스튜디오',
                       })
                     }

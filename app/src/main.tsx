@@ -9,6 +9,8 @@ import { RegisterProject } from './course/register-project.tsx'
 import { advancedProject } from './course/projects.ts'
 import { genreProject } from './course/genre-project.ts'
 import { assetProject } from './course/asset-practice.ts'
+import { masterProject } from './course/master/project.ts'
+import { isMasterId } from './project/model.ts'
 import { workshop } from './project/workshop.ts'
 import { isGenreId, target, template, loadTemplate } from './project/model.ts'
 import { restore } from './archive/backup.ts'
@@ -21,6 +23,7 @@ type HomeSection = '프로젝트' | LearningTab
 async function newProject(choice: 'workshop' | 'walk' | 'blank' | CourseId) {
   if (choice === 'workshop') return workshop(loadTemplate)
   if (choice === 'assets') return assetProject()
+  if (isMasterId(choice)) return masterProject(choice)
   if (isGenreId(choice)) return genreProject(choice)
   if (
     choice === 'walk' ||

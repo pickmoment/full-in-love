@@ -1,3 +1,4 @@
+import { masters } from '../course/master/index.ts'
 import {
   useEffect,
   useReducer,
@@ -338,6 +339,7 @@ export function Game({ preview, p, focus, edit, run, visible, height, dismiss }:
       p.starCourse === undefined &&
       p.rainCourse === undefined &&
       p.basicsCourse === undefined &&
+      p.masterCourse === undefined &&
       p.genreCourse === undefined &&
       p.assetCourse === undefined &&
       p.labCourse === undefined) ||
@@ -423,6 +425,8 @@ export function Game({ preview, p, focus, edit, run, visible, height, dismiss }:
           </>
         ) : p.assetCourse !== undefined ? (
           <span>표본 클릭·터치 또는 Space로 채집 · 세 개를 모은 뒤 다시 시작</span>
+        ) : p.masterCourse ? (
+          <span>{masters[p.masterCourse.id].controls}</span>
         ) : p.genreCourse ? (
           <span>{genres[p.genreCourse.id].controls}</span>
         ) : p.labCourse !== undefined ? (

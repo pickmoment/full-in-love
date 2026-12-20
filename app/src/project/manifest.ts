@@ -1,6 +1,8 @@
+import { masterCount } from '../course/master/index.ts'
 import { isKitAsset } from './kit.ts'
 import {
   advancedIds,
+  isMasterId,
   genreIds,
   checkGeneratedModules,
   checkPaths,
@@ -331,11 +333,24 @@ export async function hydrate(
   for (const f of files)
     if (
       f.owner === 'source' &&
-      /\/(pixel|animation|spark|sfx|music|world|story|ui|data|light|cue)\.json$/.test(f.path) &&
+      /\/(pixel|animation|spark|sfx|music|world|story|ui|data|light|cue|catalog)\.json$/.test(f.path) &&
       !knownSources.has(f.path)
     )
       throw Error('원본 등록 오류 · ' + f.path)
   const progress = m.advancedCourse
+  const master = m.masterCourse
+  if (
+    master !== undefined &&
+    (!master ||
+      !isMasterId(master.id) ||
+      !count(master.completed) ||
+      master.completed > masterCount(master.id) ||
+      (master.release !== undefined && !validRelease(master.release)) ||
+      [m.assetCourse, m.genreCourse, m.basicsCourse, m.labCourse, m.rainCourse, m.starCourse, progress].some(
+        (v) => v !== undefined,
+      ))
+  )
+    throw Error('고급 제작 과정 진도 오류')
   const genre = m.genreCourse
   if (
     m.assetCourse !== undefined &&
@@ -396,6 +411,7 @@ export async function hydrate(
   )
     throw Error('심화 과정 진도 오류')
   const project = {
+    ...(master ? { masterCourse: master } : {}),
     ...(genre
       ? {
           genreCourse: {

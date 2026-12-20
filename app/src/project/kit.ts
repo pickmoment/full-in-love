@@ -1,13 +1,15 @@
+import { makeCatalog, validateCatalog, catalogLua, type Catalog } from './catalog.ts'
 import { assetSourceRoot, putGroup, sourceFiles } from './asset.ts'
 import { checkUserPath, decode, encode, type Project, type Asset, type Files } from './model.ts'
 import { makeWorld, worldDependencies, validateWorld, worldLua, type World } from './world.ts'
 import { makeContent, contentDependencies, validateContent, contentLua, type Content } from './content.ts'
 import { cueLua, lightLua, validateCue, validateLight, type Cue, type Light } from './cues.ts'
 
-export type KitData = { kind: 'world'; world: World } | Content | Cue | Light
+export type KitData = { kind: 'world'; world: World } | Content | Cue | Light | Catalog
 export type KitKind = KitData['kind']
 export type Kit = { id: string; path: string; data: KitData }
 export const kitNames = {
+  catalog: '규칙 표',
   world: '월드',
   ui: 'UI',
   story: '스토리',
@@ -22,13 +24,15 @@ export const kitFor = (p: Project, path: string) =>
 
 export function makeKit(p: Project, kind: KitKind, path: string, preset?: string): Kit {
   const data: KitData =
-    kind === 'world'
-      ? { kind, world: makeWorld(p, preset) }
-      : kind === 'cue'
-        ? { kind, key: 'space', text: '+100', sound: '', effect: '', x: 320, y: 180 }
-        : kind === 'light'
-          ? { kind, x: 320, y: 180, radius: 175, strength: 70, color: '#0c1233' }
-          : makeContent(p, kind, preset)
+    kind === 'catalog'
+      ? makeCatalog(preset)
+      : kind === 'world'
+        ? { kind, world: makeWorld(p, preset) }
+        : kind === 'cue'
+          ? { kind, key: 'space', text: '+100', sound: '', effect: '', x: 320, y: 180 }
+          : kind === 'light'
+            ? { kind, x: 320, y: 180, radius: 175, strength: 70, color: '#0c1233' }
+            : makeContent(p, kind, preset)
   return { id: crypto.randomUUID(), path, data }
 }
 
@@ -40,6 +44,8 @@ function validate(doc: Kit) {
   const data = doc.data
   if (!data || !Object.hasOwn(kitNames, data.kind)) throw Error('알 수 없는 에셋 종류입니다.')
   switch (data.kind) {
+    case 'catalog':
+      return validateCatalog(data)
     case 'world':
       return validateWorld(data.world)
     case 'cue':
@@ -88,6 +94,7 @@ export function kitDependencies(data: KitData): string[] {
       return worldDependencies(data.world)
     case 'cue':
       return [data.sound, data.effect].filter(Boolean)
+    case 'catalog':
     case 'light':
       return []
     default:
@@ -97,12 +104,14 @@ export function kitDependencies(data: KitData): string[] {
 export function generateKit(a: Asset, files: Files): Files {
   const { path, data } = readKitSource(a, files)
   const source =
-    data.kind === 'world'
-      ? worldLua(data.world)
-      : data.kind === 'cue'
-        ? cueLua(data)
-        : data.kind === 'light'
-          ? lightLua(data)
-          : contentLua(data)
+    data.kind === 'catalog'
+      ? catalogLua(data)
+      : data.kind === 'world'
+        ? worldLua(data.world)
+        : data.kind === 'cue'
+          ? cueLua(data)
+          : data.kind === 'light'
+            ? lightLua(data)
+            : contentLua(data)
   return { [path]: encode(source) }
 }

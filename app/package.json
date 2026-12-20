@@ -59,7 +59,10 @@
     "test:basics": "node tests/e2e/basics.mjs",
     "test:lab": "node tests/e2e/lab.mjs",
     "test:asset-course": "node tests/e2e/asset-course.mjs",
-    "test:genres:desktop": "node tests/desktop/genres.mjs"
+    "test:genres:desktop": "node tests/desktop/genres.mjs",
+    "test:master": "node tests/e2e/master.mjs",
+    "test:catalog": "node tests/e2e/catalog.mjs",
+    "package:master": "node scripts/package-master.mjs"
   },
   "dependencies": {
     "@audio/encode-ogg": "1.3.2",

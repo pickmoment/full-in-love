@@ -1,3 +1,5 @@
+import { type MasterId, isMasterId } from '../project/model.ts'
+import { masterProject } from '../course/master/project.ts'
 import { AssetLibrary, NewKit, AssetLinks } from './asset-library.tsx'
 import { AtlasExport } from './atlas-export.tsx'
 import { KitStudio, type KitCreation, type KitHistory } from './kit-studio.tsx'
@@ -131,7 +133,7 @@ export function Workspace({
       p.files.find(
         (f) => f.path === p.assets.find((a) => a.outputPaths[0] === practicePath)?.sourcePaths[0],
       )) ||
-    (p.genreCourse && p.files.find((f) => f.path === 'rules.lua')) ||
+    ((p.genreCourse || p.masterCourse) && p.files.find((f) => f.path === 'rules.lua')) ||
     (p.advancedCourse?.id === 'post' && p.files.find((f) => f.path === 'letter.lua')) ||
     main ||
     p.files.find((f) => f.owner !== 'source')
@@ -495,13 +497,18 @@ export function Workspace({
     exportRequest.current = undefined
     setGameExport(undefined)
   }
-  async function startCourse(id: 'assets' | 'lab' | 'star' | 'rain' | AdvancedId | GenreId, reuse = false) {
+  async function startCourse(
+    id: 'assets' | 'lab' | 'star' | 'rain' | AdvancedId | GenreId | MasterId,
+    reuse = false,
+    complete = false,
+  ) {
     if (busy || activeEditors.composing || manipulating()) return
     setBusy(true)
     try {
       const original = s.project
-      const fresh =
-        id === 'assets'
+      const fresh = isMasterId(id)
+        ? await masterProject(id, complete)
+        : id === 'assets'
           ? await assetProject()
           : isGenreId(id)
             ? await genreProject(id)
@@ -1285,11 +1292,12 @@ export function Workspace({
             nextCourse={() => replaceExample(() => void startCourse('breaker'))}
           />
         )}
-        {p.genreCourse && (
+        {(p.genreCourse || p.masterCourse) && (
           <GenreCourse
             register={register}
             restart={askRestart}
             nextCourse={(id) => replaceExample(() => void startCourse(id))}
+            copyMaster={(id) => replaceExample(() => void startCourse(id, false, true))}
             session={s}
             editors={editors}
             main={main}

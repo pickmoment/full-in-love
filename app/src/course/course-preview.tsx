@@ -1,5 +1,15 @@
 import { useEffect, useState } from 'react'
-import { decode, encode, template, isGenreId, type GenreId, type Project } from '../project/model.ts'
+import { masterProject } from './master/project.ts'
+import {
+  type MasterId,
+  isMasterId,
+  decode,
+  encode,
+  template,
+  isGenreId,
+  type GenreId,
+  type Project,
+} from '../project/model.ts'
 import { substitute } from '../recipes/merge.ts'
 import { Modal } from '../workspace/panels.tsx'
 import { GameScreen, usePreview } from '../workspace/runtime.tsx'
@@ -13,7 +23,7 @@ import { built } from '../project/generation.ts'
 import { rainPractice } from './rain.ts'
 import { genreProject } from './genre-project.ts'
 
-type PreviewId = Exclude<MissionId, 'release'> | 'lab' | GenreId
+type PreviewId = Exclude<MissionId, 'release'> | 'lab' | GenreId | MasterId
 
 export function practiceReference(source: string, index: number, rain: boolean) {
   for (let i = 1; i <= index; i++) {
@@ -28,6 +38,7 @@ export function practiceReference(source: string, index: number, rain: boolean) 
 }
 
 async function completedCourse(id: PreviewId) {
+  if (isMasterId(id)) return masterProject(id, true)
   if (isGenreId(id)) return genreProject(id, true)
   const project =
     id === 'rain'
@@ -77,7 +88,7 @@ export function CoursePreview({
   const [loadFailed, setLoadFailed] = useState(false)
   const [loaded, setLoaded] = useState<Project>()
   const { controller } = preview
-  const withSound = isGenreId(id) || id === 'rain' || id === 'survival' || id === 'magic'
+  const withSound = isMasterId(id) || isGenreId(id) || id === 'rain' || id === 'survival' || id === 'magic'
   const running = controller.state === 'Running'
   const failed =
     loadFailed || (controller.state === 'Idle' && preview.logs[0]?.rows.some((row) => row.kind === 'error'))

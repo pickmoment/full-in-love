@@ -1,0 +1,58 @@
+.ruleCatalog {
+  padding: 12px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  overflow: auto;
+  align-content: start;
+}
+.ruleCatalog .artRow {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ruleCatalog label {
+  display: grid;
+  gap: 4px;
+}
+.ruleCatalog input {
+  max-width: 155px;
+}
+.catalogScroll {
+  overflow: auto;
+  max-height: 40vh;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.ruleCatalog table {
+  width: 100%;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ruleCatalog td,
+.ruleCatalog th {
+  padding: 6px 10px;
+  border-bottom: 1px solid #8883;
+}
+.ruleCatalog th {
+  position: sticky;
+  top: 0;
+  background: #1e2a40;
+  color: #eef;
+  z-index: 1;
+}
+.ruleCatalog tbody tr {
+  cursor: pointer;
+}
+.ruleCatalog tr:hover,
+.ruleCatalog tr[aria-selected='true'] {
+  background: #40b5ba30;
+}
+.ruleCatalog summary {
+  cursor: pointer;
+}
+.ruleCatalog meter {
+  width: 52px;
+}

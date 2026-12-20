@@ -27,6 +27,11 @@ export type Package = {
   license: string
   dependencies: string[]
 }
+export const masterIds = ['arena', 'constellation', 'expedition', 'reels'] as const
+export type MasterId = (typeof masterIds)[number]
+export function isMasterId(id: string): id is MasterId {
+  return masterIds.some((v) => v === id)
+}
 export const advancedIds = ['survival', 'forest', 'post', 'magic', 'release'] as const
 export type AdvancedId = (typeof advancedIds)[number]
 export const genreIds = [
@@ -57,6 +62,7 @@ export type CourseProgress = {
   starCourse?: number
   rainCourse?: number
   advancedCourse?: { id: AdvancedId; completed: number }
+  masterCourse?: { id: MasterId; completed: number; release?: ReleaseInfo }
   genreCourse?: { curriculum?: 2 | 3; id: GenreId; completed: number; release?: ReleaseInfo }
 }
 export type Project = CourseProgress & {

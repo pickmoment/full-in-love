@@ -1,3 +1,4 @@
+import { CatalogEditor } from './catalog.tsx'
 import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Code2, Download, Undo2, Redo2 } from 'lucide-react'
 import {
@@ -344,7 +345,9 @@ export function KitStudio({
           누락된 파일 · {missing.join(', ')} · 다른 파일을 선택하거나 연결을 해제하세요.
         </p>
       )}
-      {d.kind === 'world' ? (
+      {d.kind === 'catalog' ? (
+        <CatalogEditor data={d} change={change} />
+      ) : d.kind === 'world' ? (
         <WorldEditor data={d.world} change={(world) => change({ kind: 'world', world })} project={p} />
       ) : d.kind === 'cue' || d.kind === 'light' ? (
         <CueEditor data={d} change={change} project={p} stopRef={stopRef} />

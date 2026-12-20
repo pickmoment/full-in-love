@@ -1,5 +1,6 @@
 import { ArrowRight, BookOpen, Check, Trophy, Trash2, Upload } from 'lucide-react'
-import { advancedIds, genreIds } from '../project/model.ts'
+import { masters, masterCount } from './master/index.ts'
+import { advancedIds, genreIds, masterIds } from '../project/model.ts'
 import type { CourseId, CourseRecord } from './progress.ts'
 import type { Head } from '../storage/database.ts'
 import { advanced } from './advanced.ts'
@@ -189,6 +190,14 @@ export function Roadmap({
       )}
       {genreIds.map((id) =>
         row(id, genres[id].title, genres[id].genre, genreCount(id), String(genreNumber(id)), genreFocus[id]),
+      )}
+      <h2>고급 게임 제작</h2>
+      <p>
+        한 판을 끝까지 설계해 보세요. 완성 게임을 먼저 플레이하고 규칙과 에셋을 고쳐 나만의 게임으로 만들 수
+        있어요.
+      </p>
+      {masterIds.map((id, i) =>
+        row(id, masters[id].title, masters[id].genre, masterCount(id), String(8 + i), masters[id].pitch),
       )}
       <details className="legacyCourses">
         <summary>이전 연습 과정</summary>

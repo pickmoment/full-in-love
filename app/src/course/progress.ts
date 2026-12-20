@@ -3,14 +3,16 @@ import {
   type AdvancedId,
   type CourseProgress,
   type GenreId,
+  type MasterId,
   type Project,
 } from '../project/model.ts'
+import { masters, masterCount } from './master/index.ts'
 import type { Head } from '../storage/database.ts'
 import { assetSteps, assetTitle } from './asset-practice.ts'
 import { genreCount, genres } from './genres.ts'
 import { courseInfo } from './rain-lessons.ts'
 
-export type CourseId = 'assets' | 'basics' | 'lab' | 'star' | 'rain' | AdvancedId | GenreId
+export type CourseId = 'assets' | 'basics' | 'lab' | 'star' | 'rain' | AdvancedId | GenreId | MasterId
 type Progress = { id: CourseId; title: string; completed: number; done: boolean }
 export type CourseRecord = Progress & { head: Head }
 
@@ -22,6 +24,10 @@ export function courseStatus(p: CourseProgress): Progress | undefined {
       completed: p.assetCourse,
       done: p.assetCourse >= assetSteps.length,
     }
+  if (p.masterCourse) {
+    const { id, completed } = p.masterCourse
+    return { id, title: masters[id].title, completed, done: completed >= masterCount(id) }
+  }
   if (p.genreCourse) {
     const { id, completed } = p.genreCourse
     return { id, title: genres[id].title, completed, done: completed >= genreCount(id) }

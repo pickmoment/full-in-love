@@ -141,6 +141,7 @@ export function assetStatus(p: Project, path: string) {
   if (group.status !== 'ready') return result(group.error || '게임 파일을 만들고 있어요…')
   if (
     !p.genreCourse &&
+    !p.masterCourse &&
     !group.sourcePaths.some((path) => p.files.some((f) => f.path === path && f.version > 0))
   )
     return result('아직 원본에 저장된 변경이 없어요.')

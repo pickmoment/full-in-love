@@ -76,11 +76,11 @@ async function beginDrag(slider) {
 }
 
 try {
-  await page.goto('http://localhost:4174/')
+  await page.goto(process.env.EDITOR_URL || 'http://localhost:4174/')
   await button('별을 모으는 산책 열기').click()
   await state('Idle')
   await button('에셋').click()
-  await asset('반짝임 · spark.png')
+  await asset('효과 · spark.png')
   await set('개수', 24)
   await set('속도 (px/s)', 0)
   await set('알파', 0.75)
@@ -198,7 +198,7 @@ try {
   })
   assert.equal(scrollLeft, 60)
   const tabs = page.locator('.tabs')
-  await button('반짝임 · spark.png', tabs).click()
+  await button('효과 · spark.png', tabs).click()
   const restoredSpark = await button('다시 보기', studio).evaluate((el) => {
     el.click()
     return window.sparkDraw

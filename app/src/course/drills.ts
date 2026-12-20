@@ -1,7 +1,7 @@
 import type { Exercise } from './advanced.ts'
 
 // Small, independent programs. Only the learner's draft goes into an editing backup.
-export type Drill = Exercise & { starter: string; test: string; code: string }
+export type Drill = Exercise & { starter: string; test: string; code: string; context?: string }
 export const drills = {
   types: {
     title: '같아 보이는 값의 종류를 확인해요',
@@ -136,6 +136,8 @@ export const drills = {
   },
   scope: {
     title: '같은 이름이 가리는 값을 찾아요',
+    context:
+      '다음 단계에서는 누른 곳을 깃발의 위치로 기억해요. 연습장에서는 바깥 x를 깃발 위치로 두고, 누른 위치 300이 왜 그 값에 반영되지 않는지 살펴봐요.',
     concept:
       'local 이름은 선언한 블록 안에서만 보여요. 바깥에 같은 이름이 있으면 안쪽 이름이 우선이에요. 선언하지 않은 이름에 바로 값을 넣으면 전역 변수가 되어 다른 함수에도 영향을 줄 수 있어요.',
     why: [
@@ -146,12 +148,14 @@ export const drills = {
     task: '매개변수 이름과 대입문을 바꿔 누른 위치를 바깥 x에 기억하세요.',
     starter: 'local x = 100\nlocal function press(x)\n  x = x\nend\npress(300)\nprint(x)',
     code: 'local x = 100\nlocal function press(mx)\n  x = mx\nend\npress(300)\nprint(x)',
-    hint: 'local x를 함수 안에 다시 선언하지 마세요. 우주선의 재출발도 같은 원리예요.',
+    hint: 'local x를 함수 안에 다시 선언하지 마세요. 달 기지 탐사의 main.lua에서는 깃발 위치에 target이라는 이름을 써요.',
     test: 'expect("첫 클릭",x,300) press(75) expect("두 번째 클릭",x,75)',
     check: '첫 클릭은 300, 두 번째 클릭은 75로 바뀌나요?',
   },
   reference: {
     title: '테이블을 공유할 때와 복사할 때를 비교해요',
+    context:
+      '게임은 새 판마다 새 광석 목록을 만들어요. 차를 한 대 더 만든다고 가정하고, 데이터를 공유하면 왜 한쪽 수정이 다른 쪽에도 영향을 주는지 연습해요.',
     concept:
       '테이블은 여러 값을 담는 자료형이에요. local b = a는 같은 테이블을 가리키는 이름을 하나 더 만들어요. 이런 연결을 참조라고 해요. 새 중괄호를 쓰면 별개의 테이블이 생겨요.',
     why: [
@@ -169,6 +173,8 @@ export const drills = {
   },
   collision: {
     title: '두 좌표로 충돌을 판단해요',
+    context:
+      '탐사차와 광석은 같은 선 위에 있어서 뒤에서 가로 거리만 재요. 다른 높이에 있는 물체를 맞혀야 한다면 세로 거리도 확인해요.',
     concept:
       '화면 왼쪽 위가 (0, 0)이에요. 가로 x는 오른쪽으로, 세로 y는 아래로 늘어요. 사각형 안에 있는지 확인하려면 가로와 세로 범위를 모두 검사해요.',
     why: [
@@ -176,7 +182,7 @@ export const drills = {
       '중심이 (320, 180)이고 폭 60, 높이 40인 사각형은 가로로 30, 세로로 20씩 뻗어요. (350, 200)은 모서리에 닿아요.',
       '중심에서 (320, 201)까지 가로 차이는 0, 세로 차이는 21이에요. 원이라면 두 차이의 제곱을 더해 반지름의 제곱과 비교해요. 별콩 잡기에서는 사각형을 사용해요.',
     ],
-    task: 'hit에 세로 조건을 더해 위아래로 20픽셀까지 허용하세요. 테두리는 포함해요.',
+    task: '연습장의 hit에 세로 조건을 더하세요. 중심 (320, 180)에서 좌우로 30픽셀, 위아래로 20픽셀 이내면 참이에요. 테두리도 포함해요.',
     starter: 'local function hit(x, y)\n  return math.abs(x - 320) <= 30\nend\nprint(hit(320, 201))',
     code: 'local function hit(x, y)\n  return math.abs(x - 320) <= 30\n    and math.abs(y - 180) <= 20\nend\nprint(hit(320, 201))',
     hint: '가로와 세로는 둘 다 맞아야 해요. math.abs로 위쪽과 아래쪽의 차이를 양수로 비교해요.',
@@ -185,6 +191,8 @@ export const drills = {
   },
   remove: {
     title: '목록을 뒤에서부터 정리해요',
+    context:
+      '게임은 광석을 하나씩 지워요. 수집 기록을 한꺼번에 정리한다면 삭제할 때 당겨지는 번호 때문에 항목을 건너뛸 수 있어요.',
     concept:
       'table.insert(list, 값)은 배열 끝에 값을 추가해요. table.remove(list, i)는 i번째를 지우고 뒤의 번호를 당겨요. 여러 항목을 지울 때는 끝에서 앞으로 가면 안전해요.',
     why: [
@@ -202,6 +210,8 @@ export const drills = {
   },
   pause: {
     title: '일시정지 중에는 시간이 멈춰요',
+    context:
+      '게임에서는 탐사가 끝나면 차의 이동을 멈춰요. 제한 시간이 있는 탐사를 가정하고, 일시정지나 종료 상태에서 타이머가 어떻게 움직여야 할지 연습해요.',
     concept:
       '시작, 진행, 정지, 종료를 하나의 상태 값으로 구분할 수 있어요. 바꿔야 하는 값은 계속 기억하고 진행 중일 때만 시간을 빼요. return 뒤에 값을 두 개 쓰면 호출한 곳에서도 둘을 받을 수 있어요.',
     why: [
@@ -209,7 +219,7 @@ export const drills = {
       '화면에 일시정지만 그려도 update는 계속 불려요. running일 때만 타이머를 줄여야 해요.',
       '0.1초가 남았을 때 0.2초가 지나면 0에서 멈추고 상태를 done으로 바꿔요. 새 판은 남은 시간과 상태를 둘 다 초기화해요.',
     ],
-    task: 'tick을 고쳐 running에서만 시간을 줄이고 0 이하가 되면 0과 "done"을 돌려주세요. paused와 done은 그대로 유지하세요.',
+    task: 'tick에서 진행 중(running)일 때만 남은 시간에서 dt를 빼세요. 시간이 다 되면 0과 "done"을 돌려주세요. 일시정지(paused)와 종료(done)는 두 값을 그대로 돌려주세요.',
     starter:
       'local function tick(left, state, dt)\n  return left - dt, state\nend\nlocal time, mode = tick(2, "paused", 1)\nprint(time, mode)',
     code: 'local function tick(left, state, dt)\n  if state ~= "running" then return left, state end\n  if left <= dt then return 0, "done" end\n  return left - dt, state\nend\nlocal time, mode = tick(2, "paused", 1)\nprint(time, mode)',

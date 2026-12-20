@@ -234,7 +234,7 @@ try {
     await click('프레임 1')
     await set('A', 128)
     await field('픽셀 캔버스').click({ position: { x: 4, y: 4 } })
-    await asset('반짝임 · spark.png')
+    await asset('효과 · spark.png')
     await set('개수', 24)
     await ready()
     await asset('효과음 · coin.wav')

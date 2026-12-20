@@ -12,7 +12,7 @@ import {
 } from '../project/model.ts'
 import { advanced } from './advanced.ts'
 
-function rainAssets(p: Project, rain?: Project) {
+export function rainAssets(p: Project, rain?: Project) {
   // Copy only the three editable sources. Scripts, identity and progress stay in the original project.
   for (const [kind, path, preset] of [
     ['pixel', 'assets/gem.png', 'gem'],
@@ -37,10 +37,14 @@ function rainAssets(p: Project, rain?: Project) {
   )
 }
 
-export async function advancedProject(id: AdvancedId, rain?: Project) {
+export async function advancedProject(id: AdvancedId, previous?: Project) {
   const name = advanced[id].title
   const progress = { id, completed: 0 }
-  if (id === 'release') return { ...(await template('blank')), name, advancedCourse: progress }
+  if (id === 'release') {
+    if (previous?.advancedCourse?.id === 'magic')
+      return { ...previous, projectId: crypto.randomUUID(), revision: 1, name, advancedCourse: progress }
+    return { ...(await template('blank')), name, advancedCourse: progress }
+  }
   async function resource(folder: string, path: string) {
     return file(path, await loadTemplate('templates/' + folder + '/' + path))
   }
@@ -62,7 +66,7 @@ end
 `
   let p = project(name, [...(await Promise.all(resources)), file('conf.lua', encode(conf))])
   p.licenses = [notice]
-  if (id === 'survival') p = rainAssets(p, rain)
+  if (id === 'survival') p = rainAssets(p, previous)
   if (id === 'forest') {
     const items = ['assets/dusk.png', 'assets/hero.png'].map((lastPath, i) => ({
       id: crypto.randomUUID(),
@@ -81,7 +85,7 @@ end
     p = putEffect(p, newEffect('spark', 'assets/spark.png'))
     p = putEffect(p, newEffect('sfx', 'assets/hit.wav', 'hit'))
     p = putEffect(p, {
-      ...newEffect('music', 'assets/loop.wav'),
+      ...newEffect('music', 'assets/loop.ogg'),
       notes: [60, 67, 63, 70].map((midiNote, startBeat) => ({ midiNote, startBeat, lengthBeats: 0.5 })),
     })
   }

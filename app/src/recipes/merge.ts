@@ -1,6 +1,6 @@
 import lua, { type Node, type Statement, type FunctionDeclaration } from 'luaparse'
 import { analyze, callbacks, task, type Callback, type Proposal } from '../analysis/lua.ts'
-import { decode, extension, sha, type Entry, type Project } from '../project/model.ts'
+import { isVorbis, decode, extension, sha, type Entry, type Project } from '../project/model.ts'
 import type { Recipe, Variant } from './catalog.ts'
 
 export const parse = (source: string) => lua.parse(source, { ranges: true, scope: true, luaVersion: '5.1' })
@@ -68,8 +68,12 @@ export function resourceSlots(recipe: Recipe, edited: string) {
   return [resource ?? { path, file: undefined, notice: false, dimensions: undefined }]
 }
 
+export function matchesResource(slot: string, path: string) {
+  return extension(slot) === extension(path) || (slot === 'assets/walk.wav' && extension(path) === 'ogg')
+}
+
 export async function verifyResource(slot: ReturnType<typeof resourceSlots>[number], entry: Entry) {
-  if (entry.owner === 'source' || extension(slot.path) !== extension(entry.path))
+  if (entry.owner === 'source' || !matchesResource(slot.path, entry.path))
     throw Error('파일 형식 불일치 · ' + entry.path)
   const bytes = entry.data
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
@@ -83,7 +87,9 @@ export async function verifyResource(slot: ReturnType<typeof resourceSlots>[numb
     )
       throw Error(entry.path + ' · ' + width + ' × ' + height + ' PNG가 필요합니다.')
   }
-  if (extension(slot.path) === 'wav') {
+  if (extension(entry.path) === 'ogg' && !isVorbis(bytes))
+    throw Error(entry.path + ' · OGG Vorbis가 필요합니다.')
+  if (extension(entry.path) === 'wav') {
     const riff = bytes.length >= 12 && view.getUint32(0) === 0x52494646 && view.getUint32(8) === 0x57415645
     let pcm = false
     let samples = false

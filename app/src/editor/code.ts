@@ -28,7 +28,8 @@ import {
 } from '@codemirror/autocomplete'
 import { searchKeymap } from '@codemirror/search'
 import { callbackNames } from './love-signatures.ts'
-import { receiverMethods, resolveModule, resolveSymbol } from './symbols.ts'
+import { luaHover, luaOptions, topicAt } from './lua-assist.ts'
+import { receiverMethods, resolveModule } from './symbols.ts'
 import { callHelp, currentCall } from './call-help.ts'
 import { api } from './api.ts'
 import { loaders, moduleName, type Proposal, analyze, task } from '../analysis/lua.ts'
@@ -61,7 +62,7 @@ export function completion(context: CompletionContext, available: string[]): Com
       /^love\.filesystem\.(read|load|lines|getInfo|getRealDirectory|newFile|newFileData)$/.test(fn)
     if (!projectPath && !Object.hasOwn(loaders, fn)) return null
     const options = available
-      .filter((path) => projectPath || extension(path) === loaders[fn])
+      .filter((path) => projectPath || loaders[fn].includes(extension(path)))
       .map((path) => {
         const label = fn === 'require' ? moduleName(path) : path
         return {
@@ -77,8 +78,8 @@ export function completion(context: CompletionContext, available: string[]): Com
   if (/string/i.test(token)) return null
   const word = context.matchBefore(/[\w.:]+/)
   if (!word && !context.explicit) return null
-  const typed = word?.text ?? ''
-  const from = word?.from ?? pos
+  const typed = word?.text.split('..').at(-1) ?? ''
+  const from = pos - typed.length
   const line = state.doc.lineAt(pos)
   const declaration = state.sliceDoc(line.from, from).match(/^([ \t]*)function[ \t]+$/)
   if (declaration && (/^love\.\w*$/.test(typed) || 'love'.startsWith(typed))) {
@@ -101,7 +102,11 @@ export function completion(context: CompletionContext, available: string[]): Com
     }
   }
   const prefix = resolveModule(state, pos, typed)
-  if (!context.explicit && !prefix.startsWith('love') && !prefix.includes(':')) return null
+  const isLuaName = !prefix.startsWith('love') && !prefix.includes(':')
+  const luaItems = isLuaName ? luaOptions(state, from, pos, typed, context.explicit) : []
+  if (isLuaName && (!context.explicit || (luaItems.length && typed))) {
+    return luaItems.length ? { from, options: luaItems } : null
+  }
   const method = prefix.includes(':')
   const module = prefix.match(/^love\.\w+\./)?.[0]
   const keys = method ? receiverMethods(state, pos, prefix.split(':')[0]) : functions
@@ -125,7 +130,7 @@ export function completion(context: CompletionContext, available: string[]): Com
         info: item.text,
       }
     })
-  return { from: method ? pos - prefix.split(':')[1].length : from, options }
+  return { from: method ? pos - prefix.split(':')[1].length : from, options: [...luaItems, ...options] }
 }
 const colors = HighlightStyle.define([
   { tag: tags.keyword, color: '#e8a2eb' },
@@ -142,6 +147,8 @@ export class Editors {
   private scroll = new Map<string, { top: number; left: number }>()
   private session: Pick<Session, 'project' | 'update'>
   onPosition = (_value: Position) => {}
+  onOutline = () => {}
+  onHelp = (_key?: string) => {}
   onPath = (_path: string) => {}
   composing = false
   constructor(session: Pick<Session, 'project' | 'update'>) {
@@ -205,6 +212,25 @@ export class Editors {
           },
         }),
       ),
+      luaHover,
+      keymap.of([
+        {
+          key: 'Mod-Shift-o',
+          run: (view) => {
+            closeCompletion(view)
+            this.onOutline()
+            return true
+          },
+        },
+        {
+          key: 'F1',
+          run: (view) => {
+            closeCompletion(view)
+            this.onHelp(this.topic(view))
+            return true
+          },
+        },
+      ]),
       callHelp,
       autocompletion({
         override: [(ctx) => (this.composing ? null : completion(ctx, paths(this.session.project)))],
@@ -246,18 +272,24 @@ export class Editors {
       view.dom.remove()
     }
   }
+  topic(v: EditorView) {
+    return topicAt(v.state, v.state.selection.main.head)?.key ?? currentCall(v.state)?.api
+  }
   position(v: EditorView) {
     const pos = v.state.selection.main.head
     const line = v.state.doc.lineAt(pos)
-    const token = Array.from(line.text.matchAll(/(?:\w+\.[\w.]*|\w+:[\w]+)/g)).find(
-      (m) => line.from + m.index! <= pos && line.from + m.index! + m[0].length >= pos,
-    )?.[0]
-    const key = token && resolveSymbol(v.state, pos, token)
     this.onPosition({
       line: line.number,
       column: pos - line.from + 1,
-      api: key && api[key] ? key : currentCall(v.state)?.api,
+      api: this.topic(v),
     })
+  }
+  navigate(f: Entry, line: number, column = 0) {
+    const view = this.get(f)
+    const target = view.state.doc.line(Math.min(line, view.state.doc.lines))
+    const anchor = Math.min(target.to, target.from + column)
+    view.dispatch({ selection: { anchor }, effects: EditorView.scrollIntoView(anchor, { y: 'center' }) })
+    view.focus()
   }
   jump(f: Entry, line?: number) {
     const v = this.get(f)

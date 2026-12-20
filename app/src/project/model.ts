@@ -1,5 +1,5 @@
+import { sha } from '../runtime/integrity.ts'
 import { raster } from './png.ts'
-import runtimeLock from '../../runtime.lock.json' with { type: 'json' }
 export const scenePath = '.fullinlove/sources/scene/placement.json'
 export type Bytes = Uint8Array<ArrayBuffer>
 export type Files = Record<string, Bytes>
@@ -29,13 +29,35 @@ export type Package = {
 }
 export const advancedIds = ['survival', 'forest', 'post', 'magic', 'release'] as const
 export type AdvancedId = (typeof advancedIds)[number]
+export const genreIds = [
+  'breaker',
+  'circuit',
+  'courier',
+  'coast',
+  'greenhouse',
+  'pulse',
+  'lighthouse',
+] as const
+export type GenreId = (typeof genreIds)[number]
+export function isGenreId(id: string): id is GenreId {
+  return genreIds.some((genre) => genre === id)
+}
+export type ReleaseInfo = {
+  title: string
+  creator: string
+  version: string
+  description: string
+  credits: string
+}
 export type CourseProgress = {
   foundationVersion?: 2
   basicsCourse?: number
+  assetCourse?: number
   labCourse?: number
   starCourse?: number
   rainCourse?: number
   advancedCourse?: { id: AdvancedId; completed: number }
+  genreCourse?: { curriculum?: 2 | 3; id: GenreId; completed: number; release?: ReleaseInfo }
 }
 export type Project = CourseProgress & {
   practiceNotes?: Record<string, string>
@@ -48,17 +70,10 @@ export type Project = CourseProgress & {
   packages: Package[]
   licenses: string[]
 }
-export const runtimeHashes = {
-  'love.js': runtimeLock.preparedLoaderSha256,
-  'love.wasm': runtimeLock.sha256['vendor/love.wasm'],
-}
-export const target = { loveVersion: runtimeLock.love, webRuntimeId: runtimeLock.webRuntimeId }
+export { runtimeHashes, target } from '../runtime/integrity.ts'
+export { sha }
 export const encode = (s: string) => new TextEncoder().encode(s)
 export const decode = (data: Bytes) => new TextDecoder('utf-8', { fatal: true }).decode(data)
-export async function sha(data: Bytes) {
-  const digest = await crypto.subtle.digest('SHA-256', data)
-  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
-}
 export function checkPaths(paths: string[]) {
   const nodes = new Map<string, { path: string; dir: boolean; explicit: boolean }>()
   for (const path of paths) {
@@ -82,8 +97,8 @@ export function checkPaths(paths: string[]) {
 }
 export function checkUserPath(path: string) {
   checkPaths([path])
-  if (/^\.fullinlove(\/|$)/i.test(path) || !/^.+\.(lua|png|wav|ttf|txt)$/i.test(path))
-    throw Error('Lua, PNG, WAV, TTF, TXT 경로를 지정하세요 · ' + path)
+  if (/^\.fullinlove(\/|$)/i.test(path) || !/^.+\.(lua|png|wav|ogg|ttf|txt)$/i.test(path))
+    throw Error('Lua, PNG, WAV, OGG, TTF, TXT 경로를 지정하세요 · ' + path)
 }
 export function checkGeneratedModules(outputs: string[], paths: string[]) {
   const modules = new Map<string, string>()
@@ -182,6 +197,23 @@ export const extension = (path: string) => path.split('.').pop()!.toLowerCase()
 export const luaFiles = (p: Project) =>
   p.files.filter((f) => extension(f.path) === 'lua' && f.owner !== 'source')
 export const paths = (p: Project) => p.files.filter((f) => f.owner !== 'source').map((f) => f.path)
+// Reject other codecs in an Ogg container, including Opus.
+export function isVorbis(data: Bytes) {
+  if (data.length < 58 || data[26] !== 1 || data[27] !== 30) return false
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength)
+  return (
+    view.getUint32(0) === 0x4f676753 &&
+    data[4] === 0 &&
+    data[5] === 2 &&
+    data[28] === 1 &&
+    view.getUint32(29) === 0x766f7262 &&
+    view.getUint16(33) === 0x6973 &&
+    view.getUint32(35) === 0 &&
+    [1, 2].includes(data[39]) &&
+    view.getUint32(40, true) > 0
+  )
+}
+
 export async function validateFile(path: string, data: Bytes) {
   checkUserPath(path)
   try {
@@ -200,8 +232,14 @@ export async function validateFile(path: string, data: Bytes) {
         await new FontFace('Imported', data).load()
         break
       }
+      case 'ogg':
       case 'wav':
-        if (decode(data.slice(0, 4)) !== 'RIFF' || decode(data.slice(8, 12)) !== 'WAVE') throw Error()
+        if (
+          extension(path) === 'ogg'
+            ? !isVorbis(data)
+            : decode(data.slice(0, 4)) !== 'RIFF' || decode(data.slice(8, 12)) !== 'WAVE'
+        )
+          throw Error()
         await new OfflineAudioContext(2, 1, 44100).decodeAudioData(data.slice().buffer)
     }
   } catch (e) {

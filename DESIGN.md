@@ -27,7 +27,7 @@ Full in Love는 사용자가 **Lua를 수정하고, 실행 결과를 보고, 필
 
 [공통 UX](./docs/UX.md)에서 탭별 흐름을 확인한 뒤 아래 문서에서 입력 규칙과 Lua 연결 예시를 확인한다. 세부 조작과 예시 값은 P0 구현을 위한 제안이다.
 
-[Lua](./docs/editors/lua.md) · [픽셀](./docs/editors/pixel.md) · [애니메이션](./docs/editors/animation.md) · [장면](./docs/editors/scene.md) · [반짝임](./docs/editors/vfx.md) · [효과음·음악](./docs/editors/audio.md)
+[Lua](./docs/editors/lua.md) · [픽셀](./docs/editors/pixel.md) · [애니메이션](./docs/editors/animation.md) · [장면](./docs/editors/scene.md) · [시각 효과](./docs/editors/vfx.md) · [효과음·음악](./docs/editors/audio.md)
 
 ## 1. 시스템 구성
 
@@ -76,7 +76,7 @@ flowchart LR
 
 [1부 편집](app/src/course/basics-practice.ts)과 [2부 편집](app/src/course/exercise.ts)은 문법과 대상 위치를 검사한다. [검사 실행기](app/src/course/verify.ts)는 현재 실행본에 대응하는 별도 LÖVE 워커에서 [입력별 결과](app/src/course/checks.ts)를 비교한다. 실제 게임 저장소와 연결하지 않고 결과를 받거나 8초가 지나면 종료한다. 수업의 검사 코드는 내보낼 게임에 추가하지 않는다.
 
-[수업](app/src/course/)은 [별콩 잡기](app/templates/star/)의 사용자 파일 `main.lua`를 기존 편집기에서 사용한다. Lua 구문 트리에서 해당 단계의 문장을 찾아 위치가 명확할 때만 변경을 제안한다. 실행 중인 프로젝트와 현재 편집본이 같고 단계별 코드 조건을 만족하면 사용자가 화면의 동작을 확인하고 다음 단계로 간다. 확인 시 파일과 편집 이력은 유지한다. 예시와 다른 구현을 일반적으로 채점하지 않는다.
+[수업](app/src/course/)은 기존 편집기에서 학습자의 Lua 파일을 연다. Lua 구문 트리에서 해당 단계의 편집 위치가 명확할 때 변경을 제안한다. [완성 게임 체험](app/src/course/course-preview.tsx)은 시작 자료에 수업 예시를 적용해 별도 실행기로 열고, 임시 파일 시스템을 사용한다. [과정별 검사](app/src/course/mission-checks.ts)는 실행 중인 편집본의 복사본에서 입력, 경계, 상태 변화와 파일 저장을 검증한다.
 
 [응용 수업](app/src/course/rain-lessons.ts)은 [보석비](app/templates/rain/)의 그림·애니메이션·효과음 출력을 각각 지정한다. 만들기에서 기존 편집기를 사용하고 생성된 에셋의 원본과 준비 상태를 확인한다. Lua 단계는 `main.lua`에 필요한 문장을 제안하고, 효과음 읽기와 재생은 두 위치에 나눠 적용한다. [실습 판정](app/src/course/rain.ts)
 
@@ -84,7 +84,9 @@ flowchart LR
 
 [로드맵과 완성작](app/src/course/roadmap.tsx)은 저장 시각 내림차순의 프로젝트 목록에서 각 과정의 첫 미완료 프로젝트와 모든 완료 프로젝트를 찾는다. [실습 생성](app/src/course/projects.ts)은 새 프로젝트 ID를 부여하고 2과정에서 3과정으로 넘어갈 때 보석·슬라임·획득음의 원본으로 게임 파일을 다시 만든다. 사용자가 작성한 보석비 Lua는 원본 프로젝트에 남는다.
 
-[3~6과정](app/src/course/advanced.ts)은 [대상 함수](app/src/course/exercise.ts)를 최상위에서 한 개만 찾을 수 있을 때 초기 본문과 구문 트리를 비교한다. 5과정은 `letter.lua`, 나머지는 `main.lua`를 편집한다. 3과정 최고 기록 실습은 새 기록과 낮은 점수를 별도로 검사한다. 나머지 심화 실습은 실행 화면에서 결과를 직접 확인한다. 7과정은 빈 프로젝트에서 시작하며 마지막 단계에서 현재 편집본과 실행용 .love 생성 시점의 프로젝트 객체가 같은지 확인한다. 내보내기 이후 편집하거나 프로젝트를 다시 열면 미완료인 마지막 단계에서 다시 내보낸다. 외부에 자동 게시하지 않는다.
+[3~6과정](app/src/course/advanced.ts)은 [대상 함수](app/src/course/exercise.ts)의 구문 트리로 편집 여부를 확인한다. 5과정은 `letter.lua`를 편집하고 `main.lua`에서 실제 대화·가방·결말 흐름을 검사한다. 7과정은 빈 프로젝트나 ID를 새로 부여한 수련장 복사본에서 시작한다. 확인 항목은 현재 실행 요청에 연결되며, 마지막에는 실행용 `.love`를 만든 편집본과 현재 편집본이 같아야 한다. 기존 과정 ID와 단계 수를 유지해 저장한 진도와 백업을 이어서 연다.
+
+[장르 과정](app/src/course/genres.ts)은 별도 `genreCourse` 진도와 선택적인 출시 정보를 백업에 저장한다. 장르 실습은 `curriculum: 3`의 14단계로 통일한다. 이전 과정의 단계나 파일은 변환하지 않는다. 기본기 3부는 `assetCourse`에 진도를 저장하고 편집 가능한 다섯 원본을 기존 에셋 생성기로 처리한다. 각 [게임 규칙](app/templates/genre/)은 시작, 일시정지, 라운드 전환, 오디오, 기록을 공유하는 실행 코드에 연결된다. [프로젝트 생성과 패키징](app/src/course/genre-project.ts)은 그림 두 장·프레임 애니메이션·효과음·두 사건의 레이어 효과·음악을 편집 원본으로 등록하며, 현재 스냅샷을 실행용 파일과 상점 자료로 만든다. 편집용 백업은 원본과 과정 정보를 보관하고 출시 ZIP에는 실행용 코드·변환한 에셋·출처 문서가 들어간다. 웹 배포를 선택하면 [전용 플레이어](app/src/runtime/release-player.ts), 같은 .love, 격리 실행기, 의존성 라이선스를 web.zip으로 함께 넣는다. 편집기와 독립된 웹 플레이어는 프로젝트 ID별로 localStorage에 게임 기록만 보관한다.
 
 ### 2.2 ‘Lua로 사용’과 레시피 적용
 
@@ -145,15 +147,16 @@ P0는 선택한 코드 조각을 현재 파일에 적용하고 패키지는 별�
 
 ### 4.2 시각 효과
 
-P0의 반짝임은 `love.graphics.newParticleSystem` 설정과 방출 예제로 전달한다. P1부터 프리셋을 복제해 스프라이트·파티클·소리·카메라 트랙을 조합한다. P2에서는 반복 가능한 레이어만 시트로 변환하고, 현재 장면을 읽는 왜곡이나 게임 시간을 바꾸는 이벤트는 실시간으로 남긴다. 각 레이어는 출력 방식 하나만 활성화한다.
+기존 반짝임은 `love.graphics.newParticleSystem` 설정과 방출 예제를 유지한다. 레이어 효과는 같은 경로의 Lua 모듈로 스프라이트·파티클·소리·카메라를 갱신한다. 미리보기와 Lua에서 같은 도형 좌표와 시간별 위치 계산식을 사용한다. P2에서는 반복 가능한 레이어만 시트로 변환하고, 현재 장면을 읽는 왜곡이나 게임 시간을 바꾸는 이벤트는 실시간으로 남긴다. 각 레이어는 출력 방식 하나만 활성화한다.
 
 셰이더는 대상 환경에서 컴파일한 결과와 오류 줄을 보여준다. 효과 품질 설정은 파티클 수, 후처리 버퍼 크기, 잔상 길이를 바꾼다. 지원하지 않는 효과에는 대체 이미지 또는 생략 동작을 지정한다.
 
 ### 4.3 오디오 편집과 출력
 
 - **효과음**은 파형·샘플 → 음높이와 음량 곡선 → 필터와 공간 효과 → 믹스 순서로 처리한다. 미리 듣기와 파일 생성에 같은 설정을 사용한다. 변형은 시드와 고정한 속성을 저장한다.
-- **음악**은 음표 위치·길이를 박 단위로 저장한다. 일정한 BPM에서 샘플 위치는 `round(박 위치 × 60 × 샘플레이트 / BPM)`으로 구한다. 음표마다 반올림한 길이를 누적하지 않는다. 시작 샘플을 포함하고 끝 샘플을 제외해 루프를 출력한다.
-- **렌더링**은 Web Audio의 오프라인 렌더링을 우선 검토한다. P0 출력은 PCM WAV, P1은 OGG Vorbis와 MIDI 교환을 추가한다. MIDI가 보존하지 못하는 음색·효과를 알려준다. 한글 글꼴처럼 샘플과 악기의 출처 및 재배포 조건도 함께 관리한다.
+- **음악**은 음표 위치·길이를 박 단위로 저장한다. 일정한 BPM에서 샘플 위치는 `round(박 위치 × 60 × 샘플레이트 / BPM)`으로 구한다. 음표마다 반올림한 길이를 누적하지 않는다. 시작 샘플을 포함하고 끝 샘플을 제외해 루프를 출력한다. 인트로가 있으면 반복 시작 샘플에서 두 파일로 나눈다. 편집기는 같은 버퍼의 반복 시작점을 지정하고 게임은 인트로 재생이 끝난 뒤 본편을 반복한다.
+- **악기**는 [샘플 악기 20종과 전자음 8종](./app/src/project/music.ts)으로 구성한다. [음원 변환 도구](./app/scripts/pack-instruments.py)가 만든 22,050Hz 모노 PCM에서 가까운 음높이의 샘플을 고르고 선형 보간한다. 지속음은 음원에 기록한 지점으로 돌아간다. 전체 곡의 마지막 잔향은 첫 마디와 합친 뒤 반복 구간을 자른다. 편집기는 연주에 필요한 악기만 불러오고 샘플을 쓰는 게임에는 FluidR3 MIT 고지문을 포함한다.
+- **렌더링**은 미리 듣기와 같은 PCM을 합성한다. 효과음은 WAV, 음악은 OGG Vorbis 또는 WAV로 출력한다. [Vorbis 인코더](./app/src/project/ogg-encoder.ts)는 별도 워커에서 품질 7로 압축하며 원음에서 스트림 일련번호를 정해 재생성 결과를 유지한다. P1은 MIDI 교환을 추가한다. MIDI가 보존하지 못하는 음색·효과를 알려준다. 한글 글꼴처럼 샘플과 악기의 출처 및 재배포 조건도 함께 관리한다.
 - **게임 재생**은 짧은 효과음에 정적 소스, 긴 음악에 스트리밍 소스를 제안한다. 중복 재생이 필요하면 제한된 소스 풀을 사용한다. 반납 시 재생 위치, 음량, 음높이와 공간 위치를 초기화한다.
 - **고급 믹싱**은 사용자 그룹 음량에 일시 감쇠 계수를 곱한다. 동시 감쇠가 끝나면 현재 사용자 설정으로 돌아간다. 마디 전환과 다중 트랙은 실제 드리프트를 측정한 환경에서만 제공한다. 정밀도가 부족하면 미리 합친 구간을 재생한다.
 
@@ -198,7 +201,7 @@ P0는 시트와 Quad 재사용부터 시작한다. P1의 캐시·패킹과 P2의
 | Lua 편집 | CodeMirror 6, 별도 Worker에서 luaparse로 분석. 자동완성과 도움말이 [11.5 API 목록](./app/src/editor/love-signatures.ts)을 공유한다. [코드 편집](./app/src/editor/code.ts) · [분석 Worker](./app/src/analysis/analyze.worker.ts) |
 | 게임 기록 | 실행별 MEMFS에 프로젝트의 저장 폴더를 복원하고 변경만 IndexedDB에 반영한다. 편집 이력·출력과 분리한다. [저장 어댑터](./app/src/runtime/adapters/filesystem.ts) · [통신과 격리](./docs/RUNTIME.md#12-격리와-강제-종료) |
 | 실행 | 고정 love.js 11.5 호환 WASM과 단일 포트의 샌드박스 중계 페이지, 실행별 Worker와 화면 전송 채널. [런타임 잠금](./app/runtime.lock.json) · [중계](./app/src/runtime/relay.ts) |
-| 제작 도구 | Canvas 2D, PNG·Lua 시트 생성, Web Audio 미리 듣기와 PCM WAV 출력. [아트](./app/src/project/art.ts) · [오디오 합성](./app/src/project/pcm-core.ts) |
+| 제작 도구 | Canvas 2D, PNG·Lua 시트 생성, Web Audio 미리 듣기와 PCM WAV·OGG Vorbis 출력. [아트](./app/src/project/art.ts) · [오디오 합성](./app/src/project/pcm-core.ts) |
 | 저장과 출력 | IndexedDB, 매니페스트 검증, 고정 사본에서 실행·게임 ZIP·`.love` 파일 목록 생성. [저장소](./app/src/storage/database.ts) · [백업](./app/src/archive/backup.ts) · [게임 파일](./app/src/build/game.ts) |
 | 배포 입력 | 버전과 해시를 고정한 런타임, 카탈로그와 패키지. [준비 스크립트](./app/scripts/prepare.mjs) · [카탈로그 잠금](./app/catalog/files.json) |
 

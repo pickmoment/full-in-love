@@ -8,7 +8,7 @@ const dir = 'test-output/rain'
 mkdirSync(dir, { recursive: true })
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
-  const url = 'http://localhost:4174/'
+  const url = process.env.EDITOR_URL || 'http://localhost:4174/'
   const page = await browser.newPage({
     viewport: { width: 1366, height: 830 },
     hasTouch: true,
@@ -65,7 +65,14 @@ try {
     await (await download).saveAs(dir + '/' + name)
   }
   await page.goto(url)
+  await page.getByText('이전 연습 과정', { exact: true }).click()
   await click('에셋 과정 시작')
+  await click('완성 게임 플레이')
+  await click('소리와 함께 예제 실행')
+  await dialog.locator('[data-state=Running] canvas').waitFor()
+  await page.waitForFunction(() => window.played > 0)
+  await click('수업으로 돌아가기')
+  assert.equal(await by('.workspace').getAttribute('data-state'), 'Idle')
   await click('보석 그림 만들기')
   assert.equal(await field('출력 경로', dialog).inputValue(), 'assets/gem.png')
   await click('픽셀 만들기', dialog)

@@ -8,13 +8,14 @@ export type Challenge = { task: string; starter: string; test: string }
 export type Step = Exercise & {
   chapter: number
   section: string
+  context?: string
   original?: number
   drill?: Drill
   challenge?: Challenge
 }
 
 type Chapter = [string, (number | keyof typeof drills)[], string, string, string]
-function sequence(original: Exercise[], chapters: Chapter[]): Step[] {
+function sequence(original: (Exercise & { context?: string })[], chapters: Chapter[]): Step[] {
   return chapters.flatMap(([section, steps, task, starter, test], chapter) =>
     steps.map((step, i) => ({
       ...(typeof step === 'number'
@@ -76,56 +77,56 @@ export const expedition = sequence(lab, [
   [
     '값과 범위',
     [1, 'scope', 2, 3],
-    'p.x를 40~600으로 제한하고 p.y는 그대로 둔 새 테이블을 돌려주세요. 원래 p는 바꾸지 마세요.',
+    '탐사차가 두 방향으로 움직일 수 있다고 가정해요. 좌표 p를 받아 가로 x만 40~600으로 제한한 새 좌표를 돌려주세요. 세로 y와 원래 테이블은 그대로 두세요.',
     'local function limit(p)\n  return p\nend',
     'local a={x=5,y=60} local b=limit(a) expect("왼쪽",b.x,40) expect("높이",b.y,60) expect("원본",a.x,5) expect("오른쪽",limit({x=650,y=30}).x,600)',
   ],
   [
     '방향과 분기',
     [4, 5, 6, 7],
-    'x가 200 미만이면 1, 400 미만이면 2, 나머지는 3구역이에요.',
+    '탐사 구역의 경계를 200과 400으로 옮겨 보세요. zone은 위치 x가 200 미만이면 1, 그다음 400 미만이면 2, 나머지는 3을 돌려줘요.',
     'local function zone(x)\nend',
     'expect("199",zone(199),1) expect("200",zone(200),2) expect("399",zone(399),2) expect("400",zone(400),3)',
   ],
   [
     '조건 조합과 충돌',
     [8, 9, 'collision'],
-    '기지 안이고 이동하지 않을 때만 충전하세요. 비상 모드면 어디서든 충전해요.',
+    '비상 모드가 있는 탐사차를 가정해요. charge는 기지 안에서 정차했거나 비상 모드일 때 참을 돌려줘요.',
     'local function charge(inside, moving, emergency)\nend',
     'expect("이동 중",charge(true,true,false),false) expect("기지 밖",charge(false,false,false),false) expect("정차",charge(true,false,false),true) expect("비상",charge(false,true,true),true)',
   ],
   [
     '반복문 비교',
     [10, 11, 12],
-    '이중 for로 2줄에 3개씩 표지를 세세요. 바깥 반복 한 번마다 안쪽 반복이 처음부터 시작해요.',
+    '달 표면에 거리 표지를 두 줄 놓는다고 가정해요. for 안에 for를 넣어 각 줄에 표지 3개씩 세고, 전체 개수를 n에 담으세요.',
     'local n = 0\nfor row = 1, 2 do\n  -- 열을 반복하며 n을 늘려요\nend',
     'expect("표지 수",n,6)',
   ],
   [
     '테이블과 탐색',
     [13, 'reference', 14, 15],
-    '목록에는 { x = 300 }처럼 위치가 담긴 광석이 있어요. 각 광석의 x가 300 이상인 경우만 세세요.',
+    '가로 위치 300부터 오른쪽 끝까지 남은 광석이 몇 개인지 세어 보세요. 광석의 위치는 { x = 300 }처럼 테이블에 담겨 있어요.',
     'local function count(items)\n  local n = 0\n  return n\nend',
     'expect("광석 세 개",count({{x=5},{x=300},{x=450}}),2) expect("빈 목록",count({}),0)',
   ],
   [
     '수집과 게임 상태',
     [16, 'remove', 17, 'pause', 18],
-    '광석이 없고 점수가 양수면 done, 아니면 play를 돌려주세요.',
+    '탐사가 끝났는지 알리는 state를 만들어 보세요. 남은 광석이 없고 점수가 0보다 크면 "done", 나머지는 "play"를 돌려주세요.',
     'local function state(items, score)\nend',
     'expect("시작",state({},0),"play") expect("수집 중",state({5},10),"play") expect("완료",state({},10),"done")',
   ],
   [
     '그리기와 모듈',
     [19, 20, 21],
-    '창 가운데에 글자를 그릴 시작 x를 구하세요. 너비는 인자로 받아요.',
+    '창 크기가 달라져도 제목을 가운데에 그려 보세요. center는 창과 제목의 너비를 받아 제목을 그릴 시작 x를 돌려줘요.',
     'local function center(window, width)\nend',
     'expect("640과 100",center(640,100),270) expect("800과 200",center(800,200),300)',
   ],
   [
     '디버깅과 저장',
     [22, 23, 24],
-    '파일 내용이 비었거나 숫자가 아니면 0점으로 처리하고, 새 점수와 비교해 더 큰 수를 돌려주세요.',
+    '저장한 최고점과 새 점수를 비교해 갱신할 값을 구하세요. 파일 내용 text가 없거나 숫자로 읽을 수 없으면 0점으로 보고, score와 비교해 큰 값을 돌려주세요.',
     'local function best(text, score)\nend',
     'expect("파일 없음",best(nil,10),10) expect("잘못된 기록",best("?",0),0) expect("이전 기록",best("35",20),35) expect("신기록",best("10",30),30)',
   ],

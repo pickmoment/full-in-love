@@ -1,13 +1,14 @@
 import lua, { type Node, type Expression } from 'luaparse'
+import { outlineOf, partialOutline, type OutlineItem } from './outline.ts'
 import { decode, luaFiles, paths, type Project, type Entry } from '../project/model.ts'
 
 export const callbacks = { load: '', update: 'dt', draw: '', keypressed: 'key, scancode, isrepeat' }
 export type Callback = keyof typeof callbacks
-export const loaders: Record<string, string> = {
-  'love.graphics.newImage': 'png',
-  'love.graphics.newFont': 'ttf',
-  'love.audio.newSource': 'wav',
-  require: 'lua',
+export const loaders: Record<string, string[]> = {
+  'love.graphics.newImage': ['png'],
+  'love.graphics.newFont': ['ttf'],
+  'love.audio.newSource': ['wav', 'ogg'],
+  require: ['lua'],
 }
 export type Reference = {
   line: number
@@ -19,6 +20,7 @@ export type Reference = {
   state: 'missing' | 'unknown' | 'found'
 }
 export type Analysis = {
+  outline?: OutlineItem[]
   refs: Reference[]
   definitions: Partial<Record<Callback, number[]>>
   unsafe: string[]
@@ -64,7 +66,7 @@ function qualified(n: Expression): string {
   if (n.type === 'MemberExpression' && n.indexer === '.') return qualified(n.base) + '.' + n.identifier.name
   return ''
 }
-export function analyze(t: Pick<Task, 'source' | 'path' | 'paths'>): Analysis {
+export function analyze(t: Pick<Task, 'source' | 'path' | 'paths'>, withOutline = false): Analysis {
   const result: Analysis = { refs: [], definitions: {}, unsafe: [] }
   const { source, path, paths } = t
   const nodes: Node[] = []
@@ -77,6 +79,7 @@ export function analyze(t: Pick<Task, 'source' | 'path' | 'paths'>): Analysis {
       comments: false,
       onCreateNode: (n) => nodes.push(n),
     })
+    if (withOutline) result.outline = outlineOf(root, source)
     for (const n of nodes) {
       if (n.type === 'AssignmentStatement') {
         for (const v of n.variables) {
@@ -133,6 +136,7 @@ export function analyze(t: Pick<Task, 'source' | 'path' | 'paths'>): Analysis {
       }
     }
   } catch (e) {
+    if (withOutline) result.outline = partialOutline(source)
     result.error = String(e)
     result.unsafe.push('*')
     result.refs.push({
@@ -209,7 +213,19 @@ export function propose(p: Project, f: Entry, kind: Callback, asset?: Entry): Pr
     while (new RegExp('\\b' + variable + '\\b').test(before)) variable += '_'
     declaration = 'local ' + variable + '\n'
     const path = JSON.stringify(asset.path)
-    if (ext === 'wav') {
+    if (ext === 'ogg') {
+      code.set(
+        'load',
+        variable +
+          ' = love.audio.newSource(' +
+          path +
+          ', "stream")\n  ' +
+          variable +
+          ':setLooping(true)\n  ' +
+          variable +
+          ':play()',
+      )
+    } else if (ext === 'wav') {
       code.set('load', variable + ' = love.audio.newSource(' + path + ', "static")')
       code.set('keypressed', 'if key == "space" then ' + variable + ':play() end')
     } else if (ext === 'png') {

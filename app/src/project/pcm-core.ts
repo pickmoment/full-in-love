@@ -1,5 +1,8 @@
 import {
   orderedNotes,
+  audible,
+  soundVoices,
+  type SfxVoice,
   validateAudio,
   type AudioEffect,
   type Music,
@@ -7,10 +10,17 @@ import {
   type SfxShape,
   type Waveform,
 } from './effects.ts'
+import { beatsIn, maxBars, musicTracks, trackOn, isSampled, type Instrument, type Sampled } from './music.ts'
+import { anchorsFor, mixSample, type Bank } from './instrument-samples.ts'
 import type { Bytes } from './model.ts'
 
-export type PCM = { sampleRateHz: SampleRate; samples: Int16Array<ArrayBuffer> }
-const maxFrames = 288000
+export type PCM = {
+  sampleRateHz: SampleRate
+  samples: Int16Array<ArrayBuffer>
+  introFrames?: number
+  voiceSamples?: Int16Array<ArrayBuffer>[]
+}
+const maxFrames = 288000 * maxBars
 const headerSize = 44
 
 // MIDI 0 through 127, frozen for the effects v1 generator.
@@ -70,6 +80,7 @@ function sine(phase: number) {
 function wave(phase: number, waveform: Waveform) {
   if (waveform === 'sine') return sine(phase)
   const turn = phase - Math.floor(phase)
+  if (waveform === 'saw') return turn * 2 - 1
   if (waveform === 'square') return turn < 0.5 ? 1 : -1
   return 1 - 4 * Math.abs(turn - 0.25 - Math.floor(turn + 0.25))
 }
@@ -89,52 +100,180 @@ function envelope(frames: number, sampleRateHz: SampleRate, shape?: SfxShape) {
 
 const quantize = (v: number) => Math.round(32767 * Math.max(-1, Math.min(1, v)))
 
-function renderMusic(d: Music) {
-  const at = (beat: number) => Math.round((beat * 60 * d.sampleRateHz) / d.bpm)
-  const first = at(d.loopStartBeat)
-  const end = at(d.loopEndBeat)
-  const barEnd = at(4)
-  checkFrames(barEnd)
-  if (first < 0 || end > barEnd) throw Error('반복 샘플 범위 오류')
-  checkFrames(end - first)
-
-  const timed = orderedNotes(d.notes).map((note) => ({
-    frequency: midiHz[note.midiNote],
-    first: at(note.startBeat),
-    end: at(note.startBeat + note.lengthBeats),
-  }))
-  for (const n of timed) {
-    if (n.first < 0 || n.end > barEnd) throw Error('음표 샘플 범위 오류')
-    checkFrames(n.end - n.first)
-  }
-  const events = new Int16Array(barEnd + 1)
-  const mix = new Float64Array(barEnd)
-  for (const n of timed) {
-    events[n.first]++
-    events[n.end]--
-    const amp = envelope(n.end - n.first, d.sampleRateHz)
-    for (let i = n.first; i < n.end; i++) {
-      const offset = i - n.first
-      mix[i] += sine((offset * n.frequency) / d.sampleRateHz) * amp(offset)
+// Each note starts at phase zero. Percussion uses repeatable noise and a falling pitch.
+function instrumentSample(
+  instrument: Exclude<Instrument, Sampled>,
+  midi: number,
+  phase: number,
+  t: number,
+  noise: number,
+) {
+  switch (instrument) {
+    case 'sine':
+      return sine(phase)
+    case 'keys':
+      return (sine(phase) + 0.24 * sine(phase * 2) + 0.1 * sine(phase * 3)) / (1 + 4 * t)
+    case 'bell':
+      return (0.78 * sine(phase) + 0.3 * sine(phase * 2.01) + 0.16 * sine(phase * 3.97)) / (1 + 3 * t)
+    case 'pluck':
+      return (wave(phase, 'triangle') + 0.25 * sine(phase * 2)) / (1 + 11 * t)
+    case 'chip':
+      return 0.56 * wave(phase, 'square')
+    case 'pad':
+      return 0.36 * (sine(phase) + sine(phase * 1.006) + 0.6 * wave(phase * 0.997, 'triangle'))
+    case 'bass':
+      return 0.88 * sine(phase) + 0.24 * wave(2 * phase, 'triangle')
+    case 'drums': {
+      const body = t / (1 + 26 * t)
+      switch (midi) {
+        case 36:
+          return (sine(48 * t + 135 * body) + (0.16 * noise) / (1 + 160 * t)) / (1 + 8 * t)
+        case 37:
+          return (0.75 * noise + 0.42 * sine(176 * t + 42 * body)) / (1 + 18 * t)
+        case 38:
+          return (0.58 * noise) / (1 + 80 * t)
+        case 39:
+          return (0.45 * noise) / (1 + 14 * t)
+        case 40:
+          return sine(102 * t + 89 * body) / (1 + 10 * t)
+        default:
+          return ((0.75 * noise) / (1 + 22 * t)) * (t < 0.038 ? (Math.floor(t * 150) % 2 ? 0.3 : 1) : 0.8)
+      }
     }
   }
-  let voices = 0
+}
+
+function renderMusic(d: Music, bank: Bank) {
+  const at = (beat: number) => Math.round((beat * 60 * d.sampleRateHz) / d.bpm)
+  const long = (d.bars ?? 1) > 8
+  // A short preview from a long arrangement only needs one preceding bar of releases.
+  const begin = d.introOnce ? 0 : d.loopStartBeat
+  const skip = long ? at(Math.max(0, Math.floor(begin / 4) * 4 - 4)) : 0
+  const first = at(begin) - skip,
+    end = at(d.loopEndBeat) - skip
+  const total = long || d.introOnce ? end : at(beatsIn(d))
+  const wrap = d.introOnce ? at(d.loopStartBeat) : 0
+  checkFrames(total)
+  checkFrames(end - first)
+  const tracks = musicTracks(d)
+  const mix = long ? new Float32Array(total) : new Float64Array(total)
+  // Retain the full-measure polyphony scaling of original sine projects.
+  const original = tracks.length === 1 && d.instrument === 'sine'
+  const events = original ? new Int16Array(total + 1) : undefined
+  for (const track of tracks) {
+    if (!trackOn(track) || !track.notes.length) continue
+    const instrument = track.instrument
+    const anchors = isSampled(instrument) ? anchorsFor(instrument, bank) : undefined
+    const gain = (track.gainPercent ?? 100) / 100
+    for (const n of orderedNotes(track.notes)) {
+      const from = at(n.startBeat) - skip,
+        until = at(n.startBeat + n.lengthBeats) - skip
+      if (from < 0 || from >= total) continue
+      const count = until - from
+      checkFrames(count)
+      if (events) {
+        events[from]++
+        events[Math.min(total, until)]--
+      }
+      const noteGain = gain * ((n.velocity ?? 100) / 100)
+      if (isSampled(instrument)) {
+        mixSample(
+          mix,
+          anchors!,
+          n.midiNote,
+          midiHz,
+          d.sampleRateHz,
+          from,
+          count,
+          noteGain,
+          instrument === 'kit',
+          wrap,
+        )
+        continue
+      }
+      const shape =
+        instrument === 'pad'
+          ? { attackMs: 65, releaseMs: 120 }
+          : instrument === 'drums'
+            ? { attackMs: 1, releaseMs: 18 }
+            : undefined
+      const amp = envelope(count, d.sampleRateHz, shape)
+      const freq = midiHz[n.midiNote]
+      let seed = (from + skip + 1) * 37 + n.midiNote
+      for (let i = 0; i < count && from + i < total; i++) {
+        if (instrument === 'drums') seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+        const phase = (i * freq) / d.sampleRateHz
+        const sample = instrumentSample(
+          instrument,
+          n.midiNote,
+          phase,
+          i / d.sampleRateHz,
+          seed / 2147483648 - 1,
+        )
+        mix[from + i] += sample * amp(i) * noteGain
+      }
+    }
+  }
+  // Subtle early reflections for room depth. Circular offsets keep the full loop seamless.
+  if (tracks.some((t) => trackOn(t) && t.notes.length && isSampled(t.instrument) && t.instrument !== 'kit')) {
+    const taps = [
+      [31, 0.095],
+      [53, 0.073],
+      [89, 0.055],
+      [137, 0.033],
+    ].map(([ms, amount]) => [Math.round((d.sampleRateHz * ms) / 1000), amount])
+    // Walk backwards so long scores need only a small dry tail, not a second full mix.
+    const tail = mix.slice(Math.max(wrap, total - taps[taps.length - 1][0]))
+    for (let i = total - 1; i >= 0; i--) {
+      for (const [delay, amount] of taps) {
+        if (i < wrap) {
+          if (i >= delay) mix[i] += mix[i - delay] * amount
+        } else if (i - delay >= wrap) mix[i] += mix[i - delay] * amount
+        else if (!skip) {
+          // A very short selection may be shorter than a single reflection.
+          const offset = (wrap + delay - i - 1) % tail.length
+          mix[i] += tail[tail.length - 1 - offset] * amount
+        }
+      }
+    }
+  }
   let peak = 1
-  for (const change of events) {
-    voices += change
-    peak = Math.max(peak, voices)
+  if (events) {
+    let voices = 0
+    for (const change of events) {
+      voices += change
+      peak = Math.max(peak, voices)
+    }
+  } else {
+    for (const v of mix) peak = Math.max(peak, (Math.abs(v) * 0.55) / 0.95)
   }
   const samples = new Int16Array(end - first)
   for (let i = first; i < end; i++) samples[i - first] = quantize((mix[i] / peak) * 0.55)
+  // At a cut, taper both sides of the join. This keeps the separate intro and body
+  // playable independently, even when a held note crosses the split.
+  if (wrap || (long && (begin > 0 || d.loopEndBeat < beatsIn(d)))) {
+    const fade = Math.min(
+      Math.round(d.sampleRateHz * 0.004),
+      Math.floor((samples.length - wrap) / 2),
+      wrap || Infinity,
+    )
+    for (let i = 0; i < fade; i++) {
+      samples[wrap + i] *= i / fade
+      samples[samples.length - 1 - i] *= i / fade
+      if (wrap) samples[wrap - 1 - i] *= i / fade
+    }
+  }
   return samples
 }
 
-export function renderPCM(d: AudioEffect): PCM {
-  validateAudio(d)
-  const { sampleRateHz } = d
-  if (d.kind === 'music') return { sampleRateHz, samples: renderMusic(d) }
-  const frames = Math.round(d.durationSec * sampleRateHz)
-  checkFrames(frames)
+function mixVoice(
+  mix: Float64Array,
+  d: SfxVoice,
+  sampleRateHz: SampleRate,
+  first: number,
+  frames: number,
+  preview?: Int16Array,
+) {
   const amp = envelope(frames, sampleRateHz, d.shape)
   const gain = (d.shape?.gainPercent ?? 65) / 100
   const noiseAmount = (d.shape?.noisePercent ?? 0) / 100
@@ -142,7 +281,6 @@ export function renderPCM(d: AudioEffect): PCM {
   // Integrate the linear pitch sweep to keep the oscillator phase continuous.
   const sweep = pitchChange / (2 * (frames - 1) * sampleRateHz)
   let seed = 1
-  const samples = new Int16Array(frames)
   for (let i = 0; i < frames; i++) {
     const phase = (i * d.pitchHz) / sampleRateHz + sweep * i * i
     const tone = wave(phase, d.waveform)
@@ -152,9 +290,39 @@ export function renderPCM(d: AudioEffect): PCM {
       const noise = seed / 2147483648 - 1
       signal = tone * (1 - noiseAmount) + noise * noiseAmount
     }
-    samples[i] = quantize(signal * amp(i) * gain)
+    const value = signal * amp(i) * gain
+    if (preview) preview[i] = quantize(value)
+    if (!d.muted) mix[first + i] += value
   }
-  return { sampleRateHz, samples }
+}
+export function renderPCM(d: AudioEffect, includeVoices = false, bank: Bank = {}): PCM {
+  validateAudio(d)
+  const { sampleRateHz } = d
+  if (d.kind === 'music')
+    return {
+      sampleRateHz,
+      samples: renderMusic(d, bank),
+      ...(d.introOnce ? { introFrames: Math.round((d.loopStartBeat * 60 * sampleRateHz) / d.bpm) } : {}),
+    }
+  const voices = soundVoices(d).map((voice) => ({
+    voice,
+    first: Math.round(((voice.delayMs ?? 0) * sampleRateHz) / 1000),
+    frames: Math.round(voice.durationSec * sampleRateHz),
+  }))
+  // Muting a layer leaves the timing of the clip intact.
+  const length = Math.max(...voices.map((v) => v.first + v.frames))
+  checkFrames(length)
+  const mix = new Float64Array(length)
+  // Show each voice before the mix, without leading silence, even when muted.
+  const voiceSamples = includeVoices ? voices.map(({ frames }) => new Int16Array(frames)) : undefined
+  for (const [i, { voice, first, frames }] of voices.entries()) {
+    if (includeVoices || audible(voice)) mixVoice(mix, voice, sampleRateHz, first, frames, voiceSamples?.[i])
+  }
+  // Reduce the whole mix only when overlapping peaks would clip.
+  let peak = 1
+  if (voices.length > 1) for (const value of mix) peak = Math.max(peak, Math.abs(value))
+  const samples = Int16Array.from(mix, (value) => quantize(value / peak))
+  return voiceSamples ? { sampleRateHz, samples, voiceSamples } : { sampleRateHz, samples }
 }
 
 export function encodeWav({ sampleRateHz, samples }: PCM): Bytes {

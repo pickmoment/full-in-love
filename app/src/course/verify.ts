@@ -10,10 +10,12 @@ const prefix = 'FIL_CHECK:'
 export function program(source: string, test: string, scratch: boolean) {
   const game = scratch ? '' : source
   const exercise = scratch ? source : 'if init then init() end'
+  // A probe that restarts the game must call the original loader.
   return `${game}
 do
   local init, emit = love.load, print
   function love.load()
+    ${scratch ? '' : 'love.load = init'}
     local checks, output = 0, {}
     local function expect(label, actual, wanted)
       if actual ~= wanted and not (type(actual)=="number" and type(wanted)=="number" and math.abs(actual-wanted)<0.00001) then

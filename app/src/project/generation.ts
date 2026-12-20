@@ -1,7 +1,8 @@
 import { sourceFiles } from './asset.ts'
 import { generateArt, readStrip, version } from './art.ts'
 import { generateSpark, isEffectAsset, readEffectSource } from './effects.ts'
-import { sha, type Asset, type Entry, type Files, type Project } from './model.ts'
+import { compressPCM } from './ogg.ts'
+import { extension, sha, type Asset, type Entry, type Files, type Project } from './model.ts'
 import { encodeWav, requestPCM } from './pcm.ts'
 
 export type Generator = (a: Asset, sources: Files) => Promise<Files>
@@ -20,7 +21,16 @@ export async function generateAsset(a: Asset, sources: Files) {
   if (!isEffectAsset(a)) throw Error('지원하지 않는 생성기 · ' + a.generatorVersion)
   const d = readEffectSource(a, sources)
   if (d.kind === 'spark') return generateSpark(d)
-  return { [d.path]: encodeWav(await requestPCM(d)) }
+  const pcm = await requestPCM(d)
+  const encode = extension(d.path) === 'ogg' ? compressPCM : encodeWav
+  if (pcm.introFrames) {
+    // The encoder worker consumes its input buffer. Split before transferring either part.
+    const { samples, sampleRateHz, introFrames } = pcm
+    const intro = await encode({ samples: samples.slice(0, introFrames), sampleRateHz })
+    const body = await encode({ samples: samples.subarray(introFrames), sampleRateHz })
+    return { [d.path]: body, [a.outputPaths[1]]: intro }
+  }
+  return { [d.path]: await encode(pcm) }
 }
 
 export async function hashSources(a: Asset, files: Files) {

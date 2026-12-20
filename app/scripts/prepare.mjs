@@ -1,3 +1,4 @@
+import { fluidLicense } from '../src/project/fluid-license.ts'
 import { createHash } from 'node:crypto'
 import { readFileSync, mkdirSync, cpSync, writeFileSync } from 'node:fs'
 import { build } from 'vite'
@@ -36,3 +37,32 @@ for (const name of ['love.wasm', 'love.js.LICENSE', 'love.LICENSE']) {
 }
 cpSync('templates', 'public/templates', { recursive: true })
 console.log('Verified love.js compat, WASM, font and licenses. Static assets ready.')
+
+const player = await build({
+  configFile: false,
+  publicDir: false,
+  build: {
+    write: false,
+    rollupOptions: { input: 'src/runtime/release-player.ts', output: { inlineDynamicImports: true } },
+  },
+})
+const playerCode = player.output[0]
+if (player.output.length !== 1 || playerCode.type !== 'chunk' || playerCode.imports.length)
+  throw Error('Expected a self-contained release player')
+writeFileSync('public/runner/player.js', playerCode.code)
+cpSync('node_modules/fflate/LICENSE', 'public/runner/fflate.LICENSE')
+
+// The encoder is shipped with the offline editor, not with standalone games.
+mkdirSync('public/licenses/encode-ogg', { recursive: true })
+for (const name of [
+  'LICENSE',
+  'LICENSE.libogg',
+  'LICENSE.libvorbis',
+  'LICENSE.wasm-media-encoders',
+  'LICENSE.swc-helpers',
+]) {
+  cpSync('node_modules/@audio/encode-ogg/' + name, 'public/licenses/encode-ogg/' + name + '.txt')
+}
+
+mkdirSync('public/licenses', { recursive: true })
+writeFileSync('public/licenses/FluidR3.txt', fluidLicense)

@@ -24,8 +24,7 @@
   flex: none;
 }
 .assetNav button,
-.artRow button,
-.importFrame {
+.artRow button {
   padding: 6px 8px;
   background: var(--raised);
   border-radius: 6px;
@@ -86,8 +85,7 @@ dialog .presetPicker select {
   flex-shrink: 0;
 }
 .studio button:hover,
-.assetNav button:hover,
-.importFrame:hover {
+.assetNav button:hover {
   background: #363345;
 }
 .artRow .playClip,
@@ -245,21 +243,6 @@ dialog .presetPicker select {
   object-fit: contain;
   pointer-events: none;
 }
-.importFrame {
-  position: relative;
-  cursor: pointer;
-  overflow: hidden;
-}
-.importFrame input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-  width: 100%;
-}
-.importFrame:focus-within {
-  outline: 2px solid var(--pink);
-}
 .readout,
 .studio code,
 .studio > .error,
@@ -279,6 +262,8 @@ dialog .presetPicker select {
 }
 .effectOutputs > div {
   display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
   align-items: center;
   max-width: 100%;
 }
@@ -311,8 +296,7 @@ dialog .presetPicker select {
     gap: 4px;
     padding: 5px;
   }
-  .artRow button,
-  .importFrame {
+  .artRow button {
     padding: 6px;
   }
   .drawing {
@@ -359,14 +343,121 @@ dialog .artRow label {
 dialog .artRow input[type='checkbox'] {
   width: auto;
 }
-.sfxSummary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 16px;
-  color: var(--mint);
-  padding: 10px 12px 2px;
-  font-size: 12px;
-}
 .studio .palette select[aria-label='확대율'] {
   max-width: 98px;
+}
+.presetShelf {
+  border-bottom: 1px solid var(--line);
+  background: #222236;
+}
+.presetShelf summary {
+  padding: 7px 11px;
+  cursor: pointer;
+  color: var(--mint);
+  font-weight: 600;
+}
+.presetShelf .artRow {
+  padding-top: 0;
+  border: none;
+}
+.presetShelf select {
+  max-width: min(185px, 44vw);
+}
+.presetShelf small {
+  color: var(--sub);
+  font-size: 11px;
+}
+.presetShelf button {
+  color: var(--mint);
+  border: 1px solid #48706a;
+}
+.presetStrip {
+  display: flex;
+  gap: 3px;
+}
+.presetStrip canvas {
+  width: 34px;
+  height: 34px;
+  background: #151527;
+  border-radius: 5px;
+}
+
+.artRow.imageActions {
+  background: #222236;
+  padding: 3px 8px;
+}
+.imageActions .presetShelf {
+  flex: 1 1 160px;
+  border: none;
+}
+.imageActions summary {
+  padding-left: 3px;
+}
+.imageActions .presetShelf[open] {
+  flex-basis: 100%;
+}
+dialog:has(.imageSizing) {
+  width: min(525px, 94vw);
+  font-size: 13px;
+}
+.imageSizing {
+  display: grid;
+  gap: 12px;
+  margin: 10px 0 18px;
+}
+.imageSizing .recolorPreview,
+.imageSizing p,
+.imageSizing input {
+  margin: 0;
+}
+.imageSizing .checker {
+  padding: 5px;
+  overflow: hidden;
+}
+.imageSizing .recolorPreview canvas {
+  display: block;
+  height: clamp(90px, 17vh, 165px);
+}
+.imageSizing .recolorPreview[data-photo='true'] > :first-child canvas {
+  image-rendering: auto;
+}
+.imageSizing .sizeChoices select {
+  max-width: 100%;
+}
+.imageSizing .dimensions,
+.sizeChoices {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.imageSizing .dimensions label:not(.ratioLock) {
+  flex: 1 1 82px;
+  min-width: 0;
+}
+.imageSizing input[type='number'] {
+  margin-top: 5px;
+  padding: 7px;
+}
+.imageSizing .ratioLock,
+.sizeChoices label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.imageSizing input[type='checkbox'] {
+  accent-color: var(--pink);
+  width: auto;
+}
+.sizeChoices button {
+  border-radius: 6px;
+  background: var(--raised);
+  padding: 6px 8px;
+}
+.imagePicker input {
+  margin: 6px 0 12px;
+  padding: 6px;
+}
+.imageSizing p:not(.error) {
+  color: var(--sub);
 }

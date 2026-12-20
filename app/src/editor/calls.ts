@@ -3,29 +3,7 @@ import { syntaxTree } from '@codemirror/language'
 import { api } from './api.ts'
 import { parameters } from './love-signatures.ts'
 import { resolveSymbol } from './symbols.ts'
-
-const lua: Record<string, string[]> = {
-  print: ['...'],
-  require: ['module'],
-  tostring: ['value'],
-  tonumber: ['value, base'],
-  type: ['value'],
-  pairs: ['table'],
-  ipairs: ['table'],
-  assert: ['value, message'],
-  'math.ceil': ['x'],
-  'math.floor': ['x'],
-  'math.abs': ['x'],
-  'math.sqrt': ['x'],
-  'math.sin': ['angle'],
-  'math.cos': ['angle'],
-  'math.max': ['x, ...'],
-  'math.min': ['x, ...'],
-  'math.random': ['', 'max', 'min, max'],
-  'string.format': ['format, ...'],
-  'table.insert': ['table, value', 'table, position, value'],
-  'table.remove': ['table, position'],
-}
+import { luaReference } from './lua-reference.ts'
 
 export type Call = {
   open: number
@@ -131,9 +109,7 @@ export function callAt(
       ? [local]
       : entry
         ? (entry.signatures?.map((s) => s.slice(1, s.indexOf(')'))) ?? [entry.args])
-        : Object.hasOwn(lua, name)
-          ? lua[name]
-          : undefined
+        : luaReference[name]?.variants
   if (!variants?.length) return
   const options = variants.map((s) => (s ? s.split(/\s*,\s*/) : []))
   const meta = key && entry ? parameters[key] : undefined
@@ -165,7 +141,7 @@ export function callAt(
   return {
     open,
     name,
-    api: entry ? key : undefined,
+    api: entry ? key : local == null && luaReference[name]?.variants ? name : undefined,
     args,
     index,
     active,

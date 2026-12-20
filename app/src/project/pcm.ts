@@ -1,3 +1,4 @@
+import { loadBank } from './instrument-samples.ts'
 import type { AudioEffect } from './effects.ts'
 import { renderPCM, type PCM } from './pcm-core.ts'
 
@@ -5,9 +6,15 @@ export { encodeWav, renderPCM, type PCM } from './pcm-core.ts'
 
 export type PCMResponse = { pcm: PCM } | { error: string }
 
-export async function requestPCM(audio: AudioEffect, signal?: AbortSignal): Promise<PCM> {
+export async function requestPCM(
+  audio: AudioEffect,
+  signal?: AbortSignal,
+  includeVoices = false,
+): Promise<PCM> {
   signal?.throwIfAborted()
-  if (typeof Worker === 'undefined') return renderPCM(audio)
+  const bank = audio.kind === 'music' && import.meta.env?.SSR === false ? await loadBank(audio) : undefined
+  signal?.throwIfAborted()
+  if (typeof Worker === 'undefined') return renderPCM(audio, includeVoices, bank)
   return new Promise<PCM>((resolve, reject) => {
     const worker = new Worker(new URL('./pcm.worker.ts', import.meta.url), { type: 'module' })
     function finish() {
@@ -33,7 +40,7 @@ export async function requestPCM(audio: AudioEffect, signal?: AbortSignal): Prom
       reject(Error('PCM 합성 결과를 읽을 수 없습니다.'))
     }
     try {
-      worker.postMessage(audio)
+      worker.postMessage({ ...audio, includeVoices, bank })
     } catch (error) {
       finish()
       reject(error)

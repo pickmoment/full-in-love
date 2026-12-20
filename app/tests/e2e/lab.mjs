@@ -2,6 +2,7 @@ import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { unzipSync, strFromU8 } from 'fflate'
+import { decode } from 'fast-png'
 import { expedition, sectionsOf } from '../../src/course/foundation.ts'
 const dir = 'test-output/lab'
 mkdirSync(dir, { recursive: true })
@@ -26,11 +27,36 @@ const run = async () => {
   assert.equal(await by('.workspace').getAttribute('data-state'), 'Running')
 }
 try {
-  await page.goto('http://localhost:4174/')
+  await page.goto(process.env.EDITOR_URL || 'http://localhost:4174/')
   await shot('home')
   await click('기본기 2부 시작')
   await saved()
   const id = await by('.workspace').getAttribute('data-project')
+  await click('완성 게임 플레이')
+  const demo = page.getByRole('dialog', { name: '완성 게임 · 달 기지 탐사' })
+  await demo.locator('[data-state=Running]').waitFor()
+  const canvas = demo.locator('canvas')
+  const finishPanelPixel = async () => {
+    const { width, height, channels, data } = decode(await canvas.screenshot())
+    // The completion panel covers this spot above the rover and crystals.
+    const offset = (Math.floor(width * 0.25) + width * Math.floor(height * 0.3)) * channels
+    return [...data.slice(offset, offset + channels)]
+  }
+  const sky = await finishPanelPixel()
+  await demo.getByLabel('게임 화면', { exact: true }).press('ArrowRight')
+  await page.waitForTimeout(3500)
+  assert.notDeepEqual(await finishPanelPixel(), sky)
+  await canvas.click()
+  await page.waitForTimeout(200)
+  assert.deepEqual(await finishPanelPixel(), sky)
+  await shot('completed-game-preview')
+  await click('수업으로 돌아가기')
+  await demo.waitFor({ state: 'hidden' })
+  assert.equal(await by('.workspace').getAttribute('data-project'), id)
+  assert.equal(await by('.workspace').getAttribute('data-state'), 'Idle')
+  await click('실습 시작 화면 실행')
+  await by('.workspace[data-state=Running]').waitFor()
+  assert.equal(await button('확인했어요 · 다음 단계').count(), 0)
   await click('수업 목록')
   for (const chapter of sectionsOf(expedition))
     await by('.course h3').filter({ hasText: chapter }).first().waitFor()
@@ -41,6 +67,7 @@ try {
     console.log(position + 1, step.title)
     await by('.course h2').filter({ hasText: step.title }).waitFor()
     assert.ok((await by('.courseBody > strong').innerText()).includes(step.section))
+    assert.match(await by('.labBrief').innerText(), /이번 과제[\s\S]*확인할 결과/)
     assert.equal(await button('코드에 넣기').isVisible(), false)
     if (step.drill) {
       await by('.courseHint summary').click()
@@ -125,6 +152,8 @@ try {
   await (await download).saveAs(dir + '/lab.love')
   const files = unzipSync(readFileSync(dir + '/lab.love'))
   assert.ok(files['station.lua'] && files['rules.lua'] && strFromU8(files['main.lua']).includes('elseif'))
+  await button('1과정 · 성층권 반사대 시작').waitFor()
+  await page.getByText('이전 연습 과정', { exact: true }).click()
   await click('1과정 · 별콩 잡기 시작')
   await by('.course h2').filter({ hasText: '별콩을 화면에 띄워요' }).waitFor()
   assert.notEqual(await by('.workspace').getAttribute('data-project'), id)

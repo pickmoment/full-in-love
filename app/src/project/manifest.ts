@@ -1,5 +1,6 @@
 import {
   advancedIds,
+  genreIds,
   checkGeneratedModules,
   checkPaths,
   checkUserPath,
@@ -12,6 +13,7 @@ import {
   type Files,
   type Bytes,
   type Entry,
+  type ReleaseInfo,
 } from './model.ts'
 import { scene, scenePath } from './art.ts'
 import { isEffectAsset } from './effects.ts'
@@ -36,6 +38,23 @@ export type Manifest = Omit<Project, 'packages' | 'files'> & {
 const hashPattern = /^[a-f0-9]{64}$/
 const name = (v: unknown): v is string => typeof v === 'string' && !!v.trim()
 const count = (v: number) => Number.isSafeInteger(v) && v >= 0
+export function validRelease(data: unknown): data is ReleaseInfo {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return false
+  const { title, creator, version, description, credits } = data as ReleaseInfo
+  return (
+    name(title) &&
+    title.length <= 60 &&
+    name(creator) &&
+    creator.length <= 60 &&
+    typeof version === 'string' &&
+    version.length <= 24 &&
+    /^\d+\.\d+\.\d+$/.test(version) &&
+    name(description) &&
+    description.length <= 600 &&
+    name(credits) &&
+    credits.length <= 800
+  )
+}
 const hashes = (v: Record<string, string>) =>
   !!v &&
   typeof v === 'object' &&
@@ -313,6 +332,32 @@ export async function hydrate(
     )
       throw Error('원본 등록 오류 · ' + f.path)
   const progress = m.advancedCourse
+  const genre = m.genreCourse
+  if (
+    m.assetCourse !== undefined &&
+    (!count(m.assetCourse) ||
+      genre !== undefined ||
+      progress !== undefined ||
+      m.labCourse !== undefined ||
+      m.basicsCourse !== undefined ||
+      m.starCourse !== undefined ||
+      m.rainCourse !== undefined)
+  )
+    throw Error('에셋 과정 진도 오류')
+  if (
+    genre !== undefined &&
+    (!genre ||
+      !genreIds.includes(genre.id) ||
+      (genre.curriculum !== undefined && genre.curriculum !== 2 && genre.curriculum !== 3) ||
+      !count(genre.completed) ||
+      (genre.release !== undefined && !validRelease(genre.release)) ||
+      m.basicsCourse !== undefined ||
+      m.labCourse !== undefined ||
+      progress !== undefined ||
+      m.starCourse !== undefined ||
+      m.rainCourse !== undefined)
+  )
+    throw Error('장르 과정 진도 오류')
   if (
     (m.foundationVersion !== undefined &&
       (m.foundationVersion !== 2 || (m.labCourse === undefined && m.basicsCourse === undefined))) ||
@@ -347,8 +392,19 @@ export async function hydrate(
   )
     throw Error('심화 과정 진도 오류')
   const project = {
+    ...(genre
+      ? {
+          genreCourse: {
+            ...(genre.curriculum ? { curriculum: genre.curriculum } : {}),
+            id: genre.id,
+            completed: genre.completed,
+            ...(genre.release ? { release: genre.release } : {}),
+          },
+        }
+      : {}),
     ...(m.foundationVersion ? { foundationVersion: m.foundationVersion } : {}),
     ...(m.practiceNotes ? { practiceNotes: m.practiceNotes } : {}),
+    ...(m.assetCourse !== undefined ? { assetCourse: m.assetCourse } : {}),
     ...(m.labCourse !== undefined ? { labCourse: m.labCourse } : {}),
     ...(m.basicsCourse !== undefined ? { basicsCourse: m.basicsCourse } : {}),
     ...(progress ? { advancedCourse: { id: progress.id, completed: progress.completed } } : {}),

@@ -16,9 +16,10 @@ import {
 } from 'lucide-react'
 import { decode, extension, luaFiles, type Entry, type Project } from '../project/model.ts'
 import { matches, task, type Analysis, type Task, type Reference } from '../analysis/lua.ts'
+import { luaReference } from '../editor/lua-reference.ts'
 import { api } from '../editor/api.ts'
 import type { Editors } from '../editor/code.ts'
-export function useAnalysis(p: Project) {
+export function useAnalysis(p: Project, activeId?: string) {
   const [results, setResults] = useState<Record<string, Analysis & Omit<Task, 'source' | 'paths'>>>({})
   const [worker] = useState(
     () => new Worker(new URL('../analysis/analyze.worker.ts', import.meta.url), { type: 'module' }),
@@ -33,12 +34,18 @@ export function useAnalysis(p: Project) {
   }, [worker])
   useEffect(() => {
     if (p.assets.some((a) => a.status === 'pending' && a.outputIds)) return
-    for (const f of luaFiles(p))
-      if (!results[f.id] || !matches(p, results[f.id])) worker.postMessage(task(p, f))
-  }, [p, worker])
-  return Object.values(results)
+    for (const f of luaFiles(p)) {
+      const previous = results[f.id]
+      const withOutline = f.id === activeId
+      if (!previous || !matches(p, previous) || (withOutline && !previous.outline))
+        worker.postMessage({ ...task(p, f), withOutline })
+    }
+  }, [p, worker, activeId])
+  const refs = Object.values(results)
     .filter((r) => matches(p, r))
     .flatMap((r) => r.refs)
+  const analysis = activeId ? results[activeId] : undefined
+  return { refs, analysis, pending: !analysis?.outline || !matches(p, analysis) }
 }
 export function Modal({
   children,
@@ -78,6 +85,7 @@ export function Icon({ path }: { path: string }) {
       return <Code2 className="blue" />
     case 'png':
       return <Image className="green" />
+    case 'ogg':
     case 'wav':
       return <Music className="pink" />
     default:
@@ -112,7 +120,7 @@ export function Tree({
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
   const [assets, setAssets] = useState(false)
   const visible = p.files.filter(
-    (f) => f.owner !== 'source' && (!assets || ['png', 'ttf', 'wav'].includes(extension(f.path))),
+    (f) => f.owner !== 'source' && (!assets || ['png', 'ttf', 'wav', 'ogg'].includes(extension(f.path))),
   )
   const folders = Array.from(
     new Set(visible.filter((f) => f.path.includes('/')).map((f) => f.path.split('/')[0])),
@@ -213,7 +221,9 @@ export function Asset({ f, insert, actions }: { f: Entry; insert?: () => void; a
   const [info, setInfo] = useState('')
   const audio = useRef<HTMLAudioElement>(null)
   useEffect(() => {
-    const link = URL.createObjectURL(new Blob([f.data]))
+    const link = URL.createObjectURL(
+      new Blob([f.data], { type: extension(f.path) === 'ogg' ? 'audio/ogg' : '' }),
+    )
     setUrl(link)
     return () => URL.revokeObjectURL(link)
   }, [f.data])
@@ -239,7 +249,7 @@ export function Asset({ f, insert, actions }: { f: Entry; insert?: () => void; a
           }}
         />
       )}
-      {type === 'wav' && url && (
+      {(type === 'wav' || type === 'ogg') && url && (
         <>
           <audio ref={audio} controls src={url} />
           <button
@@ -258,7 +268,7 @@ export function Asset({ f, insert, actions }: { f: Entry; insert?: () => void; a
         {info} {f.data.byteLength.toLocaleString()} B
       </p>
       {actions}
-      {insert && ['png', 'wav', 'ttf'].includes(type) && f.owner !== 'source' && (
+      {insert && ['png', 'wav', 'ogg', 'ttf'].includes(type) && f.owner !== 'source' && (
         <button className="primary" onClick={insert}>
           <Code2 />
           Lua로 사용
@@ -270,6 +280,30 @@ export function Asset({ f, insert, actions }: { f: Entry; insert?: () => void; a
 const apiOptions = Object.keys(api)
   .sort()
   .map((k) => <option key={k}>{k}</option>)
+const luaEntries = Object.entries(luaReference)
+const luaOptions = [...new Set(luaEntries.map(([, item]) => item.group))].map((group) => (
+  <optgroup key={group} label={group}>
+    {luaEntries
+      .filter(([, item]) => item.group === group)
+      .map(([key, item]) => (
+        <option key={key} value={key}>
+          {key} · {item.title}
+        </option>
+      ))}
+  </optgroup>
+))
+const helpIndex = [
+  ...luaEntries.map(([key, item]) => ({
+    key,
+    caption: item.title,
+    terms: [key, item.group, item.title, item.text, item.group === '반복' ? '반복문' : '']
+      .join(' ')
+      .toLowerCase(),
+  })),
+  ...Object.keys(api)
+    .sort()
+    .map((key) => ({ key, caption: '', terms: (key + ' ' + api[key].text).toLowerCase() })),
+]
 export function Help({
   visible,
   dismiss,
@@ -285,85 +319,161 @@ export function Help({
   open: (path: string) => void
   example?: Project
 }) {
-  const [key, setKey] = useState('love.update')
+  const [key, setKey] = useState(selected || 'love.update')
+  const [search, setSearch] = useState('')
+  const query = search.trim().toLowerCase()
+  const results = query
+    ? helpIndex
+        .filter((item) => item.terms.includes(query))
+        .sort(
+          (a, b) =>
+            Number(!a.key.toLowerCase().startsWith(query)) - Number(!b.key.toLowerCase().startsWith(query)),
+        )
+        .slice(0, 30)
+    : []
+  const body = useRef<HTMLDivElement>(null)
+  function choose(next: string) {
+    setSearch('')
+    setKey(next)
+    if (body.current) body.current.scrollTop = 0
+  }
   useEffect(() => {
-    if (selected) setKey(selected)
+    if (selected) choose(selected)
   }, [selected])
+  const lua = luaReference[key]
   const entry = api[key]
-  const resource = example?.files.find((f) => f.path === entry.asset)
+  const resource = entry?.asset && example?.files.find((f) => f.path === entry.asset)
   return (
     <section className="help" hidden={!visible}>
       <div className="bar">
         <BookOpen />
-        API 도움말
-        <select aria-label="API 도움말" className="push" value={key} onChange={(e) => setKey(e.target.value)}>
-          {apiOptions}
+        코드 도움말
+        <select aria-label="API 도움말" className="push" value={key} onChange={(e) => choose(e.target.value)}>
+          {luaOptions}
+          <optgroup label="LÖVE API">{apiOptions}</optgroup>
         </select>
         <button aria-label="도움말 닫기" title="도움말 닫기" onClick={dismiss}>
           <X />
         </button>
       </div>
-      <div className="helpBody">
-        <code>
-          {key}
-          {!entry.module && '(' + entry.args + ')'}
-        </code>
-        <p>
-          {entry.text} {!entry.module && <span className="muted">반환값 · {entry.result}</span>}
-        </p>
-        {entry.example && <pre>{entry.example}</pre>}
-        {entry.signatures && entry.signatures.length > 1 && (
-          <details>
-            <summary>다른 호출 형태</summary>
-            {entry.signatures.map((signature) => (
-              <p key={signature}>
-                <code>
-                  {key}
-                  {signature}
-                </code>
-              </p>
+      <div className="helpBody" ref={body}>
+        <label className="search">
+          <Search />
+          <input
+            type="search"
+            autoFocus={selected === ''}
+            aria-label="코드 도움말 검색"
+            placeholder="조건문, 반복, math, love.graphics…"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.nativeEvent.isComposing) return
+              if (event.key === 'Enter' && results.length) choose(results[0].key)
+              if (event.key === 'Escape') setSearch('')
+            }}
+          />
+        </label>
+        {query ? (
+          <div className="helpMatches">
+            {results.length === 0 && <p>일치하는 구문이나 함수가 없어요.</p>}
+            {results.map(({ key, caption }) => (
+              <button key={key} onClick={() => choose(key)}>
+                <code>{key}</code>
+                {caption}
+              </button>
             ))}
-          </details>
-        )}
-        {entry.module && (
-          <div className="links">
-            {Object.keys(api)
-              .filter((name) => name.startsWith(key + '.'))
-              .map((name) => (
-                <button key={name} onClick={() => setKey(name)}>
-                  {name.slice(key.length + 1)}
-                </button>
-              ))}
           </div>
+        ) : lua ? (
+          <>
+            <div className="luaTopic">
+              <strong>{lua.title}</strong>
+              <span>{lua.group}</span>
+            </div>
+            <code>{lua.syntax}</code>
+            <p>{lua.text}</p>
+            <pre>{lua.example}</pre>
+            {lua.variants && lua.variants.length > 1 && (
+              <details>
+                <summary>다른 호출 형태</summary>
+                {lua.variants.slice(1).map((args) => (
+                  <p key={args}>
+                    <code>
+                      {key}({args})
+                    </code>
+                  </p>
+                ))}
+              </details>
+            )}
+            <div className="links">
+              <a href={lua.url} target="_blank" rel="noreferrer">
+                Lua 5.1 공식 문서 <ExternalLink />
+              </a>
+            </div>
+          </>
+        ) : (
+          <>
+            <code>
+              {key}
+              {!entry.module && '(' + entry.args + ')'}
+            </code>
+            <p>
+              {entry.text} {!entry.module && <span className="muted">반환값 · {entry.result}</span>}
+            </p>
+            {entry.example && <pre>{entry.example}</pre>}
+            {entry.signatures && entry.signatures.length > 1 && (
+              <details>
+                <summary>다른 호출 형태</summary>
+                {entry.signatures.map((signature) => (
+                  <p key={signature}>
+                    <code>
+                      {key}
+                      {signature}
+                    </code>
+                  </p>
+                ))}
+              </details>
+            )}
+            {entry.module && (
+              <div className="links">
+                {Object.keys(api)
+                  .filter((name) => name.startsWith(key + '.'))
+                  .map((name) => (
+                    <button key={name} onClick={() => choose(name)}>
+                      {name.slice(key.length + 1)}
+                    </button>
+                  ))}
+              </div>
+            )}
+            <div className="links">
+              <a
+                href={entry.url ?? 'https://love2d.org/wiki/' + (key === 'love.conf' ? 'Config_Files' : key)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                공식 문서 <ExternalLink />
+              </a>
+              {resource && <button onClick={() => open(resource.path)}>예제 파일 · {resource.path}</button>}
+              {!example && entry.asset && (
+                <a
+                  download
+                  href={
+                    entry.asset === 'assets/ko.ttf'
+                      ? './templates/story/assets/ko.ttf'
+                      : './templates/walk/' + entry.asset
+                  }
+                >
+                  예제 파일 · {entry.asset}
+                </a>
+              )}
+              {!example && entry.asset?.endsWith('.ttf') && (
+                <a download href="./templates/story/licenses/NotoSansKR.txt">
+                  Noto Sans KR 라이선스
+                </a>
+              )}
+            </div>
+          </>
         )}
-        <div className="links">
-          <a
-            href={entry.url ?? 'https://love2d.org/wiki/' + (key === 'love.conf' ? 'Config_Files' : key)}
-            target="_blank"
-            rel="noreferrer"
-          >
-            공식 문서 <ExternalLink />
-          </a>
-          {resource && <button onClick={() => open(resource.path)}>예제 파일 · {resource.path}</button>}
-          {!example && entry.asset && (
-            <a
-              download
-              href={
-                entry.asset === 'assets/ko.ttf'
-                  ? './templates/story/assets/ko.ttf'
-                  : './templates/walk/' + entry.asset
-              }
-            >
-              예제 파일 · {entry.asset}
-            </a>
-          )}
-          {!example && entry.asset?.endsWith('.ttf') && (
-            <a download href="./templates/story/licenses/NotoSansKR.txt">
-              Noto Sans KR 라이선스
-            </a>
-          )}
-        </div>
-        {!!refs.length && (
+        {!query && !!refs.length && (
           <div className="links">
             참조{' '}
             {refs.map((r) => (

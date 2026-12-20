@@ -22,7 +22,7 @@ function letter.deliver(bag)
   return false
 end
 
-function letter.ending(delivered)
+function letter.ending(delivered, bag)
   return "우체국 문을 닫았어요."
 end
 

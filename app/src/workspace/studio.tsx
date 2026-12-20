@@ -7,6 +7,9 @@ import type { Entry, Project } from '../project/model.ts'
 import type { Session } from '../storage/session.ts'
 import type { Display } from '../runtime/viewport.ts'
 import { Paint, Picture, type DrawingTool } from './paint.tsx'
+import { suggestedPreset } from '../course/asset-practice.ts'
+import { ImagePicker, ImageSizing, useImageSizing } from './image-sizing.tsx'
+import { ArtShelf } from './preset-shelf.tsx'
 import { Stage } from './stage.tsx'
 import './studio.css'
 
@@ -22,6 +25,7 @@ export class Tools {
   brushSize = 1
   filledShape = false
   onion = false
+  grid = true
 }
 export type Controls = {
   tools: Tools
@@ -65,44 +69,36 @@ export function NewArt({
   const [presetId, setPreset] = useState(action.preset ?? '')
   const [customPath, setPath] = useState<string>()
   const [importPath, setImportPath] = useState<string>()
-  const [size, setSize] = useState([32, 32])
-  const [bytes, setBytes] = useState(from?.data)
+  const [pickerKey, resetPicker] = useReducer((n) => n + 1, 0)
+  const initial = useMemo(() => {
+    if (!from || convert) return {}
+    try {
+      return { image: raster(from.data) }
+    } catch (e) {
+      return { error: String(e) }
+    }
+  }, [from, convert])
+  const sizing = useImageSizing(initial.image)
   const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [invalid, setInvalid] = useState(false)
+  const disabled = sizing.busy || !!initial.error || !!sizing.issue
   const label = type === 'pixel' ? '픽셀' : '애니메이션'
   const suffix = type === 'animation' ? '_frames.lua' : undefined
   const selected = presets.find((preset) => preset.id === presetId)
   const pictures = useMemo(() => (selected ? artPresetFrames(selected) : []), [selected])
   const originalPath = source?.path ?? from?.path
   const seedPath = originalPath
-    ? originalPath.slice(0, -4) + (source || type === 'pixel' ? '_copy.png' : '_walk.png')
+    ? type === 'animation' && !source
+      ? originalPath.slice(0, -4).replaceAll('.', '_') + '_walk.png'
+      : originalPath.slice(0, -4) + '_copy.png'
     : (importPath ?? 'assets/' + (selected?.id ?? (type === 'pixel' ? 'pixel' : 'walk')) + '.png')
   const path =
     action.practicePath ??
     (convert ? from!.path : (customPath ?? availableAssetPath(project, seedPath, suffix)))
-  async function load(file: File) {
-    setBusy(true)
-    setInvalid(false)
-    try {
-      const data = new Uint8Array(await file.arrayBuffer()),
-        image = raster(data)
-      setPreset('')
-      setBytes(data)
-      setSize([image.width, image.height])
-      setImportPath('assets/' + file.name.slice(0, -4) + '.png')
-      setError('')
-    } catch (e) {
-      setInvalid(true)
-      setError(file.name + ' · ' + e)
-    } finally {
-      setBusy(false)
-    }
-  }
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
+        if (disabled) return
         try {
           if (source) {
             create({
@@ -113,7 +109,9 @@ export function NewArt({
             })
             return
           }
-          const doc = strip(type, path, pictures[0] ?? bytes ?? png(blank(size[0], size[1])))
+          const { result, size } = sizing
+          const bytes = convert ? from!.data : (pictures[0] ?? png(result ?? blank(size.width, size.height)))
+          const doc = strip(type, path, bytes)
           if (selected) {
             doc.fps = selected.fps ?? doc.fps
             doc.frames.push(...pictures.slice(1).map(frame))
@@ -136,16 +134,21 @@ export function NewArt({
                 프리셋
                 <select
                   aria-label="프리셋"
-                  value={presetId}
-                  disabled={busy}
+                  value={sizing.image ? 'imported' : presetId}
+                  disabled={sizing.busy}
                   onChange={(e) => {
                     setPreset(e.target.value)
-                    setBytes(undefined)
+                    sizing.reset()
+                    resetPicker()
                     setImportPath(undefined)
-                    setInvalid(false)
                     setError('')
                   }}
                 >
+                  {sizing.image && (
+                    <option value="imported" disabled>
+                      불러온 이미지
+                    </option>
+                  )}
                   <option value="">빈 {type === 'pixel' ? '그림' : '애니메이션'}</option>
                   {presets.map((preset) => (
                     <option key={preset.id} value={preset.id}>
@@ -167,37 +170,42 @@ export function NewArt({
                   ))}
                 </div>
               )}
-              <label>
-                PNG 열기
-                <input
-                  type="file"
-                  accept="image/png"
-                  disabled={busy}
-                  onChange={(e) => {
-                    const f = e.target.files?.[0]
-                    if (f) void load(f)
-                    e.target.value = ''
+              <ImagePicker
+                key={pickerKey}
+                sizing={sizing}
+                loaded={(file) => {
+                  setPreset('')
+                  const stem = file.name.replace(/\.[^.]+$/, '').replaceAll('.', '_') || 'image'
+                  setImportPath('assets/' + stem + '.png')
+                  setError('')
+                }}
+              />
+              {(sizing.image || sizing.loadError) && (
+                <button
+                  disabled={sizing.busy}
+                  type="button"
+                  onClick={() => {
+                    sizing.reset()
+                    resetPicker()
+                    setImportPath(undefined)
+                    setError('')
                   }}
-                />
-              </label>
-              {!selected && (
-                <div className="dimensions">
-                  {['너비', '높이'].map((name, i) => (
-                    <label key={i}>
-                      {name} (px)
-                      <input
-                        type="number"
-                        min="1"
-                        required
-                        disabled={!!bytes}
-                        value={size[i] || ''}
-                        onChange={(e) => setSize(size.map((n, j) => (i === j ? Number(e.target.value) : n)))}
-                      />
-                    </label>
-                  ))}
-                </div>
+                >
+                  이미지 지우기
+                </button>
               )}
             </>
+          )}
+          {initial.error && (
+            <p role="alert" className="error">
+              {initial.error}
+            </p>
+          )}
+          {!source && !selected && !initial.error && <ImageSizing sizing={sizing} importing />}
+          {selected && sizing.issue && (
+            <p className="error" role="alert">
+              {sizing.issue}
+            </p>
           )}
           {action.practicePath && (
             <p>수업에서 이 경로로 그림을 불러와요. 다른 프리셋을 골라도 경로는 유지돼요.</p>
@@ -219,7 +227,7 @@ export function NewArt({
         </p>
       )}
       <div className="actions">
-        <button disabled={busy || invalid} className="primary">
+        <button disabled={disabled} className="primary">
           {convert ? '전환 확인' : source ? '복사본 만들기' : label + ' 만들기'}
         </button>
       </div>
@@ -310,7 +318,12 @@ export function Studio({
       ref={root}
       tabIndex={-1}
       onKeyDown={(e) => {
-        if (e.nativeEvent.isComposing || e.target instanceof HTMLInputElement) return
+        if (
+          e.nativeEvent.isComposing ||
+          e.target instanceof HTMLInputElement ||
+          (e.target instanceof Element && e.target.closest('dialog'))
+        )
+          return
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
           e.preventDefault()
           travel(e.shiftKey ? 'redo' : 'undo')
@@ -348,6 +361,7 @@ export function Studio({
           </button>
         )}
       </div>
+      {doc.kind !== 'scene' && <ArtShelf doc={doc} suggest={suggestedPreset(p, doc.path)} apply={apply} />}
       {error && (
         <div className="error" role="alert">
           {error}

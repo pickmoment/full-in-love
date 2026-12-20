@@ -28,7 +28,7 @@ try {
     await dialog.getByLabel('프리셋', { exact: true }).selectOption(preset)
     assert.equal(await outputPath.inputValue(), path)
   }
-  await page.goto('http://localhost:4174/')
+  await page.goto(process.env.EDITOR_URL || 'http://localhost:4174/')
   await click('빈 프로젝트')
   await click('에셋')
 
@@ -50,9 +50,9 @@ try {
   await click('프레임 4', studio)
   await canvas.click({ position: { x: 4, y: 4 } })
 
-  await choose('반짝임', 'dust', 'assets/dust.png')
+  await choose('효과', 'dust', 'assets/dust.png')
   await click('다시 보기', dialog)
-  await click('반짝임 만들기', dialog)
+  await click('효과 만들기', dialog)
   assert.equal(await studio.getByLabel('개수', { exact: true }).inputValue(), '18')
 
   await choose('효과음', 'pickup', 'assets/pickup.wav')
@@ -69,7 +69,7 @@ try {
   await pitch.fill('960')
   await pitch.press('Enter')
 
-  await choose('음악', 'explore', 'assets/explore.wav')
+  await choose('음악', 'explore', 'assets/explore.ogg')
   await click('듣기', dialog)
   await page.waitForFunction(() => window.playedPresets === 2)
   await click('음악 만들기', dialog)
@@ -101,7 +101,13 @@ try {
   assert.equal(readEffect(project, source('assets/pickup.wav')).shape.endPitchHz, 1550)
   assert.equal(readEffect(project, source('assets/pickup_copy.wav')).shape.endPitchHz, 960)
   assert.equal(readEffect(project, source('assets/dust.png')).count, 18)
-  assert.equal(readEffect(project, source('assets/explore.wav')).notes.length, 10)
+  const explore = readEffect(project, source('assets/explore.ogg'))
+  assert.equal(explore.bars, 32)
+  assert.equal(explore.introOnce, true)
+  assert.ok(project.files.some((f) => f.path === 'assets/explore-intro.ogg'))
+  assert.equal(explore.instrument, 'flute')
+  assert.equal(explore.tracks.length, 4)
+  assert.ok(explore.notes.some((n) => n.startBeat >= 28))
   console.log('PASS asset preset preview, edited variants, animation frames and backup restore')
 } finally {
   await browser.close()

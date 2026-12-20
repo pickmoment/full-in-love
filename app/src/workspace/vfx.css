@@ -1,0 +1,283 @@
+.fxEditor,
+.vfxStage,
+.fxLesson {
+  font-size: 12px;
+  min-width: 0;
+}
+.fxEditor {
+  container-type: inline-size;
+}
+.fxEditor p,
+.fxLesson p,
+.vfxStage p {
+  margin: 0;
+  padding: 6px 10px;
+  line-height: 1.6;
+  color: var(--sub);
+  word-break: keep-all;
+}
+.fxEditor .warning,
+.vfxStage .warning {
+  color: var(--pink);
+}
+.fxEditor select,
+.vfxStage select {
+  padding: 5px;
+  max-width: min(210px, 50cqw);
+  font-size: 12px;
+}
+.fxEditor .artRow label,
+.vfxStage .artRow label {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.fxEditor .artRow button,
+.vfxStage .artRow button,
+.fxLesson button {
+  padding: 5px 7px;
+}
+.fxEditor button[aria-pressed='true'],
+.fxLesson button[aria-pressed='true'],
+.fxTransport button[aria-pressed='true'] {
+  background: #2c4649;
+  color: var(--mint);
+}
+.vfxStage {
+  background: #181923;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  box-shadow: 0 2px 5px #0004;
+}
+.vfxStage.compact {
+  position: relative;
+  z-index: 0;
+}
+.fxScene {
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: #0f1019;
+}
+.fxScene canvas {
+  width: min(100%, 640px, 43vh);
+  height: auto;
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+.fxScene > span {
+  position: absolute;
+  left: 8px;
+  top: 7px;
+  padding: 3px 7px;
+  color: #c6cfdb;
+  background: #121524d9;
+  border-radius: 5px;
+  font-size: 11px;
+  pointer-events: none;
+}
+.compact .fxScene canvas {
+  width: min(100%, 560px, 51vh);
+}
+.vfxStage .fxTransport {
+  gap: 5px;
+  padding: 5px 8px;
+}
+.fxTransport input[type='range'] {
+  min-width: 64px;
+  width: auto;
+  flex: 1;
+  height: 18px;
+  accent-color: var(--mint);
+  padding: 0;
+}
+.fxTransport output {
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--mint);
+}
+.fxTransport button:first-child {
+  color: var(--mint);
+}
+.fxBg small,
+.fxTools small,
+.fxControls small {
+  font-size: 11px;
+  color: var(--sub);
+}
+.vfxStage .fxBg {
+  padding-block: 3px;
+}
+.fxTools {
+  background: #242439;
+}
+.fxTools strong {
+  color: var(--mint);
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+.fxTimeline {
+  --fx-head: 0%;
+  padding: 0 9px 6px;
+  background: #141522;
+  max-height: 260px;
+  overflow: auto;
+}
+.fxLine {
+  display: grid;
+  grid-template-columns: 149px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  border-radius: 5px;
+}
+.fxLine > span {
+  color: var(--sub);
+  font-size: 11px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.fxRuler {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #141522;
+  min-height: 23px;
+}
+.fxRuler > span:first-child {
+  text-align: left;
+  padding-left: 6px;
+}
+.fxRuler > div {
+  display: flex;
+  justify-content: space-between;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+}
+.fxLine[data-selected='true'] {
+  background: #32324a;
+}
+.fxTrack {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  min-width: 0;
+}
+.fxTrack button {
+  font-size: 11px;
+  min-width: 22px;
+  height: 25px;
+  border-radius: 4px;
+  padding: 3px 4px;
+  color: var(--sub);
+  background: transparent;
+}
+.fxTrack button:last-child {
+  display: block;
+  flex: 1;
+  text-align: left;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--fx-ink);
+}
+.fxTrack button:first-child[aria-pressed='true'] {
+  background: transparent;
+  color: var(--fx-ink);
+}
+.fxTrack button:last-child[aria-pressed='true'] {
+  background: transparent;
+  color: var(--fx-ink);
+  font-weight: 700;
+}
+.fxRail {
+  position: relative;
+  min-width: 0;
+  height: 24px;
+  background: repeating-linear-gradient(90deg, #38384d 0 1px, transparent 1px 25%);
+  overflow: hidden;
+  cursor: pointer;
+}
+.fxRail:after {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--fx-head);
+  width: 1px;
+  background: white;
+  pointer-events: none;
+  content: '';
+}
+.fxBlock {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  display: flex;
+  background: color-mix(in srgb, var(--fx-ink) 25%, #1e2031);
+  min-width: 26px;
+  box-shadow: inset 2px 0 var(--fx-ink);
+  border-radius: 4px;
+}
+.fxLine[data-selected='true'] .fxBlock {
+  box-shadow: inset 0 0 0 1px var(--fx-ink);
+}
+.fxLine[data-muted='true'] .fxBlock {
+  opacity: 0.33;
+}
+.fxBlock button {
+  background: transparent;
+  touch-action: none;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--fx-ink);
+  padding: 0 3px;
+}
+.fxBlock .fxMove {
+  display: block;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: grab;
+  text-align: left;
+  padding-left: 6px;
+}
+.fxBlock .fxResize {
+  cursor: ew-resize;
+  width: 13px;
+  flex: none;
+}
+.fxControls .fxName {
+  max-width: 112px;
+  background: var(--raised);
+  padding: 5px;
+  border-radius: 4px;
+}
+.fxControls .artRow {
+  padding-block: 7px;
+  gap: 8px 12px;
+}
+.fxControls input[type='number'] {
+  width: 65px;
+}
+@container (max-width:465px) {
+  .fxLine {
+    grid-template-columns: 113px minmax(0, 1fr) 34px;
+    gap: 3px;
+  }
+  .fxTimeline {
+    padding-inline: 4px;
+  }
+  .fxRuler small:nth-child(even),
+  .fxBg small {
+    display: none;
+  }
+  .fxEditor .vfxStage {
+    position: relative;
+  }
+}
+@media (max-height: 760px) {
+  .fxEditor .vfxStage {
+    position: relative;
+  }
+}

@@ -22,7 +22,7 @@ try {
     await click('보기')
     await click(name)
   }
-  await page.goto('http://localhost:4174/')
+  await page.goto(process.env.EDITOR_URL || 'http://localhost:4174/')
   await click('별을 모으는 산책 열기')
   await click('안내 닫기')
   assert.equal(await button('수업으로 돌아가기').count(), 0)

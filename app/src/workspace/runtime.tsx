@@ -6,6 +6,7 @@ import {
   type CSSProperties,
   type PointerEvent,
   type KeyboardEvent,
+  type ReactNode,
 } from 'react'
 import { CircleAlert, CornerDownLeft, Gamepad2, Play, Terminal, TriangleAlert, X } from 'lucide-react'
 import { gameSaves } from '../storage/database.ts'
@@ -20,6 +21,7 @@ import { missingMessage } from '../build/game.ts'
 
 import { foundationProgress, flight, expedition } from '../course/foundation.ts'
 import { advanced } from '../course/advanced.ts'
+import { genres } from '../course/genres.ts'
 import { sizes, windowPoint, viewport } from '../runtime/viewport.ts'
 type Row = { text: string; kind?: string }
 type Log = { run: Request; rows: Row[] }
@@ -32,7 +34,7 @@ export class Preview {
   output = new Output()
   notify = () => {}
   private unlockFailure?: { run: Request; text: string }
-  constructor(projectId: string) {
+  constructor(projectId: string | undefined) {
     this.controller = new Controller({
       // Recipe previews have independent, temporary projects.
       loadSaves: async (id) => (id === projectId ? gameSaves(id) : undefined),
@@ -86,7 +88,7 @@ export class Preview {
     })
   }
 }
-export function usePreview(projectId: string, initialMetrics = true) {
+export function usePreview(projectId: string | undefined, initialMetrics = true) {
   const [, refresh] = useReducer((n) => n + 1, 0)
   const [preview] = useState(() => {
     const preview = new Preview(projectId)
@@ -210,14 +212,18 @@ function GamePerformance({ controller: c }: { controller: Controller }) {
   )
 }
 
-export function Game({ preview, p, focus, edit, run, visible, height, dismiss }: GameProps) {
+export function GameScreen({
+  preview,
+  focus,
+  onEscape,
+  children,
+}: {
+  preview: Preview
+  focus?: (flag: boolean) => void
+  onEscape: () => void
+  children: ReactNode
+}) {
   const c = preview.controller
-  useEffect(() => {
-    if (visible) return
-    c.blur()
-    preview.screen?.blur()
-    focus(false)
-  }, [visible, c, preview, focus])
   const current = c.current
   const outputWidth = c.actual?.width
   const outputHeight = c.actual?.height
@@ -240,22 +246,11 @@ export function Game({ preview, p, focus, edit, run, visible, height, dismiss }:
     }
   }, [preview, current, outputWidth, outputHeight])
   const active = c.state === 'Running'
-  // Progress-only saves in a course keep the exact same game files.
-  const stale =
-    current?.projectId === p.projectId &&
-    p.revision !== current.revision &&
-    ((!p.advancedCourse &&
-      p.starCourse === undefined &&
-      p.rainCourse === undefined &&
-      p.basicsCourse === undefined &&
-      p.labCourse === undefined) ||
-      current.snapshot.files !== p.files)
-  const stalled = c.stalled(document.hidden)
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.nativeEvent.isComposing || e.metaKey || e.ctrlKey || e.altKey) return
     if (e.key === 'Escape') {
       e.preventDefault()
-      edit()
+      onEscape()
       return
     }
     const name = (Object.keys(keys) as Key[]).find((k) => keys[k][0] === e.code)
@@ -296,8 +291,59 @@ export function Game({ preview, p, focus, edit, run, visible, height, dismiss }:
       e.currentTarget.setPointerCapture(e.pointerId)
     }
   }
+  const output = c.actual ?? current?.display ?? c.display
+  return (
+    <div className="display">
+      <div
+        className="screen"
+        aria-label="게임 화면"
+        style={{ '--screen-aspect': output.width / output.height } as CSSProperties}
+        ref={(node) => {
+          preview.screen = node
+        }}
+        tabIndex={0}
+        onBlur={() => {
+          c.blur()
+          focus?.(false)
+        }}
+        onFocus={() => focus?.(true)}
+        onPointerDown={pointer}
+        onPointerMove={pointer}
+        onPointerUp={pointer}
+        onPointerCancel={pointer}
+        onLostPointerCapture={pointer}
+        onKeyDown={key}
+        onKeyUp={key}
+      />
+      {!active && <div className="overlay">{children}</div>}
+    </div>
+  )
+}
+
+export function Game({ preview, p, focus, edit, run, visible, height, dismiss }: GameProps) {
+  const c = preview.controller
+  useEffect(() => {
+    if (visible) return
+    c.blur()
+    preview.screen?.blur()
+    focus(false)
+  }, [visible, c, preview, focus])
+  const current = c.current
+  const active = c.state === 'Running'
+  // Progress-only saves in a course keep the exact same game files.
+  const stale =
+    current?.projectId === p.projectId &&
+    p.revision !== current.revision &&
+    ((!p.advancedCourse &&
+      p.starCourse === undefined &&
+      p.rainCourse === undefined &&
+      p.basicsCourse === undefined &&
+      p.genreCourse === undefined &&
+      p.assetCourse === undefined &&
+      p.labCourse === undefined) ||
+      current.snapshot.files !== p.files)
+  const stalled = c.stalled(document.hidden)
   const size = c.display
-  const output = c.actual ?? current?.display ?? size
   const phase = c.state === 'Building' ? '실행본 준비' : c.state === 'Stopping' ? '정지 중' : c.phase
   return (
     <section className="game" hidden={!visible} style={{ height: height ?? '100%' }}>
@@ -350,43 +396,18 @@ export function Game({ preview, p, focus, edit, run, visible, height, dismiss }:
           </span>
         )}
       </div>
-      <div className="display">
-        <div
-          className="screen"
-          aria-label="게임 화면"
-          style={{ '--screen-aspect': output.width / output.height } as CSSProperties}
-          ref={(node) => {
-            preview.screen = node
-          }}
-          tabIndex={0}
-          onBlur={() => {
-            c.blur()
-            focus(false)
-          }}
-          onFocus={() => focus(true)}
-          onPointerDown={pointer}
-          onPointerMove={pointer}
-          onPointerUp={pointer}
-          onPointerCancel={pointer}
-          onLostPointerCapture={pointer}
-          onKeyDown={key}
-          onKeyUp={key}
-        />
-        {!active && (
-          <div className="overlay">
-            {current ? (
-              <span>
-                {phase} · {((performance.now() - current.started) / 1000).toFixed(1)}초
-              </span>
-            ) : (
-              <button className="start" onClick={run}>
-                <Play fill="currentColor" />
-                게임 실행
-              </button>
-            )}
-          </div>
+      <GameScreen preview={preview} focus={focus} onEscape={edit}>
+        {current ? (
+          <span>
+            {phase} · {((performance.now() - current.started) / 1000).toFixed(1)}초
+          </span>
+        ) : (
+          <button className="start" onClick={run}>
+            <Play fill="currentColor" />
+            게임 실행
+          </button>
         )}
-      </div>
+      </GameScreen>
       <GamePerformance controller={c} />
       <div className={'hint ' + (stale || stalled ? 'warning' : '')}>
         {stalled ? (
@@ -400,6 +421,10 @@ export function Game({ preview, p, focus, edit, run, visible, height, dismiss }:
             <span>{p.name.startsWith('예제 · ') ? '예제 변경 사항 있음' : '변경 사항 있음'}</span>
             <button onClick={run}>다시 실행</button>
           </>
+        ) : p.assetCourse !== undefined ? (
+          <span>표본 클릭·터치 또는 Space로 채집 · 세 개를 모은 뒤 다시 시작</span>
+        ) : p.genreCourse ? (
+          <span>{genres[p.genreCourse.id].controls}</span>
         ) : p.labCourse !== undefined ? (
           <span>
             {foundationProgress(p) === 0

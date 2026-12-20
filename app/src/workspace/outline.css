@@ -1,0 +1,138 @@
+.tree.codeOutline > .bar:first-of-type {
+  padding-left: 12px;
+  gap: 7px;
+}
+.outlinePath {
+  margin: 11px 12px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 12px/1.6 var(--mono);
+  color: #ccd6ef;
+}
+.codeOutline .search {
+  margin: 9px 10px 5px;
+}
+.outlineFilters,
+.outlineRow,
+.outlineJump {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.outlineFilters {
+  gap: 4px;
+  margin: 2px 10px 7px;
+}
+.outlineFilters button {
+  padding: 5px 8px;
+  color: var(--sub);
+  font-size: 12px;
+}
+.outlineFilters button[aria-pressed='true'] {
+  background: #343447;
+  color: #ffe2ed;
+}
+.outlineList {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 3px 5px 18px;
+  border-top: 1px solid var(--line);
+}
+.outlineList p {
+  margin: 16px 9px;
+  font-size: 13px;
+}
+.outlineRow {
+  border-radius: 6px;
+  color: #cbcede;
+  margin-top: 1px;
+}
+.outlineRow:has([aria-current]) {
+  background: #35324a;
+  color: white;
+  box-shadow: inset 2px 0 var(--pink);
+}
+.outlineRow[data-choice='true'] {
+  outline: 1px solid #93b4ff;
+  outline-offset: -1px;
+}
+.outlineFold,
+.outlineIndent {
+  flex: 0 0 18px;
+  padding: 0;
+  width: 18px;
+}
+.outlineFold {
+  align-self: stretch;
+  color: var(--sub);
+}
+.outlineFold svg {
+  width: 14px;
+}
+.outlineFold[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+.outlineJump {
+  text-align: left;
+  flex: 1;
+  padding: 6px 6px 6px 1px;
+  gap: 6px;
+  justify-content: flex-start;
+}
+.outlineJump span {
+  min-width: 0;
+}
+.outlineJump small {
+  font-size: 11px;
+  font-weight: 400;
+}
+.outlineJump code,
+.outlineJump span small {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.outlineJump code {
+  font-size: 12px;
+  line-height: 1.55;
+}
+.outlineJump svg {
+  flex: none;
+  width: 14px;
+  color: #9ebffc;
+}
+.outlineRow[data-kind='callback'] .outlineJump svg {
+  color: var(--pink);
+}
+.outlineRow:is([data-kind='table'], [data-kind='module'], [data-kind='field']) .outlineJump svg {
+  color: var(--mint);
+}
+.outlineRow:is([data-kind='branch'], [data-kind='loop'], [data-kind='block']) .outlineJump svg {
+  color: #ffc28a;
+}
+.outlineWarning {
+  margin: 0 9px 7px;
+  color: #ffcf93;
+  background: #372d29;
+  padding: 6px;
+  white-space: normal;
+  font-size: 12px;
+}
+.tools .outlineToggle[aria-pressed='true'] {
+  background: #393346;
+  color: var(--pink);
+}
+.tools .outlineScope {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #a6b6d7;
+  font: 12px var(--mono);
+}
+.tools .outlineToggle {
+  flex: none;
+}

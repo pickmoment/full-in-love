@@ -23,7 +23,7 @@ import {
 const engine = process.env.M5_BROWSER ?? 'chrome'
 assert.ok(['chrome', 'firefox'].includes(engine), engine)
 const out = process.env.M5_RESULTS ?? 'test-output/m5-recipes-' + engine
-const url = 'http://localhost:4174/'
+const url = process.env.EDITOR_URL || 'http://localhost:4174/'
 const runnerUrl = new URL('runner/', url).href
 const localCatalog = new URL('../../catalog/', import.meta.url)
 const servedCatalog = new URL('catalog/', url)
@@ -212,7 +212,7 @@ async function makeSource() {
   assert.equal(await button('프레임 2').getAttribute('aria-pressed'), 'true')
   await changeField('FPS', 4)
 
-  await createEffect('반짝임', editorOutputs['assets/particle.png'])
+  await createEffect('효과', editorOutputs['assets/particle.png'])
   await changeField('개수', 24, studio)
   await ready()
   await createEffect('효과음', editorOutputs['assets/tone.wav'], 'coin')
@@ -225,7 +225,7 @@ async function makeSource() {
   await changeField('음높이 (Hz)', 1440, studio)
   await changeField('길이 (초)', 0.08, studio)
   await ready()
-  await createEffect('음악', editorOutputs['assets/walk.wav'])
+  await createEffect('음악', editorOutputs['assets/walk.wav'], 'music')
   assert.equal(await field('샘플레이트 (Hz)', studio).inputValue(), '48000')
   assert.equal(await field('BPM', studio).inputValue(), '120')
   assert.equal(await field('반복 시작 (박)', studio).inputValue(), '0')

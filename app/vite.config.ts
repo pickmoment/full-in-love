@@ -14,6 +14,7 @@ function pages({ middlewares }: { middlewares: Connect.Server }) {
 export default defineConfig({
   base: './',
   appType: 'mpa',
+  optimizeDeps: { include: ['@audio/encode-ogg'] },
   server: local,
   preview: local,
   plugins: [{ name: 'local-pages', configureServer: pages, configurePreviewServer: pages }],

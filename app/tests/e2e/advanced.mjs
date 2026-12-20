@@ -6,6 +6,7 @@ import { decode } from 'fast-png'
 import { advanced } from '../../src/course/advanced.ts'
 
 const dir = 'test-output/advanced'
+const url = process.env.EDITOR_URL || 'http://localhost:4174/'
 mkdirSync(dir, { recursive: true })
 const browser = await chromium.launch({ channel: 'chrome' })
 const page = await browser.newPage({ viewport: { width: 1366, height: 830 }, acceptDownloads: true })
@@ -28,13 +29,22 @@ async function download(label, name) {
   await (await event).saveAs(dir + '/' + name)
 }
 try {
-  await page.goto('http://localhost:4174/')
+  await page.goto(url)
   await click('학습 로드맵')
+  await page.getByText('이전 연습 과정', { exact: true }).click()
   await by('[data-course="release"]').waitFor()
   await shot('roadmap')
   await by('[data-course="survival"]').getByRole('button', { name: '시작하기' }).click()
   for (const [id, course] of Object.entries(advanced)) {
     await by('.courseCount').filter({ hasText: course.title }).waitFor()
+    if (id !== 'release') {
+      await click('완성 게임 플레이')
+      const demo = page.getByRole('dialog', { name: '완성 게임 · ' + course.title })
+      if (id === 'survival' || id === 'magic') await click('소리와 함께 예제 실행')
+      await demo.locator('[data-state=Running] canvas').waitFor()
+      await click('수업으로 돌아가기')
+      assert.equal(await by('.workspace').getAttribute('data-state'), 'Idle')
+    }
     await shot(id + '-start')
     if (id === 'release') {
       await by('.project').click()
@@ -46,7 +56,7 @@ try {
       console.log(id, i + 1, lesson.title)
       await by('.course h2').filter({ hasText: lesson.title }).waitFor()
       if (lesson.resource) {
-        await by('.courseBack').first().click()
+        await page.getByRole('button', { name: /^(장면 배치|반짝임 편집하기|음악 편집하기)/ }).click()
         await by('.studio').waitFor()
         if (id === 'forest') {
           await page.getByLabel('배치 선택').selectOption({ index: 1 })
@@ -82,6 +92,19 @@ try {
       } else if (lesson.code) {
         const insert = page.getByRole('button', { name: '코드에 넣기', exact: true })
         assert.equal(await insert.isVisible(), false)
+        if (id === 'forest' && lesson.fn === 'blocked') {
+          await click('바꿀 부분 선택')
+          await page.keyboard.insertText('return true')
+          await play()
+          await by('.courseCheck')
+            .getByText(/벽 경계 259, 200.*예상 false.*실제 true/)
+            .waitFor()
+          assert.equal(
+            await by('.courseCheck').getByRole('button', { name: '확인했어요 · 다음 단계' }).count(),
+            0,
+          )
+          await click('실행 취소')
+        }
         if (lesson.fn === 'record') {
           await by('.courseWhy summary').click()
           await by('.courseWhy')
@@ -119,6 +142,10 @@ try {
         await page.keyboard.insertText(lesson.code ?? '120, 230')
       }
       await play()
+      if (id === 'release' && i < 5) {
+        assert.equal(await page.getByRole('button', { name: '확인했어요 · 다음 단계' }).count(), 0)
+        for (const box of await by('.releaseChecks input').all()) await box.check()
+      }
       if (i === 5) {
         if (id === 'magic') {
           for (let k = 0; k < 5; k++) {
@@ -164,6 +191,8 @@ try {
           assert.equal(await by('.courseCheck .primary').innerText(), '다시 실행하기')
           await click('최종본 내보내기')
           await download('실행용 .love', id + '.love')
+          await by('.releaseChecks').waitFor()
+          for (const box of await by('.releaseChecks input').all()) await box.check()
         }
         await click('과정 마치기')
       } else {
@@ -173,6 +202,7 @@ try {
         await saved()
         await page.reload()
         await click('학습 로드맵')
+        await page.getByText('이전 연습 과정', { exact: true }).click()
         await click('2단계 이어하기')
       }
     }
@@ -198,7 +228,7 @@ try {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await shot('mobile')
   const restored = await browser.newPage({ viewport: { width: 390, height: 844 } })
-  await restored.goto('http://localhost:4174/')
+  await restored.goto(url)
   await restored.locator('input[type=file]').setInputFiles(dir + '/final.zip')
   await restored.getByRole('button', { name: '수업', exact: true }).click()
   await restored.getByText('나만의 게임 출시하기 완료!').waitFor({ timeout: 7500 })

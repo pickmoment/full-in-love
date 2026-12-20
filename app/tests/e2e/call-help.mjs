@@ -26,7 +26,7 @@ async function arg(name) {
   assert.equal(await tip.locator('mark').innerText(), name)
 }
 try {
-  await page.goto('http://localhost:4174/')
+  await page.goto(process.env.EDITOR_URL || 'http://localhost:4174/')
   await page.getByRole('button', { name: '기본기 시작' }).click()
   await input.waitFor()
   await code('function love.draw()\n  love.graphics.rect')

@@ -40,6 +40,16 @@ export class EffectAudio {
   private context?: AudioContext
   private request?: AbortController
   private source?: AudioBufferSourceNode
+  private startedAt = 0
+
+  progress() {
+    const duration = this.source?.buffer?.duration
+    if (!this.context || !duration) return 0
+    const elapsed = Math.max(0, this.context.currentTime - this.startedAt)
+    const start = this.source?.loopStart ?? 0
+    return (elapsed < duration ? elapsed : start + ((elapsed - duration) % (duration - start))) / duration
+  }
+
   private status: (status: PreviewStatus) => void
   private createContext: () => AudioContext
 
@@ -77,6 +87,7 @@ export class EffectAudio {
       const source = context.createBufferSource()
       source.buffer = buffer
       source.loop = loop
+      if (loop && pcm.introFrames) source.loopStart = pcm.introFrames / pcm.sampleRateHz
       source.connect(context.destination)
       source.onended = () => {
         source.disconnect()
@@ -85,6 +96,7 @@ export class EffectAudio {
         this.status({ phase: 'idle' })
       }
       try {
+        this.startedAt = context.currentTime
         source.start()
       } catch (e) {
         source.disconnect()

@@ -1,0 +1,469 @@
+.effectStudio .effectPreview[data-kind='music'] > .artRow {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.effectStudio .effectPreview[data-kind='music'] > .artRow button:first-child {
+  color: var(--mint);
+  border: 1px solid #48706a;
+}
+.musicStudio strong {
+  color: var(--mint);
+}
+.musicStudio p,
+.musicStudio small {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--sub);
+  word-break: keep-all;
+}
+.musicStudio p {
+  padding: 4px 10px;
+  margin: 0;
+}
+.musicStudio p.warning {
+  color: var(--pink);
+}
+.musicStudio select {
+  background: var(--raised);
+  padding: 5px 6px;
+  max-width: 100%;
+}
+.musicStudio .musicMix,
+.musicFill {
+  border-top: 1px solid var(--line);
+  background: #1a1a29;
+}
+.musicStudio .musicMix {
+  background: #202133;
+}
+.songScroll {
+  padding: 0 10px;
+  overflow-x: auto;
+  background: #141420;
+}
+.songMap {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 2px;
+}
+.songLine {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 4px;
+  align-items: center;
+}
+.songLine.barHead small {
+  text-align: center;
+}
+.songBars,
+.trackName {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  position: relative;
+}
+.songBars button,
+.trackName button {
+  flex: 1;
+  min-width: 0;
+  border-radius: 5px;
+  font-size: 12px;
+  padding: 3px 0;
+}
+.songBars button {
+  color: var(--sub);
+}
+.songLine .trackName button:first-child {
+  flex: 0 0 26px;
+}
+.trackName button:last-child {
+  justify-content: flex-start;
+  padding-left: 6px;
+  color: var(--voice);
+}
+.songLine .trackName button:last-child[aria-pressed='true'],
+.songLine .songClip {
+  background: color-mix(in srgb, var(--voice) 12%, #141420);
+  color: var(--voice);
+}
+.songClip svg {
+  display: block;
+  width: 100%;
+  height: 26px;
+  fill: currentColor;
+}
+.songLine .songClip:hover,
+.songLine .songClip[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--voice) 25%, #141420);
+  box-shadow: inset 0 0 0 1.5px var(--voice);
+}
+.songLine[data-muted='true'] .songClip svg,
+.songClip[data-outside='true'] svg {
+  opacity: 0.3;
+}
+.songLine[data-muted='true'] .trackName button:last-child {
+  text-decoration: line-through;
+}
+.songBars::after,
+.musicGridSteps::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  left: var(--song-head, -100%);
+  inset-block: 0;
+  width: 2px;
+  background: #fff;
+  z-index: 3;
+}
+.musicGridSteps::after {
+  left: var(--step-head, -100%);
+  width: 6.25%;
+  background: #fffcbd22;
+  border-left: 2px solid #fff1a8;
+}
+.songBars,
+.musicGridSteps {
+  clip-path: inset(-2px);
+}
+.musicStudio .musicBar {
+  --pitch-width: 74px;
+  min-width: 528px;
+}
+.musicStudio .musicHeading > small {
+  font-size: 10px;
+}
+.musicStudio .musicPitch {
+  padding: 0;
+  position: sticky;
+  left: 0;
+  z-index: 3;
+}
+.musicStudio .musicPitch button {
+  padding: 0 5px;
+  width: 100%;
+  height: 100%;
+  justify-content: space-between;
+  font: 11px var(--mono);
+}
+.musicStudio .musicPitch b {
+  width: auto;
+}
+.musicStudio .musicPitch span {
+  font: 11px sans-serif;
+}
+.beatGuide {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  color: var(--mint);
+  font-size: 11px;
+}
+.musicStudio .musicGridRow {
+  height: 26px;
+}
+.musicStudio .musicEditor {
+  margin-bottom: 8px;
+}
+@media (pointer: coarse) {
+  .musicStudio .musicGridRow {
+    height: 34px;
+  }
+  .musicStudio .musicBar {
+    min-width: 650px;
+  }
+}
+.musicStudio .musicNote[data-selected='true'] {
+  background: #368172;
+  box-shadow: inset 0 0 0 2px var(--mint);
+}
+.effectStudio:has(.musicStudio) {
+  container-type: inline-size;
+}
+.musicStudio .arrangementHeading {
+  scroll-margin-top: var(--transport-height, 44px);
+}
+.musicStudio :is(.musicScroll, .trackScope, .barScope) {
+  scroll-margin-top: calc(var(--transport-height, 44px) + var(--selection-height, 44px) + 3px);
+}
+.musicStudio .musicPitch[data-highlight='true'] button {
+  border-left: 3px solid var(--mint);
+}
+.musicPitch[data-highlight='true'] b,
+.musicPitch[data-highlight='true'] span {
+  color: var(--mint);
+}
+.songLine.barHead .songBars span {
+  color: var(--mint);
+  font-size: 11px;
+}
+.songLine .trackName,
+.songLine.barHead small {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: #141420;
+}
+
+.musicStudio .instrumentTip {
+  flex-basis: 100%;
+}
+
+.musicStudio .mapHelp {
+  padding-top: 0;
+}
+.songLine.barHead .songBars button[aria-pressed='true'],
+.songLine[data-selected='true'] .trackName button:last-child {
+  background: color-mix(in srgb, var(--voice) 22%, #141420);
+  color: var(--voice);
+  box-shadow: inset 0 -2px var(--voice);
+}
+.songLine[data-selected='true'] .songClip,
+.songLine .songClip[data-column='true'] {
+  background: color-mix(in srgb, var(--voice) 20%, #141420);
+}
+.songLine .songClip[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--voice) 33%, #141420);
+  box-shadow: inset 0 0 0 2px var(--voice);
+}
+.songLine .songClip:hover:not([aria-pressed='true']) {
+  box-shadow: inset 0 0 0 1px var(--sub);
+}
+.emptyClip {
+  line-height: 26px;
+  font-size: 16px;
+}
+.musicStudio .selectionDock {
+  position: sticky;
+  top: var(--transport-height, 44px);
+  z-index: 4;
+  border-left: 4px solid var(--voice);
+  background: color-mix(in srgb, var(--voice) 11%, #171722);
+  box-shadow: 0 2px 5px #0004;
+}
+.selectionDock strong,
+.selectionDock .selectionCount,
+.musicStudio .cellActions strong,
+.musicStudio .scopeTitle strong,
+.musicStudio .musicHeading b {
+  color: var(--voice);
+}
+.musicStudio .selectionDock select {
+  color: var(--fg);
+  background: #171722;
+  border: 1px solid color-mix(in srgb, var(--voice) 46%, #171722);
+  border-radius: 5px;
+  padding: 5px;
+}
+.selectionDock button {
+  margin-left: auto;
+  color: var(--voice);
+}
+.selectedClip {
+  width: 68px;
+  height: 25px;
+  padding: 2px;
+  border-radius: 4px;
+  background: #141420;
+  color: var(--voice);
+}
+.selectedClip svg {
+  fill: currentColor;
+  width: 100%;
+  height: 100%;
+}
+.selectionContext {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.musicStudio .scopeLinks {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding-block: 8px;
+}
+.scopeLinks button {
+  min-width: 0;
+  font-weight: 600;
+}
+.scopeLinks small {
+  font-weight: 400;
+}
+.musicStudio .scopeTitle {
+  padding-top: 12px;
+  color: var(--sub);
+  border-top: 1px solid var(--line);
+}
+.musicStudio .musicNote:not([data-selected='true']) {
+  background: color-mix(in srgb, var(--voice) 57%, #1d1826);
+  box-shadow: inset 0 0 0 1px var(--voice);
+}
+.musicStudio .musicNoteHandle::after {
+  background: var(--voice);
+}
+.musicStudio .loopCaption {
+  padding: 12px 0 4px;
+}
+.barWindow {
+  position: absolute;
+  inset-block: 0;
+  background: color-mix(in srgb, var(--voice) 24%, transparent);
+  border-bottom: 2px solid var(--voice);
+}
+@container (max-width:565px) {
+  .selectedClip {
+    display: none;
+  }
+  .selectionDock select:first-of-type {
+    width: min(38cqw, 164px);
+  }
+  .scopeLinks small {
+    display: none;
+  }
+}
+@container (max-width:460px) {
+  .selectionDock strong,
+  .selectionCount {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .musicStudio .selectionDock select:first-of-type {
+    flex: 1;
+    min-width: 0;
+  }
+  .musicStudio .selectionDock button {
+    padding-inline: 5px;
+  }
+  .selectionDock button svg {
+    display: none;
+  }
+  .musicStudio .selectionDock {
+    padding-inline: 5px;
+  }
+  .musicStudio .scopeLinks button {
+    padding-inline: 3px;
+  }
+}
+.zoomTools {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--sub);
+}
+.musicStudio .zoomTools button {
+  padding: 3px 7px;
+}
+.songForm {
+  background: #1d1d2a;
+  border-block: 1px solid var(--line);
+  margin-bottom: 5px;
+}
+.songForm summary {
+  padding: 8px 10px;
+  color: var(--mint);
+  font-size: 12px;
+}
+.songForm input {
+  width: 9em;
+  padding: 5px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.songForm .sectionNames button {
+  padding: 4px 7px;
+  color: var(--sub);
+}
+.songForm .loopTools {
+  border-top: 1px solid var(--line);
+}
+.songScroll {
+  max-height: clamp(170px, 29vh, 340px);
+  overscroll-behavior-inline: contain;
+}
+.formLine {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 4px;
+  position: sticky;
+  top: 0;
+  background: #141420;
+  z-index: 5;
+}
+.formLine > small {
+  position: sticky;
+  left: 0;
+  background: #141420;
+  z-index: 1;
+  text-align: center;
+}
+.formLine > div {
+  display: grid;
+  gap: 4px;
+}
+.formLine button {
+  display: block;
+  border-radius: 4px;
+  padding: 4px 6px;
+  line-height: 16px;
+  text-align: left;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  background: #2b3440;
+  color: #8ce7d9;
+  font-size: 11px;
+}
+.formLine button:nth-child(even) {
+  background: #343049;
+  color: #cfbafa;
+}
+.formLine button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.songLine.barHead {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: #141420;
+}
+.formLine + .barHead {
+  top: 24px;
+}
+.barHead button[data-in-range='true'] {
+  box-shadow: inset 0 -2px var(--voice);
+  color: var(--voice);
+}
+.songLine.barHead .songBars button {
+  font-size: 11px;
+  white-space: nowrap;
+  flex-direction: column;
+  line-height: 15px;
+}
+.songLine:not([data-muted='true']) .songClip[data-intro='true'] svg {
+  opacity: 0.76;
+}
+
+.musicStudio .songForm .artRow {
+  padding-block: 3px;
+}
+.musicStudio .formModes button[aria-pressed='true'] {
+  background: #25403e;
+  color: var(--mint);
+  box-shadow: inset 0 -2px var(--mint);
+}
+.musicStudio .formModes small {
+  margin-left: auto;
+}
+.musicStudio .songForm .formModes {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+}

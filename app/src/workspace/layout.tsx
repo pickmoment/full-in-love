@@ -33,6 +33,7 @@ export function useLayout(projectId: string, hasMetrics: boolean, course = false
   const [prefs, setPrefs] = useState(() => read(key, course, artCourse))
   const [focus, setFocus] = useState<Focus>()
   const [panel, select] = useState<View>('code')
+  const [outline, setOutline] = useState(false)
   const [drawer, setDrawer] = useState(course && innerWidth <= 1120)
   const grid = useRef<HTMLDivElement>(null)
   const [{ width, height }, setBounds] = useState({ width: innerWidth, height: innerHeight - 60 })
@@ -57,7 +58,7 @@ export function useLayout(projectId: string, hasMetrics: boolean, course = false
   const mobile = width <= 800
   const preset = mobile ? undefined : focus
   const visible = {
-    tree: narrow ? drawer : !preset && prefs.tree,
+    tree: narrow ? drawer : !preset && (prefs.tree || outline),
     game: mobile ? panel === 'game' : preset ? preset === 'game' : prefs.game,
     help: mobile ? panel === 'help' : !preset && prefs.help,
     console: !preset && prefs.console,
@@ -69,7 +70,9 @@ export function useLayout(projectId: string, hasMetrics: boolean, course = false
   const hasRight = side && !mobile && editing
   const available = width - 360 - grip * (Number(hasLeft) + Number(hasRight))
   const defaultLeft = narrow ? 0 : clamp(width * 0.16, 201, 265)
-  const left = hasLeft ? clamp(prefs.left ?? defaultLeft, 201, available - (hasRight ? 340 : 0)) : 0
+  const left = hasLeft
+    ? clamp(prefs.left ?? (outline ? 276 : defaultLeft), 201, available - (hasRight ? 340 : 0))
+    : 0
   const right = hasRight
     ? clamp(prefs.right ?? (width - defaultLeft) / (narrow ? 2.15 : 2.3), 340, available - left)
     : 0
@@ -88,6 +91,7 @@ export function useLayout(projectId: string, hasMetrics: boolean, course = false
   function setPanel(next: View) {
     select(next)
     setDrawer(false)
+    if (narrow) setOutline(false)
     if (next === 'code') {
       if (preset === 'game') setFocus(undefined)
     } else if (!mobile && !visible[next]) {
@@ -95,13 +99,24 @@ export function useLayout(projectId: string, hasMetrics: boolean, course = false
       setPrefs((old) => ({ ...old, [next]: true }))
     }
   }
+  function showOutline(next: boolean, keepDrawer = false) {
+    setOutline(next)
+    if (next) setFocus(undefined)
+    if (narrow) setDrawer(next || keepDrawer)
+  }
   function toggle(name: Pane) {
+    if (name === 'tree' && outline) {
+      showOutline(false)
+      if (!narrow && !preset) setPrefs((old) => ({ ...old, tree: false }))
+      return
+    }
     if (narrow && name === 'tree') setDrawer(!drawer)
     else if (mobile && (name === 'game' || name === 'help')) setPanel(visible[name] ? 'code' : name)
     else if (preset) setFocus(undefined)
     else setPrefs((old) => ({ ...old, [name]: !old[name] }))
   }
   function restore() {
+    setOutline(false)
     setFocus(undefined)
     setDrawer(false)
     setPrefs(initial)
@@ -125,6 +140,8 @@ export function useLayout(projectId: string, hasMetrics: boolean, course = false
     visible,
     editing,
     drawer,
+    outline,
+    showOutline,
     narrow,
     panel,
     setPanel,

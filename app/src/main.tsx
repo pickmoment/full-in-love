@@ -8,6 +8,7 @@ import {
   History,
   Rocket,
   Orbit,
+  Palette,
   Trash2,
   Upload,
 } from 'lucide-react'
@@ -18,7 +19,10 @@ import { Session } from './storage/session.ts'
 import { Conflict, read, recent, removeProject, write, type Head } from './storage/database.ts'
 import { Roadmap, type CourseId } from './course/roadmap.tsx'
 import { advancedProject } from './course/projects.ts'
-import { target, template } from './project/model.ts'
+import { genreProject } from './course/genre-project.ts'
+import { assetTitle, assetProject, assetSteps } from './course/asset-practice.ts'
+import { genreCount, genres } from './course/genres.ts'
+import { isGenreId, target, template } from './project/model.ts'
 import { restore } from './archive/backup.ts'
 import { Workspace } from './workspace/workspace.tsx'
 import { Modal } from './workspace/panels.tsx'
@@ -31,6 +35,17 @@ import './course/course.css'
 
 const gem = artPresetFrames(artPresets.pixel.find((item) => item.id === 'gem')!)[0]
 function courseLabel(head: Head) {
+  if (head.assetCourse !== undefined)
+    return (
+      assetTitle +
+      ' · ' +
+      (head.assetCourse >= assetSteps.length ? '완료' : head.assetCourse + 1 + '단계') +
+      ' · '
+    )
+  if (head.genreCourse) {
+    const { id, completed } = head.genreCourse
+    return genres[id].title + ' · ' + (completed >= genreCount ? '완료' : completed + 1 + '단계') + ' · '
+  }
   const info = courseInfo(head)
   if (!info) return ''
   return (
@@ -56,14 +71,18 @@ function Home({ enter }: { enter: (s: Session) => void }) {
     try {
       if (typeof choice === 'string') {
         const fresh =
-          choice === 'walk' ||
-          choice === 'blank' ||
-          choice === 'basics' ||
-          choice === 'lab' ||
-          choice === 'star' ||
-          choice === 'rain'
-            ? await template(choice)
-            : await advancedProject(choice)
+          choice === 'assets'
+            ? await assetProject()
+            : isGenreId(choice)
+              ? await genreProject(choice)
+              : choice === 'walk' ||
+                  choice === 'blank' ||
+                  choice === 'basics' ||
+                  choice === 'lab' ||
+                  choice === 'star' ||
+                  choice === 'rain'
+                ? await template(choice)
+                : await advancedProject(choice)
         enter(new Session(fresh))
       } else if (choice instanceof File) {
         const p = await restore(new Uint8Array(await choice.arrayBuffer()))
@@ -80,6 +99,9 @@ function Home({ enter }: { enter: (s: Session) => void }) {
     }
   }
   const course = list.find((head) => head.starCourse !== undefined && head.starCourse < lessons.length)
+  const assetHead = list.find((h) => h.assetCourse !== undefined && h.assetCourse < assetSteps.length)
+  const assetDone = list.some((h) => h.assetCourse !== undefined && h.assetCourse >= assetSteps.length)
+  const genreHead = list.find((head) => head.genreCourse && head.genreCourse.completed < genreCount)
   const intro = list.find(
     (head) => head.basicsCourse !== undefined && foundationProgress(head) < basics.length,
   )
@@ -172,7 +194,7 @@ function Home({ enter }: { enter: (s: Session) => void }) {
                 <h2>
                   {labHead ? lab[foundationProgress(labHead)].title : '조건과 반복으로 탐사차를 움직여요'}
                 </h2>
-                <p>조건문 · 반복문 · 테이블 · 충돌 판정 · 모듈 · 저장</p>
+                <p>완성 게임에서 광석을 모아 본 뒤, 탐사차의 이동부터 최고점 저장까지 직접 만들어요.</p>
               </div>
               <button disabled={busy} onClick={() => open(labHead ?? 'lab')}>
                 {labHead
@@ -183,52 +205,86 @@ function Home({ enter }: { enter: (s: Session) => void }) {
                 <ArrowRight />
               </button>
             </section>
-            <div className="courseCards">
-              <section className="courseLaunch">
-                <div className="starArt" aria-hidden="true">
-                  <img src="./templates/star/assets/star.png" alt="" />
-                </div>
-                <div>
-                  <strong>1과정 · 첫 게임 · {lessons.length}단계</strong>
-                  <h2>클릭으로 별콩 잡기</h2>
-                  <p>숫자 하나부터 바꿔 보세요. 별을 누르면 점수가 오르는 게임을 함께 만들어요.</p>
-                </div>
-                <div className="courseStart">
-                  <button className="primary" disabled={busy} onClick={() => open(course ?? 'star')}>
-                    {course ? course.starCourse! + 1 + '단계 이어하기' : '첫 게임 만들기'} <ArrowRight />
-                  </button>
-                  {course && (
-                    <button disabled={busy} onClick={() => open('star')}>
-                      새 실습 시작
+            <section className="basicsLaunch labLaunch assetLaunch">
+              <Palette aria-hidden="true" />
+              <div>
+                <strong>0과정 · 기본기 3부 · 에셋 편집 · {assetSteps.length}단계</strong>
+                <h2>{assetHead ? assetSteps[assetHead.assetCourse!].title : assetTitle}</h2>
+                <p>픽셀과 애니메이션, 효과음, 음악, 시각 효과를 채집 게임에 넣어요.</p>
+              </div>
+              <button disabled={busy} onClick={() => open(assetHead ?? 'assets')}>
+                {assetHead
+                  ? '3부 ' + (assetHead.assetCourse! + 1) + '단계 이어하기'
+                  : assetDone
+                    ? '기본기 3부 다시 시작'
+                    : '기본기 3부 시작'}{' '}
+                <ArrowRight />
+              </button>
+            </section>
+            <section className="basicsLaunch labLaunch genreLaunch">
+              <Rocket aria-hidden="true" />
+              <div>
+                <strong>장르별 게임 제작 · 1~7과정</strong>
+                <h2>
+                  {genreHead?.genreCourse
+                    ? genres[genreHead.genreCourse.id].title
+                    : '게임 한 편을 만들어 출시까지'}
+                </h2>
+                <p>아케이드부터 추리 어드벤처까지, 장르마다 완성 게임과 편집할 에셋, 출시 패키지가 있어요.</p>
+              </div>
+              <button
+                disabled={busy}
+                onClick={() => (genreHead ? void open(genreHead) : setSection('학습 로드맵'))}
+              >
+                {genreHead ? '장르 실습 이어하기' : '장르별 과정 보기'} <ArrowRight />
+              </button>
+            </section>
+            <details className="legacyCourses" open={!!course || !!rain}>
+              <summary>이전 연습 과정</summary>
+              <div className="courseCards">
+                <section className="courseLaunch">
+                  <div className="starArt" aria-hidden="true">
+                    <img src="./templates/star/assets/star.png" alt="" />
+                  </div>
+                  <div>
+                    <strong>1과정 · 첫 게임 · {lessons.length}단계</strong>
+                    <h2>클릭으로 별콩 잡기</h2>
+                    <p>기본기의 입력과 판정으로 게임 한 판을 완성하고, 목표 점수와 재시작을 시험해요.</p>
+                  </div>
+                  <div className="courseStart">
+                    <button className="primary" disabled={busy} onClick={() => open(course ?? 'star')}>
+                      {course ? course.starCourse! + 1 + '단계 이어하기' : '첫 게임 만들기'} <ArrowRight />
                     </button>
-                  )}
-                </div>
-              </section>
-              <section className="courseLaunch rainLaunch">
-                <div className="starArt" aria-hidden="true">
-                  <Picture bytes={gem} />
-                </div>
-                <div>
-                  <strong>2과정 · 에셋과 Lua · {rainLessons.length}단계</strong>
-                  <h2>슬라임과 보석비</h2>
-                  <p>그림, 애니메이션, 소리를 만들고 보석을 받는 게임에 연결해요.</p>
-                </div>
-                <div className="courseStart">
-                  <button className="primary" disabled={busy} onClick={() => open(rain ?? 'rain')}>
-                    {rain ? '보석비 ' + (rain.rainCourse! + 1) + '단계 이어하기' : '에셋 과정 시작'}{' '}
-                    <ArrowRight />
-                  </button>
-                  {rain && (
-                    <button disabled={busy} onClick={() => open('rain')}>
-                      새 보석비 실습
+                    {course && (
+                      <button disabled={busy} onClick={() => open('star')}>
+                        새 실습 시작
+                      </button>
+                    )}
+                  </div>
+                </section>
+                <section className="courseLaunch rainLaunch">
+                  <div className="starArt" aria-hidden="true">
+                    <Picture bytes={gem} />
+                  </div>
+                  <div>
+                    <strong>2과정 · 에셋과 Lua · {rainLessons.length}단계</strong>
+                    <h2>슬라임과 보석비</h2>
+                    <p>보석과 슬라임을 그리고, 움직임과 획득음을 연결해 받았을 때와 놓쳤을 때를 구분해요.</p>
+                  </div>
+                  <div className="courseStart">
+                    <button className="primary" disabled={busy} onClick={() => open(rain ?? 'rain')}>
+                      {rain ? '보석비 ' + (rain.rainCourse! + 1) + '단계 이어하기' : '에셋 과정 시작'}{' '}
+                      <ArrowRight />
                     </button>
-                  )}
-                </div>
-              </section>
-            </div>
-            <button className="roadLink" onClick={() => setSection('학습 로드맵')}>
-              <span>3~7과정</span> 생존기부터 내 게임 출시까지 <ArrowRight className="push" />
-            </button>
+                    {rain && (
+                      <button disabled={busy} onClick={() => open('rain')}>
+                        새 보석비 실습
+                      </button>
+                    )}
+                  </div>
+                </section>
+              </div>
+            </details>
             <div className="homeGrid">
               <section className="launch">
                 <div className="landscape">

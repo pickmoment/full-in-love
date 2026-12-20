@@ -71,16 +71,20 @@ type Project = {
 
 ### 1.4 P0 편집 원본과 출력 계약안
 
-각 원본 문서는 `.fullinlove/sources/<assetId>/` 아래에 두고 `schemaVersion: 1`과 종류별 값을 기록한다. 경로는 프로젝트 루트 기준이다. 아래는 필드와 단위 제안이다. 예시의 숫자는 초기값이며 최대치가 아니다.
+각 원본 문서는 `.fullinlove/sources/<assetId>/` 아래에 두고 `schemaVersion`과 종류별 값을 기록한다. 경로는 프로젝트 루트 기준이다. 아래는 필드와 단위 제안이다. 예시의 숫자는 초기값이며 최대치가 아니다.
 
 | 종류 | 원본에 기록할 값 | 검증과 게임 출력 |
 |---|---|---|
 | 픽셀 | width, height, rgbaPath | 가로·세로는 양의 정수 픽셀. 원본 RGBA PNG의 크기와 일치해야 한다. 투명 PNG 출력 |
 | 애니메이션 | cellW, cellH, frames 순서 배열, fps, loop, pivotX, pivotY | 각 항목은 고유 id와 pngPath를 갖는다. 한 장 이상, 동일 크기, fps > 0. 공통 기준점은 원본 왼쪽 위 기준 픽셀. PNG 시트와 Lua 프레임 표 동시 출력 |
 | 장면 | logicalW, logicalH, items 배열 | 항목별 id, assetId, x, y, pivotX, pivotY를 저장한다. x·y는 논리 좌표, 기준점은 원본 픽셀이다. P0는 좌표 복사만 지원한다 |
-| 반짝임 | colorRGBA, count, speedPxPerSec, lifetimeSec | 색상 채널 0~1, 개수는 양의 정수, 속도는 0 이상, 수명은 양수. Lua 설정과 필요한 파티클 이미지 출력 |
-| 효과음 | preset, waveform, pitchHz, durationSec, sampleRateHz | 초기 파형 후보는 사인·사각·삼각파. 주파수와 길이는 양수, 샘플레이트는 양의 정수. PCM WAV 출력 |
-| 음악 | instrument, bpm, notes, loopStartBeat, loopEndBeat, sampleRateHz | 음표는 midiNote(0~127 정수), startBeat(0 이상), lengthBeats(양수). BPM과 샘플레이트는 양수. 0 ≤ 시작 < 끝. [시스템 설계](../DESIGN.md) 4.3절의 반복 구간만 PCM WAV로 출력 |
+| 시각 효과 | colorRGBA, count, speedPxPerSec, lifetimeSec, layers?, loop? | v1은 단일 반짝임 설정을 보관한다. v2는 1~12개 레이어의 종류·시작·수명·방출·색·크기·운동·강도·활성 상태와 그림·소리 경로를 저장한다. 기존 PNG 경로와 같은 이름으로 Lua 재생 모듈을 출력한다 |
+| 효과음 | preset, waveform, pitchHz, durationSec, sampleRateHz, shape?, delayMs?, muted?, layers? | 첫 소리는 최상위에 둔다. v1은 기본음, v2는 shape, v3는 추가 레이어 최대 3개·시작 지연·음소거·톱니파를 지원한다. 모든 레이어를 같은 샘플레이트로 합쳐 PCM WAV로 출력한다 |
+| 음악 | instrument, bpm, notes, loopStartBeat, loopEndBeat, sampleRateHz, bars?, tracks?, gainPercent?, muted?, sections?, introOnce? | v1 사인파 한 마디를 유지한다. v2는 1~8마디, 최상위 트랙과 추가 트랙 최대 5개, 음량 0~100%, 음소거, 음표별 세기를 지원한다. v3는 최대 128마디·16트랙, 구간 이름과 인트로 1회 재생을 지원한다. 40~240 BPM, 44,100 또는 48,000Hz의 반복 구간을 출력 경로 확장자에 따라 모노 OGG Vorbis 또는 PCM WAV로 출력한다 |
+
+`sections`는 겹치지 않는 구간을 시작순으로 저장한다. 각 구간은 0부터 세는 마디 번호 `start`와 `end`, 1~32자의 `name`을 가진다. 시작 마디는 포함하고 끝 마디는 제외한다. `introOnce`가 참이면 `loopStartBeat`가 0보다 커야 한다. 출력 경로 첫 항목은 반복 본편이며 두 번째 항목은 확장자 앞에 `-intro`를 붙인 인트로다.
+
+음악은 한 마디가 4박이다. 각 트랙은 `instrument`, `notes`와 선택적인 `gainPercent`, `muted`를 쓴다. 음표는 MIDI 번호 `midiNote`(0~127, 드럼은 36~41), 곡 시작 기준 `startBeat`, 마디를 넘지 않는 양수 `lengthBeats`, 선택적인 세기 `velocity`(1~150%, 기본 100%)로 구성된다. 위치·길이와 반복 경계는 0.25박 단위다. 트랙별로 한 마디당 최대 2,048개를 시작점과 음높이 순으로 정렬하며 같은 트랙에서 같은 높이의 음표가 겹치지 않는다. 코드 추천, 개별 듣기, 악보 선택은 원본에 기록하지 않는다.
 
 P0 애니메이션은 왼쪽부터 한 줄로 배치하고 프레임별 시간은 `1 / fps`초로 기록한다. 2장의 형식에 페이지 하나, 잘림 값 0, 동작 하나와 반복 여부를 쓴다. 기준 예제는 생성된 Lua 표를 읽어 프레임을 만들므로 프레임을 추가해도 사용자 코드의 상수를 고칠 필요가 없다. [PRD](../PRD.md) 4.2절처럼 숫자를 직접 삽입한 파일에는 차이만 제안한다.
 

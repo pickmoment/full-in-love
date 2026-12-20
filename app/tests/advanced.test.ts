@@ -14,8 +14,12 @@ import { game } from '../src/build/game.ts'
 import { artEntry, built, readArt, putArt, scene } from '../src/project/art.ts'
 import { readEffect, putEffect } from '../src/project/effects.ts'
 
+const nativeFetch = globalThis.fetch
+
 test.before(() => {
-  mock.method(globalThis, 'fetch', async (path: string) => new Response(readFileSync(path)))
+  mock.method(globalThis, 'fetch', async (path: string) =>
+    path.startsWith('data:') ? nativeFetch(path) : new Response(readFileSync(path)),
+  )
 })
 test.after(() => mock.restoreAll())
 test('all 97 lessons have a question and worked explanation', () => {
@@ -106,4 +110,24 @@ test('invalid or conflicting progress cannot activate a course from backup', asy
     restore(await backup({ ...p, advancedCourse: { id: 'magic', completed: -1 } })),
     /진도/,
   )
+})
+test('release can branch from the training game with a new project identity and editable assets', async () => {
+  const magic = {
+    ...(await advancedProject('magic')),
+    advancedCourse: { id: 'magic', completed: 6 },
+  } as const
+  const release = await advancedProject('release', magic)
+  assert.notEqual(release.projectId, magic.projectId)
+  assert.deepEqual(release.advancedCourse, { id: 'release', completed: 0 })
+  const original = magic.files.find((file) => file.path === 'main.lua')!
+  const modified = change(release, original.id, { path: original.path, data: encode('-- 내 게임') })
+  assert.deepEqual(magic.advancedCourse, { id: 'magic', completed: 6 })
+  assert.match(decode(magic.files.find((file) => file.id === original.id)!.data), /local function flight/)
+  const restored = await restore(await backup(modified))
+  assert.equal(courseInfo(restored)?.title, advanced.release.title)
+  assert.deepEqual(
+    restored.assets.map((asset) => asset.sourcePaths),
+    release.assets.map((asset) => asset.sourcePaths),
+  )
+  assert.equal(decode((await game(restored))['main.lua']), '-- 내 게임')
 })

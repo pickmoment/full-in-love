@@ -1,0 +1,303 @@
+.soundIntro {
+  color: var(--sub);
+  font-size: 13px;
+  line-height: 1.65;
+  margin-bottom: 10px;
+}
+.soundIntro .artRow {
+  border: 0;
+}
+.effectStudio .effectPreview[data-kind='sfx'] > .artRow {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.effectStudio .effectPreview[data-kind='sfx'] > .artRow button:first-child {
+  color: var(--mint);
+  border: 1px solid #48706a;
+}
+.soundEditor .artRow,
+.soundEditor .voiceRows {
+  padding: 6px 12px;
+}
+.soundEditor select {
+  max-width: 100%;
+}
+.soundEditor p,
+.soundEditor small {
+  color: var(--sub);
+  font-size: 12px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.soundEditor p {
+  margin: 0;
+  padding: 4px 12px;
+}
+.soundEditor strong {
+  color: var(--mint);
+}
+.soundLesson {
+  background: #212137;
+  border-bottom: 1px solid var(--line);
+}
+.soundLesson summary {
+  font-weight: 600;
+  cursor: pointer;
+  padding: 10px 12px;
+  color: var(--mint);
+}
+.soundLesson .artRow {
+  padding-top: 0;
+}
+.soundLesson .soundExamples {
+  padding: 6px 12px;
+}
+.soundExamples button {
+  background: #131423;
+}
+.soundExamples button svg {
+  width: 29px;
+  height: 16px;
+  color: var(--mint);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+}
+.soundTimeline {
+  container-type: inline-size;
+  --gutter: 23px;
+}
+.voiceRows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.soundRuler {
+  display: flex;
+  justify-content: space-between;
+  margin-inline: var(--gutter);
+  font: 10px var(--mono);
+  color: var(--sub);
+}
+.soundRuler span {
+  width: 0;
+  display: flex;
+  justify-content: center;
+}
+.voiceRow {
+  --voice: var(--mint);
+  background: #1c1c29;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding-bottom: 6px;
+}
+.voiceRow:nth-of-type(3) {
+  --voice: #c9adff;
+}
+.voiceRow:nth-of-type(4) {
+  --voice: #f6b477;
+}
+.voiceRow:nth-of-type(5) {
+  --voice: #89baff;
+}
+.voiceRow[data-active='true'] {
+  border-color: var(--voice);
+  background: color-mix(in srgb, var(--voice) 7%, #171722);
+}
+.voiceHeading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px 5px;
+  align-items: center;
+}
+.voiceHeading button {
+  gap: 4px;
+  padding: 5px;
+  background: var(--raised);
+  border-radius: 4px;
+  font-size: 11px;
+}
+.voiceHeading button:last-child {
+  min-width: 68px;
+}
+.voiceHeading .voiceSelect {
+  flex: 1;
+  justify-content: start;
+  flex-wrap: wrap;
+  background: transparent;
+  gap: 2px 10px;
+  padding-inline: 3px;
+  white-space: normal;
+  color: var(--sub);
+}
+.voiceSelect strong {
+  color: var(--voice);
+  font-size: 12px;
+}
+.voiceSelect > :last-child {
+  margin-left: auto;
+}
+.voiceLength,
+.voiceLength label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px;
+  font-size: 11px;
+  color: var(--sub);
+}
+.voiceLength input {
+  font: 11px var(--mono);
+  width: 48px;
+  padding: 4px 2px;
+  text-align: center;
+  color: var(--fg);
+  background: #10101b;
+  border: 1px solid #454559;
+  appearance: textfield;
+}
+.voiceLength input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.voiceLength input[aria-invalid='true'] {
+  border-color: var(--pink);
+}
+.voiceLength .warning {
+  flex-basis: 100%;
+}
+.voiceTrack {
+  position: relative;
+  height: 36px;
+  margin-inline: calc(var(--gutter) - 1px);
+  background: repeating-linear-gradient(90deg, #373749 0 1px, transparent 1px 25%), #12121d;
+  box-shadow: inset -1px 0 #373749;
+}
+.voiceClip {
+  position: absolute;
+  inset-block: 0;
+  color: var(--voice);
+  background: color-mix(in srgb, var(--voice) 14%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--voice) 45%, transparent);
+}
+.voiceClip[data-wave='false']::before {
+  content: '';
+  position: absolute;
+  inset: 35% 0;
+  background: var(--voice);
+}
+.voiceRow[data-audible='false'] .voiceClip {
+  opacity: 0.5;
+}
+.voiceRow[data-audible='false'] .voiceSelect strong {
+  color: var(--sub);
+}
+.voiceTrack .voiceClip canvas {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  image-rendering: auto;
+  pointer-events: none;
+}
+.voiceTrack button {
+  position: absolute;
+  inset-block: 0;
+  padding: 0;
+  touch-action: none;
+  user-select: none;
+  border-radius: 3px;
+}
+.voiceTrack .voiceDrag {
+  width: max(100%, 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  cursor: grab;
+}
+.voiceTrack .voiceDrag:active {
+  cursor: grabbing;
+}
+.voiceTrack .voiceDrag:hover {
+  background: #ffffff0e;
+}
+.voiceEdge {
+  width: 16px;
+  cursor: ew-resize;
+}
+.voiceEdge.left {
+  right: max(100%, 50% + 7px);
+}
+.voiceEdge.right {
+  left: max(100%, 50% + 7px);
+}
+.voiceEdge::before {
+  content: '';
+  position: absolute;
+  inset: 0 3px;
+  background: color-mix(in srgb, var(--voice) 35%, #1e1e2c);
+  border-radius: 3px;
+}
+.voiceEdge::after {
+  content: '';
+  position: absolute;
+  inset: 28% 7px;
+  background: var(--voice);
+}
+.voiceEdge:hover::before,
+.voiceEdge:focus-visible::before {
+  background: color-mix(in srgb, var(--voice) 65%, #151522);
+}
+@container (max-width: 500px) {
+  .voicePitch {
+    display: none;
+  }
+  .voiceHeading .voiceSelect {
+    gap: 3px 6px;
+  }
+  .soundTimeline .artRow .push {
+    margin-left: 0;
+  }
+}
+.voiceControls {
+  background: #171722;
+  margin-bottom: 10px;
+}
+.voiceControls .artRow {
+  border-block-start: 1px solid var(--line);
+  gap: 8px 12px;
+  padding-block: 9px;
+}
+.voiceControls small {
+  flex-basis: 100%;
+}
+.noteKeys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.noteKeys button {
+  padding: 6px;
+  min-width: 28px;
+  border: 1px solid #454559;
+}
+.noteKeys button[aria-pressed='true'] {
+  border-color: var(--pink);
+}
+@media (max-width: 480px) {
+  .soundEditor .artRow,
+  .soundEditor .voiceRows {
+    padding-inline: 7px;
+  }
+}
+
+.effectStudio .effectProperties .presetPicker select {
+  max-width: 100%;
+}
+.voiceSelect > :last-child {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}

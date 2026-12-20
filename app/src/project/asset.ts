@@ -31,12 +31,20 @@ export function putGroup(
   const sourcePaths = Object.keys(input)
   const root = sourcePaths[0].slice(0, sourcePaths[0].lastIndexOf('/') + 1)
   const old = p.assets.find((a) => a.sourcePaths[0].startsWith(root))
+  const introChanged =
+    old &&
+    sourcePaths[0].endsWith('/music.json') &&
+    old.outputPaths[0] === outputPaths[0] &&
+    old.outputPaths.length !== outputPaths.length &&
+    Math.min(outputPaths.length, old.outputPaths.length) === 1 &&
+    Math.max(outputPaths.length, old.outputPaths.length) === 2
   if (
     old &&
     (old.sourcePaths[0] !== sourcePaths[0] ||
       old.generatorVersion !== generatorVersion ||
-      old.outputPaths.length !== outputPaths.length ||
-      old.outputPaths.some((path, i) => path !== outputPaths[i]))
+      (!introChanged &&
+        (old.outputPaths.length !== outputPaths.length ||
+          old.outputPaths.some((path, i) => path !== outputPaths[i]))))
   )
     throw Error('이미 다른 에셋이 사용 중입니다.')
   if (convert && old) throw Error('전환할 PNG를 다시 선택하세요.')
@@ -62,6 +70,7 @@ export function putGroup(
   })
   const pathsChanged =
     !old ||
+    introChanged ||
     old.sourcePaths.length !== sourcePaths.length ||
     sourcePaths.some((path) => !old.sourcePaths.includes(path))
   if (!pathsChanged && sourceEntries.every((entry) => p.files.includes(entry))) return p

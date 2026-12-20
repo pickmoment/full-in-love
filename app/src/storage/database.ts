@@ -178,9 +178,19 @@ export async function write(p: Project, baseHead?: string): Promise<Head> {
           if (current?.headId !== baseHead) throw new Conflict()
           head = {
             ...(p.foundationVersion ? { foundationVersion: p.foundationVersion } : {}),
+            ...(p.assetCourse !== undefined ? { assetCourse: p.assetCourse } : {}),
             ...(p.labCourse !== undefined ? { labCourse: p.labCourse } : {}),
             ...(p.basicsCourse !== undefined ? { basicsCourse: p.basicsCourse } : {}),
             ...(p.advancedCourse ? { advancedCourse: p.advancedCourse } : {}),
+            ...(p.genreCourse
+              ? {
+                  genreCourse: {
+                    curriculum: p.genreCourse.curriculum,
+                    id: p.genreCourse.id,
+                    completed: p.genreCourse.completed,
+                  },
+                }
+              : {}),
             ...(p.rainCourse !== undefined ? { rainCourse: p.rainCourse } : {}),
             ...(p.starCourse !== undefined ? { starCourse: p.starCourse } : {}),
             projectId: p.projectId,

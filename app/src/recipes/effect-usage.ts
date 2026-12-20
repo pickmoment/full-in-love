@@ -1,3 +1,4 @@
+import { effectGroupFor, readEffect } from '../project/effects.ts'
 import type { FunctionDeclaration } from 'luaparse'
 import { analyze, callbacks, moduleName, task, type Callback } from '../analysis/lua.ts'
 import type { EffectKind } from '../project/effects.ts'
@@ -16,6 +17,31 @@ import {
   type Fragment,
   type RecipeProposal,
 } from './merge.ts'
+
+function layeredFragments(v: string, config: string): Fragment[] {
+  return [
+    { target: 'declaration', text: 'local ' + v },
+    {
+      target: 'load',
+      text: `do
+  ${v} = require(${luaString(moduleName(config))})
+  ${v}:load()
+end`,
+    },
+    { target: 'update', text: `dt = ${v}:update(dt)` },
+    {
+      target: 'draw',
+      text: `${v}:beginScene()
+-- 이 사이에 게임 장면을 그리면 화면 효과도 함께 적용돼요.
+${v}:draw()`,
+    },
+    {
+      target: 'selection',
+      text: `-- 이벤트가 발생한 위치로 좌표를 바꿔 주세요. 반복을 끝낼 때는 ${v}:stop()을 호출하세요.
+${v}:play(320, 180)`,
+    },
+  ]
+}
 
 function sparkFragments(variable: string, image: string, config: string): Fragment[] {
   const system = variable + '.particles'
@@ -53,10 +79,37 @@ ${system}:emit(${variable}.count)`,
   ]
 }
 
-function soundFragments(kind: 'sfx' | 'music', variable: string, path: string): Fragment[] {
+function soundFragments(kind: 'sfx' | 'music', variable: string, path: string, intro?: string): Fragment[] {
   const music = kind === 'music'
   const source =
     variable + ' = love.audio.newSource(' + luaString(path) + ', "' + (music ? 'stream' : 'static') + '")'
+  if (music && intro) {
+    const first = variable + 'Intro'
+    return [
+      { target: 'declaration', text: 'local ' + variable + ', ' + first },
+      {
+        target: 'load',
+        text: `${source}
+${variable}:setLooping(true)
+do
+  local path = ${luaString(intro)}
+  if love.filesystem.getInfo(path) then
+    ${first} = love.audio.newSource(path, "stream")
+    ${first}:play()
+  else
+    ${variable}:play()
+  end
+end`,
+      },
+      {
+        target: 'update',
+        text: `if ${first} and not ${first}:isPlaying() then
+  ${first} = nil
+  ${variable}:play()
+end`,
+      },
+    ]
+  }
   return [
     { target: 'declaration', text: 'local ' + variable },
     { target: 'load', text: music ? `${source}\n${variable}:setLooping(true)\n${variable}:play()` : source },
@@ -115,17 +168,27 @@ export function proposeEffectUsage(
   const before = input.source
   const image = outputPaths.find((path) => extension(path) === 'png')
   const config = outputPaths.find((path) => extension(path) === 'lua')
-  const sound = outputPaths.find((path) => extension(path) === 'wav')
+  const sound = outputPaths.find(
+    (path) => extension(path) === 'wav' || (kind === 'music' && extension(path) === 'ogg'),
+  )
   const path = kind === 'spark' ? image : sound
   const base = { before, revision: project.revision, id: target.id }
   if (!path || (kind === 'spark' && !config))
     return { ...base, copy: '', fragments: [], reason: '생성 파일 경로를 확인하세요.' }
 
+  const group = kind === 'spark' && effectGroupFor(project, path)
+  const entry = group && project.files.find((f) => f.path === group.sourcePaths[0])
+  const doc = entry && readEffect(project, entry)
+  const layered = doc && doc.kind === 'spark' && doc.layers
   const variableBase = kind === 'spark' ? 'spark' : kind === 'sfx' ? 'coinSound' : 'music'
   const makeFragments = (variable: string) =>
-    kind === 'spark' ? sparkFragments(variable, path, config!) : soundFragments(kind, variable, path)
+    kind === 'spark'
+      ? layered
+        ? layeredFragments(variable, config!)
+        : sparkFragments(variable, path, config!)
+      : soundFragments(kind, variable, path, outputPaths[1])
   let variable = variableBase
-  while (new RegExp('\\b' + variable + '\\b').test(before)) variable += '_'
+  while (new RegExp('\\b' + variable + '(?:Intro)?\\b').test(before)) variable += '_'
   let fragments = makeFragments(variable)
   const copy = () => fragments.map(({ target, text }) => '-- ' + target + '\n' + text).join('\n\n')
   const refuse = (reason: string) => ({ ...base, fragments, copy: copy(), reason })
@@ -136,6 +199,10 @@ export function proposeEffectUsage(
         !info.unsafe.includes('*') && !info.unsafe.includes('load') && !escapedLove(before)
           ? linkedFragments(before, makeFragments, variableBase)
           : undefined
+      if (layered && !linked)
+        return refuse(
+          '이 경로는 이미 연결돼요. 기존 연결을 아래 레이어용 코드와 비교하고 이벤트 호출까지 함께 확인하세요.',
+        )
       fragments = linked ?? fragments.filter((part) => part.target !== 'selection')
     }
     return refuse('이 Lua 파일에 이미 생성 경로가 연결되어 있습니다.')
@@ -174,7 +241,8 @@ export function proposeEffectUsage(
         const dt = callback.parameters[0]
         if (dt?.type !== 'Identifier' || callback.parameters.some((arg) => arg.type === 'VarargLiteral'))
           throw Error('love.update의 시간 인자를 확인하세요.')
-        fragment.text = variable + '.particles:update(' + dt.name + ')'
+        if (layered) fragment.text = dt.name + ' = ' + variable + ':update(' + dt.name + ')'
+        else if (kind === 'spark') fragment.text = variable + '.particles:update(' + dt.name + ')'
         // Update before user code can change the frame's elapsed time.
         if (callback.body.length) {
           const at = bounds(callback.body[0])[0]
@@ -192,6 +260,13 @@ export function proposeEffectUsage(
           )
         )
           throw Error('게임 좌표계 안에서 그릴 위치를 선택하세요.')
+      }
+      if (layered && name === 'draw' && callback.body.length) {
+        const at = bounds(callback.body[0])[0]
+        changes.push({ from: at, to: at, insert: variable + ':beginScene()\n  ' })
+        const end = safeEnd(callback, before)
+        changes.push({ from: end, to: end, insert: '\n  ' + variable + ':draw()\n' })
+        continue
       }
       const at = safeEnd(callback, before)
       changes.push({ from: at, to: at, insert: '\n' + indent(fragment.text) + '\n' })

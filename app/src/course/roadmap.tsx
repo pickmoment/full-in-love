@@ -1,19 +1,22 @@
 import { ArrowRight, Check, FolderOpen } from 'lucide-react'
-import { advancedIds, type AdvancedId } from '../project/model.ts'
+import { advancedIds, genreIds, type AdvancedId, type GenreId } from '../project/model.ts'
 import type { Head } from '../storage/database.ts'
 import { advanced } from './advanced.ts'
 import { flight as basics, expedition as lab, sectionsOf } from './foundation.ts'
 import { basicsTitle } from './basics.ts'
 import { labTitle } from './lab.ts'
 import { lessons } from './lessons.ts'
+import { missions } from './missions.ts'
 import { courseInfo, rainLessons } from './rain-lessons.ts'
+import { assetTitle, assetSteps } from './asset-practice.ts'
+import { genreCount, genreNumber, genres } from './genres.ts'
 
-export type CourseId = 'basics' | 'lab' | 'star' | 'rain' | AdvancedId
+export type CourseId = 'assets' | 'basics' | 'lab' | 'star' | 'rain' | AdvancedId | GenreId
 const courses = [
   { id: 'basics', title: basicsTitle, topic: '기본기 1부', lessons: basics },
   { id: 'lab', title: labTitle, topic: '기본기 2부', lessons: lab },
-  { id: 'star', title: '별콩 잡기', topic: '첫 게임', lessons },
-  { id: 'rain', title: '슬라임과 보석비', topic: '에셋과 Lua', lessons: rainLessons },
+  { id: 'star', title: '별콩 잡기', topic: '입력 판정과 한 판의 규칙', lessons },
+  { id: 'rain', title: '슬라임과 보석비', topic: '플레이에 반응하는 그림과 소리', lessons: rainLessons },
   ...advancedIds.map((id) => ({ id, ...advanced[id] })),
 ] as const
 
@@ -28,7 +31,35 @@ export function Roadmap({
   open: (choice: Head | CourseId) => void
   gallery: boolean
 }) {
-  const projects = list.flatMap((head) => {
+  const projects = list.flatMap<{
+    head: Head
+    title: string
+    id: CourseId
+    completed: number
+    done: boolean
+  }>((head) => {
+    if (head.assetCourse !== undefined)
+      return [
+        {
+          head,
+          id: 'assets',
+          title: assetTitle,
+          completed: head.assetCourse,
+          done: head.assetCourse >= assetSteps.length,
+        },
+      ]
+    if (head.genreCourse) {
+      const { id, completed } = head.genreCourse
+      return [
+        {
+          id,
+          head,
+          title: genres[id].title,
+          completed: Math.min(completed, genreCount),
+          done: completed >= genreCount,
+        },
+      ]
+    }
     const info = courseInfo(head)
     if (!info) return []
     const id =
@@ -63,63 +94,87 @@ export function Roadmap({
       </div>
     )
   }
+  function row(
+    id: CourseId,
+    title: string,
+    topic: string,
+    total: number,
+    number: string,
+    description?: string,
+  ) {
+    const ongoing = projects.find((item) => item.id === id && !item.done)
+    const done = projects.some((item) => item.id === id && item.done)
+    const completed = ongoing?.completed ?? (done ? total : 0)
+    return (
+      <div className="roadStep" key={id} data-course={id}>
+        <span className={done ? 'finished' : ''}>{done ? <Check aria-label="완료" /> : number}</span>
+        <div>
+          <small>
+            {number.startsWith('0-') ? '기본기' : number + '과정'} · {topic}
+          </small>
+          <h2>{title}</h2>
+          {id === 'basics' && <small>{sectionsOf(basics).join(' → ')}</small>}
+          {id === 'lab' && <small>{sectionsOf(lab).join(' · ')}</small>}
+          {description && <p>{description}</p>}
+          <div className="roadProgress">
+            <progress max={total} value={completed} aria-label={title + ' 진도'} />
+            {completed} / {total}
+          </div>
+        </div>
+        <div className="roadActions">
+          {ongoing && (
+            <button disabled={busy} onClick={() => open(id)}>
+              새 실습
+            </button>
+          )}
+          <button
+            className={ongoing ? 'primary' : 'courseBack'}
+            disabled={busy}
+            onClick={() => open(ongoing?.head ?? id)}
+          >
+            {ongoing ? completed + 1 + '단계 이어하기' : done ? '다시 만들기' : '시작하기'}
+            <ArrowRight />
+          </button>
+        </div>
+      </div>
+    )
+  }
   return (
     <section className="roadmap">
       <p>
-        처음이라면 0-1에서 우주선을 움직인 뒤 1과정에서 직접 클릭 게임을 만들어 보세요. 조건과 반복을 더
-        연습하려면 0-2에서 탐사차를 조종해요. 0-2를 먼저 마쳤다면 1과정에서 예시 없이 직접 도전할 수 있어요.
+        기본기를 마쳤다면 만들고 싶은 장르를 고르세요. 연습판에서 시작해 규칙을 하나씩 바꿔요. 코드와 에셋은
+        프리셋만으로도 완성할 수 있어요. 그림·애니메이션·소리·효과를 편집하고, 직접 시험한 뒤 실행 파일과 상점
+        소개 자료가 들어 있는 출시 패키지를 만들어요.
       </p>
-      {courses.map(({ id, title, topic, lessons }, i) => {
-        const number = Math.max(0, i - 1)
-        const ongoing = projects.find((item) => item.id === id && !item.done)
-        const done = projects.some((item) => item.id === id && item.done)
-        const completed = ongoing?.completed ?? (done ? lessons.length : 0)
-        return (
-          <div className="roadStep" key={id} data-course={id}>
-            <span className={done ? 'finished' : ''}>
-              {done ? (
-                <Check aria-label="완료" />
-              ) : id === 'lab' ? (
-                '0-2'
-              ) : id === 'basics' ? (
-                '0-1'
-              ) : (
-                String(number).padStart(2, '0')
-              )}
-            </span>
-            <div>
-              <small>
-                {number}과정 · {topic}
-              </small>
-              <h2>{title}</h2>
-              {id === 'basics' && <small>{sectionsOf(basics).join(' → ')}</small>}
-              {id === 'lab' && <small>{sectionsOf(lab).join(' · ')}</small>}
-              <div className="roadProgress">
-                <progress max={lessons.length} value={completed} aria-label={title + ' 진도'} />
-                {completed} / {lessons.length}
-              </div>
-            </div>
-            <div className="roadActions">
-              {ongoing && (
-                <button disabled={busy} onClick={() => open(id)}>
-                  새 실습
-                </button>
-              )}
-              <button
-                className={ongoing ? 'primary' : 'courseBack'}
-                disabled={busy}
-                onClick={() => open(ongoing?.head ?? id)}
-              >
-                {ongoing ? completed + 1 + '단계 이어하기' : done ? '다시 만들기' : '시작하기'}
-                <ArrowRight />
-              </button>
-            </div>
-          </div>
-        )
-      })}
-      <p>
-        3과정은 기본 에셋으로 시작해요. 내 그림과 소리를 이어 쓰려면 보석비의 수업 완료 화면에서 시작하세요.
-      </p>
+      {courses
+        .slice(0, 2)
+        .map(({ id, title, topic, lessons }, i) => row(id, title, topic, lessons.length, '0-' + (i + 1)))}
+      {row(
+        'assets',
+        assetTitle,
+        '기본기 3부 · 에셋 편집',
+        assetSteps.length,
+        '0-3',
+        '픽셀 → 애니메이션 → 효과음 → 음악 → 시각 효과 → 채집 게임',
+      )}
+      {genreIds.map((id) =>
+        row(id, genres[id].title, genres[id].genre, genreCount, String(genreNumber(id)), genres[id].goal),
+      )}
+      <details className="legacyCourses">
+        <summary>이전 연습 과정</summary>
+        {courses
+          .slice(2)
+          .map(({ id, title, topic, lessons }, i) =>
+            row(
+              id,
+              title,
+              topic,
+              lessons.length,
+              String(i + 1),
+              id === 'basics' || id === 'lab' ? undefined : missions[id].goal,
+            ),
+          )}
+      </details>
     </section>
   )
 }

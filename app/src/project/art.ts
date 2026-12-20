@@ -289,3 +289,52 @@ export function recolor(doc: Strip, selected: number, all: boolean, from: number
   })
   return { ...doc, frames }
 }
+
+export const transforms = {
+  left: '왼쪽 1px',
+  right: '오른쪽 1px',
+  up: '위 1px',
+  down: '아래 1px',
+  flipX: '좌우 반전',
+  flipY: '상하 반전',
+  rotate: '오른쪽 90°',
+}
+export function transformStrip(
+  doc: Strip,
+  selected: number,
+  all: boolean,
+  operation: keyof typeof transforms,
+): Strip {
+  const { w, h } = doc
+  const rotate = operation === 'rotate'
+  const width = rotate ? h : w,
+    height = rotate ? w : h
+  dimensions(width, height, doc.frames.length)
+  const frames = doc.frames.map((f, i) => {
+    if (i !== selected && !all && width === w) return f
+    const src = raster(f.bytes)
+    const dest = blank(width, height)
+    const from = new Uint32Array(src.data.buffer, src.data.byteOffset, w * h)
+    const to = new Uint32Array(dest.data.buffer)
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const dx = rotate
+          ? h - 1 - y
+          : operation === 'flipX'
+            ? w - 1 - x
+            : x + Number(operation === 'right') - Number(operation === 'left')
+        const dy = rotate
+          ? x
+          : operation === 'flipY'
+            ? h - 1 - y
+            : y + Number(operation === 'down') - Number(operation === 'up')
+        if (dx < 0 || dx >= width || dy < 0 || dy >= height) {
+          if (src.data[(y * w + x) * 4 + 3]) throw Error('그림이 잘려요. 가장자리 픽셀을 비우고 이동하세요.')
+          continue
+        }
+        to[dy * width + dx] = from[y * w + x]
+      }
+    return { ...f, bytes: png(dest) }
+  })
+  return { ...doc, w: width, h: height, frames }
+}

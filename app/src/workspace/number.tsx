@@ -1,12 +1,14 @@
 import { useId, useState } from 'react'
 export function NumberField({
   label,
+  inputLabel = label,
   value,
   save,
   positive = false,
   rule,
 }: {
   label: string
+  inputLabel?: string
   value: number
   save: (n: number) => void
   positive?: boolean
@@ -20,7 +22,7 @@ export function NumberField({
       {label}
       <input
         type="number"
-        aria-label={label}
+        aria-label={inputLabel}
         aria-describedby={invalid ? hint : undefined}
         min={rule?.min}
         max={rule?.max}

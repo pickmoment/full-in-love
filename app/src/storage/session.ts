@@ -10,6 +10,7 @@ export class Session {
   private save: typeof write
   private building = new WeakSet<object>()
   private disposed = false
+  private musicQueue = Promise.resolve()
   private timer?: ReturnType<typeof setTimeout>
   private running?: Promise<boolean>
   private publication = 0
@@ -37,13 +38,20 @@ export class Session {
     for (const a of p.assets) {
       if (!supportsGeneration(a) || a.status !== 'pending' || this.building.has(a)) continue
       this.building.add(a)
-      void buildGroup(p, a).then((result) => {
+      const build = async () => {
+        if (this.disposed || !this.project.assets.includes(a)) return
+        const result = await buildGroup(p, a)
         if (this.disposed || !this.project.assets.includes(a)) return
         this.project = publish(this.project, a, result)
         this.publication++
         this.schedule()
         this.notify()
-      })
+      }
+      // Coalesce rapid edits before encoding. Export can still build its immutable snapshot immediately.
+      if (a.sourcePaths[0].endsWith('/music.json')) {
+        const delay = new Promise<void>((resolve) => setTimeout(resolve, 300))
+        this.musicQueue = this.musicQueue.then(() => delay).then(build)
+      } else void build()
     }
     this.schedule()
     this.notify()

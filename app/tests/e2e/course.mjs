@@ -8,7 +8,7 @@ const dir = 'test-output/course'
 mkdirSync(dir, { recursive: true })
 const browser = await chromium.launch({ channel: 'chrome' })
 try {
-  const url = 'http://localhost:4174/'
+  const url = process.env.EDITOR_URL || 'http://localhost:4174/'
   const page = await browser.newPage({ viewport: { width: 1366, height: 830 }, hasTouch: true })
   const errors = []
   page.on('pageerror', (e) => errors.push(String(e)))
@@ -52,8 +52,14 @@ try {
   }
   await page.goto(url)
   await shot('home')
+  await page.getByText('이전 연습 과정', { exact: true }).click()
   await click('첫 게임 만들기')
   await saved()
+  await click('완성 게임 플레이')
+  const preview = page.getByRole('dialog', { name: '완성 게임 · 별콩 잡기' })
+  await preview.locator('[data-state=Running] canvas').waitFor()
+  await click('수업으로 돌아가기')
+  assert.equal(await by('.workspace').getAttribute('data-state'), 'Idle')
   await shot('start')
   await click('기본기 복습 · 예시 없이 도전')
   assert.equal(await by('.courseHint').count(), 0)
@@ -137,11 +143,22 @@ try {
     await next()
   }
   assert.equal(await button('확인했어요 · 다음 단계').count(), 0)
-  const edited = (await code()).replace('score = score + 1', 'score = score + 2')
-  await by('.cm-content').focus()
-  await page.keyboard.press('ControlOrMeta+a')
-  await page.keyboard.insertText(edited)
-  await run()
+  const changedReward = (await code()).replace('score = score + 1', 'score = score + 2')
+  const editCode = async (source) => {
+    await by('.cm-content').focus()
+    await page.keyboard.press('ControlOrMeta+a')
+    await page.keyboard.insertText(source)
+    await run()
+  }
+  await editCode(changedReward)
+  await by('.courseCheck')
+    .getByText(/새 판에서 돌아온 가로 위치.*예상 420/)
+    .waitFor()
+  assert.equal(await button('첫 게임 완성').count(), 0)
+  const edited = ('local reward = 2\n' + changedReward)
+    .replace('score = score + 2', 'score = score + reward')
+    .replace('score = 0\n    return', 'score = 0\n    x, y = 420, 180\n    return')
+  await editCode(edited)
   for (let i = 0; i < 3; i++) {
     const position = await target()
     if (i === 0) await screen.tap({ position })
@@ -218,6 +235,7 @@ try {
   await fresh.getByRole('button', { name: '수업', exact: true }).click()
   await fresh.getByText('첫 게임을 완성했어요!').waitFor()
   await fresh.reload()
+  await fresh.getByText('이전 연습 과정', { exact: true }).click()
   await fresh.getByRole('button', { name: '첫 게임 만들기' }).click()
   await fresh.locator('.courseCount').waitFor()
   await fresh.screenshot({ path: dir + '/mobile.png' })

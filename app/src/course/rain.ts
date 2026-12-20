@@ -1,7 +1,7 @@
 import type { Expression, Statement } from 'luaparse'
 import { artEntry, readArt, version } from '../project/art.ts'
 import { artPresets, artPresetFrames } from '../project/asset-presets.ts'
-import { isEffectAsset, readEffect, sfxPresets } from '../project/effects.ts'
+import { audible, soundVoices, isEffectAsset, readEffect, sfxPresets } from '../project/effects.ts'
 import type { Project, Bytes, Entry } from '../project/model.ts'
 import { raster } from '../project/png.ts'
 import { parse, bounds, type CodeChange } from '../recipes/merge.ts'
@@ -39,7 +39,7 @@ export function materialState(
     const sound = readEffect(p, entry)
     if (sound.kind === 'sfx' && key === 'sound') {
       const preset = sfxPresets[sound.preset]
-      if (sound.shape?.gainPercent === 0) return pending('소리가 나도록 음량을 올려 주세요.')
+      if (!soundVoices(sound).some(audible)) return pending('소리가 나도록 음소거를 풀고 음량을 올려 주세요.')
       return sound.pitchHz !== preset.pitchHz || sound.durationSec !== preset.durationSec
         ? ready
         : pending('음높이나 길이를 바꾸고 Enter를 누르세요.')

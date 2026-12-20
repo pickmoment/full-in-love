@@ -8,7 +8,7 @@ import { unzipSync } from 'fflate'
 const engine = process.env.M4_BROWSER ?? 'chrome'
 const dir = process.env.M4_RESULTS ?? 'test-output/m4'
 const incoming = process.env.M4_RESTORE_FROM
-const url = 'http://localhost:4174/'
+const url = process.env.EDITOR_URL || 'http://localhost:4174/'
 const browser = await (engine === 'firefox' ? firefox.launch() : chromium.launch({ channel: 'chrome' }))
 const page = await browser.newPage({ viewport: { width: 1420, height: 960 }, hasTouch: true })
 const evidence = { engine, version: browser.version(), origin: url, checks: [], errors: [], runs: [] }
@@ -248,7 +248,7 @@ try {
   await click('에셋')
 
   if (incoming) {
-    await asset('반짝임 · spark.png')
+    await asset('효과 · spark.png')
     assert.equal(await field('개수').inputValue(), '24')
     await set('수명 (초)', 0.8)
     await asset('효과음 · coin.wav')
@@ -263,7 +263,7 @@ try {
     pass('M4-13 복원 편집 PCM', result)
     assert.equal(hash(Buffer.from(original)), hash(unzipSync(readFileSync(incoming))['main.lua']))
   } else {
-    await asset('반짝임 · spark.png')
+    await asset('효과 · spark.png')
     const sparkRev = await rev()
     await field('색').fill('#57ddbc')
     await set('알파', 0.75)
@@ -287,9 +287,9 @@ try {
     assert.match(String(sparkLua), /lifetimeSec = 0.5/)
     pass('M4-02/03 반짝임 확정·검증·취소', { edits: 4, invalidRevision: sparkRev + 4, lua: String(sparkLua) })
 
-    await click('+ 반짝임')
+    await click('+ 효과')
     await field('출력 경로', dialog).fill('assets/spark.png')
-    await click('반짝임 만들기', dialog)
+    await click('효과 만들기', dialog)
     await dialog.getByRole('alert').waitFor()
     await click('닫기', dialog)
 
@@ -314,7 +314,7 @@ try {
     const beforeDelayed = await startedSources()
     await click('듣기', studio)
     await page.waitForFunction(() => !!window.finishAudio)
-    await asset('반짝임 · spark.png')
+    await asset('효과 · spark.png')
     await page.evaluate(() => window.finishAudio().catch(() => {}))
     assert.equal(await startedSources(), beforeDelayed)
     pass('M4-06 권한 재시도·재생 교체·탭 전환', { stops, beforeDelayed })

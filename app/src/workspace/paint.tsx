@@ -23,9 +23,12 @@ import {
   ArrowLeft,
   ArrowRight,
   Download,
+  Scaling,
+  ImagePlus,
 } from 'lucide-react'
+import { ImageDialog } from './image-sizing.tsx'
 import { Modal } from './panels.tsx'
-import { frame, indexAt, reorder, recolor, type Strip } from '../project/art.ts'
+import { frame, indexAt, reorder, recolor, transformStrip, transforms, type Strip } from '../project/art.ts'
 import {
   blank,
   brushBounds,
@@ -244,6 +247,13 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
   const animation = d.kind === 'animation'
   const paper = useRef<HTMLDivElement>(null)
   const [fit, setFit] = useState(8)
+  const [all, setAll] = useState(false)
+  const [dialog, setDialog] = useState<'resize' | 'import'>()
+  function openImage(mode: 'resize' | 'import') {
+    gesture.current?.()
+    stop()
+    setDialog(mode)
+  }
   const [replace, setReplace] = useState<number[]>()
   useLayoutEffect(() => {
     if (t.zoom !== 0) return
@@ -552,6 +562,20 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
           <Swatches label="최근 색상" colors={t.recentColors} selected={t.color} select={selectColor} />
         </div>
       )}
+      {dialog && (
+        <ImageDialog
+          doc={d}
+          selected={selected}
+          current={frameImage}
+          importing={dialog === 'import'}
+          close={() => setDialog(undefined)}
+          commit={(next, selection) => {
+            if (!commit(next, selection)) return false
+            if (next.kind !== 'scene' && (next.w !== d.w || next.h !== d.h)) t.zoom = 0
+            return true
+          }}
+        />
+      )}
       {replace && (
         <Recolor
           doc={d}
@@ -562,6 +586,53 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
           close={() => setReplace(undefined)}
         />
       )}
+      <div className="artRow imageActions">
+        <details className="presetShelf">
+          <summary>이동 · 반전 · 회전 · 격자</summary>
+          <div className="artRow">
+            {animation && (
+              <label>
+                <input type="checkbox" checked={all} onChange={() => setAll(!all)} />
+                모든 프레임
+              </label>
+            )}
+            {(Object.keys(transforms) as (keyof typeof transforms)[]).map((op) => (
+              <button
+                key={op}
+                onClick={() => {
+                  try {
+                    commit(transformStrip(d, selected, all, op))
+                  } catch (e) {
+                    error(String(e))
+                  }
+                }}
+              >
+                {transforms[op]}
+              </button>
+            ))}
+            <label>
+              <input
+                type="checkbox"
+                checked={t.grid}
+                onChange={() => {
+                  t.grid = !t.grid
+                  refresh()
+                }}
+              />
+              격자
+            </label>
+            {animation && d.w !== d.h && <small>직사각형 그림은 모든 프레임을 함께 회전해요.</small>}
+          </div>
+        </details>
+        <button onClick={() => openImage('import')}>
+          <ImagePlus />
+          이미지 픽셀화
+        </button>
+        <button onClick={() => openImage('resize')}>
+          <Scaling />
+          크기 조절
+        </button>
+      </div>
       <div className="drawing">
         <div className="brushes" role="group" aria-label="그리기 도구">
           {(Object.keys(drawingTools) as DrawingTool[]).map((tool) => {
@@ -603,7 +674,7 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
                 setCursor(undefined)
               }}
             />
-            {zoom >= 8 && (
+            {t.grid && zoom >= 8 && (
               <div className="pixelGrid" style={{ backgroundSize: zoom + 'px ' + zoom + 'px' }} />
             )}
             {footprint && (
@@ -708,24 +779,10 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
               <Trash2 />
               삭제
             </button>
-            <label className="importFrame">
-              PNG 추가
-              <input
-                type="file"
-                accept="image/png"
-                aria-label="프레임 PNG 추가"
-                onChange={async (e) => {
-                  const f = e.target.files?.[0]
-                  e.target.value = ''
-                  if (f)
-                    try {
-                      add(new Uint8Array(await f.arrayBuffer()))
-                    } catch (e) {
-                      error(String(e))
-                    }
-                }}
-              />
-            </label>
+            <button onClick={() => openImage('import')}>
+              <ImagePlus />
+              이미지로 추가
+            </button>
           </div>
         </>
       )}

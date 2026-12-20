@@ -53,6 +53,7 @@ function love.load(args)
   end)
   spark = tryEffect("assets/spark.lua", function()
     sparkConfig = require("assets.spark")
+    if sparkConfig.load then sparkConfig:load() return sparkConfig end
     local texture = love.graphics.newImage(sparkConfig.texturePath)
     local particles = love.graphics.newParticleSystem(texture, sparkConfig.count * 4)
     particles:setEmissionRate(0)
@@ -170,7 +171,7 @@ local function held(key)
 end
 
 function love.update(dt)
-  if spark then spark:update(dt) end
+  if spark then dt = spark:update(dt) or dt end
   if talking then return end
   dt = math.min(dt, 0.1)
   local dx, dy = held("right") - held("left"), held("down") - held("up")
@@ -195,6 +196,7 @@ function love.update(dt)
         print("별", count)
         if spark then
           tryEffect("assets/spark.lua · " .. star.id, function()
+            if sparkConfig.play then spark:play(star.x,star.y) return end
             spark:setPosition(star.x, star.y)
             spark:emit(sparkConfig.count)
           end)
@@ -231,6 +233,7 @@ function love.draw()
   g.setScissor(x,y,640*s,360*s)
   g.translate(x,y)
   g.scale(s,s)
+  if spark and sparkConfig.beginScene then spark:beginScene(640,360) end
   g.setColor(1,1,1)
   g.draw(sky,0,0,0,2,2)
   g.setFont(font)
@@ -264,7 +267,7 @@ function love.draw()
   local id = clip.frames[index].frame
   local f = data.frames[id]
   g.draw(sheet, quads[id], player.x, player.y, 0, 1, 1, f.pivotX, f.pivotY)
-  if spark then g.draw(spark) end
+  if spark and sparkConfig.draw then spark:draw() elseif spark then g.draw(spark) end
   if talking then
     layoutChoices()
     local question = place == "forest" and "초원으로 걸어 볼까?" or "숲으로 걸어 볼까?"

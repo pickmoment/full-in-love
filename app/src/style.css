@@ -6,7 +6,9 @@
   font-display: swap;
 }
 :root {
-  font: 14px/1.5 'FullInLove Noto Sans KR', sans-serif;
+  font:
+    14px/1.5 'FullInLove Noto Sans KR',
+    sans-serif;
   color-scheme: dark;
   --bg: #111118;
   --surface: #191920;
@@ -1182,4 +1184,78 @@ dialog .choice svg {
 }
 .selectionToggle input {
   width: auto;
+}
+
+.foot button {
+  color: #b5caef;
+  padding: 3px 5px;
+  font-size: 11px;
+}
+.foot span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.helpBody .search {
+  margin: 0 0 12px;
+}
+.helpMatches button {
+  width: 100%;
+  justify-content: flex-start;
+  gap: 10px;
+  white-space: normal;
+  font-size: 13px;
+}
+.luaTopic {
+  display: flex;
+  gap: 10px;
+  color: var(--sub);
+  margin: 0 0 5px;
+}
+.luaTopic strong {
+  color: var(--fg);
+}
+.luaHint {
+  max-width: min(320px, 86vw);
+  padding: 10px 13px;
+  background: #222231;
+  color: #d4d8ef;
+  font:
+    13px/1.6 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.luaHint strong {
+  color: #fff;
+}
+.luaHint code {
+  display: block;
+  white-space: pre-wrap;
+  color: #ffc1da;
+  font: 13px/1.5 var(--mono);
+  margin: 5px 0;
+}
+.luaHint small {
+  display: block;
+  margin-top: 6px;
+  color: #a8c8ff;
+}
+.code .cm-editor .cm-tooltip:has(> .luaHint) {
+  padding: 0;
+  border: 1px solid #51516b;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.code .cm-editor .cm-snippetField {
+  background-color: #758ae629;
+  border-bottom: 1px solid #a8c8ff;
+}
+.code .cm-tooltip-autocomplete:has(.cm-completionIcon-snippet) > ul > li {
+  padding: 5px 8px;
+  line-height: 1.45;
+}
+.code .cm-tooltip-autocomplete .cm-completionDetail {
+  font-style: normal;
+  color: #bbcae9;
 }

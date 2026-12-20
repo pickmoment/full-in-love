@@ -8,7 +8,11 @@ function syntax(body: FunctionDeclaration['body']) {
   return JSON.stringify(body, (key, value) => (key === 'range' || key === 'isLocal' ? undefined : value))
 }
 
-export function exercise(source: string, lesson: Exercise): Result {
+export function exercise(
+  source: string,
+  lesson: Pick<Exercise, 'fn' | 'initial' | 'code'>,
+  replaceEdited = false,
+): Result {
   try {
     const root = parse(source)
     if (!lesson.fn) return { ready: true }
@@ -31,7 +35,7 @@ export function exercise(source: string, lesson: Exercise): Result {
         edit: insert ? { from: end, to: end, insert } : undefined,
       }
     }
-    if (syntax(body) !== syntax(parse(lesson.initial!).body)) return { ready: true }
+    if (!replaceEdited && syntax(body) !== syntax(parse(lesson.initial!).body)) return { ready: true }
     // Scene coordinates are copied as "x, y", without the Lua return keyword.
     const first = body[0]
     const start = lesson.fn === 'start' && first.type === 'ReturnStatement' ? first.arguments[0] : first

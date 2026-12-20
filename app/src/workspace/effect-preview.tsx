@@ -1,60 +1,37 @@
+import { EffectShelf } from './preset-shelf.tsx'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Play, RotateCcw, Square } from 'lucide-react'
-import { sfxPresets, type AudioEffect, type Sfx, type Spark } from '../project/effects.ts'
+import { newEffect, type Music, type Sfx, type AudioEffect, type Spark } from '../project/effects.ts'
 import { requestPCM, type PCM } from '../project/pcm.ts'
 import { EffectAudio, type PreviewStatus } from './effect-audio.ts'
+import { MusicEditor, MusicIntro, type MusicPreview } from './music-editor.tsx'
+import type { MusicGridView } from './music-grid.tsx'
+import { SoundEditor, SoundIntro } from './sound-editor.tsx'
+import { WaveCanvas } from './wave-canvas.tsx'
 import './effect-interactions.css'
 
 type Waveform = { doc: AudioEffect; pcm: PCM } | { doc: AudioEffect; error: string }
-
-function Wave({ pcm }: { pcm?: PCM }) {
-  const canvas = useRef<HTMLCanvasElement>(null)
-  useLayoutEffect(() => {
-    const node = canvas.current!
-    const ctx = node.getContext('2d')
-    if (!ctx) return
-    const { width, height } = node
-    ctx.clearRect(0, 0, width, height)
-    ctx.fillStyle = '#333346'
-    ctx.fillRect(0, height / 2, width, 1)
-    if (!pcm) return
-    ctx.beginPath()
-    const { samples } = pcm
-    const scale = (height / 2 - 2) / 32768
-    for (let x = 0; x < width; x++) {
-      const start = Math.floor((x * samples.length) / width)
-      const end = Math.floor(((x + 1) * samples.length) / width)
-      let low = samples[start]
-      let high = low
-      for (let i = start + 1; i < end; i++) {
-        low = Math.min(low, samples[i])
-        high = Math.max(high, samples[i])
-      }
-      const top = height / 2 - high * scale
-      const bottom = height / 2 - low * scale
-      ctx.moveTo(x + 0.5, top)
-      ctx.lineTo(x + 0.5, Math.max(top + 1, bottom))
-    }
-    ctx.strokeStyle = getComputedStyle(node).color
-    ctx.stroke()
-  }, [pcm])
-  return (
-    <div className="effectWave">
-      <canvas ref={canvas} width={640} height={90} role="img" aria-label="PCM 파형" />
-    </div>
-  )
-}
 
 export function AudioPreview({
   doc,
   previous,
   stopRef,
   compact = false,
+  editSound,
+  editMusic,
+  suggest,
+  musicView,
+  gesture,
 }: {
   doc: AudioEffect
-  previous?: Sfx
+  previous?: AudioEffect
   stopRef?: { current: (() => void) | undefined }
   compact?: boolean
+  suggest?: string
+  editMusic?: (d: Music) => void
+  musicView?: MusicGridView
+  editSound?: (d: Sfx) => void
+  gesture?: { current: (() => void) | undefined }
 }) {
   const [status, setStatus] = useState<PreviewStatus>({ phase: 'idle' })
   const [player] = useState(() => new EffectAudio(setStatus))
@@ -82,34 +59,61 @@ export function AudioPreview({
   useEffect(() => {
     if (compact) return
     const request = new AbortController()
-    void requestPCM(doc, request.signal).then(
-      (pcm) => {
-        if (!request.signal.aborted) setResult({ doc, pcm })
-      },
-      (e) => {
-        if (!request.signal.aborted)
-          setResult({ doc, error: `파형 합성 실패 · ${e instanceof Error ? e.message : e}` })
-      },
-    )
-    return () => request.abort()
+    const render = () =>
+      void requestPCM(doc, request.signal, doc.kind === 'sfx').then(
+        (pcm) => {
+          if (!request.signal.aborted) setResult({ doc, pcm })
+        },
+        (e) => {
+          if (!request.signal.aborted)
+            setResult({ doc, error: `파형 합성 실패 · ${e instanceof Error ? e.message : e}` })
+        },
+      )
+    const wait = doc.kind === 'music' && (doc.bars ?? 1) > 8
+    const timer = wait ? setTimeout(render, 250) : undefined
+    if (!wait) render()
+    return () => {
+      clearTimeout(timer)
+      request.abort()
+    }
   }, [doc, compact])
 
-  function listen(target: AudioEffect, rendered?: PCM) {
-    void player.play(
-      async (signal) => {
-        try {
-          return rendered ?? (await requestPCM(target, signal))
-        } catch (e) {
-          throw Error(`미리 듣기 합성 실패 · ${e instanceof Error ? e.message : e}`)
-        }
-      },
-      !compact && target.kind === 'music',
+  const previewRoot = useRef<HTMLDivElement>(null)
+  const transport = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (!editMusic || doc.kind !== 'music') return
+    const controls = transport.current!,
+      preview = previewRoot.current!
+    const resize = () => preview.style.setProperty('--transport-height', controls.offsetHeight + 'px')
+    resize()
+    const observer = new ResizeObserver(resize)
+    observer.observe(controls)
+    return () => observer.disconnect()
+  }, [doc.kind, !!editMusic])
+  const [playback, setPlayback] = useState<{ song: Music } & MusicPreview>()
+  function listen(
+    target: AudioEffect,
+    rendered?: PCM,
+    loop = !compact && target.kind === 'music',
+    scope?: MusicPreview,
+  ) {
+    setPlayback(
+      (scope || target === doc) && target.kind === 'music'
+        ? { song: target, label: '미리 듣는 중', ...scope }
+        : undefined,
     )
+    void player.play(async (signal) => {
+      try {
+        return rendered ?? (await requestPCM(target, signal))
+      } catch (e) {
+        throw Error(`미리 듣기 합성 실패 · ${e instanceof Error ? e.message : e}`)
+      }
+    }, loop)
   }
 
   return (
-    <div className="effectPreview" data-kind={doc.kind}>
-      <div className="artRow">
+    <div className="effectPreview" ref={previewRoot} data-kind={doc.kind}>
+      <div className="artRow" ref={transport}>
         <button type="button" onClick={() => listen(doc, pcm)}>
           <Play /> 듣기
         </button>
@@ -117,8 +121,7 @@ export function AudioPreview({
           <button
             type="button"
             onClick={() => {
-              const preset = sfxPresets[doc.preset]
-              listen({ ...doc, ...preset, shape: preset.shape })
+              listen({ ...newEffect('sfx', doc.path, doc.preset), sampleRateHz: doc.sampleRateHz })
             }}
           >
             기본음 듣기
@@ -132,8 +135,32 @@ export function AudioPreview({
         <button type="button" disabled={status.phase === 'idle'} onClick={() => player.stop()}>
           <Square /> 정지
         </button>
+        {editMusic && doc.kind === 'music' && (
+          <>
+            <button
+              type="button"
+              onClick={() =>
+                previewRoot.current?.querySelector('.arrangementHeading')?.scrollIntoView({ block: 'start' })
+              }
+            >
+              편곡표 ↑
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                previewRoot.current?.querySelector('.musicScroll')?.scrollIntoView({ block: 'start' })
+              }
+            >
+              악보 ↓
+            </button>
+          </>
+        )}
         <small role="status">
-          {status.phase === 'pending' ? '듣기 준비 중…' : status.phase === 'playing' ? '미리 듣는 중' : ''}
+          {status.phase === 'pending'
+            ? '듣기 준비 중…'
+            : status.phase === 'playing'
+              ? (playback?.label ?? '미리 듣는 중')
+              : ''}
         </small>
         {error && (
           <span className="error" role="alert">
@@ -141,26 +168,53 @@ export function AudioPreview({
           </span>
         )}
       </div>
-      {!compact && doc.kind === 'sfx' && (
-        <div className="sfxSummary">
-          <span>
-            {doc.pitchHz} → {doc.shape?.endPitchHz ?? doc.pitchHz} Hz
-          </span>
-          <span>
-            {!doc.shape?.endPitchHz || doc.shape.endPitchHz === doc.pitchHz
-              ? '일정한 음'
-              : doc.shape.endPitchHz > doc.pitchHz
-                ? '올라가는 음'
-                : '내려가는 음'}
-          </span>
-          <span>{Number((doc.durationSec * 1000).toFixed(2))} ms</span>
+      {doc.kind === 'sfx' &&
+        (editSound && gesture ? (
+          <SoundEditor
+            doc={doc}
+            apply={editSound}
+            listen={listen}
+            gesture={gesture}
+            voiceSamples={pcm?.voiceSamples}
+          />
+        ) : (
+          <SoundIntro doc={doc} listen={listen} />
+        ))}
+      {doc.kind === 'music' && editMusic && (
+        <EffectShelf
+          doc={doc}
+          suggest={suggest}
+          apply={(d) => {
+            if (d.kind === 'music') editMusic(d)
+          }}
+          preview={(d) => listen(d, undefined, false)}
+        />
+      )}
+      {doc.kind === 'music' &&
+        (editMusic && gesture && musicView ? (
+          <MusicEditor
+            doc={doc}
+            apply={editMusic}
+            gesture={gesture}
+            view={musicView}
+            play={(song, scope) => listen(song, undefined, !!scope, scope)}
+            scope={status.phase !== 'idle' ? playback : undefined}
+            playing={status.phase === 'playing' ? playback?.song : undefined}
+            player={player}
+          />
+        ) : (
+          <MusicIntro doc={doc} play={listen} />
+        ))}
+      {!compact && (
+        <div className="effectWave">
+          {doc.kind === 'sfx' && <div className="readout">전체 출력 파형 · 적용한 레이어만 합친 소리</div>}
+          <WaveCanvas samples={pcm?.samples} />
         </div>
       )}
-      {!compact && <Wave pcm={pcm} />}
       {pcm && (
         <div className="readout">
-          모노 16비트 PCM · {pcm.sampleRateHz.toLocaleString('ko-KR')} Hz ·{' '}
-          {pcm.samples.length.toLocaleString('ko-KR')}샘플 ·{' '}
+          {doc.kind === 'music' && /\.ogg$/i.test(doc.path) && '압축 전 원음 · '}모노 16비트 PCM ·{' '}
+          {pcm.sampleRateHz.toLocaleString('ko-KR')} Hz · {pcm.samples.length.toLocaleString('ko-KR')}샘플 ·{' '}
           {(pcm.samples.length / pcm.sampleRateHz).toLocaleString('ko-KR', { maximumFractionDigits: 6 })}초
           {peak !== undefined &&
             ` · 최대 레벨 ${peak ? (20 * Math.log10(peak / 32767)).toFixed(1) + ' dBFS' : '무음'}`}

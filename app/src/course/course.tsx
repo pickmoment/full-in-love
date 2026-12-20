@@ -1,15 +1,26 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ArrowRight, Check, ChevronDown, FolderTree, Lightbulb, List, Play, X } from 'lucide-react'
+import { courseAssetPath } from './asset-practice.ts'
 import { advanced } from './advanced.ts'
 import { flight, expedition } from './foundation.ts'
 import { drills } from './drills.ts'
 import { verify, type Verdict } from './verify.ts'
-import { probe, recordReview } from './checks.ts'
+import { probe } from './checks.ts'
 import { GameLoop, Notebook } from './notebook.tsx'
 import { Trace } from './trace.tsx'
 import { basicsPractice } from './basics-practice.ts'
+import { CoursePreview, practiceReference } from './course-preview.tsx'
+import { missionChecks } from './mission-checks.ts'
+import { missions, releaseChecks } from './missions.ts'
 import { exercise } from './exercise.ts'
-import { advancedIds, decode, scenePath, type AdvancedId, type Entry } from '../project/model.ts'
+import {
+  advancedIds,
+  decode,
+  scenePath,
+  type AdvancedId,
+  type GenreId,
+  type Entry,
+} from '../project/model.ts'
 import type { Session } from '../storage/session.ts'
 import type { Editors } from '../editor/code.ts'
 import type { Preview } from '../workspace/runtime.tsx'
@@ -24,7 +35,7 @@ import starter from '../../templates/star/main.lua?raw'
 type Props = {
   course: NonNullable<ReturnType<typeof courseInfo>>
   createMaterial: (key: Material) => void
-  nextCourse: (id: 'lab' | 'star' | 'rain' | AdvancedId) => void
+  nextCourse: (id: 'assets' | 'lab' | 'star' | 'rain' | AdvancedId | GenreId, reuse?: boolean) => void
   exported: boolean
   session: Session
   main?: Entry
@@ -40,18 +51,11 @@ type Props = {
   exportGame: () => void
 }
 
-function reference(index: number, rain: boolean) {
-  let source = rain ? rainStarter : starter
-  for (let i = 1; i <= index; i++) {
-    // Loading the sound and triggering it are separate edits in one lesson.
-    for (let part = 0; part < 2; part++) {
-      const { edit } = rain ? rainPractice(source, i) : practice(source, i)
-      if (!edit) break
-      source = substitute(source, [edit])
-    }
-  }
-  return source
-}
+const labPlay = [
+  '달 표면을 눌러 노란 깃발을 옮겨 보세요. 탐사차가 따라와 깃발 아래에서 멈춰요.',
+  '오른쪽 방향키나 화면 오른쪽 아래 화살표를 눌러 초록 광석을 모아 보세요.',
+  '광석을 모두 모으면 30점이에요. 완료 화면을 누르면 새 판이 시작돼요.',
+]
 
 export function Course({
   course,
@@ -74,12 +78,18 @@ export function Course({
   const [review, setReview] = useState<number>()
   const [outline, setOutline] = useState(false)
   const [compare, setCompare] = useState(false)
+  const [showPreview, setShowPreview] = useState(false)
   const { completed, lessons, title, key } = course
   const rain = key === 'rainCourse'
   const intro = key === 'basicsCourse'
   const lab = key === 'labCourse'
   const sections = intro ? flight : lab ? expedition : undefined
   const id = course.key === 'advancedCourse' ? course.id : undefined
+  const missionId = id ?? (rain ? 'rain' : key === 'starCourse' ? 'star' : undefined)
+  const mission = missionId && missions[missionId]
+  const playback = lab ? labPlay : mission ? mission.play : undefined
+  const previewId = lab ? 'lab' : missionId === 'release' ? undefined : missionId
+  const hasBrief = lab || !!mission
   const nextId = id ? advancedIds[advancedIds.indexOf(id) + 1] : undefined
   const last = completed === lessons.length - 1
   const release = id === 'release'
@@ -93,7 +103,8 @@ export function Course({
   const p = session.project
   const path = id === 'post' ? 'letter.lua' : 'main.lua'
   const main = id === 'post' ? p.files.find((f) => f.path === path) : entry
-  const resource = lesson?.resource && p.files.find((f) => f.path === lesson.resource)
+  const resourcePath = lesson?.resource && courseAssetPath(p, lesson.resource)
+  const resource = resourcePath && p.files.find((f) => f.path === resourcePath)
   const source = useMemo(() => (main ? decode(main.data).replace(/\r\n?/g, '\n') : ''), [main])
   const asset = lesson?.asset
   const plan: Result = useMemo(() => {
@@ -134,7 +145,6 @@ export function Course({
   const { ready, edit, error } = plan
   const state = useMemo(() => (asset && visible ? materialState(p, asset) : undefined), [p, asset, visible])
   const code = plan.snippet ?? lesson?.code
-  const showCode = key === 'starCourse' && index < 5 && !independent
   const ctrl = preview.controller
   const running = ctrl.state === 'Running' && ctrl.current?.snapshot === p
   const failed =
@@ -165,16 +175,24 @@ export function Course({
     })
   }
   const reviewing = review !== undefined
-  const test =
-    step && !drill ? probe(step) : id === 'survival' && lesson?.fn === 'record' ? recordReview : undefined
-  const checkRun = running && !failed && ready && !reviewing && test ? ctrl.current : undefined
+  const test = step && !drill ? probe(step) : missionId ? missionChecks[missionId]?.[index] : undefined
+  const canCheck = ready || (!error && visible && (missionId === 'star' || missionId === 'rain'))
+  const checkRun = running && !failed && canCheck && !reviewing && test ? ctrl.current : undefined
+  const mainCode = id === 'post' && entry ? decode(entry.data) : source
   const [checked, setChecked] = useState<{ run: typeof checkRun; result: Verdict }>()
   useEffect(() => {
     if (!checkRun || !test) return
-    return verify(source, test, checkRun.snapshot, (result) => setChecked({ run: checkRun, result }))
-  }, [checkRun, test, source])
+    return verify(mainCode, test, checkRun.snapshot, (result) => setChecked({ run: checkRun, result }))
+  }, [checkRun, test, mainCode])
   const verdict = checkRun && checked?.run === checkRun ? checked.result : undefined
-  const solved = editable && (state ? state.ready : running && ready && !failed && (!test || verdict?.ok))
+  const [checkedRelease, setCheckedRelease] = useState<{ run: typeof ctrl.current; items: string[] }>()
+  const checklist = release ? releaseChecks[index] : undefined
+  const checkedItems = checkedRelease?.run === ctrl.current ? (checkedRelease?.items ?? []) : []
+  const confirmRelease = checklist && running && ready && !failed && !reviewing && editable
+  const solved =
+    editable &&
+    (state ? state.ready : running && !failed && (test ? verdict?.ok : ready)) &&
+    (!checklist || checklist.every((item) => checkedItems.includes(item)))
   function saveProgress(completed: number, practiceNotes = p.practiceNotes) {
     if (session.project !== p || editors.composing) return
     const progress = id ? { advancedCourse: { id, completed } } : { [key]: completed }
@@ -207,6 +225,45 @@ export function Course({
         : '화면에서 결과를 확인한 뒤 넘어가세요.'
     return narrow ? '실행한 뒤 수업을 다시 열어 주세요.' : '실행 버튼으로 결과를 확인하세요.'
   }
+  const brief = hasBrief && lesson && (
+    <div className="labBrief">
+      {step?.context && <p>{step.context}</p>}
+      {lab && index === 0 && !reviewing && editable && !ready && !ctrl.current && !ctrl.last && (
+        <button className="courseBack" onClick={run}>
+          <Play /> 실습 시작 화면 실행
+        </button>
+      )}
+      <h3>이번 과제</h3>
+      {lesson.fn && (
+        <code>
+          {path} · {lesson.fn}()
+        </code>
+      )}
+      <p>{independent ? (lesson.challengeTask ?? lesson.task) : lesson.task}</p>
+      <p>
+        <strong>확인할 결과</strong> {lesson.check}
+      </p>
+    </div>
+  )
+  const explanation = lesson && (
+    <>
+      {!hasBrief && <p>{lesson.concept}</p>}
+      <details className="courseWhy">
+        <summary>{lesson.why[0]}</summary>
+        {hasBrief && <p>{lesson.concept}</p>}
+        <ol>
+          {lesson.why.slice(1).map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      </details>
+      {intro && original === 4 && <Trace kind="boost" />}
+      {intro && original === 5 && <Trace kind="speed" />}
+      {lab && lesson.fn === 'sector' && <Trace kind="sector" />}
+      {lab && (lesson.fn === 'blocks' || lesson.fn === 'pings') && <Trace kind="distance" />}
+      {drill === drills.lifecycle && <GameLoop />}
+    </>
+  )
   return (
     <aside
       className="tree course"
@@ -314,14 +371,26 @@ export function Course({
                     </button>
                   </>
                 )}
-                <h3>1과정 · 별콩 잡기</h3>
-                <p>
-                  우주선에서 익힌 입력으로 별을 잡아요. 2부를 마쳤다면 ‘예시 없이 도전’을 켜서 직접 풀어
-                  보세요.
-                </p>
-                <button className={intro ? 'courseBack' : 'primary'} onClick={() => nextCourse('star')}>
-                  1과정 · 별콩 잡기 시작 <ArrowRight />
+                {lab && (
+                  <>
+                    <h3>기본기 3부 · 에셋 편집</h3>
+                    <p>달 기지 표본 채집 게임에 움직이는 그림과 소리, 획득 효과를 넣어 보세요.</p>
+                    <button className="primary" onClick={() => nextCourse('assets')}>
+                      기본기 3부 시작 <ArrowRight />
+                    </button>
+                  </>
+                )}
+                <h3>1과정 · 성층권 반사대</h3>
+                <p>기본기의 이동과 충돌 판정으로 아케이드 게임 세 라운드를 완성하고 배포 파일을 만들어요.</p>
+                <button className="courseBack" onClick={() => nextCourse('breaker')}>
+                  1과정 · 성층권 반사대 시작 <ArrowRight />
                 </button>
+                <details>
+                  <summary>이전 연습 과정</summary>
+                  <button className="courseBack" onClick={() => nextCourse('star')}>
+                    1과정 · 별콩 잡기 시작 <ArrowRight />
+                  </button>
+                </details>
                 <button className="courseBack" onClick={exportGame}>
                   내 게임 내보내기 <ArrowRight />
                 </button>
@@ -343,10 +412,15 @@ export function Course({
                 {nextId && (
                   <>
                     <h3>다음 과정 · {advanced[nextId].topic}</h3>
-                    <p>지금 게임을 저장한 뒤 새 프로젝트에서 시작해요.</p>
+                    <p>{missions[nextId].goal}</p>
                     <button className="courseBack" onClick={() => nextCourse(nextId)}>
                       {advanced[nextId].title} 시작 <ArrowRight />
                     </button>
+                    {nextId === 'release' && (
+                      <button className="courseBack" onClick={() => nextCourse('release', true)}>
+                        수련장 복사본으로 내 게임 만들기 <ArrowRight />
+                      </button>
+                    )}
                   </>
                 )}
                 <h3>혼자 도전하기</h3>
@@ -437,26 +511,43 @@ export function Course({
                 <i key={l.title} className={i < completed ? 'done' : i === index ? 'now' : ''} />
               ))}
             </div>
+            {(mission || lab) && (
+              <details className="labGuide" open={index === 0}>
+                <summary>
+                  {lab
+                    ? index === 0
+                      ? '완성 게임 먼저 해보기'
+                      : '완성 게임과 조작법 보기'
+                    : release
+                      ? '완성할 게임'
+                      : '과정 목표와 완성 게임'}
+                </summary>
+                {mission ? (
+                  <>
+                    <p>{mission.goal}</p>
+                    <p>{mission.reuse}</p>
+                  </>
+                ) : (
+                  <p>
+                    달 표면을 눌러 깃발을 꽂으면 탐사차가 따라와요. 초록 광석에 닿으면 10점을 얻고, 세 개를
+                    모두 모으면 탐사가 끝나요.
+                  </p>
+                )}
+                {playback && (
+                  <button className="courseBack" onClick={() => setShowPreview(true)}>
+                    <Play /> 완성 게임 플레이
+                  </button>
+                )}
+              </details>
+            )}
             {step && (
               <strong>
                 {step.chapter + 1}장 · {step.section}
               </strong>
             )}
             <h2>{lesson.title}</h2>
-            <p>{lesson.concept}</p>
-            <details className="courseWhy">
-              <summary>{lesson.why[0]}</summary>
-              <ol>
-                {lesson.why.slice(1).map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-            </details>
-            {intro && original === 4 && <Trace kind="boost" />}
-            {intro && original === 5 && <Trace kind="speed" />}
-            {lab && lesson.fn === 'sector' && <Trace kind="sector" />}
-            {lab && (lesson.fn === 'blocks' || lesson.fn === 'pings') && <Trace kind="distance" />}
-            {drill === drills.lifecycle && <GameLoop />}
+            {!drill && brief}
+            {(!lab || !drill) && explanation}
             {drill ? (
               <>
                 <Notebook
@@ -469,6 +560,14 @@ export function Course({
                       : (value) => saveProgress(completed, { ...p.practiceNotes, [noteKey]: value })
                   }
                   next={reviewing || !editable ? undefined : () => saveProgress(completed + 1)}
+                  intro={
+                    lab ? (
+                      <>
+                        {brief}
+                        {explanation}
+                      </>
+                    ) : undefined
+                  }
                 />
                 {reviewing && (
                   <button className="courseBack" onClick={() => setReview(undefined)}>
@@ -487,12 +586,16 @@ export function Course({
                     {independent ? '예시 코드 다시 보기' : '기본기 복습 · 예시 없이 도전'}
                   </button>
                 )}
-                <h3>직접 해보기</h3>
-                <p>{independent ? (lesson.challengeTask ?? lesson.task) : lesson.task}</p>
-                {lesson.fn && (
-                  <pre>
-                    {path} · {lesson.fn}()
-                  </pre>
+                {!hasBrief && (
+                  <>
+                    <h3>직접 해보기</h3>
+                    <p>{independent ? (lesson.challengeTask ?? lesson.task) : lesson.task}</p>
+                    {lesson.fn && (
+                      <pre>
+                        {path} · {lesson.fn}()
+                      </pre>
+                    )}
+                  </>
                 )}
                 {asset && state && (
                   <>
@@ -534,7 +637,6 @@ export function Course({
                     {path} 열기
                   </button>
                 )}
-                {code && showCode && <pre>{code}</pre>}
                 {!reviewing && editable && edit && (
                   <button className="courseBack" onClick={() => focus(false)}>
                     {edit.from === edit.to ? '입력할 줄 만들기' : '바꿀 부분 선택'}
@@ -547,7 +649,7 @@ export function Course({
                       {code ? '힌트와 예시 코드 보기' : '힌트 보기'}
                     </summary>
                     <p>{lesson.hint}</p>
-                    {code && !showCode && <pre>{code}</pre>}
+                    {code && <pre>{code}</pre>}
                     {!reviewing && editable && edit && code && (
                       <button className="courseBack insertExample" onClick={() => focus(true)}>
                         코드에 넣기
@@ -560,7 +662,7 @@ export function Course({
                 )}
                 <div className="courseCheck">
                   <strong>{asset ? '에셋 확인하기' : '실행해서 확인하기'}</strong>
-                  <p>{lesson.check}</p>
+                  {!hasBrief && <p>{lesson.check}</p>}
                   {reviewing ? (
                     <button className="courseBack" onClick={() => setReview(undefined)}>
                       현재 진도로 돌아가기
@@ -583,6 +685,28 @@ export function Course({
                       >
                         {feedback()}
                       </div>
+                      {confirmRelease && (
+                        <fieldset className="releaseChecks">
+                          <legend>이번 실행에서 확인한 항목</legend>
+                          {checklist.map((item) => (
+                            <label key={item}>
+                              <input
+                                type="checkbox"
+                                checked={checkedItems.includes(item)}
+                                onChange={(event) =>
+                                  setCheckedRelease({
+                                    run: ctrl.current,
+                                    items: event.target.checked
+                                      ? [...checkedItems, item]
+                                      : checkedItems.filter((checked) => checked !== item),
+                                  })
+                                }
+                              />
+                              {item}
+                            </label>
+                          ))}
+                        </fieldset>
+                      )}
                       {solved ? (
                         <button className="primary" onClick={advance}>
                           <Check />
@@ -598,7 +722,7 @@ export function Course({
                                     : '첫 게임 완성'
                             : '확인했어요 · 다음 단계'}
                         </button>
-                      ) : asset || (checkRun && !verdict) ? null : (
+                      ) : asset || confirmRelease || (checkRun && !verdict) ? null : (
                         <button className="primary" onClick={run}>
                           <Play />
                           {ctrl.last ? '다시 실행하기' : '실행하기'}
@@ -618,6 +742,9 @@ export function Course({
           </>
         )}
       </div>
+      {showPreview && previewId && playback && (
+        <CoursePreview id={previewId} title={title} play={playback} close={() => setShowPreview(false)} />
+      )}
       {compare && (
         <Modal wide close={() => setCompare(false)}>
           <h2>{index + 1}단계 · main.lua</h2>
@@ -629,7 +756,7 @@ export function Course({
             </div>
             <div>
               <h3>{index === lessons.length - 1 ? '도전 직전 예시' : '이 단계의 예시'}</h3>
-              <pre>{reference(index, rain)}</pre>
+              <pre>{practiceReference(rain ? rainStarter : starter, index, rain)}</pre>
             </div>
           </div>
         </Modal>

@@ -43,7 +43,7 @@ local function selectOption(index)
     delivered = index == 1 and letter.deliver(bag)
     say("result", delivered and "호수에 편지를 전했어요!" or "배달하지 않고 돌아왔어요.")
   elseif stage == "result" then
-    say("finish", letter.ending(delivered))
+    say("finish", letter.ending(delivered, bag))
   else
     reset()
   end

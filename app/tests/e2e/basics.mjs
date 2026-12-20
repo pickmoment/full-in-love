@@ -205,6 +205,8 @@ try {
   const files = unzipSync(readFileSync(dir + '/basics.love'))
   assert.equal(strFromU8(files['main.lua']), await code())
   assert.ok(files['space.lua'] && files['assets/ko.ttf'])
+  await button('1과정 · 성층권 반사대 시작').waitFor()
+  await page.getByText('이전 연습 과정', { exact: true }).click()
   await click('1과정 · 별콩 잡기 시작')
   await by('.course h2').filter({ hasText: '별콩을 화면에 띄워요' }).waitFor()
   assert.notEqual(await by('.workspace').getAttribute('data-project'), id)

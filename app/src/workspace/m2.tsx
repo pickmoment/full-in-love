@@ -3,7 +3,13 @@ import { Editors } from '../editor/code.ts'
 import { installPackage, planPackage, type InstallPlan } from '../packages/install.ts'
 import { decode, extension, target, type Entry, type Project } from '../project/model.ts'
 import { anim8, readStatic, recipes, staticURL, type Recipe, type Variant } from '../recipes/catalog.ts'
-import { proposeRecipe, resourceSlots, verifyResource, type RecipeProposal } from '../recipes/merge.ts'
+import {
+  matchesResource,
+  proposeRecipe,
+  resourceSlots,
+  verifyResource,
+  type RecipeProposal,
+} from '../recipes/merge.ts'
 
 export class Example {
   recipe: Recipe
@@ -437,7 +443,7 @@ export function UseRecipe({
             >
               <option value="">프로젝트 파일 선택</option>
               {project.files
-                .filter((f) => f.owner !== 'source' && extension(f.path) === extension(slot.path))
+                .filter((f) => f.owner !== 'source' && matchesResource(slot.path, f.path))
                 .map((f) => (
                   <option key={f.id} value={f.id}>
                     {f.path}

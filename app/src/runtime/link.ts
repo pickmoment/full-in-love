@@ -1,5 +1,5 @@
 import type { Command, RuntimeFiles, Signal, Start } from './protocol.ts'
-import { runtimeHashes, sha } from '../project/model.ts'
+import { runtimeHashes, sha } from './integrity.ts'
 
 // Fetch from the editor's own origin. The sandbox never needs network access.
 let cached: Promise<RuntimeFiles> | undefined

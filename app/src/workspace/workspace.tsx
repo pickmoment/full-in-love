@@ -4,6 +4,7 @@ import {
   ChevronDown,
   Download,
   FolderTree,
+  ListTree,
   Play,
   Square,
   Undo2,
@@ -15,6 +16,7 @@ import {
   Gamepad2,
   BookOpen,
 } from 'lucide-react'
+import { startCompletion } from '@codemirror/autocomplete'
 import { undo, redo } from '@codemirror/commands'
 import {
   change,
@@ -27,11 +29,15 @@ import {
   luaFiles,
   target,
   template,
+  isGenreId,
   type AdvancedId,
+  type GenreId,
   type Project,
   type Entry,
   type Bytes,
 } from '../project/model.ts'
+import { Outline } from './outline.tsx'
+import { containingItem } from '../analysis/outline.ts'
 import { callbacks, propose, references, type Callback } from '../analysis/lua.ts'
 import { backup, zip } from '../archive/backup.ts'
 import { game } from '../build/game.ts'
@@ -40,6 +46,11 @@ import { Session } from '../storage/session.ts'
 import { Editors, type Position } from '../editor/code.ts'
 import { advancedProject } from '../course/projects.ts'
 import { Course } from '../course/course.tsx'
+import { GenreCourse } from '../course/genre-course.tsx'
+import { genreAssetPaths, genreProject } from '../course/genre-project.ts'
+import { AssetCourse } from '../course/asset-course.tsx'
+import { assetProject, assetSteps } from '../course/asset-practice.ts'
+import { genreAssetStart, genreCount } from '../course/genres.ts'
 import { courseInfo, materials } from '../course/rain-lessons.ts'
 import { useLayout, ViewMenu } from './layout.tsx'
 import { Console, Game, Compare, usePreview, type Location } from './runtime.tsx'
@@ -100,7 +111,18 @@ export function Workspace({
   const previewStop = useRef<(() => void) | undefined>(undefined)
   const [editors] = useState(() => new Editors(s))
   const main = p.files.find((f) => f.path === 'main.lua')
+  const practicePath =
+    p.assetCourse !== undefined
+      ? assetSteps[p.assetCourse]?.path
+      : p.genreCourse
+        ? genreAssetPaths[p.genreCourse.completed - genreAssetStart]
+        : undefined
   const initial =
+    (practicePath &&
+      p.files.find(
+        (f) => f.path === p.assets.find((a) => a.outputPaths[0] === practicePath)?.sourcePaths[0],
+      )) ||
+    (p.genreCourse && p.files.find((f) => f.path === 'rules.lua')) ||
     (p.advancedCourse?.id === 'post' && p.files.find((f) => f.path === 'letter.lua')) ||
     main ||
     p.files.find((f) => f.owner !== 'source')
@@ -120,18 +142,25 @@ export function Workspace({
   const activeEditors = visibleExample?.editors ?? editors
   const editing = visibleExample ? document.files.find((f) => f.id === visibleExample.active) : current
   const isLua = editing && extension(editing.path) === 'lua'
+  const [helpVisit, refreshHelp] = useReducer((n) => n + 1, 0)
   const [pos, setPos] = useState<Position>({ line: 1, column: 1 })
   const course = courseInfo(p)
+  const hasCourse = !!course || !!p.genreCourse || p.assetCourse !== undefined
   // The first performance sample would move the target during a learner's first click.
-  const preview = usePreview(p.projectId, !course)
+  const preview = usePreview(p.projectId, !hasCourse)
   const ctrl = preview.controller
-  const learning = !!course && course.completed < course.lessons.length
+  const learning =
+    p.assetCourse !== undefined
+      ? p.assetCourse < assetSteps.length
+      : p.genreCourse
+        ? p.genreCourse.completed < genreCount
+        : !!course && course.completed < course.lessons.length
   const [guide, setGuide] = useState(learning)
   const layout = useLayout(
     p.projectId,
     ctrl.metricsStatus === 'reported',
     learning,
-    !!course && course.key !== 'starCourse',
+    hasCourse && course?.key !== 'starCourse',
   )
   const { drawer, panel, setPanel, toggle, visible } = layout
   const [focus, setFocus] = useState(false)
@@ -143,7 +172,23 @@ export function Workspace({
   const upload = useRef<HTMLInputElement>(null)
   const replacing = useRef<Entry | undefined>(undefined)
   const selection = useRef<number | undefined>(undefined)
-  const refs = useAnalysis(document)
+  const { refs, analysis, pending: analyzing } = useAnalysis(document, isLua ? editing.id : undefined)
+  const outlineOpen = !!isLua && layout.outline && visible.tree
+  const scope =
+    analysis?.outline && !analyzing ? containingItem(analysis.outline, pos.line, pos.column, true) : undefined
+  useEffect(() => {
+    if (!isLua && layout.outline) layout.showOutline(false)
+  }, [isLua, layout.outline])
+  function closeOutline() {
+    layout.showOutline(false)
+    if (isLua && editing) activeEditors.get(editing).focus()
+  }
+  function toggleOutline() {
+    if (!isLua || activeEditors.composing) return
+    if (outlineOpen) closeOutline()
+    else layout.showOutline(true)
+  }
+  activeEditors.onOutline = toggleOutline
   const errors = preview.logs[0]?.rows.filter((row) => row.kind === 'error').length ?? 0
   const blocked = p.assets.filter(
     (asset) => asset.status === 'failed' || (asset.status === 'pending' && !supportsGeneration(asset)),
@@ -165,7 +210,8 @@ export function Workspace({
     if (value === 'renameProject') setPath(p.name)
   }
   function showTree(next: boolean) {
-    if (guide === next || !visible.tree) toggle('tree')
+    if (outlineOpen) layout.showOutline(false, true)
+    else if (guide === next || !visible.tree) toggle('tree')
     setGuide(next)
   }
   function openScene() {
@@ -218,6 +264,11 @@ export function Workspace({
   }
   activeEditors.onPath = openDocumentPath
   activeEditors.onPosition = setPos
+  activeEditors.onHelp = (key) => {
+    setPos((previous) => ({ ...previous, api: key ?? '' }))
+    refreshHelp()
+    setPanel('help')
+  }
   useLayoutEffect(() => {
     window.document.querySelector('.tabs .active')?.scrollIntoView({ inline: 'nearest', block: 'nearest' })
     if (editing && isLua && panel === 'code') activeEditors.jump(editing, selection.current)
@@ -433,15 +484,22 @@ export function Workspace({
     exportRequest.current = undefined
     setGameExport(undefined)
   }
-  async function startCourse(id: 'lab' | 'star' | 'rain' | AdvancedId) {
+  async function startCourse(id: 'assets' | 'lab' | 'star' | 'rain' | AdvancedId | GenreId, reuse = false) {
     if (busy || activeEditors.composing || manipulating()) return
     setBusy(true)
     try {
       const original = s.project
       const fresh =
-        id === 'lab' || id === 'rain' || id === 'star'
-          ? await template(id)
-          : await advancedProject(id, id === 'survival' ? original : undefined)
+        id === 'assets'
+          ? await assetProject()
+          : isGenreId(id)
+            ? await genreProject(id)
+            : id === 'lab' || id === 'rain' || id === 'star'
+              ? await template(id)
+              : await advancedProject(
+                  id,
+                  id === 'survival' || (id === 'release' && reuse) ? original : undefined,
+                )
       if (original !== s.project) throw Error('작업이 변경됐어요. 다시 시작하세요.')
       await ctrl.stopAndWait()
       if ((await s.flush()) && !s.dirty) switchTo(new Session(fresh))
@@ -927,7 +985,7 @@ export function Workspace({
         <span className={'push input ' + (focus ? 'green' : '')}>
           {focus ? (ctrl.current?.snapshot.name ?? '게임') + ' 입력 중' : '편집 중'}
         </span>
-        {course && !layout.narrow && !visible.tree && (
+        {hasCourse && !layout.narrow && !visible.tree && (
           <button className="pink" onClick={() => showTree(true)}>
             수업 열기
           </button>
@@ -1040,7 +1098,7 @@ export function Workspace({
         </div>
       )}
       <nav className="smallOnly">
-        {course && (
+        {hasCourse && (
           <button className="pink" onClick={() => showTree(true)}>
             수업
           </button>
@@ -1067,7 +1125,7 @@ export function Workspace({
           hidden
           type="file"
           ref={upload}
-          accept=".lua,.png,.wav,.ttf,.txt"
+          accept=".lua,.png,.wav,.ogg,.ttf,.txt"
           onChange={(e) => loadFile(e.target)}
         />
         {course && (
@@ -1079,12 +1137,12 @@ export function Workspace({
               const { path, name, ...action } = m
               show({ ...action, practicePath: path })
             }}
-            nextCourse={(id) => replaceExample(() => void startCourse(id))}
+            nextCourse={(id, reuse) => replaceExample(() => void startCourse(id, reuse))}
             exported={exported === p}
             session={s}
             main={main}
             editors={editors}
-            visible={visible.tree && guide}
+            visible={visible.tree && !outlineOpen && guide}
             narrow={layout.narrow}
             showFiles={() => setGuide(false)}
             dismiss={() => toggle('tree')}
@@ -1095,13 +1153,40 @@ export function Workspace({
             exportGame={() => show('export')}
           />
         )}
+        {p.assetCourse !== undefined && (
+          <AssetCourse
+            session={s}
+            preview={preview}
+            visible={visible.tree && !outlineOpen && guide}
+            editable={!visibleExample}
+            open={open}
+            run={run}
+            showFiles={() => setGuide(false)}
+            close={() => toggle('tree')}
+            nextCourse={() => replaceExample(() => void startCourse('breaker'))}
+          />
+        )}
+        {p.genreCourse && (
+          <GenreCourse
+            session={s}
+            editors={editors}
+            main={main}
+            preview={preview}
+            visible={visible.tree && !outlineOpen && guide}
+            editable={!visibleExample}
+            open={open}
+            run={run}
+            showFiles={() => setGuide(false)}
+            close={() => toggle('tree')}
+          />
+        )}
         <Tree
           key={visibleExample ? 'example' : 'project'}
           p={document}
-          backToCourse={course ? () => setGuide(true) : undefined}
+          backToCourse={hasCourse ? () => setGuide(true) : undefined}
           current={editing}
           open={visibleExample ? openExampleFile : (f) => open(f)}
-          visible={visible.tree && !guide}
+          visible={visible.tree && !outlineOpen && !guide}
           dismiss={() => toggle('tree')}
           create={
             visibleExample ? undefined : () => show({ kind: 'new', path: main ? 'game/new.lua' : 'main.lua' })
@@ -1113,7 +1198,7 @@ export function Workspace({
                 <button onClick={() => show({ kind: 'art', type: 'pixel' })}>+ 픽셀</button>
                 <button onClick={() => show({ kind: 'art', type: 'animation' })}>+ 애니메이션</button>
                 <button onClick={openScene}>장면 배치</button>
-                <button onClick={() => show({ kind: 'effect', type: 'spark' })}>+ 반짝임</button>
+                <button onClick={() => show({ kind: 'effect', type: 'spark' })}>+ 효과</button>
                 <button onClick={() => show({ kind: 'effect', type: 'sfx' })}>+ 효과음</button>
                 <button onClick={() => show({ kind: 'effect', type: 'music' })}>+ 음악</button>
                 {p.assets
@@ -1135,6 +1220,21 @@ export function Workspace({
             </div>
           }
         />
+        {outlineOpen && editing && (
+          <Outline
+            key={editing.id}
+            path={editing.path}
+            analysis={analysis}
+            pending={analyzing}
+            position={pos}
+            close={closeOutline}
+            go={(line, column) => {
+              if (activeEditors.composing || analyzing) return
+              if (layout.narrow) layout.showOutline(false)
+              activeEditors.navigate(editing, line, column)
+            }}
+          />
+        )}
         {layout.left}
         <section className="editing" hidden={!layout.editing}>
           {visibleExample ? (
@@ -1188,6 +1288,22 @@ export function Workspace({
                     </button>
                   )}
                 </>
+              )}
+              {isLua && (
+                <button
+                  className="outlineToggle"
+                  aria-pressed={outlineOpen}
+                  title="코드 구조 (Ctrl/⌘+Shift+O)"
+                  onClick={toggleOutline}
+                >
+                  <ListTree />
+                  코드 구조
+                </button>
+              )}
+              {scope && (
+                <span className="outlineScope" title={scope.label}>
+                  {scope.label}
+                </span>
               )}
               {!visibleExample && current && (
                 <button className="push" aria-label="파일 관리" onClick={() => show('menu')}>
@@ -1262,6 +1378,28 @@ export function Workspace({
                 Lua · {pos.line}행 {pos.column}열
               </span>
             )}
+            {isLua && editing && (
+              <>
+                {editing.owner === 'user' && (
+                  <button
+                    title="자동완성 (Ctrl+Space)"
+                    onClick={() => {
+                      const view = activeEditors.get(editing)
+                      view.focus()
+                      startCompletion(view)
+                    }}
+                  >
+                    자동완성
+                  </button>
+                )}
+                <button
+                  title="커서 위치의 구문과 함수 도움말 (F1)"
+                  onClick={() => activeEditors.onHelp(pos.api)}
+                >
+                  코드 도움말 · F1
+                </button>
+              </>
+            )}
             <span className="push">
               {visibleExample && editing?.path + ' · '}v{document.revision}
             </span>
@@ -1281,6 +1419,7 @@ export function Workspace({
           />
           {layout.top}
           <Help
+            key={helpVisit}
             visible={visible.help}
             dismiss={() => toggle('help')}
             selected={pos.api}

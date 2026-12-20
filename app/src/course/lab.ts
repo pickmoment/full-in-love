@@ -1,25 +1,29 @@
 import type { Exercise } from './advanced.ts'
 
 export const labTitle = '달 기지 탐사'
-export const lab: (Exercise & { fn: string; initial: string; code: string })[] = [
+export const lab: (Exercise & { context: string; fn: string; initial: string; code: string })[] = [
   {
     title: '탐사차의 위치와 속도를 묶어요',
+    context:
+      '실습의 시작 화면에는 탐사차와 노란 깃발이 있어요. 아직 눌러도 차가 움직이지 않아요. 먼저 차가 어디서 출발하고 얼마나 빠르게 달릴지 정해요.',
     concept:
-      '달에 도착했으니 탐사차로 광석 세 개를 모아 봐요. 이번에는 하나의 대상에 속한 값들을 테이블에 모아요. 중괄호 안에서 이름과 값을 짝지은 한 항목을 필드라고 해요. type(rover)는 table이에요.',
+      '한 탐사차의 위치와 속도를 테이블에 모아요. 중괄호 안에서 이름과 값을 짝지은 한 항목을 필드라고 해요.',
     why: [
       '점 하나로 어떻게 위치를 읽을까요?',
-      'newRover가 돌려준 테이블을 아래쪽 reset에서 rover에 담아요. rover.x는 그 안에서 x라는 이름으로 저장한 값이에요.',
+      '실행하면 파일 아래쪽의 love.load가 reset을 불러 한 판을 준비해요. reset은 newRover가 돌려준 테이블을 rover에 담아요. love.draw는 rover.x를 읽어 화면에 차를 그려요.',
       'rover.x가 100이면 왼쪽에서 100픽셀인 곳에 차가 그려져요. rover.speed는 1초에 갈 수 있는 거리예요. 이동 규칙은 2장에서 만들어요.',
     ],
-    task: '먼저 실행해 위치 80, 속도 0을 확인하세요. newRover의 return 줄을 바꿔 위치 100, 속도 120으로 다시 실행하세요.',
+    task: '먼저 실행해 화면 위쪽의 위치 80, 속도 0을 확인하세요. main.lua의 newRover에서 출발 위치를 100, 속도를 120으로 바꾸세요.',
     hint: '바꿀 부분 선택을 누르면 함수 안의 줄만 선택돼요. 중괄호 안의 두 항목은 쉼표로 나눠요. 위쪽 함수는 규칙이고, 파일 아래쪽은 그 규칙을 부르는 코드예요.',
     fn: 'newRover',
     initial: 'return { x = 80, speed = 0 }',
     code: 'return { x = 100, speed = 120 }',
-    check: '위쪽에 위치 100과 속도 120이 보이나요? 지금은 차와 노란 깃발이 한곳에 있어요.',
+    check: '다시 실행하면 화면 위쪽에 위치 100, 속도 120, 목표 100이 표시돼요.',
   },
   {
     title: '누른 곳과 차의 위치를 구분해요',
+    context:
+      '차와 노란 깃발이 같은 자리에 있어요. 누른 곳을 목적지로 기억해야 차를 어디로 보낼지 알 수 있어요.',
     concept:
       '함수 괄호에 적은 매개변수는 그 함수 안에서만 쓰는 이름이에요. 이름이 보이는 범위를 유효 범위라고 해요. local로 파일 위쪽에 만든 변수는 그 아래 함수들도 사용할 수 있어요.',
     why: [
@@ -36,6 +40,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: '목표를 화면 안으로 제한해요',
+    context:
+      '깃발을 화면 끝에 꽂을 수 있어요. 차가 깃발까지 달리게 되면 바퀴가 잘릴 수 있어 양쪽에 여유를 둬요.',
     concept:
       '함수를 다른 함수의 괄호 안에 넣으면 안쪽 결과가 바깥 함수의 입력이 돼요. math.min은 작은 수를, math.max는 큰 수를 돌려줘요.',
     why: [
@@ -52,6 +58,7 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: '세 가지 방향으로 나눠요',
+    context: '깃발은 옮길 수 있지만 아래쪽 방향 표시는 언제나 정지예요. 먼저 어느 쪽으로 가야 할지 정해요.',
     concept:
       'if가 거짓이면 elseif의 조건을 검사해요. 어느 조건도 맞지 않으면 else가 실행돼요. 위에서부터 처음 맞는 한 갈래만 골라요.',
     why: [
@@ -68,6 +75,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: '목표를 지나치지 않게 움직여요',
+    context:
+      '아래쪽 방향 표시는 바뀌는데 차는 제자리에 있어요. 매 프레임 love.update가 부르는 move에서 실제 위치를 바꿔요.',
     concept:
       '속도에 dt를 곱한 값은 이번에 갈 수 있는 최대 거리예요. math.abs는 음수의 부호를 없애요. 목표가 어느 쪽이든 남은 거리를 양수나 0으로 구할 수 있어요.',
     why: [
@@ -84,6 +93,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: '방향키와 화면 버튼을 연결해요',
+    context:
+      '달 표면을 누르면 차가 깃발로 달려요. 방향키와 화면 아래 화살표를 눌러도 목적지를 정할 수 있게 해요.',
     concept:
       'love.keypressed는 키를 누르는 순간 키 이름을 받아요. ==는 두 값이 같은지 비교하고, or는 조건 중 하나라도 맞으면 참이에요.',
     why: [
@@ -100,6 +111,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: 'if, elseif, else로 구역을 나눠요',
+    context:
+      '차가 어디로 가도 화면 왼쪽 위에는 미확인이라고 나와요. 현재 위치를 읽어 어느 구역을 지나는지 알려줘요.',
     concept:
       'if는 첫 번째 질문, elseif는 앞의 답이 거짓일 때 이어지는 질문, else는 남은 모든 경우예요. elseif를 여러 번 쓸 수 있고, 한 번에 한 갈래만 실행돼요.',
     why: [
@@ -117,6 +130,7 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: '두 조건이 모두 맞아야 기지예요',
+    context: '차가 출발 지점에 있어도 왼쪽 발판이 회색이에요. 차가 기지 안에 있는 동안 발판에 불을 켜요.',
     concept:
       'and는 양쪽 조건이 모두 참일 때만 참이에요. or는 한쪽만 참이어도 돼요. not은 참과 거짓을 뒤집어요. not, and, or 순서로 계산하므로 A or B and C는 A or (B and C)와 같아요. Lua에서 false와 nil(값 없음)만 거짓으로 취급하고 숫자 0도 참이에요.',
     why: [
@@ -133,6 +147,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: '기지 안에서 한 번 더 판단해요',
+    context:
+      '발판 색으로 기지 안인지 알 수 있어요. 왼쪽 위에 차가 기지로 들어오는 중인지, 서서 충전 중인지도 보여줘요.',
     concept:
       '조건문 안에 다른 조건문을 넣을 수 있어요. 밖과 안을 나누고, 기지 안에서만 차가 멈췄는지 확인해요. ==는 같다, ~=는 다르다는 뜻이에요.',
     why: [
@@ -150,6 +166,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: 'for의 시작, 끝, 간격을 정해요',
+    context:
+      '달 표면에는 눈금이 있지만 거리 숫자가 없어요. 깃발이 어디에 꽂혔는지 눈으로 읽을 수 있도록 눈금에 숫자를 붙여요.',
     concept:
       '숫자 for는 시작 값, 마지막 경계, 한 번에 바꿀 양을 차례로 받아요. 세 번째 값을 생략하면 기본 간격은 1이에요.',
     why: [
@@ -166,6 +184,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: 'while로 남은 구간을 세요',
+    context:
+      '오른쪽 끝으로 달려도 화면 왼쪽 위의 구간 수는 0이에요. 깃발까지 얼마나 남았는지 100픽셀씩 묶어 보여줘요.',
     concept:
       'while은 실행하기 전에 조건을 검사해요. 조건이 처음부터 거짓이면 한 번도 실행하지 않아요. 반복할 때마다 조건을 바꿀 값이 필요해요.',
     why: [
@@ -182,6 +202,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: 'repeat로 최소 한 번은 전송해요',
+    context:
+      '멈추면 구간 수는 0이에요. 기지에 정지 상태를 알린다고 가정하고, 화면에 표시할 전송 수는 최소 1로 정해요.',
     concept:
       'repeat는 먼저 본문을 한 번 실행해요. 그다음 until 뒤의 조건이 참이면 멈추고 거짓이면 반복해요. 정지해 있어도 상태 신호를 한 번은 보내는 규칙을 만들어 봐요.',
     why: [
@@ -198,6 +220,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: '광석 위치를 순서대로 담아요',
+    context:
+      '달 표면을 달릴 수 있지만 남은 광석은 0개예요. 게임이 시작할 때 새 광석 세 개의 위치를 기억하게 해요.',
     concept:
       '테이블에 이름 없이 값을 나열하면 1부터 번호가 붙어요. 순서대로 꺼내 쓸 수 있는 이런 목록을 배열이라고 해요.',
     why: [
@@ -214,6 +238,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: '목록을 훑으며 하나씩 그려요',
+    context:
+      '아래쪽에 광석이 3개라고 나오지만 달 표면에는 아무것도 안 보여요. 목록에 담은 위치에 초록 광석을 그려요.',
     concept:
       'ipairs는 배열의 번호와 값을 차례대로 한 쌍씩 꺼내요. for i, sx in ipairs(samples) do에서 i는 번호, sx는 그 번호에 담긴 위치예요.',
     why: [
@@ -230,6 +256,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: '가까운 광석의 번호를 찾아요',
+    context:
+      '초록 광석을 볼 수 있어도 그 위로 차를 보내면 감지 없음이라고 나와요. 어떤 광석에 닿았는지 알아야 다음 장에서 주울 수 있어요.',
     concept:
       '게임에서 두 물체가 닿았는지 검사하는 일을 충돌 판정이라고 해요. 차와 광석은 같은 높이에 있으니 가로 거리만 비교해요. 못 찾으면 값이 없다는 뜻인 nil을 돌려줘요.',
     why: [
@@ -246,6 +274,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: '한 광석은 한 번만 받아요',
+    context:
+      '차가 광석을 감지해도 광석은 그대로 있고 점수는 0이에요. 닿으면 광석이 사라지고 점수가 오르도록 만들어요.',
     concept:
       'table.remove는 지정한 번호의 항목을 지우고 뒤의 항목을 한 칸씩 앞으로 옮겨요. 감지와 삭제를 분리하면 목록을 읽는 도중 번호가 바뀌지 않아요.',
     why: [
@@ -253,7 +283,7 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
       'collect(findSample(), reward())는 감지한 번호와 보상 값을 각각 i와 points에 보내요. 감지한 게 없으면 i가 nil이라서 바로 끝내요.',
       '2번을 지우면 3번이 새 2번이 돼요. 방금 있던 위치는 비어서 다음 화면에서 또 점수를 얻을 수 없어요.',
     ],
-    task: 'collect에서 번호가 없으면 끝내세요. 번호가 있으면 그 광석을 지우고 points만큼 더하세요.',
+    task: 'collect에서 감지한 번호가 없으면 함수만 끝내세요. 번호가 있으면 목록에서 그 광석을 지우고 score에 받은 보상 points를 더하세요.',
     hint: 'if not i then return end는 짧은 조건문이에요. 번호 없이 table.remove를 부르면 마지막 광석을 지울 수 있어요.',
     fn: 'collect',
     initial: 'return',
@@ -262,6 +292,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: '모두 모으면 한 판을 끝내요',
+    context:
+      '세 번째 광석을 주운 뒤에도 차를 계속 움직일 수 있어요. 광석을 다 모은 순간 차를 세우고 완료 화면을 띄워요.',
     concept:
       '게임 상태는 여러 함수에서 같은 기준으로 판단해야 해요. cleared가 참이면 이동을 멈추고 성공 화면을 그리며 다음 클릭은 새 판을 시작해요.',
     why: [
@@ -278,6 +310,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: '새 판마다 두 번째 광석을 옮겨요',
+    context:
+      '새 판을 시작해도 광석 세 개가 늘 같은 자리에 나와요. 가운데 광석의 위치를 한 판이 시작될 때 한 번 뽑아요.',
     concept:
       '목록의 한 항목은 대괄호 안에 번호를 적어 바꿀 수 있어요. math.random(a, b)는 두 끝값을 포함한 범위의 정수 하나를 뽑아요.',
     why: [
@@ -294,6 +328,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: '도형으로 목표를 표시해요',
+    context:
+      '현재 목적지에는 노란 깃발이 있어요. 차가 어디까지 가는지 한눈에 보이도록 깃발 아래에 금빛 테두리를 더해요.',
     concept:
       'love.graphics를 짧은 이름 g에 담아도 같은 그리기 기능을 쓸 수 있어요. circle은 그릴 방식, 중심의 가로와 세로 좌표, 반지름 순으로 받아요.',
     why: [
@@ -301,7 +337,7 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
       'setColor로 고른 색은 다음 그리기 명령에도 남아요. 네 번째 값은 불투명도예요. 0은 투명, 1은 불투명해요. 색을 바꾼 뒤 흰색으로 되돌리면 그 뒤 그림을 원래 색으로 그릴 수 있어요.',
       '원은 차보다 먼저 그려져요. 목표와 내 위치가 같으면 차가 일부를 덮으므로 멀리 눌러 먼저 확인하세요.',
     ],
-    task: 'mark에서 목표 깃발 주변에 금빛 원을 그리세요. "line"과 "fill"의 차이도 비교하세요.',
+    task: 'mark에서 목표의 가로 위치, 높이 222를 중심으로 반지름 24인 금빛 원의 테두리를 그리세요. "line"을 "fill"로 바꿔 차이를 보고 다시 돌려놓으세요.',
     hint: '중심 높이는 222, 반지름은 24예요. g.rectangle("line", target - 24, 198, 48, 48)은 왼쪽 위 좌표와 폭, 높이로 같은 크기의 사각형을 그려요. 함수 괄호 안에서 현재 필요한 값이 분홍색으로 표시돼요.',
     fn: 'mark',
     initial: 'return',
@@ -310,6 +346,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: '점과 콜론을 구분해요',
+    context:
+      '달 표면 위에 게임 제목을 넣어요. 제목을 다른 문구로 바꿔도 화면 가운데에 오도록 그릴 위치를 계산해요.',
     concept:
       '점은 테이블에 담긴 값을 꺼내요. 콜론으로 메서드를 부르면 앞의 객체도 첫 번째 값으로 자동 전달돼요. 메서드는 특정 객체의 정보를 사용하는 함수예요.',
     why: [
@@ -326,6 +364,7 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: '다른 파일의 규칙을 읽어요',
+    context: '지금은 광석 하나에 1점이에요. 보상 규칙을 rules.lua에서 읽어 광석 하나에 10점을 주세요.',
     concept:
       '모듈은 다른 파일에서 불러와 쓸 수 있는 코드예요. require("rules")가 rules.lua를 실행해 돌려받은 테이블을 기억하고 다음 호출에도 사용해요.',
     why: [
@@ -342,6 +381,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: '콘솔에서 값이 바뀐 순간을 찾아요',
+    context:
+      '게임 화면에서는 지금 점수만 보여요. 어떤 순서로 점수가 오르고 광석 수가 줄었는지 콘솔에 기록해요.',
     concept:
       '디버깅은 예상과 실제 결과가 달라진 지점을 찾는 일이에요. print는 콘솔에 기록을 남기고 love.graphics.print는 게임 화면에 글자를 그려요.',
     why: [
@@ -358,6 +399,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: '숫자를 글자로 바꿔 저장해요',
+    context:
+      '세 광석을 모으면 30점인데 화면 위의 최고는 아직 0이에요. 새 기록을 세울 때 화면의 최고점을 갱신하고 파일에 남겨요.',
     concept:
       '변수는 실행을 끝내면 사라지지만 파일은 남아요. tostring은 숫자를 글자로 바꿔요. love.filesystem.write는 지정한 파일의 내용을 새로 써요.',
     why: [
@@ -374,6 +417,8 @@ export const lab: (Exercise & { fn: string; initial: string; code: string })[] =
   },
   {
     title: '다시 시작해도 최고점을 복원해요',
+    context:
+      '새 판에서는 최고점이 유지되지만 게임을 정지했다 다시 실행하면 0으로 보여요. 실행할 때 저장한 기록을 읽어 와요.',
     concept:
       '파일 읽기는 내용과 크기를 함께 돌려줄 수 있어요. 여러 변수를 쉼표로 나열하면 순서대로 받아요. tonumber는 글자를 숫자로 바꾸고 바꿀 수 없으면 nil을 돌려줘요.',
     why: [

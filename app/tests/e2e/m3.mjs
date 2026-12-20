@@ -18,7 +18,7 @@ const p = await browser.newPage({
   permissions: ['clipboard-read', 'clipboard-write'],
 })
 const report = { version: browser.version(), runs: [], errors: [] }
-const url = 'http://localhost:4174/'
+const url = process.env.EDITOR_URL || 'http://localhost:4174/'
 p.setDefaultTimeout(6000)
 p.on('pageerror', (e) => {
   report.errors.push(String(e))

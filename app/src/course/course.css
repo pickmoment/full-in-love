@@ -586,3 +586,141 @@
   color: var(--mint);
   border-color: #397665;
 }
+
+.courseBody .labGuide {
+  background: #232c43;
+  border: 1px solid #405476;
+  border-radius: 8px;
+  padding: 0 10px;
+  margin: 0 0 14px;
+}
+.labGuide summary {
+  color: #acd8ff;
+  font-weight: 600;
+}
+.labGuide .courseBack {
+  margin-bottom: 10px;
+}
+.labBrief h3 {
+  margin-top: 12px;
+}
+.labBrief code {
+  color: #f6ceac;
+  font: 12px var(--mono);
+}
+.labBrief strong {
+  color: var(--mint);
+  margin-right: 4px;
+}
+.labPreview {
+  max-width: 640px;
+  margin-inline: auto;
+}
+.labPreview ol {
+  padding-inline-start: 22px;
+  line-height: 1.65;
+  font-size: 14px;
+  color: #ddd9ea;
+  word-break: keep-all;
+}
+.labPreview .display {
+  aspect-ratio: 16 / 9;
+  margin: 14px 0;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.labPreview .overlay {
+  padding: 10px;
+  text-align: center;
+}
+.releaseChecks {
+  padding: 8px 10px;
+  margin: 12px 0 0;
+  border: 1px solid #405476;
+  border-radius: 8px;
+}
+.releaseChecks legend {
+  color: var(--mint);
+  padding: 0 4px;
+}
+.releaseChecks label {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  line-height: 1.6;
+}
+.releaseChecks label + label {
+  margin-top: 6px;
+}
+.legacyCourses {
+  margin: 14px 0;
+  border: 1px solid #353342;
+  border-radius: 12px;
+  padding: 10px 14px;
+  color: var(--sub);
+}
+.legacyCourses > summary {
+  cursor: pointer;
+  font-size: 14px;
+}
+.legacyCourses .courseCards {
+  margin-top: 10px;
+}
+.genreLaunch {
+  background: linear-gradient(110deg, #20394b, #242740);
+  border-color: #456779;
+}
+.genreRelease {
+  display: grid;
+  gap: 8px;
+}
+.genreRelease label {
+  display: grid;
+  gap: 3px;
+  color: #ddd9ea;
+}
+.genreRelease input:not([type='checkbox']),
+.genreRelease textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px;
+  border: 1px solid #565976;
+  border-radius: 6px;
+  background: #181827;
+  color: var(--fg);
+  font: inherit;
+}
+.genreRelease textarea {
+  resize: vertical;
+}
+.genreRelease .rights {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.assetLaunch {
+  background: linear-gradient(110deg, #2e304f, #2b203a);
+  border-color: #624579;
+}
+.releaseShots > div {
+  display: flex;
+  gap: 5px;
+}
+.courseBody .releaseShots > div button {
+  position: relative;
+  padding: 0;
+  margin-bottom: 6px;
+}
+.releaseShots img {
+  width: 100%;
+  display: block;
+  border-radius: 4px;
+}
+.releaseShots svg {
+  position: absolute;
+  right: 0;
+  top: 0;
+  background: #12141fd9;
+  border-radius: 50%;
+}

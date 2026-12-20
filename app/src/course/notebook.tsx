@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Challenge } from './foundation.ts'
 import type { Drill } from './drills.ts'
 import { verify, type Verdict } from './verify.ts'
@@ -9,12 +9,14 @@ export function Notebook({
   text,
   save,
   next,
+  intro,
 }: {
   item: Drill | Challenge
   initial?: string
   text?: string
   save?: (value: string) => void
   next?: () => void
+  intro?: ReactNode
 }) {
   const [draft, setDraft] = useState(initial ?? item.starter)
   const [result, setResult] = useState<Verdict>()
@@ -41,7 +43,7 @@ export function Notebook({
   return (
     <div className="notebook">
       <h3>{drill ? 'Lua 연습장' : '예시 없이 직접 풀기'}</h3>
-      <p>{item.task}</p>
+      {intro ?? <p>{item.task}</p>}
       <textarea
         aria-label={drill ? 'Lua 연습 코드' : '도전 코드'}
         spellCheck={false}
@@ -69,7 +71,7 @@ export function Notebook({
         </details>
       )}
       <div className="courseCheck">
-        {drill && <p>{item.check}</p>}
+        {drill && !intro && <p>{item.check}</p>}
         <div role="status" className={result?.ok ? 'passed' : result ? 'warning' : 'muted'}>
           {result?.output && <pre>{result.output}</pre>}
           {busy ? '별도 실행기에서 검사하고 있어요…' : result?.message}

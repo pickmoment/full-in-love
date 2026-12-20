@@ -1,5 +1,9 @@
+import { dependencies } from '../project/vfx.ts'
+import { fluidLicense } from '../project/fluid-license.ts'
+import { isEffectAsset, readEffectSource } from '../project/effects.ts'
+import { musicTracks, isSampled } from '../project/music.ts'
 import { references } from '../analysis/lua.ts'
-import { checkPaths, paths, sha, type Project, type Files } from '../project/model.ts'
+import { checkPaths, encode, paths, sha, type Project, type Files } from '../project/model.ts'
 import { describe } from '../project/manifest.ts'
 
 import { built } from '../project/generation.ts'
@@ -26,9 +30,38 @@ export async function game(p: Project, signal?: AbortSignal): Promise<Files> {
     for (const dep of pkg.dependencies)
       if (!p.packages.some((item) => item.name === dep)) throw Error('패키지 누락 · ' + dep)
   }
+  for (const a of p.assets) {
+    if (!isEffectAsset(a) || !a.sourcePaths[0].endsWith('/spark.json')) continue
+    const d = readEffectSource(a, bytes)
+    if (d.kind === 'spark')
+      for (const l of d.layers ?? [])
+        for (const path of dependencies(l)) {
+          if (!path || !all.includes(path))
+            throw Error(
+              d.path +
+                ' · ' +
+                l.name +
+                ' · ' +
+                (path ? missingMessage(path, all) : '레이어에 사용할 그림을 선택하세요.'),
+            )
+        }
+  }
   const missing = references(p).filter((r) => r.state === 'missing')
   if (missing.length)
     throw Error(missing.map((r) => r.path + ':' + r.line + ': ' + missingMessage(r.target!, all)).join('\n'))
   signal?.throwIfAborted()
-  return Object.fromEntries(all.map((path) => [path, bytes[path]]))
+  const output = Object.fromEntries(all.map((path) => [path, bytes[path]]))
+  if (
+    p.assets.some((a) => {
+      if (!isEffectAsset(a) || !a.sourcePaths[0].endsWith('/music.json')) return false
+      const song = readEffectSource(a, bytes)
+      return song.kind === 'music' && musicTracks(song).some((t) => isSampled(t.instrument) && t.notes.length)
+    })
+  ) {
+    const occupied = new Set(all.map((path) => path.split('/')[0].toLowerCase()))
+    let notice = 'FluidR3-LICENSE.txt'
+    for (let n = 2; occupied.has(notice.toLowerCase()); n++) notice = 'FluidR3-LICENSE-' + n + '.txt'
+    output[notice] = encode(fluidLicense)
+  }
+  return output
 }

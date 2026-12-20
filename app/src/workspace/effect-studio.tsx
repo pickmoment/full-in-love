@@ -1,7 +1,5 @@
-import { Stage } from './vfx-stage.tsx'
-import { VfxEditor, VfxShelf, VfxOptions } from './vfx-editor.tsx'
 import { upgrade } from '../project/vfx.ts'
-import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { lazy, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Code2, Download, Redo2, Undo2 } from 'lucide-react'
 import { availableAssetPath, musicPresets, sfxPresetNames, sparkPresets } from '../project/asset-presets.ts'
 import {
@@ -21,11 +19,16 @@ import { NumberField } from './number.tsx'
 import { AudioPreview, SparkPreview, type SparkPreviewView } from './effect-preview.tsx'
 import { beatsIn } from '../project/music.ts'
 import type { MusicGridView } from './music-grid.tsx'
-import { suggestedPreset } from '../course/asset-practice.ts'
+import { suggestedPreset } from '../course/asset-hints.ts'
 import { EffectShelf } from './preset-shelf.tsx'
+import { effectNames } from './asset-titles.ts'
 import './studio.css'
 
-export const effectNames = { spark: '효과', sfx: '효과음', music: '음악' } as const
+const Stage = lazy(() => import('./vfx-stage.tsx').then((m) => ({ default: m.Stage })))
+const VfxEditor = lazy(() => import('./vfx-editor.tsx').then((m) => ({ default: m.VfxEditor })))
+const VfxShelf = lazy(() => import('./vfx-editor.tsx').then((m) => ({ default: m.VfxShelf })))
+const VfxOptions = lazy(() => import('./vfx-editor.tsx').then((m) => ({ default: m.VfxOptions })))
+
 export type EffectCreation = {
   preset?: string
   practicePath?: string
@@ -42,11 +45,6 @@ export type EffectHistory = {
 }
 type StopRef = RefObject<(() => void) | undefined>
 type Gesture = RefObject<(() => void) | undefined>
-
-export function effectTitle(a: Asset) {
-  const kind = a.sourcePaths[0].split('/').at(-1)!.slice(0, -5) as Effect['kind']
-  return effectNames[kind] + ' · ' + a.outputPaths[0].replace(/^assets\//, '')
-}
 
 function Preset({ value, set }: { value: Sfx['preset']; set: (preset: Sfx['preset']) => void }) {
   return (

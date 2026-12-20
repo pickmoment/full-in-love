@@ -1327,3 +1327,42 @@ dialog .choice svg {
   font-style: normal;
   color: #bbcae9;
 }
+
+.home .welcome {
+  padding-top: clamp(22px, 5vh, 64px);
+}
+.home .homeGrid {
+  margin-top: 20px;
+}
+.homeNav,
+.homeNav nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.homeNav {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.homeNav nav {
+  background: #13131d;
+  border: 1px solid #393749;
+  border-radius: 12px;
+  padding: 4px;
+  gap: 2px;
+}
+.homeNav button {
+  color: var(--sub);
+  font-size: 13px;
+  padding: 7px 12px;
+}
+.homeNav button[aria-pressed='true'] {
+  background: #343044;
+  color: var(--pink);
+}
+@media (max-width: 580px) {
+  .homeNav button {
+    padding: 7px 9px;
+  }
+}

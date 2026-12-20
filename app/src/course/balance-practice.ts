@@ -1,6 +1,5 @@
 import { kitFor, readKit } from '../project/kit.ts'
 import { loadTemplate, type Project } from '../project/model.ts'
-import { masterProject } from './master/project.ts'
 
 export const balanceTitle = '심해 우체국의 인장 공방'
 const path = 'assets/catalog.lua'
@@ -60,6 +59,7 @@ export const balanceSteps = [
 ]
 
 export async function balanceProject(load = loadTemplate) {
+  const { masterProject } = await import('./master/project.ts')
   const p = await masterProject('reels', true, load)
   return { ...p, name: balanceTitle }
 }

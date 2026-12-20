@@ -1,14 +1,18 @@
 import { EffectShelf } from './preset-shelf.tsx'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
+import { lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Play, RotateCcw, Square } from 'lucide-react'
 import { newEffect, type Music, type Sfx, type AudioEffect, type Spark } from '../project/effects.ts'
 import { requestPCM, type PCM } from '../project/pcm.ts'
 import { EffectAudio, type PreviewStatus } from './effect-audio.ts'
-import { MusicEditor, MusicIntro, type MusicPreview } from './music-editor.tsx'
+import type { MusicPreview } from './music-editor.tsx'
 import type { MusicGridView } from './music-grid.tsx'
-import { SoundEditor, SoundIntro } from './sound-editor.tsx'
 import { WaveCanvas } from './wave-canvas.tsx'
 import './effect-interactions.css'
+
+const MusicEditor = lazy(() => import('./music-editor.tsx').then((m) => ({ default: m.MusicEditor })))
+const MusicIntro = lazy(() => import('./music-editor.tsx').then((m) => ({ default: m.MusicIntro })))
+const SoundEditor = lazy(() => import('./sound-editor.tsx').then((m) => ({ default: m.SoundEditor })))
+const SoundIntro = lazy(() => import('./sound-editor.tsx').then((m) => ({ default: m.SoundIntro })))
 
 type Waveform = { doc: AudioEffect; pcm: PCM } | { doc: AudioEffect; error: string }
 

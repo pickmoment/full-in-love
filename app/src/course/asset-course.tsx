@@ -1,3 +1,4 @@
+import './course.css'
 import { MaximizeButton } from '../workspace/layout.tsx'
 import { useEffect, useMemo, useState } from 'react'
 import { StepNavigation, useCourseNavigation } from './step-navigation.tsx'

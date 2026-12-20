@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { subjects, themes, type Design } from '../project/illustration.ts'
 import { png, type Raster } from '../project/png.ts'
-import { Picture } from './paint.tsx'
+import { Picture } from './picture.tsx'
 
 export function DesignPreview({
   value,

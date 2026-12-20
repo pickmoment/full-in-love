@@ -11,7 +11,7 @@ import {
 } from '../project/resample.ts'
 import type { Strip } from '../project/art.ts'
 import type { Controls } from './studio.tsx'
-import { Modal } from './panels.tsx'
+import { Modal } from '../modal.tsx'
 
 type SourceImage = Raster & { originalSize?: Size }
 

@@ -1,0 +1,34 @@
+.assetNav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  max-height: 34vh;
+  overflow: auto;
+  flex: none;
+}
+.assetNav button {
+  padding: 6px 8px;
+  background: var(--raised);
+  border-radius: 6px;
+  gap: 5px;
+}
+.assetNav .assetLink {
+  width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  justify-content: start;
+  background: transparent;
+  color: var(--mint);
+  text-align: left;
+}
+.assetNav button:hover {
+  background: #363345;
+}
+.assetNav .assetStart {
+  color: var(--mint);
+  background: #233831;
+}

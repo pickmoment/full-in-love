@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useRef, useState, type MutableRefObject } from 'react'
+import { lazy, useEffect, useMemo, useReducer, useRef, useState, type MutableRefObject } from 'react'
 import { Redo2, Undo2, Code2 } from 'lucide-react'
 import { frame, groupFor, putArt, readArt, scenePath, strip, type Art, type Strip } from '../project/art.ts'
 import { artPresetFrames, artPresets, availableAssetPath } from '../project/asset-presets.ts'
@@ -15,12 +15,14 @@ import { DesignPreview } from './illustration.tsx'
 import type { Entry, Project } from '../project/model.ts'
 import type { Session } from '../storage/session.ts'
 import type { Display } from '../runtime/viewport.ts'
-import { Paint, Picture, type DrawingTool } from './paint.tsx'
-import { suggestedPreset } from '../course/asset-practice.ts'
+import { Picture } from './picture.tsx'
+import { Paint, type DrawingTool } from './paint.tsx'
+import { suggestedPreset } from '../course/asset-hints.ts'
 import { ImagePicker, ImageSizing, useImageSizing } from './image-sizing.tsx'
 import { ArtShelf } from './preset-shelf.tsx'
-import { Stage } from './stage.tsx'
 import './studio.css'
+
+const Stage = lazy(() => import('./stage.tsx').then((m) => ({ default: m.Stage })))
 
 type Step = { doc: Art; selection: string }
 export class Tools {
@@ -42,16 +44,6 @@ export type Controls = {
   commit: (d: Art, selection?: string) => boolean
   gesture: MutableRefObject<(() => void) | undefined>
   error: (message: string) => void
-}
-export function title(p: Project, f: Entry) {
-  if (f.path === scenePath) return '장면 배치'
-  const group = p.assets.find((a) => a.sourcePaths[0] === f.path)
-  if (group)
-    return (
-      (group.outputPaths.length === 2 ? '애니메이션 · ' : '픽셀 · ') +
-      group.outputPaths[0].replace(/^assets\//, '')
-    )
-  return f.path
 }
 
 export type Creation = {

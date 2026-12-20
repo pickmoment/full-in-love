@@ -52,7 +52,7 @@ assert(not map.runner.won and #map.runner.collected == 0 and map.runner.falls ==
   )
   if (!output) return
   const r = startRun(map)
-  const lines = output.split('\n')
+  const lines = output.split(/\r?\n/)
   for (const [i, line] of lines.entries()) {
     const dt = [1 / 120, 1 / 60, 1 / 30][i % 3]
     const jump =

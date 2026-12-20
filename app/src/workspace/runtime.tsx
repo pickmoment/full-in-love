@@ -1,4 +1,3 @@
-import { masters } from '../course/master/index.ts'
 import {
   useEffect,
   useReducer,
@@ -19,10 +18,7 @@ import { locate, summary } from '../runtime/location.ts'
 import { decode, paths, luaFiles, target, type Project, type Entry } from '../project/model.ts'
 import type { Reference } from '../analysis/lua.ts'
 import { missingMessage } from '../build/game.ts'
-
-import { foundationProgress, flight, expedition } from '../course/foundation.ts'
-import { practiceCourses } from '../course/advanced.ts'
-import { genres } from '../course/genres.ts'
+import { courses, foundationProgress } from '../course/records.ts'
 import { sizes, windowPoint, viewport } from '../runtime/viewport.ts'
 import { MaximizeButton } from './layout.tsx'
 type Row = { text: string; kind?: string }
@@ -431,29 +427,29 @@ export function Game({ preview, p, focus, edit, run, visible, height, dismiss }:
         ) : p.assetLab?.id === 'harbor' ? (
           <span>← → 이동 · Space 점프 · 위쪽 터치로 점프 · R 다시 출발 · 도착 후 Enter</span>
         ) : p.assetLab?.id === 'balance' ? (
-          <span>{masters.reels.controls}</span>
+          <span>{courses.reels.controls}</span>
         ) : p.assetCourse !== undefined || p.assetLab?.id === 'media' ? (
           <span>표본 클릭·터치 또는 Space로 채집 · 세 개를 모은 뒤 다시 시작</span>
         ) : p.masterCourse ? (
-          <span>{masters[p.masterCourse.id].controls}</span>
+          <span>{courses[p.masterCourse.id].controls}</span>
         ) : p.genreCourse ? (
-          <span>{genres[p.genreCourse.id].controls}</span>
+          <span>{courses[p.genreCourse.id].controls}</span>
         ) : p.labCourse !== undefined ? (
           <span>
             {foundationProgress(p) === 0
               ? '탐사차의 위치와 속도를 확인하세요.'
-              : foundationProgress(p) < expedition.findIndex((s) => s.original === 5)
+              : foundationProgress(p) < courses.lab.originals.indexOf(5)
                 ? '달 표면을 눌러 목표 깃발을 옮기세요.'
                 : '클릭·터치로 목표 지정 · 방향키나 화면 아래 버튼으로 이동'}
           </span>
         ) : p.basicsCourse !== undefined ? (
           <span>
-            {foundationProgress(p) < flight.findIndex((s) => s.original === 8)
+            {foundationProgress(p) < courses.basics.originals.indexOf(8)
               ? '실행 후 이름과 위치, 설정 속도를 확인하세요.'
               : '화면을 누르거나 터치해 출발하세요.'}
           </span>
         ) : p.advancedCourse ? (
-          <span>{practiceCourses[p.advancedCourse.id].controls}</span>
+          <span>{courses[p.advancedCourse.id].controls}</span>
         ) : p.rainCourse !== undefined ? (
           <span>좌우 방향키·클릭·터치로 이동 · 성공 후 Space 또는 터치로 새 판</span>
         ) : p.starCourse !== undefined ? (

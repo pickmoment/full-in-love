@@ -5,7 +5,7 @@ import { audible, soundVoices, isEffectAsset, readEffect, sfxPresets } from '../
 import type { Project, Bytes, Entry } from '../project/model.ts'
 import { raster } from '../project/png.ts'
 import { parse, bounds, type CodeChange } from '../recipes/merge.ts'
-import { materials, rainLessons, type Material } from './rain-lessons.ts'
+import { materials, rainLessons, type Material } from './rain-content.ts'
 
 const same = (a: Bytes, b: Bytes) => a.length === b.length && a.every((v, i) => v === b[i])
 const visible = (data: Bytes) => data.some((v, i) => i % 4 === 3 && v > 0)

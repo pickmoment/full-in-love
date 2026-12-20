@@ -1,5 +1,5 @@
 import { type AssetLabId, type Entry, type Project } from '../project/model.ts'
-import { assetStatus, assetSteps, assetTest, assetTitle, courseAssetPath } from './asset-practice.ts'
+import { assetStatus, assetSteps, assetTest, assetTitle } from './asset-practice.ts'
 import { mediaProject, mediaStatus, mediaSteps, mediaTitle } from './media-practice.ts'
 import { islandProject, islandStatus, islandSteps, islandTest, islandTitle } from './island-practice.ts'
 import { balanceProject, balanceStatus, balanceSteps, balanceTest, balanceTitle } from './balance-practice.ts'
@@ -120,12 +120,4 @@ export function assetPractice(p: Project): Practice {
   return p.assetLab ? assetLabs[p.assetLab.id] : basic
 }
 
-// Several consecutive lessons can edit the same source. Opening one never changes the saved step.
-export function practiceEntry(p: Project, index = p.assetLab?.completed ?? p.assetCourse) {
-  if (index === undefined) return
-  const path = assetPractice(p).steps[index]?.path
-  if (!path) return
-  const output = courseAssetPath(p, path)
-  const source = p.assets.find((a) => a.outputPaths[0] === output)?.sourcePaths[0]
-  return p.files.find((f) => f.path === source)
-}
+export { practiceEntry } from './asset-hints.ts'

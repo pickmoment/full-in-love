@@ -1,5 +1,6 @@
-import { CatalogEditor } from './catalog.tsx'
-import { useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import './studio.css'
+import './asset-library.css'
+import { lazy, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { Code2, Download, Undo2, Redo2 } from 'lucide-react'
 import {
   kitFor,
@@ -18,12 +19,14 @@ import { artEntry } from '../project/art.ts'
 import { type Entry, type Project } from '../project/model.ts'
 import type { Session } from '../storage/session.ts'
 import type { Piece } from './side-tools.ts'
-import { SideEditor } from './side-editor.tsx'
-import { WorldEditor } from './world.tsx'
-import { ContentEditor } from './content.tsx'
 import { drawVfx, imagesFor } from './vfx-render.ts'
 import { CuePlayer } from './vfx-audio.ts'
 import { NumberField } from './number.tsx'
+
+const CatalogEditor = lazy(() => import('./catalog.tsx').then((m) => ({ default: m.CatalogEditor })))
+const SideEditor = lazy(() => import('./side-editor.tsx').then((m) => ({ default: m.SideEditor })))
+const WorldEditor = lazy(() => import('./world.tsx').then((m) => ({ default: m.WorldEditor })))
+const ContentEditor = lazy(() => import('./content.tsx').then((m) => ({ default: m.ContentEditor })))
 
 export type KitCreation = { kind: 'kit'; type: KitKind; preset: string; label: string; source?: Kit }
 export type KitHistory = { undo: KitData[]; redo: KitData[] }

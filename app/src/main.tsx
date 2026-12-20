@@ -1,25 +1,35 @@
-import { useEffect, useReducer, useRef, useState } from 'react'
+import { lazy, useEffect, useReducer, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowRight, FilePlus2, FolderOpen, HardDrive, History, BookOpen, Trash2, Upload } from 'lucide-react'
-import { Session } from './storage/session.ts'
+import type { Session } from './storage/session.ts'
 import { Conflict, read, recent, removeProject, write, type Head } from './storage/database.ts'
-import { Roadmap, type LearningTab } from './course/roadmap.tsx'
-import { courseStatus, splitLibrary, type CourseId } from './course/progress.ts'
-import { RegisterProject } from './course/register-project.tsx'
-import { courseProject } from './course/start.ts'
-import { workshop } from './project/workshop.ts'
-import { target, template, loadTemplate } from './project/model.ts'
-import { restore } from './archive/backup.ts'
-import { Workspace } from './workspace/workspace.tsx'
-import { Modal } from './workspace/panels.tsx'
+import type { LearningTab } from './course/roadmap.tsx'
+import { courseStatus, splitLibrary, type CourseId } from './course/records.ts'
+import { target } from './runtime/integrity.ts'
+import { Feature } from './feature.tsx'
+import { Modal } from './modal.tsx'
 import './style.css'
-import './course/course.css'
+
+const Workspace = lazy(() => import('./workspace/workspace.tsx').then((m) => ({ default: m.Workspace })))
+const Roadmap = lazy(() => import('./course/roadmap.tsx').then((m) => ({ default: m.Roadmap })))
+const RegisterProject = lazy(() =>
+  import('./course/register-project.tsx').then((m) => ({ default: m.RegisterProject })),
+)
 
 type HomeSection = '프로젝트' | LearningTab
-async function newProject(choice: 'workshop' | 'walk' | 'blank' | CourseId) {
-  if (choice === 'workshop') return workshop(loadTemplate)
+type Choice = 'workshop' | 'walk' | 'blank' | CourseId
+async function openProject(choice: Choice | Head | File) {
+  if (typeof choice === 'string') return { project: await newProject(choice), head: undefined }
+  if (!(choice instanceof File)) return read(choice.projectId)
+  const { restore } = await import('./archive/backup.ts')
+  const project = await restore(new Uint8Array(await choice.arrayBuffer()))
+  return { project, head: await write(project, undefined, 'backup') }
+}
+async function newProject(choice: Choice) {
+  const { template, loadTemplate } = await import('./project/model.ts')
+  if (choice === 'workshop') return (await import('./project/workshop.ts')).workshop(loadTemplate)
   if (choice === 'walk' || choice === 'blank') return template(choice)
-  return courseProject(choice)
+  return (await import('./course/start.ts')).courseProject(choice)
 }
 
 function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSection }) {
@@ -33,21 +43,15 @@ function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSe
   useEffect(() => {
     recent().then(setList, (e) => setError('최근 작업을 읽을 수 없습니다. ' + e))
   }, [])
-  async function open(choice: 'workshop' | 'walk' | 'blank' | CourseId | Head | File) {
+  async function open(choice: Choice | Head | File) {
     if (busy) return
     setBusy(true)
     try {
-      if (typeof choice === 'string') {
-        const fresh = await newProject(choice)
-        enter(new Session(fresh))
-      } else if (choice instanceof File) {
-        const p = await restore(new Uint8Array(await choice.arrayBuffer()))
-        const head = await write(p, undefined, 'backup')
-        enter(new Session(p, head))
-      } else {
-        const { project, head } = await read(choice.projectId)
-        enter(new Session(project, head))
-      }
+      const [{ Session }, { project, head }] = await Promise.all([
+        import('./storage/session.ts'),
+        openProject(choice),
+      ])
+      enter(new Session(project, head))
     } catch (e) {
       setError(String(e) + ' · 백업 복원에서 편집용 백업을 열 수 있습니다.')
       if (typeof choice !== 'string' && !(choice instanceof File)) void recent().then(setList, () => {})
@@ -105,16 +109,18 @@ function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSe
           </p>
         )}
         {section !== '프로젝트' ? (
-          <Roadmap
-            records={records}
-            open={open}
-            busy={busy}
-            tab={section}
-            select={setSection}
-            register={setRegistering}
-            remove={setDeleting}
-            restore={() => input.current!.click()}
-          />
+          <Feature>
+            <Roadmap
+              records={records}
+              open={open}
+              busy={busy}
+              tab={section}
+              select={setSection}
+              register={setRegistering}
+              remove={setDeleting}
+              restore={() => input.current!.click()}
+            />
+          </Feature>
         ) : (
           <div className="homeGrid">
             <section className="launch">
@@ -197,12 +203,14 @@ function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSe
           }}
         />
         {registering && (
-          <RegisterProject
-            title={registering.name}
-            source={async () => registering}
-            enter={enter}
-            close={() => setRegistering(undefined)}
-          />
+          <Feature>
+            <RegisterProject
+              title={registering.name}
+              source={async () => registering}
+              enter={enter}
+              close={() => setRegistering(undefined)}
+            />
+          </Feature>
         )}
         <footer>
           Full in Love <span>·</span> LÖVE {target.loveVersion} <span>·</span> Lua
@@ -264,7 +272,9 @@ function App() {
     bump()
   }
   return session ? (
-    <Workspace key={generation} session={session} switchTo={enter} />
+    <Feature>
+      <Workspace key={generation} session={session} switchTo={enter} />
+    </Feature>
   ) : (
     <Home enter={enter} initial={home} />
   )

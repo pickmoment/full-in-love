@@ -42,6 +42,7 @@ try {
   await click('애니메이션 만들기', dialog)
   await click('+ 효과', page)
   const presets = dialog.getByLabel('프리셋', { exact: true })
+  await presets.waitFor()
   assert.equal(await presets.locator('option').count(), vfxPresets.length)
   await screen('new')
   await presets.selectOption('rain')

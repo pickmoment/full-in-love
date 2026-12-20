@@ -1,5 +1,5 @@
+import { lab } from './lab.ts'
 import { useEffect, useState } from 'react'
-import { masterProject } from './master/project.ts'
 import {
   type MasterId,
   isMasterId,
@@ -11,17 +11,13 @@ import {
   type Project,
 } from '../project/model.ts'
 import { substitute } from '../recipes/merge.ts'
-import { Modal } from '../workspace/panels.tsx'
+import { Modal } from '../modal.tsx'
 import { GameScreen, usePreview } from '../workspace/runtime.tsx'
-import { practiceCourses } from './advanced.ts'
 import { exercise } from './exercise.ts'
-import { lab } from './lab.ts'
 import { type MissionId } from './missions.ts'
 import { practice } from './practice.ts'
-import { advancedProject, rainAssets } from './projects.ts'
 import { built } from '../project/generation.ts'
 import { rainPractice } from './rain.ts'
-import { genreProject } from './genre-project.ts'
 
 type PreviewId = Exclude<MissionId, 'release' | 'solo'> | 'lab' | GenreId | MasterId
 
@@ -38,14 +34,14 @@ export function practiceReference(source: string, index: number, rain: boolean) 
 }
 
 async function completedCourse(id: PreviewId) {
-  if (isMasterId(id)) return masterProject(id, true)
-  if (isGenreId(id)) return genreProject(id, true)
+  if (isMasterId(id)) return (await import('./master/project.ts')).masterProject(id, true)
+  if (isGenreId(id)) return (await import('./genre-project.ts')).genreProject(id, true)
   const project =
     id === 'rain'
-      ? await built(rainAssets(await template(id)))
+      ? await built((await import('./projects.ts')).rainAssets(await template(id)))
       : id === 'lab' || id === 'star'
         ? await template(id)
-        : await advancedProject(id)
+        : await (await import('./projects.ts')).advancedProject(id)
   const entry = project.files.find((file) => file.path === (id === 'post' ? 'letter.lua' : 'main.lua'))!
   let source = decode(entry.data)
   if (id === 'star') {
@@ -58,7 +54,8 @@ async function completedCourse(id: PreviewId) {
       'sound:play()\n      speed = speed + 15',
     )
   } else {
-    for (const lesson of id === 'lab' ? lab : practiceCourses[id].lessons) {
+    const lessons = id === 'lab' ? lab : (await import('./advanced.ts')).practiceCourses[id].lessons
+    for (const lesson of lessons) {
       const { edit } = exercise(source, lesson)
       if (!edit) throw Error(lesson.fn)
       source = substitute(source, [{ ...edit, insert: lesson.code ? edit.insert : '120, 230' }])

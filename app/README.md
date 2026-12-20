@@ -24,6 +24,14 @@ npm run build
 npm run serve:static
 ```
 
+### 빌드 크기와 지연 로딩 확인
+
+`npm run build`는 첫 화면에 필요한 JavaScript의 원본 크기와 파일별 gzip 크기의 합을 표시한다. 초기 합계 500 KB, gzip 합계 180 KB, 메인 파일 200 KB, 수업 파일 150 KB, 그 밖의 앱 파일 300 KB를 넘으면 경고한다. 외부 라이브러리 전용 파일은 최초 로딩 합계에만 반영한다. Worker, WASM, 글꼴과 CSS는 이 JavaScript 합계에서 제외한다.
+
+빌드 후 `npm run test:bundles`를 실행하면 임시 정적 서버와 Chrome으로 홈, 로드맵, 작업실, 음악, 월드맵, 백업, 기본기 수업의 로딩 순서와 모듈 재사용을 확인한다. Chrome이 설치된 환경에서 실행한다.
+
+수업을 수정한 뒤에는 `npm run prepare:courses`로 [과정 요약](src/course/course-index.json)을 갱신하고 원본과 함께 커밋한다. 개발 서버 시작과 배포 빌드에서도 요약을 자동 갱신한다.
+
 ### 정적 사이트 배포
 
 `app/`에서 `npm run build`를 실행하면 두 가지 배포 결과물이 생긴다.

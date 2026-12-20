@@ -1,14 +1,10 @@
+import './course.css'
 import { MaximizeButton } from '../workspace/layout.tsx'
 import { LessonHelp } from './lesson-help.tsx'
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, useEffect, useMemo, useState } from 'react'
 import { StepNavigation, useCourseNavigation } from './step-navigation.tsx'
 import { ArrowRight, Check, ChevronDown, FolderTree, List, Play, X } from 'lucide-react'
-import { courseAssetPath } from './asset-practice.ts'
-import { practiceCourses } from './advanced.ts'
-import { designPrompts, soloChecks } from './solo.ts'
-import { academy, continuation } from './academy/index.ts'
-import { EngineGuide, GraduationGuide } from './academy/engine-guide.tsx'
-import { Projection } from './academy/projection.tsx'
+import { courseAssetPath } from './asset-hints.ts'
 import { flight, expedition } from './foundation.ts'
 import { drills } from './drills.ts'
 import { verify, type Verdict } from './verify.ts'
@@ -17,8 +13,6 @@ import { GameLoop, Notebook } from './notebook.tsx'
 import { Trace } from './trace.tsx'
 import { basicsPractice } from './basics-practice.ts'
 import { CoursePreview, practiceReference } from './course-preview.tsx'
-import { missionChecks } from './mission-checks.ts'
-import { missions, releaseChecks } from './missions.ts'
 import { exercise } from './exercise.ts'
 import {
   advancedIds,
@@ -32,17 +26,25 @@ import {
 import type { Session } from '../storage/session.ts'
 import type { Editors } from '../editor/code.ts'
 import type { Preview } from '../workspace/runtime.tsx'
-import { Modal } from '../workspace/panels.tsx'
+import { Modal } from '../modal.tsx'
 import { substitute } from '../recipes/merge.ts'
 import { practice } from './practice.ts'
-import { courseInfo, materials, type Material } from './rain-lessons.ts'
+import { materials, type Material } from './rain-content.ts'
+import { foundationInfo } from './foundation-info.ts'
+import type { missionPlan } from './mission-course.tsx'
+import { courses } from './records.ts'
 import { materialState, rainPractice, type Result } from './rain.ts'
 import rainStarter from '../../templates/rain/main.lua?raw'
 import starter from '../../templates/star/main.lua?raw'
 
-type Props = {
-  course: NonNullable<ReturnType<typeof courseInfo>>
-  createMaterial: (key: Material) => void
+const EngineGuide = lazy(() => import('./academy/engine-guide.tsx').then((m) => ({ default: m.EngineGuide })))
+const GraduationGuide = lazy(() =>
+  import('./academy/engine-guide.tsx').then((m) => ({ default: m.GraduationGuide })),
+)
+const Projection = lazy(() => import('./academy/projection.tsx').then((m) => ({ default: m.Projection })))
+
+export type CourseProps = {
+  createMaterial: (material: (typeof materials)[Material]) => void
   register: () => void
   restart: () => void
   nextCourse: (id: 'assets' | 'lab' | 'star' | 'rain' | PracticeId | GenreId, reuse?: boolean) => void
@@ -68,7 +70,6 @@ const labPlay = [
 ]
 
 export function Course({
-  course,
   createMaterial,
   register,
   restart,
@@ -86,7 +87,9 @@ export function Course({
   run,
   example,
   exportGame,
-}: Props) {
+  planForMission: extra,
+}: CourseProps & { planForMission?: ReturnType<typeof missionPlan> }) {
+  const course = extra?.course ?? foundationInfo(session.project)!
   const [compare, setCompare] = useState(false)
   const [showPreview, setShowPreview] = useState(false)
   const { completed, lessons, title, key } = course
@@ -96,14 +99,14 @@ export function Course({
   const sections = intro ? flight : lab ? expedition : undefined
   const id = course.key === 'advancedCourse' ? course.id : undefined
   const missionId = id ?? (rain ? 'rain' : key === 'starCourse' ? 'star' : undefined)
-  const mission = missionId && missions[missionId]
+  const mission = extra?.mission
   const playback = lab ? labPlay : mission ? mission.play : undefined
   const previewId = lab ? 'lab' : missionId === 'release' || missionId === 'solo' ? undefined : missionId
   const hasBrief = lab || !!mission
   const legacyIndex = id ? advancedIds.findIndex((item) => item === id) : -1
-  const nextId = (id && continuation[id]) ?? (legacyIndex >= 0 ? advancedIds[legacyIndex + 1] : undefined)
+  const nextId = extra?.next ?? (legacyIndex >= 0 ? advancedIds[legacyIndex + 1] : undefined)
   const labId = id && isAcademyId(id) ? id : undefined
-  const prompts = id === 'solo' || id === 'release' ? designPrompts[id] : undefined
+  const prompts = extra?.prompts
   const last = completed === lessons.length - 1
   const release = id === 'release'
   const navigation = useCourseNavigation(completed)
@@ -200,7 +203,7 @@ export function Course({
       cursor: edit.from + (apply ? edit.insert.trimEnd().length : leading.length),
     })
   }
-  const test = step && !drill ? probe(step) : missionId ? missionChecks[missionId]?.[index] : undefined
+  const test = step && !drill ? probe(step) : extra?.checks?.[index]
   const canCheck = ready || (!error && visible && (missionId === 'star' || missionId === 'rain'))
   const checkRun = running && !failed && canCheck && !reviewing && test ? ctrl.current : undefined
   const mainCode = id === 'post' && entry ? decode(entry.data) : source
@@ -211,7 +214,7 @@ export function Course({
   }, [checkRun, test, mainCode])
   const verdict = checkRun && checked?.run === checkRun ? checked.result : undefined
   const [checkedRelease, setCheckedRelease] = useState<{ run: typeof ctrl.current; items: string[] }>()
-  const checklist = release ? releaseChecks[index] : id === 'solo' ? soloChecks[index] : undefined
+  const checklist = extra?.checklist?.[index]
   const checkedItems = checkedRelease?.run === ctrl.current ? (checkedRelease?.items ?? []) : []
   const confirmRelease = checklist && running && ready && !failed && !reviewing && editable
   const solved =
@@ -262,7 +265,7 @@ export function Course({
       <h3>이번 과제</h3>
       {lesson.fn && (
         <code>
-          {path} · {labId ? academy[labId].lessons[index].signature : lesson.fn + '()'}
+          {path} · {extra?.lab?.lessons[index].signature ?? lesson.fn + '()'}
         </code>
       )}
       <p>{independent ? (lesson.challengeTask ?? lesson.task) : lesson.task}</p>
@@ -430,7 +433,7 @@ export function Course({
                     ? '졸업 프로젝트'
                     : legacyIndex >= 0
                       ? legacyIndex + 3 + '과정'
-                      : practiceCourses[id].topic}{' '}
+                      : courses[id].topic}{' '}
                   · {lessons.length}단계 완료
                 </strong>
                 <h2>{title} 완료!</h2>
@@ -444,10 +447,10 @@ export function Course({
                 </button>
                 {nextId && (
                   <>
-                    <h3>다음 과정 · {practiceCourses[nextId].topic}</h3>
-                    <p>{missions[nextId].goal}</p>
+                    <h3>다음 과정 · {courses[nextId].topic}</h3>
+                    <p>{courses[nextId].goal}</p>
                     <button className="courseBack" onClick={() => nextCourse(nextId)}>
-                      {practiceCourses[nextId].title} 시작 <ArrowRight />
+                      {courses[nextId].title} 시작 <ArrowRight />
                     </button>
                     {nextId === 'release' && (
                       <button className="courseBack" onClick={() => nextCourse('release', true)}>
@@ -458,7 +461,7 @@ export function Course({
                 )}
                 {id === 'orbit' && (
                   <button className="courseBack" onClick={() => nextCourse('solo')}>
-                    {practiceCourses.solo.title} 시작 <ArrowRight />
+                    {courses.solo.title} 시작 <ArrowRight />
                   </button>
                 )}
                 {id === 'solo' && (
@@ -503,7 +506,7 @@ export function Course({
                   </details>
                 )}
                 <h3>혼자 도전하기</h3>
-                <p>{practiceCourses[id].challenge}</p>
+                <p>{extra?.challenge}</p>
                 <button className="courseBack" onClick={showFiles}>
                   파일과 에셋 열기
                 </button>
@@ -695,7 +698,7 @@ export function Course({
                         onClick={() => {
                           if (state.entry) open(state.entry)
                           else if (state.conflict) showFiles()
-                          else createMaterial(asset)
+                          else createMaterial(materials[asset])
                         }}
                       >
                         {state.conflict

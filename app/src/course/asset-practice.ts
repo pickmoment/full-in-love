@@ -1,5 +1,5 @@
 import { visual } from '../project/vfx.ts'
-import { decode, file, loadTemplate, project, type Project, type GenreId } from '../project/model.ts'
+import { file, loadTemplate, project, type Project } from '../project/model.ts'
 import { frame, putArt, strip, readArt } from '../project/art.ts'
 import { artPresetFrames, artPresets, musicPresets } from '../project/asset-presets.ts'
 import { audible, soundVoices, newEffect, putEffect, readEffect } from '../project/effects.ts'
@@ -8,7 +8,8 @@ import { stationBeats } from '../project/music-scores.ts'
 import type { Music } from '../project/effects.ts'
 import { hasAudibleNotes } from '../project/music.ts'
 import { raster } from '../project/png.ts'
-import { genreProps, genres } from './genres.ts'
+import { courseAssetPath } from './asset-hints.ts'
+export { courseAssetPath, suggestedPreset, holdPresets, sceneSounds } from './asset-hints.ts'
 
 export const assetTitle = '달 기지 표본 채집'
 export const assetSteps = [
@@ -85,46 +86,6 @@ export async function assetProject() {
   })
   p = putEffect(p, newEffect('spark', assetSteps[4].path))
   return built(p)
-}
-
-// Previously saved lessons keep their WAV file and the original main.lua reference.
-export function courseAssetPath(p: Project, path: string) {
-  if (!path.endsWith('.ogg')) return path
-  const legacy = path.slice(0, -4) + '.wav'
-  if (!p.assets.some((a) => a.outputPaths[0] === legacy)) return path
-  const main = p.files.find((f) => f.path === 'main.lua')
-  return !p.assets.some((a) => a.outputPaths[0] === path) || (main && decode(main.data).includes(legacy))
-    ? legacy
-    : path
-}
-
-export const holdPresets = [
-  ['assets/hold-tone.wav', 'holdTone'],
-  ['assets/hold-clear.wav', 'holdClear'],
-  ['assets/hold-damp.wav', 'holdDamp'],
-] as const
-
-const knockPreset = [['assets/knock.wav', 'knock']] as const
-export const sceneSounds = (id: GenreId) =>
-  id === 'pulse' ? holdPresets : id === 'lighthouse' ? knockPreset : []
-
-export function suggestedPreset(p: Project, path: string) {
-  if (p.assetCourse !== undefined)
-    return assetSteps.find((step) => courseAssetPath(p, step.path) === path)?.preset
-  if (!p.genreCourse) return
-  const { id } = p.genreCourse
-  const cue = sceneSounds(id).find(([output]) => output === path)
-  if (cue) return cue[1]
-  const [hero, sound, music] = genres[id].assets
-  return new Map([
-    ['assets/hero.png', hero + '-night'],
-    ['assets/object.png', genreProps[id] + '-night'],
-    ['assets/motion.png', id + '-motion-plus'],
-    ['assets/impact.png', id + '-impact'],
-    ['assets/reward.png', id + '-reward'],
-    ['assets/action.wav', sound + '-plus'],
-    [courseAssetPath(p, 'assets/theme.ogg'), music + '-duet'],
-  ]).get(path)
 }
 
 export const stationMusicReady = (d: Music) =>

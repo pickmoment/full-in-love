@@ -1,32 +1,20 @@
 import { ArrowRight, BookOpen, Check, Trophy, Trash2, Upload } from 'lucide-react'
-import { masters, masterCount } from './master/index.ts'
-import { advancedIds, assetLabIds, genreIds, isAssetLabId, masterIds } from '../project/model.ts'
-import type { CourseId, CourseRecord } from './progress.ts'
+import {
+  advancedIds,
+  assetLabIds,
+  genreIds,
+  isAssetLabId,
+  masterIds,
+  isAcademyId,
+  type AcademyId,
+} from '../project/course-ids.ts'
+import { courses as index, type CourseId, type CourseRecord } from './records.ts'
 import type { Head } from '../storage/database.ts'
-import { advanced } from './advanced.ts'
-import { orbit } from './orbit.ts'
-import { solo } from './solo.ts'
-import { academy } from './academy/index.ts'
-import { isAcademyId, type AcademyId } from '../project/model.ts'
-import { flight as basics, expedition as lab, sectionsOf } from './foundation.ts'
-import { basicsTitle } from './basics.ts'
-import { labTitle } from './lab.ts'
-import { lessons } from './lessons.ts'
-import { missions } from './missions.ts'
-import { rainLessons } from './rain-lessons.ts'
-import { assetLabs } from './asset-labs.ts'
-import { assetTitle, assetSteps } from './asset-practice.ts'
-import { genreFocus, genreCount, genreNumber, genres } from './genres.ts'
+import './course.css'
 
 const tabs = ['전체 과정', '진행 중', '완성작'] as const
 export type LearningTab = (typeof tabs)[number]
-const courses = [
-  { id: 'basics', title: basicsTitle, topic: '기본기 1부', lessons: basics },
-  { id: 'lab', title: labTitle, topic: '기본기 2부', lessons: lab },
-  { id: 'star', title: '별콩 잡기', topic: '입력 판정과 한 판의 규칙', lessons },
-  { id: 'rain', title: '슬라임과 보석비', topic: '플레이에 반응하는 그림과 소리', lessons: rainLessons },
-  ...advancedIds.filter((id) => id !== 'release').map((id) => ({ id, ...advanced[id] })),
-] as const
+const legacy = ['star', 'rain', ...advancedIds.filter((id) => id !== 'release')] as const
 
 export function Roadmap({
   records,
@@ -164,8 +152,8 @@ export function Roadmap({
               : number + '과정 · ' + topic}
           </small>
           <h2>{title}</h2>
-          {id === 'basics' && <small>{sectionsOf(basics).join(' → ')}</small>}
-          {id === 'lab' && <small>{sectionsOf(lab).join(' · ')}</small>}
+          {id === 'basics' && <small>{index.basics.sections.join(' → ')}</small>}
+          {id === 'lab' && <small>{index.lab.sections.join(' · ')}</small>}
           {description && <p>{description}</p>}
           <div className="roadProgress">
             <progress max={total} value={completed} aria-label={title + ' 진도'} />
@@ -195,8 +183,8 @@ export function Roadmap({
     )
   }
   function labRow(id: AcademyId, number: string) {
-    const lab = academy[id]
-    return row(id, lab.title, lab.topic, lab.lessons.length, number, lab.goal)
+    const lab = index[id]
+    return row(id, lab.title, lab.topic, lab.total, number, lab.goal)
   }
   return (
     <section className="roadmap">
@@ -221,22 +209,21 @@ export function Roadmap({
           ),
         )}
       </nav>
-      {courses
-        .slice(0, 2)
-        .map(({ id, title, topic, lessons }, i) => row(id, title, topic, lessons.length, '0-' + (i + 1)))}
+      {row('basics', index.basics.title, '기본기 1부', index.basics.total, '0-1')}
+      {row('lab', index.lab.title, '기본기 2부', index.lab.total, '0-2')}
       {row(
         'assets',
-        assetTitle,
+        index.assets.title,
         '기본기 3부 · 에셋 편집',
-        assetSteps.length,
+        index.assets.total,
         '0-3',
         '픽셀 → 애니메이션 → 효과음 → 음악 → 시각 효과 → 채집 게임',
       )}
       {row(
         'orbit',
-        orbit.title,
-        orbit.topic,
-        orbit.lessons.length,
+        index.orbit.title,
+        index.orbit.topic,
+        index.orbit.total,
         '0-4',
         '운석 배열 → 좌표와 충돌 → 시간과 상태 → 모듈 → 슈팅 게임',
       )}
@@ -245,12 +232,12 @@ export function Roadmap({
       {labRow('motion', 'C1')}
       {labRow('routes', 'C2')}
       {labRow('systems', 'C3')}
-      {row('solo', solo.title, solo.topic, solo.lessons.length, '0-5', missions.solo.goal)}
+      {row('solo', index.solo.title, index.solo.topic, index.solo.total, '0-5', index.solo.goal)}
       <h2 id="course-2D-심화">2D 심화</h2>
       {labRow('swarm', '2D')}
       <h2>장르별 게임 제작</h2>
-      {genreIds.map((id) =>
-        row(id, genres[id].title, genres[id].genre, genreCount(id), String(genreNumber(id)), genreFocus[id]),
+      {genreIds.map((id, i) =>
+        row(id, index[id].title, index[id].genre, index[id].total, String(i + 1), index[id].focus),
       )}
       <h2>고급 게임 제작</h2>
       <p>
@@ -258,7 +245,7 @@ export function Roadmap({
         있어요.
       </p>
       {masterIds.map((id, i) =>
-        row(id, masters[id].title, masters[id].genre, masterCount(id), String(8 + i), masters[id].pitch),
+        row(id, index[id].title, index[id].genre, index[id].total, String(8 + i), index[id].pitch),
       )}
       <h2 id="course-3D-기본기">3D 기본기와 게임 제작</h2>
       <p>
@@ -271,9 +258,9 @@ export function Roadmap({
       <h2 id="course-졸업-프로젝트">졸업 프로젝트</h2>
       {row(
         'release',
-        advanced.release.title,
-        advanced.release.topic,
-        advanced.release.lessons.length,
+        index.release.title,
+        index.release.topic,
+        index.release.total,
         '졸업',
         '빈 프로젝트로 시작하거나 2D·3D 게임 완성 화면에서 사본을 가져오세요. 규칙을 설계하고 두 판을 시험한 뒤 실행 파일을 만들어요.',
       )}
@@ -285,23 +272,21 @@ export function Roadmap({
         있어요.
       </p>
       {assetLabIds.map((id, i) => {
-        const lab = assetLabs[id]
-        return row(id, lab.title, lab.topic, lab.steps.length, 'A' + (i + 1), lab.focus)
+        const lab = index[id]
+        return row(id, lab.title, lab.topic, lab.total, 'A' + (i + 1), lab.focus)
       })}
       <details className="legacyCourses">
         <summary>이전 연습 과정</summary>
-        {courses
-          .slice(2)
-          .map(({ id, title, topic, lessons }, i) =>
-            row(
-              id,
-              title,
-              topic,
-              lessons.length,
-              String(i + 1),
-              id === 'basics' || id === 'lab' ? undefined : missions[id].goal,
-            ),
-          )}
+        {legacy.map((id, i) => {
+          const { title, total, goal } = index[id]
+          const topic =
+            id === 'star'
+              ? '입력 판정과 한 판의 규칙'
+              : id === 'rain'
+                ? '플레이에 반응하는 그림과 소리'
+                : index[id].topic
+          return row(id, id === 'rain' ? '슬라임과 보석비' : title, topic, total, String(i + 1), goal)
+        })}
       </details>
     </section>
   )

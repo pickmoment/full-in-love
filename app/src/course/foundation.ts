@@ -2,7 +2,6 @@ import { basics } from './basics.ts'
 import { lab } from './lab.ts'
 import { drills, type Drill } from './drills.ts'
 import type { Exercise } from './advanced.ts'
-import type { CourseProgress } from '../project/model.ts'
 
 export type Challenge = { task: string; starter: string; test: string }
 export type Step = Exercise & {
@@ -133,12 +132,4 @@ export const expedition = sequence(lab, [
 ])
 
 export const sectionsOf = (steps: Step[]) => [...new Set(steps.map((step) => step.section))]
-export function foundationProgress(p: CourseProgress) {
-  const steps = p.labCourse !== undefined ? expedition : flight
-  const count = p.labCourse ?? p.basicsCourse ?? 0
-  if (p.foundationVersion === 2) return Math.min(count, steps.length)
-  if (!count) return 0
-  // Legacy saves count only game edits. Resume just after the last completed edit.
-  const last = steps.findIndex((step) => step.original === count - 1)
-  return last < 0 ? steps.length : last + 1
-}
+export { foundationProgress } from './records.ts'

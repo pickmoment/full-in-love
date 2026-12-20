@@ -5,8 +5,8 @@ import {
   type SaveEntry,
   type SaveChanges,
 } from '../runtime/saves.ts'
-import { currentStep } from '../course/progress.ts'
-import { describe, hydrate, type Manifest } from '../project/manifest.ts'
+import { currentStep } from '../course/records.ts'
+import type { Manifest } from '../project/manifest.ts'
 import type { Project, Bytes, Files, CourseProgress } from '../project/model.ts'
 
 export type Head = CourseProgress & {
@@ -165,6 +165,7 @@ async function loadVersion(id: string, startFor?: Head) {
       Promise.all(m.files.map(async (f) => [f.path, await get(f.hash)])),
     ])
     const bytes: Files = Object.fromEntries(entries)
+    const { hydrate } = await import('../project/manifest.ts')
     return { head, project: await hydrate(m, lock, bytes) }
   } finally {
     db.close()
@@ -179,6 +180,7 @@ export async function restartStep(current: Head) {
 }
 
 export async function write(p: Project, baseHead?: string, origin?: 'backup'): Promise<Head> {
+  const { describe } = await import('../project/manifest.ts')
   const { manifest, lock, bytes } = await describe(p)
   const db = await open()
   try {

@@ -4,6 +4,8 @@ import type { Project } from '../project/model.ts'
 import { buildGroup, publish, supportsGeneration } from '../project/generation.ts'
 export class Session {
   project: Project
+  // The first save can finish before the lazy workspace mounts.
+  readonly startedUnsaved: boolean
   head?: Head
   error?: Error
   saving = false
@@ -20,6 +22,7 @@ export class Session {
   constructor(p: Project, head?: Head, save = write) {
     this.project = p
     this.head = head
+    this.startedUnsaved = !head
     if (!head && currentStep(p)) this.stepStart = p
     this.save = save
   }

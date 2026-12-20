@@ -1,6 +1,7 @@
+import './course.css'
 import { MaximizeButton } from '../workspace/layout.tsx'
 import { LessonHelp } from './lesson-help.tsx'
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, useEffect, useMemo, useState } from 'react'
 import { StepNavigation, useCourseNavigation } from './step-navigation.tsx'
 import { ArrowRight, Check, FolderTree, List, Play, X } from 'lucide-react'
 import type { Editors } from '../editor/code.ts'
@@ -22,13 +23,14 @@ import { substitute } from '../recipes/merge.ts'
 import type { Request } from '../runtime/controller.ts'
 import type { Session } from '../storage/session.ts'
 import type { Preview } from '../workspace/runtime.tsx'
-import { CoursePreview } from './course-preview.tsx'
 import { assetStatus } from './asset-practice.ts'
 import { introTest, simulateRounds, workshops } from './genre-workshop.ts'
 import { exercise } from './exercise.ts'
 import { draftFor, assetsForGenre, genreFlowTest, genreRelease } from './genre-project.ts'
 import { genreNumber, genres, genreIntro, genreTuning, genreLessons } from './genres.ts'
 import { verify, type Verdict } from './verify.ts'
+
+const CoursePreview = lazy(() => import('./course-preview.tsx').then((m) => ({ default: m.CoursePreview })))
 
 export function GenreCourse({
   register,

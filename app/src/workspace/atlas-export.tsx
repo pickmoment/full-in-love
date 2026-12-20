@@ -1,8 +1,9 @@
+import './asset-library.css'
 import { useState } from 'react'
 import type { Project, Files } from '../project/model.ts'
 import { packAtlas } from '../project/atlas.ts'
 import { zip } from '../archive/backup.ts'
-import { Picture } from './paint.tsx'
+import { Picture } from './picture.tsx'
 import { luaValue } from '../project/kit-utils.ts'
 export function AtlasExport({ p }: { p: Project }) {
   const files = p.files.filter((f) => f.owner !== 'source' && /\.png$/i.test(f.path))

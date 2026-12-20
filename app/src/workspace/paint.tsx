@@ -30,7 +30,7 @@ import {
 import { FrameGeometry, type Mark } from './frame-geometry.tsx'
 import { ImageMap } from './image-map.tsx'
 import { ImageDialog } from './image-sizing.tsx'
-import { Modal } from './panels.tsx'
+import { Modal } from '../modal.tsx'
 import {
   frame,
   indexAt,
@@ -55,23 +55,8 @@ import {
 import type { Bytes } from '../project/model.ts'
 import type { Controls } from './studio.tsx'
 import { NumberField } from './number.tsx'
+import { draw, Picture } from './picture.tsx'
 
-function draw(canvas: HTMLCanvasElement, r: Raster) {
-  canvas
-    .getContext('2d')!
-    .putImageData(new ImageData(new Uint8ClampedArray(r.data.buffer), r.width, r.height), 0, 0)
-}
-export function Picture({ bytes }: { bytes: Bytes }) {
-  const canvas = useRef<HTMLCanvasElement>(null)
-  useLayoutEffect(() => {
-    const r = raster(bytes),
-      node = canvas.current!
-    node.width = r.width
-    node.height = r.height
-    draw(node, r)
-  }, [bytes])
-  return <canvas ref={canvas} aria-hidden />
-}
 function download(bytes: Bytes, name: string) {
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }))

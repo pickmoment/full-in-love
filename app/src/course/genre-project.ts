@@ -3,8 +3,6 @@ import { masterAssets, masterEdition } from './master/project.ts'
 import { isMasterId, type MasterId } from '../project/model.ts'
 import { stations, stationLanes, stationPitch } from '../project/music-scores.ts'
 import { sceneSounds, courseAssetPath, stationMusicGuide, stationMusicReady } from './asset-practice.ts'
-import { webRelease } from './web-release.ts'
-import { zip } from '../archive/backup.ts'
 import { game } from '../build/game.ts'
 import { frame, putArt, strip } from '../project/art.ts'
 import { artPresetFrames, artPresets, musicPresets } from '../project/asset-presets.ts'
@@ -251,9 +249,12 @@ export async function genreRelease(
   const credits = `${details.title} · 에셋 출처\n${details.credits}\n\n라이선스 원문\n${notices.join('\n')}\n`
   files['PLAY.txt'] = encode(instructions)
   files['CREDITS.txt'] = encode(credits)
+  const { zip } = await import('../archive/backup.ts')
   const love = zip(files)
   const artwork = cover(files[heroPath], spec.accent)
-  const web = includeWeb ? await webRelease(love, details, p.projectId, controls, artwork) : undefined
+  const web = includeWeb
+    ? await (await import('./web-release.ts')).webRelease(love, details, p.projectId, controls, artwork)
+    : undefined
   const licenses = Object.fromEntries(notices.map((path) => [path, files[path]]))
   return {
     filename: stem + '-release.zip',

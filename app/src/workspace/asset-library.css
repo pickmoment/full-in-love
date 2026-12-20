@@ -1,7 +1,3 @@
-.assetNav .assetStart {
-  color: var(--mint);
-  background: #233831;
-}
 .assetChoices {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));

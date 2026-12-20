@@ -49,38 +49,6 @@ export function useAnalysis(p: Project, activeId?: string) {
   const analysis = activeId ? results[activeId] : undefined
   return { refs, analysis, pending: !analysis?.outline || !matches(p, analysis) }
 }
-export function Modal({
-  children,
-  close,
-  wide = false,
-  labelledBy,
-}: {
-  children: ReactNode
-  close: () => void
-  wide?: boolean
-  labelledBy?: string
-}) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useLayoutEffect(() => {
-    ref.current?.showModal()
-  }, [])
-  return (
-    <dialog
-      className={wide ? 'wide' : ''}
-      aria-labelledby={labelledBy}
-      ref={ref}
-      onCancel={(e) => {
-        e.preventDefault()
-        close()
-      }}
-    >
-      <button className="close" aria-label="닫기" onClick={close}>
-        <X />
-      </button>
-      {children}
-    </dialog>
-  )
-}
 export function Icon({ path }: { path: string }) {
   switch (extension(path)) {
     case 'lua':

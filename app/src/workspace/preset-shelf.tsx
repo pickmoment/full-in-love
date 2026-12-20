@@ -9,7 +9,7 @@ import {
   type Music,
   type SfxPreset,
 } from '../project/effects.ts'
-import { Picture } from './paint.tsx'
+import { Picture } from './picture.tsx'
 
 type Option = { id: string; name: string }
 function Options({

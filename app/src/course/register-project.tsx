@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Conflict, read, write, type Head } from '../storage/database.ts'
 import { Session } from '../storage/session.ts'
-import { Modal } from '../workspace/panels.tsx'
+import { Modal } from '../modal.tsx'
 import { projectFromResult } from './progress.ts'
 
 export function RegisterProject({

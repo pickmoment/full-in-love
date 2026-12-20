@@ -1,11 +1,24 @@
-import { AssetLibrary, NewKit, AssetLinks } from './asset-library.tsx'
-import { AtlasExport } from './atlas-export.tsx'
+import './asset-nav.css'
+import { Feature } from '../feature.tsx'
+import { Modal } from '../modal.tsx'
+import {
+  Studio,
+  NewArt,
+  EffectStudio,
+  NewEffect,
+  KitStudio,
+  AssetLibrary,
+  AssetLinks,
+  NewKit,
+  AtlasExport,
+} from './editors.ts'
+import { title as tabTitle, effectTitle } from './asset-titles.ts'
 import type { Piece } from './side-tools.ts'
-import { KitStudio, type KitCreation, type KitHistory } from './kit-studio.tsx'
+import type { KitCreation, KitHistory } from './kit-studio.tsx'
 import { kitFor, kitNames, putKit, readKit, type KitKind } from '../project/kit.ts'
 import { assetLinks } from '../project/asset-links.ts'
 import { proposeKitUsage } from '../recipes/kit-usage.ts'
-import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
+import { lazy, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import {
   ArrowLeft,
   ChevronDown,
@@ -42,37 +55,39 @@ import {
 import { Outline } from './outline.tsx'
 import { containingItem } from '../analysis/outline.ts'
 import { callbacks, propose, references, type Callback } from '../analysis/lua.ts'
-import { backup, zip } from '../archive/backup.ts'
 import { game } from '../build/game.ts'
 import { clearGameSaves, read, restartStep } from '../storage/database.ts'
 import { Session } from '../storage/session.ts'
 import { Editors, type Position } from '../editor/code.ts'
 import { courseProject } from '../course/start.ts'
-import { Course } from '../course/course.tsx'
-import { GenreCourse } from '../course/genre-course.tsx'
-import { AssetCourse } from '../course/asset-course.tsx'
-import { practiceEntry } from '../course/asset-labs.ts'
+import { practiceEntry } from '../course/asset-hints.ts'
 import { courseStatus, currentStep, type CourseId } from '../course/progress.ts'
-import { RegisterProject } from '../course/register-project.tsx'
-import { courseInfo, materials } from '../course/rain-lessons.ts'
 import { MaximizeButton, useLayout, ViewMenu, WorkspaceGrid } from './layout.tsx'
 import { Console, Game, Compare, usePreview, type Location } from './runtime.tsx'
-import { Asset, EditorPanel, Help, Tree, Icon, Modal, useAnalysis } from './panels.tsx'
-import { Example, ExampleBar, Packages, RecipeList, UseRecipe } from './m2.tsx'
+import { Asset, EditorPanel, Help, Tree, Icon, useAnalysis } from './panels.tsx'
+import type { Example } from './m2.tsx'
 import { anim8, prepareRecipe, readStatic, type Recipe, type Variant } from '../recipes/catalog.ts'
 import { readEdits } from '../recipes/merge.ts'
-import { Studio, NewArt, title as tabTitle, type Tools, type Creation } from './studio.tsx'
+import type { Tools, Creation } from './studio.tsx'
 import { artEntry, groupFor, putArt, scenePath } from '../project/art.ts'
 import { effectGroupFor, isEffectAsset, putEffect, readEffect } from '../project/effects.ts'
 import { retryGroup, supportsGeneration } from '../project/generation.ts'
 import { proposeEffectUsage } from '../recipes/effect-usage.ts'
-import {
-  EffectStudio,
-  NewEffect,
-  effectTitle,
-  type EffectCreation,
-  type EffectHistory,
-} from './effect-studio.tsx'
+import type { EffectCreation, EffectHistory } from './effect-studio.tsx'
+
+const ExampleBar = lazy(() => import('./m2.tsx').then((m) => ({ default: m.ExampleBar })))
+const Packages = lazy(() => import('./m2.tsx').then((m) => ({ default: m.Packages })))
+const RecipeList = lazy(() => import('./m2.tsx').then((m) => ({ default: m.RecipeList })))
+const UseRecipe = lazy(() => import('./m2.tsx').then((m) => ({ default: m.UseRecipe })))
+const RegisterProject = lazy(() =>
+  import('../course/register-project.tsx').then((m) => ({ default: m.RegisterProject })),
+)
+const MissionCourse = lazy(() =>
+  import('../course/mission-course.tsx').then((m) => ({ default: m.MissionCourse })),
+)
+const FoundationCourse = lazy(() => import('../course/course.tsx').then((m) => ({ default: m.Course })))
+const AssetCourse = lazy(() => import('../course/asset-course.tsx').then((m) => ({ default: m.AssetCourse })))
+const GenreCourse = lazy(() => import('../course/genre-course.tsx').then((m) => ({ default: m.GenreCourse })))
 type FileAction = {
   kind: 'new' | 'rename' | 'delete' | 'upload' | 'replace'
   file?: Entry
@@ -147,9 +162,11 @@ export function Workspace({
   const isLua = editing && extension(editing.path) === 'lua'
   const [helpVisit, refreshHelp] = useReducer((n) => n + 1, 0)
   const [pos, setPos] = useState<Position>({ line: 1, column: 1 })
-  const course = courseInfo(p)
   const status = courseStatus(p)
   const hasCourse = !!status
+  const Course = p.basicsCourse !== undefined || p.labCourse !== undefined ? FoundationCourse : MissionCourse
+  const assetCourse = p.assetCourse !== undefined || !!p.assetLab
+  const genreCourse = !!(p.genreCourse || p.masterCourse)
   const nameLabel = hasCourse ? '실습 이름' : '프로젝트 이름'
   const homeLabel = hasCourse ? '학습 로드맵' : '프로젝트 목록'
   // The first performance sample would move the target during a learner's first click.
@@ -161,7 +178,7 @@ export function Workspace({
     p.projectId,
     ctrl.metricsStatus === 'reported',
     learning,
-    hasCourse && course?.key !== 'starCourse',
+    hasCourse && p.starCourse === undefined,
   )
   const { drawer, panel, setPanel, toggle, visible } = layout
   const [focus, setFocus] = useState(false)
@@ -183,7 +200,7 @@ export function Workspace({
     return () => window.removeEventListener('keydown', restoreArea)
   }, [maximized, modal, setMaximized])
   const [error, setError] = useState('')
-  const [note, setNote] = useState(!s.head)
+  const [note, setNote] = useState(s.startedUnsaved)
   const [path, setPath] = useState('')
   const [busy, setBusy] = useState(false)
   const upload = useRef<HTMLInputElement>(null)
@@ -377,7 +394,10 @@ export function Workspace({
     preparing.current = request
     setLoading(recipe.id)
     try {
-      const fresh = await prepareRecipe(recipe, variant, request.signal)
+      const [{ Example }, fresh] = await Promise.all([
+        import('./m2.tsx'),
+        prepareRecipe(recipe, variant, request.signal),
+      ])
       if (preparing.current !== request) return
       stopExample()
       exampleRef.current?.editors.destroy()
@@ -486,6 +506,8 @@ export function Workspace({
       if (dismiss || modal === 'recipeExport') show()
     }
     try {
+      const { backup, zip } = await import('../archive/backup.ts')
+      if (request?.signal.aborted) return
       const data =
         format === 'backup.zip' ? await backup(snapshot) : zip(await game(snapshot, request?.signal))
       if (request?.signal.aborted) return
@@ -1250,66 +1272,68 @@ export function Workspace({
           accept=".lua,.png,.wav,.ogg,.ttf,.txt"
           onChange={(e) => loadFile(e.target)}
         />
-        {course && (
-          <Course
-            course={course}
-            createMaterial={(key) => {
-              if (manipulating()) return
-              const m = materials[key]
-              const { path, name, ...action } = m
-              show({ ...action, practicePath: path })
-            }}
-            register={register}
-            restart={askRestart}
-            nextCourse={(id, reuse) => replaceExample(() => void startCourse(id, reuse))}
-            exported={exported === p}
-            session={s}
-            main={main}
-            editors={editors}
-            visible={visible.tree && !outlineOpen && guide}
-            narrow={layout.narrow}
-            showFiles={() => setGuide(false)}
-            dismiss={() => toggle('tree')}
-            open={open}
-            preview={preview}
-            run={run}
-            example={!!visibleExample}
-            exportGame={() => show('export')}
-          />
-        )}
-        {(p.assetCourse !== undefined || p.assetLab) && (
-          <AssetCourse
-            showMapTarget={showMapTarget}
-            session={s}
-            preview={preview}
-            visible={visible.tree && !outlineOpen && guide}
-            editable={!visibleExample}
-            open={open}
-            run={run}
-            showFiles={() => setGuide(false)}
-            close={() => toggle('tree')}
-            register={register}
-            restart={askRestart}
-            nextCourse={(id) => replaceExample(() => void startCourse(id))}
-          />
-        )}
-        {(p.genreCourse || p.masterCourse) && (
-          <GenreCourse
-            register={register}
-            restart={askRestart}
-            nextCourse={(id, reuse) => replaceExample(() => void startCourse(id, reuse))}
-            copyMaster={(id) => replaceExample(() => void startCourse(id, false, true))}
-            session={s}
-            editors={editors}
-            main={main}
-            preview={preview}
-            visible={visible.tree && !outlineOpen && guide}
-            editable={!visibleExample}
-            open={open}
-            run={run}
-            showFiles={() => setGuide(false)}
-            close={() => toggle('tree')}
-          />
+        {hasCourse && (
+          <Feature>
+            {!assetCourse && !genreCourse && (
+              <Course
+                createMaterial={(m) => {
+                  if (manipulating()) return
+                  const { path, name, ...action } = m
+                  show({ ...action, practicePath: path })
+                }}
+                register={register}
+                restart={askRestart}
+                nextCourse={(id, reuse) => replaceExample(() => void startCourse(id, reuse))}
+                exported={exported === p}
+                session={s}
+                main={main}
+                editors={editors}
+                visible={visible.tree && !outlineOpen && guide}
+                narrow={layout.narrow}
+                showFiles={() => setGuide(false)}
+                dismiss={() => toggle('tree')}
+                open={open}
+                preview={preview}
+                run={run}
+                example={!!visibleExample}
+                exportGame={() => show('export')}
+              />
+            )}
+            {assetCourse && (
+              <AssetCourse
+                showMapTarget={showMapTarget}
+                session={s}
+                preview={preview}
+                visible={visible.tree && !outlineOpen && guide}
+                editable={!visibleExample}
+                open={open}
+                run={run}
+                showFiles={() => setGuide(false)}
+                close={() => toggle('tree')}
+                register={register}
+                restart={askRestart}
+                nextCourse={(id) => replaceExample(() => void startCourse(id))}
+              />
+            )}
+            {genreCourse && (
+              <GenreCourse
+                register={register}
+                restart={askRestart}
+                nextCourse={(id, reuse) => replaceExample(() => void startCourse(id, reuse))}
+                copyMaster={(id) => replaceExample(() => void startCourse(id, false, true))}
+                session={s}
+                editors={editors}
+                main={main}
+                preview={preview}
+                visible={visible.tree && !outlineOpen && guide}
+                editable={!visibleExample}
+                open={open}
+                run={run}
+                showFiles={() => setGuide(false)}
+                close={() => toggle('tree')}
+              />
+            )}
+          </Feature>
         )}
         <Tree
           key={visibleExample ? 'example' : 'project'}
@@ -1375,19 +1399,21 @@ export function Workspace({
         <section className="editing" hidden={!layout.editing}>
           <div className="editorHeading">
             {visibleExample ? (
-              <ExampleBar
-                example={visibleExample}
-                change={changeVariant}
-                close={() => replaceExample(unloadExample)}
-                reset={resetExample}
-                use={useExample}
-                exportExample={() => show('recipeExport')}
-                jump={goToValue}
-                help={(key) => {
-                  setPos({ ...pos, api: key })
-                  setPanel('help')
-                }}
-              />
+              <Feature>
+                <ExampleBar
+                  example={visibleExample}
+                  change={changeVariant}
+                  close={() => replaceExample(unloadExample)}
+                  reset={resetExample}
+                  use={useExample}
+                  exportExample={() => show('recipeExport')}
+                  jump={goToValue}
+                  help={(key) => {
+                    setPos({ ...pos, api: key })
+                    setPanel('help')
+                  }}
+                />
+              </Feature>
             ) : (
               <div className="tabs">
                 {tabs
@@ -1454,45 +1480,47 @@ export function Workspace({
           )}
           {editing ? (
             editing.owner === 'source' ? (
-              activeKit ? (
-                <KitStudio
-                  mapTarget={mapTarget?.entryId === editing.id ? mapTarget.piece : undefined}
-                  key={editing.id}
-                  s={s}
-                  f={editing}
-                  open={open}
-                  cache={kitCache}
-                  insert={insert}
-                  copy={show}
-                  stopRef={previewStop}
-                  links={() => show({ kind: 'links', initial: activeKit.outputPaths[0] })}
-                />
-              ) : effectGroupFor(p, editing.path) ? (
-                <EffectStudio
-                  key={editing.id}
-                  s={s}
-                  f={editing}
-                  cache={effectCache}
-                  gesture={gesture}
-                  previewStop={previewStop}
-                  insert={insert}
-                  copy={show}
-                  retry={(a) => s.update(retryGroup(s.project, a))}
-                  manipulating={manipulating}
-                />
-              ) : (
-                <Studio
-                  key={editing.id}
-                  s={s}
-                  f={editing}
-                  cache={toolCache}
-                  gesture={gesture}
-                  display={ctrl.display}
-                  insert={insert}
-                  copy={show}
-                  open={open}
-                />
-              )
+              <Feature key={editing.id}>
+                {activeKit ? (
+                  <KitStudio
+                    mapTarget={mapTarget?.entryId === editing.id ? mapTarget.piece : undefined}
+                    key={editing.id}
+                    s={s}
+                    f={editing}
+                    open={open}
+                    cache={kitCache}
+                    insert={insert}
+                    copy={show}
+                    stopRef={previewStop}
+                    links={() => show({ kind: 'links', initial: activeKit.outputPaths[0] })}
+                  />
+                ) : effectGroupFor(p, editing.path) ? (
+                  <EffectStudio
+                    key={editing.id}
+                    s={s}
+                    f={editing}
+                    cache={effectCache}
+                    gesture={gesture}
+                    previewStop={previewStop}
+                    insert={insert}
+                    copy={show}
+                    retry={(a) => s.update(retryGroup(s.project, a))}
+                    manipulating={manipulating}
+                  />
+                ) : (
+                  <Studio
+                    key={editing.id}
+                    s={s}
+                    f={editing}
+                    cache={toolCache}
+                    gesture={gesture}
+                    display={ctrl.display}
+                    insert={insert}
+                    copy={show}
+                    open={open}
+                  />
+                )}
+              </Feature>
             ) : isLua ? (
               <EditorPanel key={editing.id + '-' + mount} editors={activeEditors} f={editing} />
             ) : (
@@ -1592,7 +1620,9 @@ export function Workspace({
         />
       </WorkspaceGrid>
       {modal === 'register' ? (
-        <RegisterProject title={p.name} source={saveResult} enter={switchTo} close={() => show()} />
+        <Feature>
+          <RegisterProject title={p.name} source={saveResult} enter={switchTo} close={() => show()} />
+        </Feature>
       ) : (
         modal && (
           <Modal
@@ -1608,7 +1638,7 @@ export function Workspace({
               (typeof modal === 'object' && ['compare', 'insert', 'links'].includes(modal.kind))
             }
           >
-            {dialog()}
+            <Feature>{dialog()}</Feature>
             {error && modal !== 'recipes' && <p className="error">{error}</p>}
           </Modal>
         )

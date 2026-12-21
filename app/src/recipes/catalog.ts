@@ -157,7 +157,12 @@ export const recipes = [
 ]
 
 export type Variant = 'basic' | 'package'
-export const staticURL = (f: StaticFile) => './catalog/' + f.source
+// The dialogue recipe and editable projects share the exact same font and OFL.
+export function staticURL(f: StaticFile) {
+  if (f.source === 'assets/ko.ttf') return './templates/story/assets/ko.ttf'
+  if (f.source === 'assets/NotoSansKR.txt') return './templates/story/licenses/NotoSansKR.txt'
+  return './catalog/' + f.source
+}
 export async function readStatic(f: StaticFile, signal?: AbortSignal): Promise<Bytes> {
   const response = await fetch(staticURL(f), { signal }).catch((error) => {
     if (signal?.aborted) throw error

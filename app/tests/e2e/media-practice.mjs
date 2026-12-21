@@ -25,7 +25,7 @@ const advance = async (i) => {
 
 try {
   await page.goto(process.env.EDITOR_URL || 'http://localhost:4174/')
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   const row = page.locator('[data-course=media]')
   await click('연출 실습 시작', row)
   await at(0)
@@ -57,7 +57,7 @@ try {
 
   await page.locator('.save').filter({ hasText: '로컬 저장됨' }).waitFor()
   await page.reload()
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   await click('5단계 이어하기', row)
   await at(4)
   await select('악기', 'bell')
@@ -93,7 +93,7 @@ try {
   await course.getByRole('heading', { name: mediaTitle, exact: true }).waitFor()
   await click('고급 에셋 편집 · 월드와 이벤트 시작', course)
   await page.getByLabel('이동 속도', { exact: true }).waitFor()
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   await click('전체 과정')
   await page.locator('[data-course=media] progress[value="9"]').waitFor()
   await page.locator('[data-course=island] progress[value="0"]').waitFor()

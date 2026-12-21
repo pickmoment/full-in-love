@@ -1,6 +1,6 @@
 import { lazy, useEffect, useReducer, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, FilePlus2, FolderOpen, HardDrive, History, BookOpen, Trash2, Upload } from 'lucide-react'
+import { BookOpen, FolderOpen, HardDrive, Sigma } from 'lucide-react'
 import type { Session } from './storage/session.ts'
 import { Conflict, read, recent, removeProject, write, type Head } from './storage/database.ts'
 import type { LearningTab } from './course/roadmap.tsx'
@@ -9,14 +9,17 @@ import { target } from './runtime/integrity.ts'
 import { Feature } from './feature.tsx'
 import { Modal } from './modal.tsx'
 import './style.css'
+import { Start } from './home/start.tsx'
+import './home/home.css'
 
 const Workspace = lazy(() => import('./workspace/workspace.tsx').then((m) => ({ default: m.Workspace })))
 const Roadmap = lazy(() => import('./course/roadmap.tsx').then((m) => ({ default: m.Roadmap })))
+const MiddleMath = lazy(() => import('./math/middle/math-middle.tsx'))
 const RegisterProject = lazy(() =>
   import('./course/register-project.tsx').then((m) => ({ default: m.RegisterProject })),
 )
 
-type HomeSection = '프로젝트' | LearningTab
+type HomeSection = '프로젝트' | '중등수학' | LearningTab
 type Choice = 'workshop' | 'walk' | 'blank' | CourseId
 async function openProject(choice: Choice | Head | File) {
   if (typeof choice === 'string') return { project: await newProject(choice), head: undefined }
@@ -35,6 +38,12 @@ async function newProject(choice: Choice) {
 function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSection }) {
   const [list, setList] = useState<Head[]>([])
   const [section, setSection] = useState<HomeSection>(initial)
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    if (section === '중등수학' && !location.hash) history.replaceState(history.state, '', '#math')
+    else if (section !== '중등수학' && location.hash === '#math')
+      history.replaceState(history.state, '', location.pathname + location.search)
+  }, [section])
   const [registering, setRegistering] = useState<Head>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -82,33 +91,43 @@ function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSe
   }
   return (
     <main className="home">
-      <header>
-        <div className="brand">
-          <img src="./heart.svg" alt="" />
-          Full in Love
-        </div>
-        <span className="push">
-          <HardDrive />이 브라우저에 저장
-        </span>
-      </header>
-      <div className="welcome">
-        <div className="homeNav">
-          <h1>{section === '프로젝트' ? '프로젝트 열기' : '학습 로드맵'}</h1>
+      <header className="landingHeader">
+        <div className="landingBar">
+          <button className="brand" aria-label="Full in Love 홈" onClick={() => setSection('프로젝트')}>
+            <img src="./heart.svg" alt="" />
+            Full in Love
+          </button>
           <nav aria-label="작업실 메뉴">
             <button aria-pressed={section === '프로젝트'} onClick={() => setSection('프로젝트')}>
               <FolderOpen /> 프로젝트
             </button>
-            <button aria-pressed={section !== '프로젝트'} onClick={() => setSection('전체 과정')}>
-              <BookOpen /> 학습 로드맵
+            <button
+              aria-pressed={section !== '프로젝트' && section !== '중등수학'}
+              onClick={() => setSection('전체 과정')}
+            >
+              <BookOpen /> 게임 제작 과정
+            </button>
+            <button aria-pressed={section === '중등수학'} onClick={() => setSection('중등수학')}>
+              <Sigma /> 중등수학
             </button>
           </nav>
+          <span className="push">
+            <HardDrive />이 브라우저에 저장
+          </span>
         </div>
+      </header>
+      <div className={section === '프로젝트' ? 'welcome landing' : 'welcome'}>
+        {section !== '프로젝트' && <h1>{section === '중등수학' ? section : '게임 제작 과정'}</h1>}
         {error && (
           <p className="error" role="alert">
             {error}
           </p>
         )}
-        {section !== '프로젝트' ? (
+        {section === '중등수학' ? (
+          <Feature>
+            <MiddleMath />
+          </Feature>
+        ) : section !== '프로젝트' ? (
           <Feature>
             <Roadmap
               records={records}
@@ -122,74 +141,15 @@ function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSe
             />
           </Feature>
         ) : (
-          <div className="homeGrid">
-            <section className="launch">
-              <div className="landscape">
-                <span>횡스크롤 예제</span>
-              </div>
-              <div className="intro">
-                <h2>별을 모으는 산책</h2>
-                <p>별을 모으며 숲과 강을 뛰어넘어 달빛 산장까지 가 보세요.</p>
-                <button className="primary" disabled={busy} onClick={() => open('walk')}>
-                  별을 모으는 산책 열기
-                  <ArrowRight />
-                </button>
-              </div>
-            </section>
-            <section className="recents">
-              <h2>
-                <History />
-                최근 프로젝트
-              </h2>
-              <div className="recentList">
-                {projects.length ? (
-                  projects.map((head) => (
-                    <div key={head.projectId} className="recentItem">
-                      <button className="recentOpen" disabled={busy} onClick={() => open(head)}>
-                        <FolderOpen />
-                        <span>
-                          {head.name}
-                          <small>
-                            {new Date(head.savedAt).toLocaleString('ko-KR')} · v{head.revision}
-                          </small>
-                        </span>
-                      </button>
-                      <button
-                        className="recentDelete"
-                        title="프로젝트 삭제"
-                        aria-label={head.name + ' 삭제'}
-                        disabled={busy}
-                        onClick={() => setDeleting(head)}
-                      >
-                        <Trash2 />
-                      </button>
-                    </div>
-                  ))
-                ) : (
-                  <div className="empty">
-                    <FolderOpen />
-                    저장한 프로젝트가 여기에 표시됩니다.
-                  </div>
-                )}
-              </div>
-              <button className="choice" disabled={busy} onClick={() => open('workshop')}>
-                <BookOpen />
-                <span>
-                  달빛 섬의 보석 열기<small>월드와 에셋 연결 예제</small>
-                </span>
-                <ArrowRight className="push" />
-              </button>
-              <button className="choice" disabled={busy} onClick={() => open('blank')}>
-                <FilePlus2 />빈 프로젝트
-                <ArrowRight className="push" />
-              </button>
-              <button className="choice" disabled={busy} onClick={() => input.current!.click()}>
-                <Upload />
-                백업 복원
-                <ArrowRight className="push" />
-              </button>
-            </section>
-          </div>
+          <Start
+            projects={projects}
+            ongoing={records.find((r) => !r.done)}
+            busy={busy}
+            open={open}
+            select={setSection}
+            remove={setDeleting}
+            restore={() => input.current!.click()}
+          />
         )}
         <input
           ref={input}
@@ -243,7 +203,7 @@ function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSe
   )
 }
 function App() {
-  const [home, setHome] = useState<HomeSection>('프로젝트')
+  const [home, setHome] = useState<HomeSection>(location.hash === '#math' ? '중등수학' : '프로젝트')
   const [session, setSession] = useState<Session>()
   const [generation, bump] = useReducer((n) => n + 1, 0)
   const [, render] = useReducer((n) => n + 1, 0)

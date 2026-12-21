@@ -7,5 +7,7 @@ test-output/
 public/catalog/
 public/licenses/encode-ogg/
 public/licenses/FluidR3.txt
+public/licenses/NotoSansMath.txt
+src/fonts/*.woff2
 
 master-games.zip

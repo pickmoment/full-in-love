@@ -9,7 +9,8 @@
     "prepare:runtime": "node scripts/prepare.mjs",
     "test": "node --test tests/*.test.ts",
     "prepare:courses": "node scripts/prepare-courses.mjs",
-    "prebuild": "npm run prepare:runtime && npm run prepare:catalog && npm run prepare:courses",
+    "prepare:fonts": "node scripts/prepare-fonts.mjs",
+    "prebuild": "npm run prepare:runtime && npm run prepare:catalog && npm run prepare:courses && npm run prepare:fonts",
     "build": "tsc --noEmit && vite build",
     "postbuild": "node scripts/package-site.mjs",
     "predev": "npm run prebuild",
@@ -20,6 +21,8 @@
     "test:course": "node tests/e2e/course.mjs",
     "test:restart": "node tests/e2e/restart-step.mjs",
     "test:bundles": "node tests/e2e/bundles.mjs",
+    "test:fonts": "node tests/e2e/fonts.mjs",
+    "test:home": "node tests/e2e/home.mjs",
     "test:library": "node tests/e2e/library.mjs",
     "test:layout": "node tests/e2e/layout.mjs",
     "test:outline": "node tests/e2e/outline.mjs",
@@ -64,6 +67,7 @@
     "test:lab": "node tests/e2e/lab.mjs",
     "test:bridge": "node tests/e2e/bridge.mjs",
     "test:academy": "node tests/e2e/academy.mjs",
+    "test:math": "node tests/e2e/math.mjs",
     "test:asset-labs": "node tests/e2e/media-practice.mjs && node tests/e2e/island-practice.mjs && node tests/e2e/balance-practice.mjs && node tests/e2e/coast-practice.mjs",
     "test:asset-course": "node tests/e2e/asset-course.mjs",
     "test:genres:desktop": "node tests/desktop/genres.mjs",
@@ -89,6 +93,7 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@fontsource/noto-sans-math": "5.3.1",
     "@types/luaparse": "0.2.13",
     "@types/node": "24.19.2",
     "@types/react": "19.3.4",
@@ -96,6 +101,7 @@
     "fake-indexeddb": "6.2.9",
     "playwright": "1.65.2",
     "prettier": "3.10.3",
+    "subset-font": "2.10.0",
     "typescript": "5.9.3",
     "vite": "7.3.8"
   },

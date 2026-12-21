@@ -32,7 +32,7 @@ async function write(text) {
 }
 try {
   await page.goto(process.env.EDITOR_URL || 'http://localhost:4174/')
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   await by('[data-course=orbit]').scrollIntoViewIfNeeded()
   await shot('roadmap')
   await click('기본기 4부 시작')
@@ -69,7 +69,7 @@ try {
   await notes.fill(note)
   await saved()
   await page.reload()
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   await by('[data-course=solo]').getByRole('button', { name: '1단계 이어하기' }).click()
   assert.equal(await notes.inputValue(), note)
   const main = `-- Light all three lamps
@@ -145,7 +145,7 @@ end`
   await notes.fill('새 판의 각도를 바꾼다.')
   await run()
   await saved()
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   await click('완성작')
   await by('.learningOpen').filter({ hasText: '성층권 반사대' }).click()
   assert.equal(await by('.workspace').getAttribute('data-project'), original)

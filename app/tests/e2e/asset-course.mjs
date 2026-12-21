@@ -13,7 +13,7 @@ page.on('pageerror', (e) => errors.push(String(e)))
 mkdirSync('test-output/assets', { recursive: true })
 try {
   await page.goto(base)
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   await click('기본기 3부 시작')
   for (const [i, step] of assetSteps.entries()) {
     await course.getByRole('heading', { name: step.title, exact: true }).waitFor()
@@ -32,7 +32,7 @@ try {
     if (i === 1) {
       await page.locator('.save').filter({ hasText: '로컬 저장됨' }).waitFor()
       await page.reload()
-      await click('학습 로드맵')
+      await click('게임 제작 과정')
       await click('3단계 이어하기')
       const preset = page.getByLabel('교체할 프리셋', { exact: true })
       await click('이전 단계')

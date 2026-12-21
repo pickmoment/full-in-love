@@ -8,6 +8,14 @@
 
 Full in Love는 사용자가 **Lua를 수정하고, 실행 결과를 보고, 필요한 에셋을 그 자리에서 만들어 다시 실행하는** 브라우저 작업 공간이다. 개발자는 프로젝트 폴더를 꺼내 일반 LÖVE 환경에서 그대로 작업할 수 있다.
 
+### 독립 중등수학 과정
+
+수학은 학교급별로 묶는다. 홈의 `#math`에서 [중등수학](app/src/math/middle/math-middle.tsx)을 동적으로 가져오면 Vite가 중1~3의 수업과 교구를 `math-middle` 한 묶음으로 제공한다. 종합 게임을 열 때만 `math-middle-game`과 실행기를 불러온다. 고등수학을 추가할 때는 `src/math/high/`에 별도 진입점 `math-high.tsx`를 두고 홈에서 독립적으로 불러온다. 고등수학은 별도 주소와 저장 키를 사용한다.
+
+[수업 데이터](app/src/math/middle/lessons.ts)는 두 조절값의 범위와 결과 함수, 예측 조건, 규칙과 오개념, 목표값, 독립 문제와 복습 문제를 정의한다. [교구](app/src/math/middle/diagram.tsx)는 SVG로 그린다. [중등수학 진도](app/src/math/middle/progress.ts)는 기존 localStorage 키 `full-in-love.math.v1`에 마지막 주제와 주제별 도달 단계, 오답 횟수, 완료 시각, 복습 여부를 저장한다. 기능을 쓰지 못하면 메모리에 유지하고 안내를 표시한다.
+
+[종합 게임](app/src/math/middle/math-middle-game.tsx)은 640×360 임시 프로젝트로 [Lua 게임](app/src/math/middle/expedition.lua)을 실행한다. 각 판의 수치만 Lua 테이블로 전달한다. 조작은 기존 실행기의 입력 경로를 사용하고, 현재 실행의 `MATH:판:첫값:둘째값:상태` 로그로 화면과 진도를 갱신한다. Lua에서 두 조건을 확인한 뒤 보낸 `won`만 통과로 기록한다. 프로젝트와 게임 제작 과정의 저장 형식은 유지한다.
+
 ## 문서 안내
 
 각 항목은 아래 기준 문서에서 수정한다. 문서 사이에는 PRD의 요구사항 ID를 사용한다.
@@ -75,7 +83,7 @@ flowchart LR
 
 문자열 리터럴로 확인한 `require("scenes.forest")`와 `love.graphics.newImage("assets/hero.png")`는 프로젝트 파일로 연결한다. `"maps/" .. level` 같은 동적 경로는 미확인 참조로 남긴다. 도달하지 않는다고 추정한 파일도 패키징에서 자동 제거하지 않는다.
 
-#### 학습 로드맵과 수업
+#### 게임 제작 과정과 수업
 
 [공통 원리와 3D 과정](app/src/course/academy/index.ts)은 기존 `advancedCourse`에 8개 ID를 추가한다. [단계 정의](app/src/course/academy/lesson.ts)의 함수 이름과 인수, 시작 코드로 편집할 함수를 만들고 [게임별 Lua 코드](app/templates/academy/)를 이어 붙인다. 예시 풀이와 검사 코드는 학습 UI에 따로 둔다. 정적 사이트의 템플릿은 빌드할 때 복사한다. 실습을 열면 모든 Lua 파일과 한글 글꼴을 해당 프로젝트에 저장하므로 내보낸 게임에서 학습 UI나 네트워크 연결에 의존하지 않는다.
 
@@ -95,7 +103,7 @@ flowchart LR
 
 프로젝트와 저장 목록의 선택 필드 `starCourse`와 `rainCourse`는 각각 별콩 잡기와 보석비에서 완료한 단계 수다. 이전 3~7과정은 `advancedCourse`에 과정 ID(`survival`, `forest`, `post`, `magic`, `release`)와 완료 단계 수 `completed`를 저장한다. 한 실습에는 해당 과정의 필드 하나를 기록하고 일반 프로젝트는 모두 생략한다. 진도 변경은 새 리비전으로 저장하고 편집용 백업에서 복원한다. 실행용 파일에는 진도나 수업 UI가 들어가지 않는다. [두 번째 게임](app/public/next-game.html)은 별도 탭에서 보는 독립 실습 안내다.
 
-[목록 분류](app/src/course/progress.ts)는 저장 목록의 진도 필드로 일반 프로젝트와 학습 기록을 구분한다. 진도가 0인 실습도 학습 기록이다. 기존 IndexedDB와 백업 형식을 유지한다. [학습 로드맵](app/src/course/roadmap.tsx)은 과정별로 가장 최근 미완료 실습을 연결하고, ‘진행 중’과 ‘완성작’에서는 모든 실습을 저장 시각 내림차순으로 보여 준다.
+[목록 분류](app/src/course/progress.ts)는 저장 목록의 진도 필드로 일반 프로젝트와 학습 기록을 구분한다. 진도가 0인 실습도 학습 기록이다. 기존 IndexedDB와 백업 형식을 유지한다. [게임 제작 과정](app/src/course/roadmap.tsx)은 과정별로 가장 최근 미완료 실습을 연결하고, ‘진행 중’과 ‘완성작’에서는 모든 실습을 저장 시각 내림차순으로 보여 준다.
 
 [단계 다시 하기](app/src/storage/session.ts)는 진행 중인 단계에 진입한 시점의 편집본을 첫 수정본보다 먼저 저장한다. [로컬 저장소](app/src/storage/database.ts)의 학습 기록에는 해당 버전을 가리키는 `stepStart`를 둔다. 이 정보는 편집용 백업에 포함하지 않는다. 이전 저장본과 가져온 백업은 처음 이어서 작업한 상태를 시작점으로 삼는다. 복원할 때 현재 단계와 저장 이력을 확인하고 새 버전으로 기록한 뒤 편집기와 실행기를 다시 연다. 다른 탭의 저장과 충돌하면 복원을 중단한다. 게임 저장 데이터는 유지한다.
 

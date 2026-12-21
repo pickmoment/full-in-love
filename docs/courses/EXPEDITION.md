@@ -1,6 +1,6 @@
 # 해류를 건너는 정원
 
-**학습 로드맵 → 해류를 건너는 정원 → 완성 게임 플레이**에서 먼저 항해해 보세요. 게임을 닫으면 같은 과정의 연습판에서 Lua 함수 15개를 완성할 수 있습니다. [수업과 검사](../../app/src/course/master/expedition.ts) · [완성 게임 규칙](../../app/templates/master/expedition.lua)
+**게임 제작 과정 → 해류를 건너는 정원 → 완성 게임 플레이**에서 먼저 항해해 보세요. 게임을 닫으면 같은 과정의 연습판에서 Lua 함수 15개를 완성할 수 있습니다. [수업과 검사](../../app/src/course/master/expedition.ts) · [완성 게임 규칙](../../app/templates/master/expedition.lua)
 
 ## 첫 전투 연습
 

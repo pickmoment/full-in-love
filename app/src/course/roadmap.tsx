@@ -40,7 +40,7 @@ export function Roadmap({
   const gallery = tab === '완성작'
   const entries = gallery ? finished : inProgress
   const navigation = (
-    <nav className="learningNav" aria-label="학습 메뉴">
+    <nav className="learningNav" aria-label="게임 제작 과정 메뉴">
       {tabs.map((label) => (
         <button key={label} aria-pressed={tab === label} onClick={() => select(label)}>
           {label}

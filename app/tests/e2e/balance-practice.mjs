@@ -29,7 +29,7 @@ async function line(ids) {
 }
 try {
   await page.goto(process.env.EDITOR_URL || 'http://localhost:4174/')
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   const order = await page
     .locator('[data-course]')
     .evaluateAll((rows) => rows.map((row) => row.dataset.course))
@@ -54,7 +54,7 @@ try {
   await next(3)
   await page.locator('.save').filter({ hasText: '로컬 저장됨' }).waitFor()
   await page.reload()
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   await click('4단계 이어하기', page.locator('[data-course=balance]'))
   await click('이전 단계', course)
   await course.locator('.passed').waitFor()
@@ -81,7 +81,7 @@ try {
   await course.locator('.passed').waitFor()
   await page.screenshot({ path: dir + '/run.png' })
   await click('규칙 표와 시작 릴 마치기', course)
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   await page.locator('.finishedGames').getByText(balanceTitle, { exact: false }).waitFor()
   await click('프로젝트로 등록')
   await click('등록하고 열기')

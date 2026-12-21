@@ -48,7 +48,7 @@ async function place(tool, x, y, width = 0) {
 }
 try {
   await page.goto(process.env.EDITOR_URL || 'http://localhost:4174/')
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   await row.getByRole('heading', { name: coastTitle, exact: true }).waitFor()
   await row.scrollIntoViewIfNeeded()
   await shot('roadmap')
@@ -66,7 +66,7 @@ try {
   await next(3)
   await page.locator('.save').filter({ hasText: '로컬 저장됨' }).waitFor()
   await page.reload()
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   await click('4단계 이어하기', row)
   await canvas.waitFor()
   await click('이전 단계', course)
@@ -102,7 +102,7 @@ try {
   await course.locator('.passed').waitFor()
   await shot('run')
   await click('횡스크롤 월드맵 마치기', course)
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   await page.locator('.finishedGames').getByText(coastTitle, { exact: false }).waitFor()
   await click('프로젝트로 등록')
   await click('등록하고 열기')

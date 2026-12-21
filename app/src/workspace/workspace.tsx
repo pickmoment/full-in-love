@@ -168,7 +168,7 @@ export function Workspace({
   const assetCourse = p.assetCourse !== undefined || !!p.assetLab
   const genreCourse = !!(p.genreCourse || p.masterCourse)
   const nameLabel = hasCourse ? '실습 이름' : '프로젝트 이름'
-  const homeLabel = hasCourse ? '학습 로드맵' : '프로젝트 목록'
+  const homeLabel = hasCourse ? '게임 제작 과정' : '프로젝트 목록'
   // The first performance sample would move the target during a learner's first click.
   const preview = usePreview(p.projectId, !hasCourse)
   const ctrl = preview.controller

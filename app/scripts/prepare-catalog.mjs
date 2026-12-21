@@ -2,7 +2,7 @@ import { copyFileSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { recipes, anim8 } from '../src/recipes/catalog.ts'
+import { recipes, anim8, staticURL } from '../src/recipes/catalog.ts'
 import { api } from '../src/editor/api.ts'
 import { readEdits } from '../src/recipes/merge.ts'
 import { planPackage } from '../src/packages/install.ts'
@@ -46,7 +46,13 @@ for (const f of Object.values(anim8.files)) verify(f)
 assert.match(verify(anim8.files[anim8.license]), /MIT LICENSE\s+Copyright.*Enrique García Cota/)
 assert.match(readFileSync('catalog/assets/NotoSansKR.txt', 'utf8'), /SIL OPEN FONT LICENSE/)
 rmSync('public/catalog', { recursive: true, force: true })
-for (const source of bySource.keys()) {
+for (const [source, descriptor] of bySource) {
+  const url = staticURL(descriptor)
+  if (url.startsWith('./templates/')) {
+    // prepare:runtime already ships this asset. Check it against the recipe's pinned bytes too.
+    assert.equal(digest(readFileSync(url)), descriptor.sha256, source)
+    continue
+  }
   const output = join('public/catalog', source)
   mkdirSync(dirname(output), { recursive: true })
   copyFileSync(join('catalog', source), output)

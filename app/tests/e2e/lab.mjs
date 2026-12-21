@@ -29,7 +29,7 @@ const run = async () => {
 try {
   await page.goto(process.env.EDITOR_URL || 'http://localhost:4174/')
   await shot('home')
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   await click('기본기 2부 시작')
   await saved()
   const id = await by('.workspace').getAttribute('data-project')
@@ -138,7 +138,7 @@ try {
     if (i === 8) {
       await saved()
       await page.reload()
-      await click('학습 로드맵')
+      await click('게임 제작 과정')
       await by('[data-course=lab] progress[value="10"]').waitFor()
       await shot('roadmap')
       await click('11단계 이어하기')
@@ -158,7 +158,7 @@ try {
   await by('.course h2').filter({ hasText: '별콩을 화면에 띄워요' }).waitFor()
   assert.notEqual(await by('.workspace').getAttribute('data-project'), id)
   await saved()
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   await click('완성작')
   await by('.finishedGames button').filter({ hasText: '달 기지 탐사' }).waitFor()
   await page.setViewportSize({ width: 390, height: 844 })

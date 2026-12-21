@@ -24,7 +24,7 @@ const dir = 'test-output/island-practice'
 mkdirSync(dir, { recursive: true })
 try {
   await page.goto(process.env.EDITOR_URL || 'http://localhost:4174/')
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   await page.locator('[data-course=island] .roadActions button').last().click()
   await course.getByText(islandTitle, { exact: true }).waitFor()
   await number('이동 속도', 180)

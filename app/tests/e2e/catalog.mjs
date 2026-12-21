@@ -58,7 +58,7 @@ async function exportProject(name, path) {
 }
 try {
   await freshProfile()
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   await click('시작하기', page.locator('[data-course=reels]'))
   await openCatalog()
   assert.deepEqual(

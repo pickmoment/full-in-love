@@ -27,7 +27,7 @@ try {
     }
     try {
       await page.goto(url)
-      await click('학습 로드맵')
+      await click('게임 제작 과정')
       if (id === 'gallery') {
         await page.setViewportSize({ width: 390, height: 844 })
         await click('3D 기본기')
@@ -104,7 +104,7 @@ try {
         if (id === 'routes' && i === 2) {
           await by('.save').filter({ hasText: '로컬 저장됨' }).waitFor()
           await page.reload()
-          await click('학습 로드맵')
+          await click('게임 제작 과정')
           await click('4단계 이어하기')
         }
       }

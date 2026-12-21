@@ -230,7 +230,7 @@ try {
     }
     console.log(id, spec.title, spec.lessons.length + '개 실습')
     await page.goto(base)
-    await click('학습 로드맵')
+    await click('게임 제작 과정')
     await page
       .locator('[data-course=' + id + ']')
       .getByRole('button', { name: '시작하기' })

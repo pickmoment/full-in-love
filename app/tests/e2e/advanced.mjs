@@ -30,7 +30,7 @@ async function download(label, name) {
 }
 try {
   await page.goto(url)
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   await page.getByText('이전 연습 과정', { exact: true }).click()
   await by('[data-course="release"]').waitFor()
   await shot('roadmap')
@@ -201,7 +201,7 @@ try {
       if (id === 'survival' && i === 0) {
         await saved()
         await page.reload()
-        await click('학습 로드맵')
+        await click('게임 제작 과정')
         await page.getByText('이전 연습 과정', { exact: true }).click()
         await click('2단계 이어하기')
       }
@@ -220,12 +220,12 @@ try {
   await click('내 게임 내보내기')
   await download('편집용 백업', 'final.zip')
   await page.reload()
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   await click('완성작')
   await by('.finishedGames .learningOpen').nth(4).waitFor()
   await shot('gallery')
   await page.setViewportSize({ width: 390, height: 844 })
-  await click('학습 로드맵')
+  await click('게임 제작 과정')
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await shot('mobile')
   const restored = await browser.newPage({ viewport: { width: 390, height: 844 } })

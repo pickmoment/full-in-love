@@ -26,7 +26,11 @@ export function readBook(raw: string | null, lessons: { id: string }[]): Book {
   }
   return book
 }
-export function numericAnswer(raw: string, answer: number) {
+export function parseAnswer(raw: string) {
   const n = raw.trim().replaceAll('−', '-')
-  return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(n) && Math.abs(Number(n) - answer) < 1e-8
+  return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(n) && Number.isFinite(Number(n)) ? Number(n) : undefined
+}
+export function numericAnswer(raw: string, answer: number) {
+  const value = parseAnswer(raw)
+  return value !== undefined && Math.abs(value - answer) < 1e-8
 }

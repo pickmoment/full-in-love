@@ -11,8 +11,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Feature } from '../feature.tsx'
-import { display, type Lesson, type DiagramProps, type GameProps } from './lesson.ts'
-import { stages, empty, numericAnswer, due, type RecordCard, type Book } from './progress.ts'
+import { dialText, relation, resultText, type Lesson, type DiagramProps, type GameProps } from './lesson.ts'
+import { stages, empty, parseAnswer, numericAnswer, due, type RecordCard, type Book } from './progress.ts'
 import './math.css'
 
 type Update = (patch: Partial<RecordCard>) => void
@@ -111,7 +111,7 @@ export function Lab({
             <div>
               <div className="mathLabel">
                 {school}
-                {grade} 수학 실험실　/　{completed}개 완료
+                {grade} 수학 실험실　·　실험 9개 중 {completed}개 완료
               </div>
               <h2>{resume === game ? games[grade - 1] : next?.title}</h2>
               <p>{resume === game ? topics[grade - 1] : next?.explore}</p>
@@ -133,10 +133,10 @@ export function Lab({
           </div>
           {refresh.length > 0 && (
             <div className="mathReview">
-              <strong>다시 생각해 볼 문제</strong>
+              <strong>오답과 복습</strong>
               {refresh.map((l) => (
                 <button key={l.id} onClick={() => open(l.id, card(l.id).step === 4)}>
-                  {l.title} · {due(card(l.id)) ? '이틀 뒤 복습' : '오답 ' + card(l.id).mistakes + '회'}
+                  {l.title} · {due(card(l.id)) ? '지금 복습하기' : '오답 ' + card(l.id).mistakes + '회'}
                 </button>
               ))}
             </div>
@@ -187,7 +187,6 @@ export function Lab({
           </div>
           {lesson ? (
             <Study
-              showContext={school === '고'}
               Diagram={Diagram}
               key={attempt}
               lesson={lesson}
@@ -236,7 +235,9 @@ function Response({
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        if (numericAnswer(value, answer)) {
+        if (parseAnswer(value) === undefined) {
+          setResult('format')
+        } else if (numericAnswer(value, answer)) {
           setResult('yes')
           if (!solution) onPass()
         } else {
@@ -250,7 +251,8 @@ function Response({
         <input
           required
           aria-label="숫자 답"
-          placeholder="숫자로 답하기"
+          placeholder="숫자만 입력"
+          aria-describedby="answer-format"
           value={value}
           disabled={result === 'yes'}
           onChange={(e) => {
@@ -266,8 +268,14 @@ function Response({
           힌트
         </button>
       </div>
+      <small id="answer-format">단위와 % 기호는 빼고 정수 또는 소수로 입력하세요.</small>
       {help && result !== 'no' && <p className="warning">{hint}</p>}
       <div role="status">
+        {result === 'format' && (
+          <p className="error">
+            입력 형식을 확인하세요. −2나 0.5처럼 숫자만 써 주세요. 오답으로 기록하지 않았어요.
+          </p>
+        )}
         {result === 'no' && <p className="error">다시 생각해 보세요. {hint}</p>}
         {result === 'yes' && solution && (
           <>
@@ -281,9 +289,7 @@ function Response({
     </form>
   )
 }
-const label = (l: Lesson, i: number, n: number) => l.label?.(i, n) || l.dials[i][0] + ' ' + n
 function Study({
-  showContext,
   Diagram,
   lesson: l,
   card,
@@ -292,7 +298,6 @@ function Study({
   restart,
   review,
 }: {
-  showContext: boolean
   Diagram: ComponentType<DiagramProps>
   lesson: Lesson
   card: RecordCard
@@ -355,41 +360,41 @@ function Study({
           <div className="mathPaper">
             <Diagram lesson={l} a={a} b={b} reveal={experiment || !!feedback} />
             <div className="mathFormula" aria-live="polite">
-              {experiment || feedback ? l.formula(a, b) : '값을 정하고 목표를 확인하세요.'}
-              {(experiment || feedback) && (
-                <strong>
-                  {l.metric} {Math.abs(value - Number(display(value))) > 1e-8 ? '≈' : '='} {display(value)}
-                </strong>
-              )}
+              {experiment || feedback
+                ? l.formula(a, b)
+                : '슬라이더를 조절한 다음 ‘목표 확인’을 누르면 계산 결과가 보여요.'}
+              {(experiment || feedback) && <strong>{resultText(l, value)}</strong>}
             </div>
             {experiment && (
               <div className="mathCompare">
                 <button onClick={() => pin([a, b])}>
-                  {pinned ? '비교 기준 바꾸기' : '현재 값과 비교하기'}
+                  {pinned ? '현재 값으로 기준 바꾸기' : '현재 값을 기준으로 설정'}
                 </button>
                 {pinned && (
                   <span>
-                    {pinned.map((n, i) => label(l, i, n)).join(' · ')}
+                    {pinned.map((n, i) => dialText(l.dials[i], n)).join(' · ')}
                     <br />
-                    이전 값 {display(l.value(...pinned))} → 현재 값 {display(value)}
+                    {l.metric}
+                    <br />
+                    기준값 {relation(l.value(...pinned))}
+                    {l.unit} → 현재 값 {relation(value)}
+                    {l.unit}
                   </span>
                 )}
               </div>
             )}
           </div>
           <div className="mathPanel">
-            <h3>{experiment ? '무엇이 달라질까요?' : '목표 · ' + l.metric + ' ' + l.goal}</h3>
-            <p>
-              {experiment
-                ? (showContext ? l.context + ' ' : '') + l.explore
-                : l.context + ' 조건을 조절해 목표값을 만드세요.'}
-            </p>
+            <h3>{experiment ? '무엇이 달라질까요?' : '목표 · ' + resultText(l, l.goal)}</h3>
+            <p>{l.context}</p>
+            <p>{experiment ? l.explore : '슬라이더를 움직여 위의 목표를 만족하는 조건을 찾으세요.'}</p>
             {l.dials.map((d, i) => (
               <label key={d[0]}>
-                {label(l, i, i ? b : a)}
+                {dialText(d, i ? b : a)}
                 <input
                   type="range"
                   aria-label={d[0]}
+                  aria-valuetext={dialText(d, i ? b : a)}
                   min={d[1]}
                   max={d[2]}
                   value={i ? b : a}
@@ -409,14 +414,20 @@ function Study({
                 </button>
               ) : feedback && hit ? (
                 <button className="primary" onClick={() => go(3)}>
-                  혼자 풀기 <ArrowRight />
+                  {review ? '복습 문제 풀기' : '혼자 풀기'} <ArrowRight />
                 </button>
               ) : (
                 <button
                   className="primary"
                   onClick={() => {
                     if (!hit) miss()
-                    tell(hit ? '목표 달성!' : value > l.goal ? '목표보다 커요.' : '목표보다 작아요.')
+                    tell(
+                      hit
+                        ? '목표 달성!'
+                        : value > l.goal
+                          ? '결과가 목표보다 커요. 다른 조건으로 다시 시도하세요.'
+                          : '결과가 목표보다 작아요. 다른 조건으로 다시 시도하세요.',
+                    )
                   }}
                 >
                   목표 확인
@@ -428,7 +439,7 @@ function Study({
               </button>
             </div>
             <p role="status" className={hit ? 'green' : 'warning'}>
-              {feedback || (!moved && experiment ? '슬라이더를 움직여 변화를 살펴보세요.' : '')}
+              {feedback || (!moved && experiment ? '슬라이더를 움직이면 예측 문제를 풀 수 있어요.' : '')}
             </p>
             <details key={step} className="mathExample">
               <summary>{experiment ? '예시로 이해하기' : '원리 다시 보기'}</summary>
@@ -442,7 +453,7 @@ function Study({
           {step === 1 &&
             (!predicted ? (
               <>
-                <h3>교구를 가리고 예측해 보세요</h3>
+                <h3>새 조건에서 결과를 예측해 보세요</h3>
                 <Response
                   answer={l.value(...l.predict)}
                   hint={l.rule}
@@ -454,9 +465,9 @@ function Study({
                 >
                   {l.context}
                   <br />
-                  {l.predict.map((n, i) => label(l, i, n)).join('　·　')}
+                  {l.predict.map((n, i) => dialText(l.dials[i], n)).join('　·　')}
                   <br />
-                  구할 값 · {l.metric}
+                  <strong>{l.question}</strong>
                 </Response>
                 <details className="mathExample">
                   <summary>비슷한 예시 보기</summary>
@@ -465,22 +476,28 @@ function Study({
               </>
             ) : (
               <>
-                <h3>어떤 설명이 맞을까요?</h3>
+                <h3>두 설명 중 수학적으로 옳은 것을 고르세요.</h3>
                 <p>
-                  {l.formula(...l.predict)}　·　{l.metric} = {display(l.value(...l.predict))}
+                  {l.predict.map((n, i) => dialText(l.dials[i], n)).join('　·　')}
+                  <br />
+                  {l.formula(...l.predict)}
+                  <br />
+                  예측 정답　<strong>{resultText(l, l.value(...l.predict))}</strong>
                 </p>
                 {(correctFirst ? [l.rule, l.trap] : [l.trap, l.rule]).map((s) => (
                   <button
                     key={s}
                     className="mathOption"
+                    disabled={!!feedback && s === l.trap}
                     onClick={() => {
                       if (s === l.rule) go(2)
                       else {
                         miss()
-                        tell('이 경우도 생각해 보세요. ' + l.example)
+                        tell('다음 원리를 확인하고 다시 골라 보세요. ' + l.rule)
                       }
                     }}
                   >
+                    {feedback && s === l.trap && <span className="error">오답</span>}
                     {s}
                   </button>
                 ))}
@@ -510,7 +527,7 @@ function Study({
                 </button>
                 <button onClick={restart}>
                   <Sparkles />
-                  복습 문제
+                  {review ? '복습 문제 다시 풀기' : '복습 문제'}
                 </button>
               </div>
             </>

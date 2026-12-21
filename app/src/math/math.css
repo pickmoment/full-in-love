@@ -282,6 +282,15 @@
   border: 1px solid var(--line);
   margin: 10px 0;
 }
+.mathOption:disabled {
+  opacity: 1;
+  color: var(--sub);
+  border-color: var(--line);
+  background: var(--bg);
+}
+.mathOption .error {
+  flex: none;
+}
 .mathPlay {
   grid-template-columns: minmax(0, 1.95fr) minmax(290px, 1fr);
 }
@@ -301,7 +310,8 @@
 .mathCounter {
   display: grid;
   align-items: center;
-  grid-template-columns: 1fr 44px 36px 44px;
+  grid-template-columns: 1fr 44px 44px;
+  column-gap: 6px;
   margin: 4px 0 10px;
 }
 .mathCounter button {

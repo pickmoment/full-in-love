@@ -41,26 +41,8 @@ local function island()
 end
 local function course()
   local m=missions[round]
-  local function X(x) return 72+60*x end
-  local function Y(y) return 307-25*y end
-  g.setLineWidth(1)
-  for i=0,9 do
-    color({.21,.24,.35})
-    g.line(X(i),Y(10),X(i),Y(0))
-    g.line(X(0),Y(i),X(9),Y(i))
-    color(ink)
-    g.print(i,X(i)-6,315)
-    g.print(i,41,Y(i)-12)
-  end
-  g.setScissor(64,49,560,266)
-  if round==1 or checked or travel then
-    color(won and mint or blue)
-    g.setLineWidth(4)
-    for i=1,180 do
-      local x=i/20
-      g.line(X(x-.05),Y(height(x-.05)),X(x),Y(height(x)))
-    end
-  end
+  local X,Y,path=graphGrid(4.5,0,9)
+  if round==1 or checked or travel then path(height,won and mint or blue) end
   for i=1,3,2 do
     local x,y=X(m[i]),Y(m[i+1])
     if grade==2 then

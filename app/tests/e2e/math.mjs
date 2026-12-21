@@ -4,6 +4,7 @@ import { mkdirSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { lessons as middleLessons, display } from '../../src/math/middle/lessons.ts'
 import { lessons as highLessons } from '../../src/math/high/lessons.ts'
+import { dialText, resultText } from '../../src/math/lesson.ts'
 const high = process.argv.includes('--high')
 const lessons = high ? highLessons : middleLessons
 const school = high ? '고' : '중'
@@ -28,6 +29,31 @@ const shot = (name) => page.screenshot({ path: dir + '/' + name + '.png', fullPa
 const layout = async () =>
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 const grade = (i) => el('.mathGrades button').nth(i).click()
+const checkPlane = async (id) => {
+  const { dx, dy, clipped, slope } = await el('.mathDiagram').evaluate((svg) => {
+    const rect = (selector) => svg.querySelector(selector).getBoundingClientRect()
+    const bounds = rect('[data-plane]')
+    const dx = rect('[data-x="1"]').x - rect('[data-x="0"]').x
+    const dy = rect('[data-y="0"]').y - rect('[data-y="1"]').y
+    const clipped = [...svg.querySelectorAll('[data-plot] circle')].some((dot) => {
+      const box = dot.getBoundingClientRect()
+      return (
+        box.left < bounds.left ||
+        box.top < bounds.top ||
+        box.right > bounds.right ||
+        box.bottom > bounds.bottom
+      )
+    })
+    const points = svg.querySelector('[data-plot] polyline')?.points
+    const first = points?.[0],
+      last = points?.[points.length - 1]
+    const slope = first && (first.y - last.y) / (last.x - first.x)
+    return { dx, dy, clipped, slope }
+  })
+  assert.ok(dx > 0 && Math.abs(dx - dy) < 0.01, id + ' grid ' + dx + ' × ' + dy)
+  assert.ok(!clipped, id + ' marker outside plot')
+  if (id === 'system') assert.ok(Math.abs(slope - 1) < 1e-5)
+}
 const submit = async (n) => {
   await el('.mathInput input').fill(String(n))
   await click('답 확인')
@@ -40,6 +66,7 @@ try {
   assert.deepEqual(mathChunks(), [chunk])
   assert.equal(new URL(page.url()).hash, high ? '#math-high' : '#math')
   await shot('home')
+  let planes = 0
   for (const [i, l] of lessons.entries()) {
     if (process.argv.includes('--games')) break
     if (i % 9 === 0) await grade(i / 9)
@@ -47,26 +74,69 @@ try {
       .nth(i % 9)
       .click()
     await el('.mathDiagram').waitFor()
-    if (high || i === 0 || l.id === 'curve') await shot(l.id)
+    const graph = await el('[data-plane]').count()
+    if (graph) {
+      planes++
+      await checkPlane(l.id)
+    }
+    await shot(l.id)
     await page.setViewportSize({ width: 360, height: 780 })
     await layout()
     const range = el('input[type=range]')
-    const [[, x0, x1, x], [, y0, y1]] = l.dials
-    await click('현재 값과 비교하기')
+    const [[, x0, x1, x], [, y0, y1, y]] = l.dials
+    if (graph) {
+      for (const [a, b] of [
+        [x0, y0],
+        [x0, y1],
+        [x1, y1],
+        [x1, y0],
+        [x, y],
+      ]) {
+        await range.first().fill(String(a))
+        await range.last().fill(String(b))
+        await checkPlane(l.id)
+      }
+    }
+    assert.deepEqual(
+      await el('.mathPanel label').allTextContents(),
+      l.dials.map((d) => dialText(d, d[3])),
+    )
+    await click('현재 값을 기준으로 설정')
     await range.first().fill(String(x === x0 ? x1 : x0))
-    assert.match(await el('.mathCompare').innerText(), /이전 값/)
+    assert.match(await el('.mathCompare').innerText(), /기준값/)
     await layout()
     await click('예측해 보기')
+    assert.equal(await el('.mathQuestion strong').innerText(), l.question)
+    const prompt = await el('.mathQuestion').innerText()
+    for (const [j, n] of l.predict.entries()) assert.ok(prompt.includes(dialText(l.dials[j], n)))
     if (i === 0) {
+      const mistakes = () =>
+        page.evaluate(
+          (key) => {
+            const data = JSON.parse(localStorage.getItem(key))
+            return data.cards[data.last].mistakes
+          },
+          high ? 'full-in-love.math.high.v1' : 'full-in-love.math.v1',
+        )
+      await submit('4개')
+      assert.match(await el('.mathQuestion .error').innerText(), /입력 형식/)
+      assert.equal(await mistakes(), 0)
       await submit(123)
       await el('.mathQuestion .error').waitFor()
+      assert.equal(await mistakes(), 1)
       await page.reload()
       await click('이어서 학습')
     }
     await submit(display(l.value(...l.predict)))
+    assert.equal(await el('.mathQuestion strong').innerText(), resultText(l, l.value(...l.predict)))
     await click(l.trap)
     await el('.mathQuestion .warning').waitFor()
+    assert.ok((await el('.mathQuestion .warning').innerText()).includes(l.rule))
+    assert.match(await el('.mathOption:disabled').innerText(), /오답/)
+    if (i === 0) await shot('feedback')
+    await layout()
     await click(l.rule)
+    assert.ok((await el('.mathPanel h3').innerText()).includes(resultText(l, l.goal)))
     await click('목표 확인')
     await el('.mathPanel .warning').waitFor()
     let pair
@@ -87,6 +157,7 @@ try {
     console.log('Passed', l.id)
   }
   // The three grades share one course chunk. The runtime stays out of the experiments.
+  if (!process.argv.includes('--games')) assert.equal(planes, high ? 14 : 5)
   assert.deepEqual(mathChunks(), [chunk])
   assert.ok(!scripts.has('game') && !scripts.has('codemirror'))
   const answers = high
@@ -157,6 +228,9 @@ try {
         pair,
       )
       await layout()
+      for (const [k, val] of pair.entries()) {
+        assert.ok((await el('.mathCounter span').nth(k).innerText()).endsWith(' = ' + val))
+      }
       await click(play)
       await el('.mathExpedition .green').waitFor()
       if (j < 2) await shot('game' + i + '-' + j)

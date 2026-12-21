@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
-import type { DiagramProps } from '../lesson.ts'
-import { display, perm, signed } from './lessons.ts'
+import { plane, Plane, captionedViewBox, type Bounds } from '../plane.tsx'
+import { resultText, type DiagramProps } from '../lesson.ts'
+import { perm, signed } from './lessons.ts'
 
 const blue = '#87bcff',
   mint = '#77e9c2',
@@ -25,44 +26,33 @@ const box = (x: number, y: number, w: number, h: number, c: string) => (
   <rect x={x} y={y} width={w} height={h} rx={4} fill={c} />
 )
 
+const ranges: Record<string, Bounds> = {
+  remainder: [-4, 4, -2, 19],
+  complex: [-10, 8, -6, 6],
+  discriminant: [-2, 7, -11, 9],
+  circle: [-8, 8, -4, 4],
+  inverse: [-5, 8, -5, 8],
+  sine: [-6, 6, -6, 6],
+  logarithm: [0, 6, 0, 10],
+  limit: [-4, 4, -9, 9],
+  derivative: [-4, 4, -3, 18],
+  tangent: [-4, 4, -9, 14],
+  minimum: [-5, 5, -9, 8],
+  integral: [0, 6, 0, 10],
+  dot: [-4, 4, -4, 4],
+  focus: [-6, 6, -4, 9],
+}
 function plot({ lesson: l, a, b }: DiagramProps) {
   const id = l.id
   const value = l.value(a, b)
-  // Centre, scale and grid interval in mathematical coordinates.
-  const scales: Record<string, number[]> = {
-    remainder: [0, 8, 34, 8, 1, 4],
-    complex: [0, 0, 17, 14, 2, 2],
-    discriminant: [3, 0, 29, 8, 1, 3],
-    circle: [0, 0, 20, 20, 1, 1],
-    inverse: [2, 2, 14, 14, 2, 2],
-    sine: [0, 0, 14, 14, 2, 2],
-    logarithm: [2.5, 16, 53, 5, 1, 8],
-    limit: [0, 0, 30, 9, 1, 3],
-    derivative: [0, 8, 32, 8, 1, 4],
-    tangent: [0, 3, 34, 7, 1, 4],
-    minimum: [0, 0, 30, 8, 1, 4],
-    integral: [3, 15, 49, 5, 1, 5],
-    dot: [0, 0, 20, 20, 1, 1],
-    focus: [0, 2.5, 13, 13, 2, 2],
-  }
-  const [cx, cy, sx, sy, dx, dy] = scales[id]
-  const X = (x: number) => 210 + (x - cx) * sx,
-    Y = (y: number) => 116 - (y - cy) * sy
+  const [left, right, bottom, top] = ranges[id]
+  const peak = id === 'logarithm' ? b : id === 'integral' ? a * b : top
+  const view = plane([left, right, bottom, Math.max(top, peak)])
+  const { X, Y, unit } = view
   const segment = (x: number, y: number, u: number, v: number, c = gold, dash = false) =>
     line(X(x), Y(y), X(u), Y(v), c, 2, dash)
   const mark = (x: number, y: number, c = gold) => dot(X(x), Y(y), c)
-  const curve = (f: (x: number) => number, c = blue) => (
-    <polyline
-      clipPath={`url(#plot-${id})`}
-      stroke={c}
-      strokeWidth={3}
-      fill="none"
-      points={Array.from({ length: 201 }, (_, i) => {
-        const x = cx + (i * 1.9 - 190) / sx
-        return X(x) + ',' + Y(f(x))
-      }).join(' ')}
-    />
-  )
+  const curve = (f: (x: number) => number, c = blue) => view.curve(f, c)
   const arrow = (x: number, y: number, c: string) => (
     <>
       {segment(0, 0, x, y, c)}
@@ -73,196 +63,177 @@ function plot({ lesson: l, a, b }: DiagramProps) {
       />
     </>
   )
-  const label = (s: string) => text(210, 240, s, ink, 15)
-  function content() {
-    switch (id) {
-      case 'remainder':
-        return (
-          <>
-            {curve((x) => x * x + a * x + 1)}
-            {segment(b, 0, b, value, gold, true)}
-            {mark(b, value)}
-            {label(`P(x) = x² ${signed(a)}x + 1　·　x = ${b}`)}
-          </>
-        )
-      case 'complex':
-        return (
-          <>
-            {segment(0, 0, value, a + b, blue)}
-            {segment(value, 0, value, a + b, gold, true)}
-            {mark(value, a + b)}
-            {label('가로축은 실수 부분, 세로축은 허수 부분')}
-          </>
-        )
-      case 'discriminant':
-        return (
-          <>
-            {curve((x) => x * x - a * x + b)}
-            {value >= 0 && (
-              <>
-                {mark((a - Math.sqrt(value)) / 2, 0)}
-                {mark((a + Math.sqrt(value)) / 2, 0)}
-              </>
-            )}
-            {label(`y = x² − ${a}x ${signed(b)}`)}
-          </>
-        )
-      case 'circle':
-        return (
-          <>
-            <circle
-              cx={X(a)}
-              cy={Y(0)}
-              r={b * sx}
-              fill={blue}
-              fillOpacity=".09"
-              stroke={blue}
-              strokeWidth={3}
-            />
-            {segment(a, 0, a, b)}
-            {mark(a, 0)}
-            {label(`중심 (${a}, 0)　·　반지름 ${b}`)}
-          </>
-        )
-      case 'inverse':
-        return (
-          <>
-            {curve((x) => x, dim)}
-            {curve((x) => 2 * x + a)}
-            {curve((x) => (x - a) / 2, mint)}
-            {segment(value, b, b, value, gold, true)}
-            {mark(value, b)}
-            {mark(b, value)}
-            {label(`파랑 y = 2x + ${a}　·　민트 y = (x − ${a}) / 2`)}
-          </>
-        )
-      case 'logarithm':
-        return (
-          <>
-            {curve((x) => a ** x)}
-            {segment(0, b, value, b, gold, true)}
-            {segment(value, 0, value, b, gold, true)}
-            {mark(value, b)}
-            {label(`y = ${a}^x 와 y = ${b}의 교점에서 x를 읽어요.`)}
-          </>
-        )
-      case 'sine': {
-        const x = a * Math.cos((b * Math.PI) / 6)
-        return (
-          <>
-            <circle cx={X(0)} cy={Y(0)} r={a * sx} fill="none" stroke={blue} strokeWidth={2} />
-            {segment(0, 0, x, value, mint)}
-            {segment(x, 0, x, value, pink)}
-            {mark(x, value)}
-            {label('민트색 반지름과 분홍색 높이를 비교하세요.')}
-          </>
-        )
-      }
-      case 'limit':
-        return (
-          <>
-            {curve((x) => x + a + b)}
-            {segment(a, 0, a, value, gold, true)}
-            {dot(X(a), Y(value), gold, 7)}
-            {dot(X(a), Y(value), bg, 4)}
-            {label(`x = ${a}에서는 함수값이 없어요.`)}
-          </>
-        )
-      case 'tangent':
-      case 'derivative': {
-        const f = (x: number) => x * x + (id === 'tangent' ? a : a * x)
-        const slope = id === 'tangent' ? 2 * b : value
-        return (
-          <>
-            {curve(f)}
-            {curve((x) => slope * (x - b) + f(b), mint)}
-            {mark(b, f(b))}
-            {label(`y = x² ${id === 'tangent' ? '+ ' + a : signed(a) + 'x'}　·　접점 (${b}, ${f(b)})`)}
-          </>
-        )
-      }
-      case 'minimum':
-        return (
-          <>
-            {curve((x) => x * x - 2 * a * x + b)}
-            {segment(a - 2, value, a + 2, value, mint)}
-            {mark(a, value)}
-            {label(`y = x² ${signed(-2 * a)}x + ${b}`)}
-          </>
-        )
-      case 'integral':
-        return (
-          <>
-            <polygon
-              points={`${X(0)},${Y(0)} ${X(b)},${Y(0)} ${X(b)},${Y(a * b)}`}
-              fill={mint}
-              opacity=".3"
-            />
-            {curve((x) => a * x)}
-            {segment(b, 0, b, a * b)}
-            {mark(b, a * b)}
-            {label(`시간 0 ~ ${b}초　·　마지막 속도 ${a * b} m/s`)}
-          </>
-        )
-      case 'dot':
-        return (
-          <>
-            {arrow(a, 2, blue)}
-            {arrow(3, b, mint)}
-            {text(112, 240, `u = (${a}, 2)`, blue)}
-            {text(308, 240, `v = (3, ${b})`, mint)}
-          </>
-        )
-      case 'focus':
-        return (
-          <>
-            {curve((x) => (x * x) / (4 * a))}
-            {segment(-13, -a, 13, -a, dim)}
-            {segment(b, value, b, -a, mint)}
-            {segment(b, value, 0, a, gold)}
-            {mark(0, a)}
-            {mark(b, value, pink)}
-            {label(`초점 (0, ${a})　·　준선 y = −${a}`)}
-          </>
-        )
-    }
-  }
-  return (
+  const draw = (caption: ReactNode, marks: ReactNode) => (
     <>
-      <defs>
-        <clipPath id={`plot-${id}`}>
-          <rect x={18} y={10} width={384} height={204} />
-        </clipPath>
-      </defs>
-      {repeat(33, (i) => {
-        const x = (i - 16) * dx
-        return (
-          X(x) >= 21 &&
-          X(x) <= 399 && (
-            <>
-              {line(X(x), 10, X(x), 214, x === 0 ? dim : grid, 1)}
-              {x !== 0 && text(X(x), Y(0) + 13, x, '#bdc3df', 12)}
-            </>
-          )
-        )
-      })}
-      {repeat(25, (i) => {
-        const y = (i - 12) * dy
-        return (
-          Y(y) >= 13 &&
-          Y(y) <= 214 && (
-            <>
-              {line(18, Y(y), 402, Y(y), y === 0 ? dim : grid, 1)}
-              {y !== 0 && text(X(0) - 16, Y(y), y, '#bdc3df', 12)}
-            </>
-          )
-        )
-      })}
-      {text(409, Y(0), 'x', ink, 13)}
-      {text(X(0), 7, 'y', ink, 13)}
-      {content()}
+      <Plane view={view} axes={id === 'integral' ? ['t', 'v'] : undefined}>
+        {marks}
+      </Plane>
+      {typeof caption === 'string' ? text(210, 350, caption, ink, 15) : caption}
     </>
   )
+  switch (id) {
+    case 'remainder':
+      return draw(
+        `P(x) = x² ${signed(a)}x + 1　·　x = ${b}`,
+        <>
+          {curve((x) => x * x + a * x + 1)}
+          {segment(b, 0, b, value, gold, true)}
+          {mark(b, value)}
+        </>,
+      )
+    case 'complex':
+      return draw(
+        '가로축은 실수 부분, 세로축은 허수 부분',
+        <>
+          {segment(0, 0, value, a + b, blue)}
+          {segment(value, 0, value, a + b, gold, true)}
+          {mark(value, a + b)}
+        </>,
+      )
+    case 'discriminant':
+      return draw(
+        `y = x² − ${a}x ${signed(b)}`,
+        <>
+          {curve((x) => x * x - a * x + b)}
+          {value >= 0 && (
+            <>
+              {mark((a - Math.sqrt(value)) / 2, 0)}
+              {mark((a + Math.sqrt(value)) / 2, 0)}
+            </>
+          )}
+        </>,
+      )
+    case 'circle':
+      return draw(
+        `중심 (${a}, 0)　·　반지름 ${b}`,
+        <>
+          <circle
+            cx={X(a)}
+            cy={Y(0)}
+            r={b * unit}
+            fill={blue}
+            fillOpacity=".09"
+            stroke={blue}
+            strokeWidth={3}
+          />
+          {segment(a, 0, a, b)}
+          {mark(a, 0)}
+        </>,
+      )
+    case 'inverse':
+      return draw(
+        `파랑 y = 2x + ${a}　·　민트 y = (x − ${a}) / 2`,
+        <>
+          {curve((x) => x, dim)}
+          {curve((x) => 2 * x + a)}
+          {curve((x) => (x - a) / 2, mint)}
+          {segment(value, b, b, value, gold, true)}
+          {mark(value, b)}
+          {mark(b, value)}
+        </>,
+      )
+    case 'logarithm':
+      return draw(
+        `두 그래프 y = ${a}ˣ, y = ${b}의 교점에서 x좌표를 읽어요.`,
+        <>
+          {view.curve((x) => a ** x, blue, view.xMin, Math.log(view.yMax + 1) / Math.log(a))}
+          {segment(view.xMin, b, view.xMax, b, gold, true)}
+          {segment(value, 0, value, b, gold, true)}
+          {mark(value, b)}
+        </>,
+      )
+    case 'sine': {
+      const x = a * Math.cos((b * Math.PI) / 6)
+      return draw(
+        'x축 위쪽은 y > 0, 아래쪽은 y < 0이에요.',
+        <>
+          <circle cx={X(0)} cy={Y(0)} r={a * unit} fill="none" stroke={blue} strokeWidth={2} />
+          {b > 0 && (
+            <polyline
+              fill="none"
+              stroke={dim}
+              strokeWidth={2}
+              points={Array.from(
+                { length: b * 6 + 1 },
+                (_, i) =>
+                  X(a * 0.55 * Math.cos((i * Math.PI) / 36)) +
+                  ',' +
+                  Y(a * 0.55 * Math.sin((i * Math.PI) / 36)),
+              ).join(' ')}
+            />
+          )}
+          {segment(0, 0, x, value, mint)}
+          {segment(x, 0, x, value, pink)}
+          {mark(x, value)}
+        </>,
+      )
+    }
+    case 'limit':
+      return draw(
+        `x = ${a}에서는 함수값이 없어요.`,
+        <>
+          {curve((x) => x + a + b)}
+          {segment(a, 0, a, value, gold, true)}
+          {dot(X(a), Y(value), gold, 7)}
+          {dot(X(a), Y(value), bg, 4)}
+        </>,
+      )
+    case 'tangent':
+    case 'derivative': {
+      const f = (x: number) => x * x + (id === 'tangent' ? a : a * x)
+      const slope = id === 'tangent' ? 2 * b : value
+      return draw(
+        `y = x² ${id === 'tangent' ? '+ ' + a : signed(a) + 'x'}　·　접점 (${b}, ${f(b)})`,
+        <>
+          {curve(f)}
+          {curve((x) => slope * (x - b) + f(b), mint)}
+          {mark(b, f(b))}
+        </>,
+      )
+    }
+    case 'minimum':
+      return draw(
+        `y = x² ${signed(-2 * a)}x + ${b}`,
+        <>
+          {curve((x) => x * x - 2 * a * x + b)}
+          {segment(a - 2, value, a + 2, value, mint)}
+          {mark(a, value)}
+        </>,
+      )
+    case 'integral':
+      return draw(
+        `시간 t (초)　·　속도 v (m/s)　·　v(${b}) = ${a * b}`,
+        <>
+          <polygon points={`${X(0)},${Y(0)} ${X(b)},${Y(0)} ${X(b)},${Y(a * b)}`} fill={mint} opacity=".3" />
+          {segment(0, 0, 6, 6 * a, blue)}
+          {segment(b, 0, b, a * b)}
+          {mark(b, a * b)}
+        </>,
+      )
+    case 'dot':
+      return draw(
+        <>
+          {text(112, 350, `u = (${a}, 2)`, blue)}
+          {text(308, 350, `v = (3, ${b})`, mint)}
+        </>,
+        <>
+          {arrow(a, 2, blue)}
+          {arrow(3, b, mint)}
+        </>,
+      )
+    case 'focus':
+      return draw(
+        `초점 (0, ${a})　·　준선 y = −${a}`,
+        <>
+          {curve((x) => (x * x) / (4 * a))}
+          {segment(view.xMin, -a, view.xMax, -a, dim)}
+          {segment(b, value, b, -a, mint)}
+          {segment(b, value, 0, a, gold)}
+          {mark(0, a)}
+          {mark(b, value, pink)}
+        </>,
+      )
+  }
 }
 
 function figure(props: DiagramProps) {
@@ -288,7 +259,7 @@ function figure(props: DiagramProps) {
             218,
             l.id === 'permutation'
               ? '자리마다 남은 후보 수를 곱해요.'
-              : `한 팀의 배열 ${perm(b, b)}가지를 하나로 세요.`,
+              : `한 팀을 뽑는 ${perm(b, b)}가지 순서를 한 번만 세요.`,
             mint,
           )}
         </>
@@ -317,7 +288,7 @@ function figure(props: DiagramProps) {
             />
           ))}
           {text(210, 119, '×')}
-          {text(210, 217, '파란 행과 민트색 열을 순서대로 짝지어요.')}
+          {text(210, 217, '파란 행의 두 수와 민트색 열의 두 수를 짝지어요.')}
         </>
       )
     case 'intersection':
@@ -479,11 +450,9 @@ export function Diagram(props: DiagramProps) {
   return (
     <svg
       className="mathDiagram"
-      viewBox="0 0 420 260"
+      viewBox={ranges[l.id] ? captionedViewBox : '0 0 420 260'}
       role="img"
-      aria-label={
-        l.title + (reveal ? ' · ' + l.formula(a, b) + ' · ' + l.metric + ' ' + display(l.value(a, b)) : '')
-      }
+      aria-label={l.title + (reveal ? ' · ' + l.formula(a, b) + ' · ' + resultText(l, l.value(a, b)) : '')}
     >
       {figure(props)}
     </svg>

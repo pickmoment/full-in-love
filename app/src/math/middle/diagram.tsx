@@ -1,4 +1,6 @@
-import { books, values, elevations, gcd, display, type Lesson } from './lessons.ts'
+import { books, values, elevations, gcd, share, capacityNote, type Lesson } from './lessons.ts'
+import { plane, Plane, graphViewBox, type Bounds } from '../plane.tsx'
+import { resultText } from '../lesson.ts'
 import type { ReactNode } from 'react'
 const blue = '#80b6ff',
   gold = '#ffd181',
@@ -31,29 +33,19 @@ const poly = (points: number[][], c = blue) => (
   />
 )
 const rad = (n: number) => (n * Math.PI) / 180
+const ranges: Record<string, Bounds> = {
+  line: [-5, 5, -13, 13],
+  system: [-3, 6, -1, 10],
+  curve: [-5, 5, -8, 9],
+  zeros: [-5, 5, -16, 5],
+  scatter: [-5, 5, -9, 9],
+}
 function graph(id: string, a: number, b: number) {
-  const [dx, dy, y0] = id === 'line' ? [40, 7, 120] : id === 'system' ? [28, 15, 190] : [32, 7, 116]
-  const X = (x: number) => 210 + dx * x,
-    Y = (y: number) => y0 - dy * y
-  const plot = (f: (x: number) => number, c: string) => (
-    <polyline
-      points={Array.from({ length: 161 }, (_, i) => X(i / 10 - 8) + ',' + Y(f(i / 10 - 8))).join(' ')}
-      stroke={c}
-      strokeWidth="3"
-      fill="none"
-    />
-  )
+  const view = plane(ranges[id])
+  const { X, Y, curve: plot } = view
   const mark = (x: number, y: number, c = gold) => dot(X(x), Y(y), c, 6)
   return (
-    <>
-      {repeat(15, (i) => line(X(i - 7), 0, X(i - 7), 240, '#2d3045', 1))}
-      {repeat(41, (i) => line(0, Y(i - 20), 420, Y(i - 20), '#2d3045', 1))}
-      {line(0, y0, 420, y0)}
-      {line(210, 0, 210, 240)}
-      {text(406, y0 + 14, 'x')}
-      {text(195, 14, 'y')}
-      {[-10, -5, 5, 10].map((t) => Y(t) > 12 && Y(t) < 232 && <g key={t}>{text(194, Y(t), t, '#c2c7dd')}</g>)}
-      {repeat(5, (i) => text(X(2 * i - 4), y0 + 15, 2 * i - 4, '#c2c7dd'))}
+    <Plane view={view}>
       {id === 'line' && (
         <>
           {plot((x) => a * x + b, blue)}
@@ -72,7 +64,7 @@ function graph(id: string, a: number, b: number) {
       )}
       {id === 'curve' && (
         <>
-          {line(X(a), 0, X(a), 240, dim)}
+          {line(X(a), Y(view.yMin), X(a), Y(view.yMax), dim)}
           {plot((x) => b - (x - a) ** 2, blue)}
           {mark(a, b, mint)}
           {mark(0, b - a * a)}
@@ -85,9 +77,22 @@ function graph(id: string, a: number, b: number) {
           {mark(b, 0)}
         </>
       )}
+      {id === 'scatter' && (
+        <line
+          x1={X(-4)}
+          y1={Y(-4 * a)}
+          x2={X(4)}
+          y2={Y(4 * a)}
+          stroke={gold}
+          strokeWidth={2}
+          strokeDasharray="5 5"
+        />
+      )}
       {id === 'scatter' &&
-        [0, 1, -1, 1, -2, 1, -1, 1, 0].map((v, i) => <g key={i}>{mark(i - 4, (i - 4) * a + v * b, mint)}</g>)}
-    </>
+        [0, 1, -1, 1, -2, 1, -1, 1, 0].map((v, i) => (
+          <g key={i}>{mark(i - 4, (i - 4) * a + v * b, i === 0 || i === 8 ? gold : mint)}</g>
+        ))}
+    </Plane>
   )
 }
 function figure(id: string, a: number, b: number) {
@@ -158,8 +163,6 @@ function figure(id: string, a: number, b: number) {
       )
     }
     case 'terms':
-    case 'ratio': {
-      const n = id === 'terms' ? 8 : 6
       return (
         <>
           {repeat(a, (i) => {
@@ -167,16 +170,29 @@ function figure(id: string, a: number, b: number) {
             return (
               <>
                 {rect(x + 3, 44, 34, 132, dim, 6)}
-                {repeat(b, (j) => rect(x + 6, 174 - (128 * (j + 1)) / n, 28, 128 / n - 3, blue))}
-                {id === 'ratio' &&
-                  24 / a <= 6 &&
-                  line(x, 174 - (128 * 4) / a, x + 40, 174 - (128 * 4) / a, gold, 3)}
+                {repeat(b, (j) => rect(x + 6, 174 - 16 * (j + 1), 28, 13, blue))}
               </>
             )
           })}
-          {id === 'terms'
-            ? repeat(3, (i) => rect(160 + i * 36, 195, 28, 12, gold))
-            : text(210, 203, a < 4 ? '24L를 담기엔 병이 작아요' : '노란 선 · 24L를 나눈 높이', gold)}
+          {repeat(3, (i) => rect(160 + i * 36, 195, 28, 12, gold))}
+        </>
+      )
+    case 'ratio': {
+      const required = 24 / a
+      return (
+        <>
+          {text(210, 19, `파랑 · 한 병 ${b}L　 노랑 · 24L ÷ ${a} = ${share(a)}L`)}
+          {repeat(a, (i) => {
+            const x = 210 + 43 * (i - a / 2)
+            return (
+              <>
+                {rect(x + 4, 178 - b * 11, 35, b * 11, blue)}
+                {line(x + 1, 178 - required * 11, x + 42, 178 - required * 11, gold, 3)}
+              </>
+            )
+          })}
+          {line(30, 179, 390, 179)}
+          {text(210, 209, capacityNote(a, b), a * b < 24 ? pink : mint)}
         </>
       )
     }
@@ -211,7 +227,7 @@ function figure(id: string, a: number, b: number) {
               )}
             </g>
           ))}
-          {text(210, 35, '두 상자의 무게는 같아요')}
+          {text(210, 35, '두 상자는 각각 x g　·　노란 추는 한 개에 1g')}
         </>
       )
     }
@@ -232,7 +248,7 @@ function figure(id: string, a: number, b: number) {
           {wedge(0, a, blue)}
           {wedge(a, a + b, gold)}
           {wedge(a + b, 180, mint)}
-          {text(210, 16, '파랑 → 노랑 → 남은 각', mint)}
+          {text(210, 16, '파랑 · 첫째 각　 노랑 · 둘째 각　 민트 · 남은 각', mint)}
         </>
       )
     }
@@ -312,7 +328,7 @@ function figure(id: string, a: number, b: number) {
             return (
               <>
                 {rect(x - 22, 210 - h, 44, h, median && i === 2 ? gold : blue)}
-                {text(x, 196 - h, data[i])}
+                {text(x, Math.abs(14 + h - step * mean) < 10 ? 173 - h : 196 - h, data[i])}
               </>
             )
           })}
@@ -336,7 +352,7 @@ function figure(id: string, a: number, b: number) {
               {!n && text(210, 76 + k * 70, '인수 없음')}
             </g>
           ))}
-          {text(210, 201, id === 'decimal' ? '위아래 한 쌍이 10' : '같은 밑을 모두 곱하기')}
+          {text(210, 201, id === 'decimal' ? '같은 열에 2와 5가 있으면 곱은 10' : '같은 밑을 모두 곱하기')}
         </>
       )
     case 'limit':
@@ -346,8 +362,8 @@ function figure(id: string, a: number, b: number) {
             const x = 210 + (i - (a - 1) / 2) * 12
             return rect(x - 5, 89, 10, 58, i >= a - (a % b) ? dim : Math.floor(i / b) % 2 ? gold : blue)
           })}
-          {text(210, 53, '색 한 묶음 = ' + b + '원')}
-          {text(210, 177, '회색은 남는 돈')}
+          {text(210, 53, '물건 1개 값 = ' + b + '원')}
+          {text(210, 177, '한 칸에 1원 · 회색 칸은 남는 돈')}
         </>
       )
     case 'triangle': {
@@ -395,13 +411,20 @@ function figure(id: string, a: number, b: number) {
             )}
           {line(l + s * x - 10, 185, l + s * x, 185)}
           {line(l + s * x - 10, 185, l + s * x - 10, 195)}
-          {text(210, 216, x)}
-          {text(l + s * x + 21, 195 - (s * y) / 2, id === 'trig' ? 'h' : y)}
-          {text(
-            183,
-            164 - (s * y) / 2,
-            id === 'trig' ? elevations[a] + '°' : id === 'distance' ? 'c' : '× ' + b,
-            gold,
+          {text(210, 216, x + (id === 'trig' ? 'm' : id === 'similar' ? 'cm' : ''))}
+          {text(l + s * x + 21, 195 - (s * y) / 2, id === 'trig' ? 'h' : id === 'similar' ? y + 'cm' : y)}
+          {id === 'trig' ? (
+            <>
+              <path
+                d={`M ${l + 23} 195 A 23 23 0 0 0 ${l + 23 * Math.cos(rad(elevations[a]))} ${195 - 23 * Math.sin(rad(elevations[a]))}`}
+                stroke={gold}
+                fill="none"
+                strokeWidth={2}
+              />
+              {text(l - 18, 182, elevations[a] + '°', gold)}
+            </>
+          ) : (
+            text(183, 164 - (s * y) / 2, id === 'distance' ? 'c' : '× ' + b, gold)
           )}
         </>
       )
@@ -438,13 +461,14 @@ function figure(id: string, a: number, b: number) {
       )
     }
     case 'circle': {
-      const point = (theta: number) => [210 + 95 * Math.cos(rad(theta)), 120 + 95 * Math.sin(rad(theta))]
+      const point = (theta: number) => [210 + 95 * Math.cos(rad(theta)), 120 - 95 * Math.sin(rad(theta))]
       const one = point(-a / 2),
         two = point(a / 2),
         eye = point(b)
       return (
         <>
           <circle cx="210" cy="120" r="95" stroke={dim} strokeWidth="3" fill="none" />
+          {line(210, 120, 305, 120, dim, 1)}
           {poly([one, eye, two], blue)}
           {poly([one, [210, 120], two], gold)}
           {dot(210, 120, gold)}
@@ -460,18 +484,12 @@ export function Diagram({ lesson, a, b, reveal }: { lesson: Lesson; a: number; b
   return (
     <svg
       className="mathDiagram"
-      viewBox="0 0 420 240"
+      viewBox={ranges[lesson.id] ? graphViewBox : '0 0 420 240'}
       role="img"
       aria-label={
         !reveal
           ? lesson.title
-          : lesson.title +
-            ' · ' +
-            lesson.formula(a, b) +
-            ' · ' +
-            lesson.metric +
-            ' ' +
-            display(lesson.value(a, b))
+          : lesson.title + ' · ' + lesson.formula(a, b) + ' · ' + resultText(lesson, lesson.value(a, b))
       }
     >
       {figure(lesson.id, a, b)}

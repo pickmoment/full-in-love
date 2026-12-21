@@ -79,11 +79,12 @@ export function Game({
   }
   const control = (label: string, n: number, less: string, more: string, min: number, max: number) => (
     <div className="mathCounter">
-      <span>{label}</span>
+      <span>
+        {label} = <output>{n}</output>
+      </span>
       <button aria-label={label + ' 줄이기'} disabled={n <= min} onClick={() => press(less)}>
         <Minus />
       </button>
-      <output>{n}</output>
       <button aria-label={label + ' 늘리기'} disabled={n >= max} onClick={() => press(more)}>
         <Plus />
       </button>
@@ -100,7 +101,7 @@ export function Game({
           {failed ? (
             <button onClick={() => retry(attempt + 1)}>게임을 불러오지 못했어요. 다시 시도</button>
           ) : (
-            '실험 준비 중…'
+            '게임 준비 중…'
           )}
         </GameScreen>
         <div className="mathPanel">
@@ -130,7 +131,7 @@ export function Game({
             {won
               ? round === 3
                 ? '세 판 모두 성공했어요!'
-                : '두 조건을 모두 맞혔어요.'
+                : '두 조건을 모두 만족했어요.'
               : miss
                 ? feedback
                 : ''}
@@ -142,7 +143,10 @@ export function Game({
           </details>
         </div>
       </div>
-      <p className="muted">화면 버튼 또는 게임 화면을 누른 뒤 ← → / ↓ ↑로 조절 · Space로 실행 · R로 초기화</p>
+      <p className="muted">
+        − / + 버튼으로 값을 바꾸세요. 키보드는 게임 화면을 클릭한 뒤 ← →로 첫째 값, ↓ ↑로 둘째 값을
+        조절하세요. Space로 실행하고 R로 초기화해요.
+      </p>
     </section>
   )
 }

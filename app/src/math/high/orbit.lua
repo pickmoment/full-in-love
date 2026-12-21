@@ -25,34 +25,11 @@ local function star(x,y,c)
 end
 local function orbit(m,show)
   local roots=grade==1
-  local function X(x) return 78+x*(roots and 69 or 102) end
-  local function Y(y) return (roots and 180 or 270)-y*(roots and 13 or 17) end
-  local last=roots and 7 or 5
-  local floor,ceiling=roots and -9 or -3,roots and 9 or 12
-  g.setLineWidth(1)
-  for i=0,last do
-    color({.19,.22,.34})
-    g.line(X(i),Y(floor),X(i),Y(ceiling))
-    color(ink)
-    g.print(i,X(i)-5,325)
-  end
-  for j=floor,ceiling do
-    color(j==0 and {.52,.57,.74} or {.19,.22,.34})
-    g.line(X(0),Y(j),X(last),Y(j))
-    if j%3==0 then
-      color(ink)
-      g.printf(j,9,Y(j)-12,54,'right')
-    end
-  end
-  g.setScissor(63,51,557,271)
-  local function path(f,c)
-    color(c)
-    g.setLineWidth(3)
-    for i=1,150 do
-      local x,u=(i-1)*last/150,i*last/150
-      g.line(X(x),Y(f(x)),X(u),Y(f(u)))
-    end
-  end
+  local p,q=m[1],m[2]
+  -- Fit the target curve's vertex and the successful flight from x=0.
+  local low=roots and math.floor(-(q-p)^2/4)-1 or q-p*p
+  local high=roots and p*q+1 or p*p+q+2
+  local X,Y,path=graphGrid(roots and (p+q)/2 or p/2,low,high)
   if not roots then path(function(x) return x*x+m[2] end,blue) end
   if show then
     path(height,won and mint or pink)

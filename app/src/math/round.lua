@@ -54,3 +54,44 @@ local function bead(x,y,r,c)
   color(c)
   g.circle('fill',x,y,r)
 end
+
+-- Use one scale for both axes. The game area leaves room for the HUD and labels.
+local function graphGrid(center,low,high)
+  local unit=240/(high-low)
+  local function X(x) return 320+(x-center)*unit end
+  local function Y(y) return 302-(y-low)*unit end
+  local left,right=math.ceil(center-252/unit),math.floor(center+252/unit)
+  local step=math.ceil(30/unit)
+  local function gridColor(i)
+    color(i==0 and {.52,.57,.74} or {.19,.22,.34})
+  end
+  g.setLineWidth(1)
+  for i=left,right do
+    gridColor(i)
+    g.line(X(i),Y(low),X(i),Y(high))
+    if i%step==0 then
+      color(ink)
+      g.printf(i,X(i)-22,324,44,'center')
+    end
+  end
+  for j=low,high do
+    gridColor(j)
+    g.line(X(left),Y(j),X(right),Y(j))
+    if j%step==0 then
+      color(ink)
+      g.printf(j,X(left)-58,Y(j)-12,36,'right')
+    end
+  end
+  g.setScissor(X(left)-18,Y(high)-19,X(right)-X(left)+36,277)
+  local function path(f,c)
+    color(c)
+    g.setLineWidth(3)
+    local x=left
+    for i=1,250 do
+      local u=left+(right-left)*i/250
+      g.line(X(x),Y(f(x)),X(u),Y(f(u)))
+      x=u
+    end
+  end
+  return X,Y,path
+end

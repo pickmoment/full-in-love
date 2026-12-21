@@ -172,8 +172,12 @@
 .landingTiles {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+.landingSections > section:first-child .landingTiles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .landingSections {
-  gap: 32px;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 28px;
 }
 .landingTiles,
 .recentList {
@@ -386,7 +390,15 @@
     font-size: 13px;
   }
 }
+@media (max-width: 980px) {
+  .landingBar .push {
+    display: none;
+  }
+}
 @media (max-width: 800px) {
+  .landingBar .push {
+    display: flex;
+  }
   .welcome:not(.landing) {
     width: min(92%, 530px);
   }
@@ -500,6 +512,24 @@
   }
   .welcome > h1 {
     font-size: 25px;
+  }
+}
+@media (max-width: 570px) {
+  .landingSections > section:first-child .landingTiles {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .landingSections > section:first-child .landingTile {
+    flex-direction: row;
+    align-items: center;
+  }
+  .landingSections > section:first-child .tileImage {
+    width: 35%;
+    aspect-ratio: 1.55;
+    flex: none;
+  }
+  .landingBar nav svg {
+    display: none;
   }
 }
 @media (max-width: 375px) {

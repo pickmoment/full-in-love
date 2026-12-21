@@ -33,10 +33,18 @@ try {
   await page.goto('http://127.0.0.1:' + server.httpServer.address().port + '/')
   await by('.recentList .empty').waitFor()
   for (const width of [1360, 1024, 820, 650, 390, 320]) await shot('start-' + width, width)
-  assert.ok(!requests.some((r) => /\/assets\/(math-middle|roadmap|codemirror|workspace)-|\/runner\//.test(r)))
+  assert.ok(
+    !requests.some((r) =>
+      /\/assets\/(math-middle|math-high|roadmap|codemirror|workspace)-|\/runner\//.test(r),
+    ),
+  )
   await click('중등수학 실험실 열기')
   await by('.mathGrades').waitFor()
   await shot('math', 390)
+  await click('Full in Love 홈')
+  await click('고등수학 실험실 열기')
+  await by('.mathLab[data-school="고"] .mathGrades').waitFor()
+  await shot('high', 320)
   await click('Full in Love 홈')
   await click('게임 제작 배우기 열기')
   await by('.roadmap').waitFor()

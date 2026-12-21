@@ -1,6 +1,6 @@
 import { lazy, useEffect, useReducer, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BookOpen, FolderOpen, HardDrive, Sigma } from 'lucide-react'
+import { BookOpen, FolderOpen, HardDrive, Sigma, ChartSpline } from 'lucide-react'
 import type { Session } from './storage/session.ts'
 import { Conflict, read, recent, removeProject, write, type Head } from './storage/database.ts'
 import type { LearningTab } from './course/roadmap.tsx'
@@ -15,11 +15,12 @@ import './home/home.css'
 const Workspace = lazy(() => import('./workspace/workspace.tsx').then((m) => ({ default: m.Workspace })))
 const Roadmap = lazy(() => import('./course/roadmap.tsx').then((m) => ({ default: m.Roadmap })))
 const MiddleMath = lazy(() => import('./math/middle/math-middle.tsx'))
+const HighMath = lazy(() => import('./math/high/math-high.tsx'))
 const RegisterProject = lazy(() =>
   import('./course/register-project.tsx').then((m) => ({ default: m.RegisterProject })),
 )
 
-type HomeSection = '프로젝트' | '중등수학' | LearningTab
+type HomeSection = '프로젝트' | '중등수학' | '고등수학' | LearningTab
 type Choice = 'workshop' | 'walk' | 'blank' | CourseId
 async function openProject(choice: Choice | Head | File) {
   if (typeof choice === 'string') return { project: await newProject(choice), head: undefined }
@@ -38,12 +39,12 @@ async function newProject(choice: Choice) {
 function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSection }) {
   const [list, setList] = useState<Head[]>([])
   const [section, setSection] = useState<HomeSection>(initial)
+  const mathHash = section === '중등수학' ? '#math' : section === '고등수학' ? '#math-high' : ''
   useEffect(() => {
     window.scrollTo(0, 0)
-    if (section === '중등수학' && !location.hash) history.replaceState(history.state, '', '#math')
-    else if (section !== '중등수학' && location.hash === '#math')
-      history.replaceState(history.state, '', location.pathname + location.search)
-  }, [section])
+    if (mathHash || location.hash === '#math' || location.hash === '#math-high')
+      history.replaceState(history.state, '', location.pathname + location.search + mathHash)
+  }, [section, mathHash])
   const [registering, setRegistering] = useState<Head>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -102,13 +103,16 @@ function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSe
               <FolderOpen /> 프로젝트
             </button>
             <button
-              aria-pressed={section !== '프로젝트' && section !== '중등수학'}
+              aria-pressed={section !== '프로젝트' && !mathHash}
               onClick={() => setSection('전체 과정')}
             >
               <BookOpen /> 게임 제작 과정
             </button>
             <button aria-pressed={section === '중등수학'} onClick={() => setSection('중등수학')}>
               <Sigma /> 중등수학
+            </button>
+            <button aria-pressed={section === '고등수학'} onClick={() => setSection('고등수학')}>
+              <ChartSpline /> 고등수학
             </button>
           </nav>
           <span className="push">
@@ -117,13 +121,17 @@ function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSe
         </div>
       </header>
       <div className={section === '프로젝트' ? 'welcome landing' : 'welcome'}>
-        {section !== '프로젝트' && <h1>{section === '중등수학' ? section : '게임 제작 과정'}</h1>}
+        {section !== '프로젝트' && <h1>{mathHash ? section : '게임 제작 과정'}</h1>}
         {error && (
           <p className="error" role="alert">
             {error}
           </p>
         )}
-        {section === '중등수학' ? (
+        {section === '고등수학' ? (
+          <Feature>
+            <HighMath />
+          </Feature>
+        ) : section === '중등수학' ? (
           <Feature>
             <MiddleMath />
           </Feature>
@@ -203,7 +211,9 @@ function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSe
   )
 }
 function App() {
-  const [home, setHome] = useState<HomeSection>(location.hash === '#math' ? '중등수학' : '프로젝트')
+  const [home, setHome] = useState<HomeSection>(
+    location.hash === '#math-high' ? '고등수학' : location.hash === '#math' ? '중등수학' : '프로젝트',
+  )
   const [session, setSession] = useState<Session>()
   const [generation, bump] = useReducer((n) => n + 1, 0)
   const [, render] = useReducer((n) => n + 1, 0)

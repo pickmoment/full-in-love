@@ -1,22 +1,5 @@
-export type Dial = [name: string, min: number, max: number, start: number]
-type Problem = [question: string, answer: number, hint: string, solution: string]
-export type Lesson = {
-  id: string
-  title: string
-  explore: string
-  context: string
-  example: string
-  dials: [Dial, Dial]
-  metric: string
-  value: (a: number, b: number) => number
-  formula: (a: number, b: number) => string
-  predict: [number, number]
-  rule: string
-  trap: string
-  goal: number
-  problems: [Problem, Problem]
-}
-export const display = (n: number) => String(Number(n.toFixed(4)))
+import { display, type Lesson } from '../lesson.ts'
+export { display, type Lesson }
 export const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
 export function factors(n: number) {
   const list: number[] = []
@@ -776,6 +759,7 @@ export const lessons: Lesson[] = [
   },
   {
     id: 'trig',
+    label: (i, n) => (i === 0 ? '각도 ' + elevations[n] + '°' : ''),
     context: '경사로의 각도는 바닥과 이루는 각이에요. tan 45° = 1을 이용하세요.',
     example: '45° 경사로는 높이와 밑변이 같아요. 밑변이 4라면 높이도 4예요.',
     title: '삼각비',

@@ -15,6 +15,7 @@ import type { CourseRecord } from '../course/records.ts'
 import { target } from '../runtime/integrity.ts'
 import launch from './launch.png'
 import geometry from './geometry.png'
+import orbit from './orbit.svg'
 import jewel from './jewel.png'
 
 type Props = {
@@ -22,7 +23,7 @@ type Props = {
   ongoing?: CourseRecord
   busy: boolean
   open: (choice: 'blank' | 'walk' | 'workshop' | Head) => void
-  select: (section: '전체 과정' | '중등수학') => void
+  select: (section: '전체 과정' | '중등수학' | '고등수학') => void
   remove: (head: Head) => void
   restore: () => void
 }
@@ -151,6 +152,13 @@ export function Start(props: Props) {
               description="중1~3 실험과 응용 게임"
               disabled={busy}
               action={() => select('중등수학')}
+            />
+            <Tile
+              image={orbit}
+              title="고등수학 실험실"
+              description="고1~3 실험과 응용 게임"
+              disabled={busy}
+              action={() => select('고등수학')}
             />
           </div>
         </section>

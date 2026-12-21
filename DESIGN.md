@@ -8,13 +8,18 @@
 
 Full in Love는 사용자가 **Lua를 수정하고, 실행 결과를 보고, 필요한 에셋을 그 자리에서 만들어 다시 실행하는** 브라우저 작업 공간이다. 개발자는 프로젝트 폴더를 꺼내 일반 LÖVE 환경에서 그대로 작업할 수 있다.
 
-### 독립 중등수학 과정
+### 독립 수학 과정
 
-수학은 학교급별로 묶는다. 홈의 `#math`에서 [중등수학](app/src/math/middle/math-middle.tsx)을 동적으로 가져오면 Vite가 중1~3의 수업과 교구를 `math-middle` 한 묶음으로 제공한다. 종합 게임을 열 때만 `math-middle-game`과 실행기를 불러온다. 고등수학을 추가할 때는 `src/math/high/`에 별도 진입점 `math-high.tsx`를 두고 홈에서 독립적으로 불러온다. 고등수학은 별도 주소와 저장 키를 사용한다.
+홈에서 선택한 학교급의 진입점과 [공통 실험실](app/src/math/lab.tsx)을 동적으로 불러온다. 각 과정은 학년별 9개씩 총 27개 수업과 SVG 교구를 자체 모듈에 담는다. 종합 게임을 열 때만 해당 게임 모듈과 실행기를 불러온다.
 
-[수업 데이터](app/src/math/middle/lessons.ts)는 두 조절값의 범위와 결과 함수, 예측 조건, 규칙과 오개념, 목표값, 독립 문제와 복습 문제를 정의한다. [교구](app/src/math/middle/diagram.tsx)는 SVG로 그린다. [중등수학 진도](app/src/math/middle/progress.ts)는 기존 localStorage 키 `full-in-love.math.v1`에 마지막 주제와 주제별 도달 단계, 오답 횟수, 완료 시각, 복습 여부를 저장한다. 기능을 쓰지 못하면 메모리에 유지하고 안내를 표시한다.
+| 진입점 | 주소 | 수업과 교구 | localStorage 키 |
+|---|---|---|---|
+| [중등수학](app/src/math/middle/math-middle.tsx) | `#math` | [수업](app/src/math/middle/lessons.ts) · [교구](app/src/math/middle/diagram.tsx) | `full-in-love.math.v1` |
+| [고등수학](app/src/math/high/math-high.tsx) | `#math-high` | [수업](app/src/math/high/lessons.ts) · [교구](app/src/math/high/diagram.tsx) | `full-in-love.math.high.v1` |
 
-[종합 게임](app/src/math/middle/math-middle-game.tsx)은 640×360 임시 프로젝트로 [Lua 게임](app/src/math/middle/expedition.lua)을 실행한다. 각 판의 수치만 Lua 테이블로 전달한다. 조작은 기존 실행기의 입력 경로를 사용하고, 현재 실행의 `MATH:판:첫값:둘째값:상태` 로그로 화면과 진도를 갱신한다. Lua에서 두 조건을 확인한 뒤 보낸 `won`만 통과로 기록한다. 프로젝트와 게임 제작 과정의 저장 형식은 유지한다.
+[수업 형식](app/src/math/lesson.ts)은 두 조절값의 범위와 결과 함수, 예측 조건, 규칙과 오개념, 목표값, 독립 문제와 복습 문제를 정의한다. [진도](app/src/math/progress.ts)는 선택한 학교급의 수업과 게임에 한해 마지막 주제와 주제별 도달 단계, 오답 횟수, 완료 시각, 복습 여부를 복원한다. 저장소를 쓰지 못하면 메모리에 유지하고 안내를 표시한다.
+
+[종합 게임](app/src/math/game.tsx)은 640×360 임시 프로젝트에서 [공통 조작과 판 진행](app/src/math/round.lua)에 [중등](app/src/math/middle/expedition.lua) 또는 [고등](app/src/math/high/orbit.lua) 게임 규칙과 그리기 코드를 결합한다. 조절 범위와 각 판의 수치를 전달하고 기존 실행기의 입력 경로를 사용한다. 현재 실행의 `MATH:판:첫값:둘째값:상태` 로그로 화면과 진도를 갱신한다. Lua에서 두 조건을 확인한 뒤 보낸 `won`만 통과로 기록한다. 프로젝트와 게임 제작 과정의 저장 형식은 유지한다.
 
 ## 문서 안내
 

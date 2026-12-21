@@ -11,6 +11,15 @@
 .mathLab[data-grade='3'] {
   --accent: #d4afff;
 }
+.mathLab[data-school='고'][data-grade='1'] {
+  --accent: #ffca84;
+}
+.mathLab[data-school='고'][data-grade='2'] {
+  --accent: #72d9e5;
+}
+.mathLab[data-school='고'][data-grade='3'] {
+  --accent: #ff9fc7;
+}
 .mathLab h2 {
   font-size: 22px;
   letter-spacing: -0.04em;

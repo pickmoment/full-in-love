@@ -156,6 +156,60 @@
   gap: 12px;
   border-radius: 12px;
 }
+.mathFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+.mathFilters button {
+  color: var(--sub);
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  padding: 7px 14px;
+  font-size: 13px;
+}
+.mathFilters button[aria-pressed='true'],
+.mathTiles button[data-picked='true'] {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--wash);
+  opacity: 1;
+}
+.mathRelated {
+  margin: 0;
+}
+.mathRelated button {
+  font-size: 13px;
+}
+.mathTiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(108px, 1fr));
+  gap: 8px;
+}
+.mathTiles button {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 14px 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.mathTiles strong {
+  font: 20px var(--mono);
+  color: var(--accent);
+}
+.mathQuestion progress {
+  accent-color: var(--accent);
+  width: 100%;
+  margin: 10px 0;
+}
+.mathMissions svg {
+  color: var(--accent);
+}
+.mathAssess button {
+  background: var(--wash);
+}
 .mathUnits small,
 .mathGameEntry small {
   display: block;

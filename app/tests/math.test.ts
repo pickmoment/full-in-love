@@ -55,20 +55,20 @@ function checkLessons(list: typeof lessons, expected: number[]) {
     for (const [, answer] of l.problems) assert.ok(numericAnswer(String(answer), answer))
   }
 }
-test('numeric input accepts negative decimals but rejects empty, expressions and overflow', () => {
+test('numeric input accepts negative decimals but rejects empty, malformed input and overflow', () => {
   assert.ok(numericAnswer(' −2.5 ', -2.5))
-  for (const n of ['', ' ', 'NaN', 'Infinity', '0x0', '2-2', '1e-100'])
+  for (const n of ['', ' ', 'NaN', 'Infinity', '0x0', '2-', '1e-100'])
     assert.equal(numericAnswer(n, 0), false)
 })
-test('only valid independent progress restores and review is due after two days', () => {
+test('only valid independent progress restores and review starts after one day', () => {
   const card = { ...empty, step: 4, completed: 300 }
   const book = unpack(
     JSON.stringify({ last: 'curve', cards: { curve: card, terms: { ...empty, step: 55 }, unknown: card } }),
   )
   assert.deepEqual(book, { last: 'curve', cards: { curve: card } })
-  assert.equal(due(card, 300 + 172799999), false)
-  assert.equal(due(card, 300 + 172800000), true)
-  assert.equal(due({ ...card, reviewed: true }, 300 + 172800000), false)
+  assert.equal(due(card, 300 + 86399999), false)
+  assert.equal(due(card, 300 + 86400000), true)
+  assert.equal(due({ ...card, reviewed: true }, 300 + 86400000), false)
 })
 
 test('capacity and the minimum size per bottle for 24 L are separate quantities', () => {

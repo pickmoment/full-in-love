@@ -13,6 +13,13 @@ import {
 import { Feature } from '../feature.tsx'
 import { dialText, relation, resultText, type Lesson, type DiagramProps, type GameProps } from './lesson.ts'
 import { stages, empty, parseAnswer, numericAnswer, due, type RecordCard, type Book } from './progress.ts'
+import { type Unit, exercises } from './course.ts'
+import { Drill, formatHelp, guidance } from './drill.tsx'
+import { Mission } from './missions.tsx'
+import { missions } from './boards.ts'
+import { Extra } from './extra.tsx'
+import { ModelDiagram } from './models.tsx'
+import { activityId, reviewed, reviewDelay } from './progress.ts'
 import './math.css'
 
 type Update = (patch: Partial<RecordCard>) => void
@@ -22,7 +29,7 @@ type Course = {
   games: string[]
   topics: string[]
   badges: LucideIcon[]
-  lessons: Lesson[]
+  curriculum: Unit[][]
   Diagram: ComponentType<DiagramProps>
   Expedition: ComponentType<GameProps>
   storageKey: string
@@ -34,14 +41,17 @@ export function Lab({
   games,
   topics,
   badges,
-  lessons,
+  curriculum,
   Diagram,
   Expedition,
   storageKey,
   unpack,
 }: Course) {
-  const gradeOf = (id: string) =>
-    id.startsWith('game') ? Number(id.slice(-1)) : Math.floor(lessons.findIndex((l) => l.id === id) / 9) + 1
+  const gradeOf = (id: string) => {
+    if (id.startsWith('game')) return Number(id.slice(-1))
+    if (id.includes('-')) return Number(id.split('-')[1])
+    return curriculum.findIndex((g) => g.some((u) => u.lessons.some((l) => l.id === id))) + 1
+  }
   function read() {
     try {
       return { book: unpack(localStorage.getItem(storageKey)), failed: false }
@@ -55,6 +65,8 @@ export function Lab({
   const [failed, setFailed] = useState(initial.failed)
   const [grade, setGrade] = useState(gradeOf(initial.book.last) || 1)
   const [active, setActive] = useState('')
+  const [filter, select] = useState(-1)
+  const [practice, train] = useState(false)
   const [review, setReview] = useState(false)
   const [attempt, bump] = useState(0)
   const card = (id: string) => book.cards[id] ?? empty
@@ -68,17 +80,28 @@ export function Lab({
       setFailed(true)
     }
   }
-  const open = (id: string, revisit = false) => {
+  const open = (id: string, revisit = false, drilling = false) => {
+    train(drilling)
     setActive(id)
     setReview(revisit)
     bump(attempt + 1)
     if (id) {
       setGrade(gradeOf(id))
+      if (filter >= 0 && !chapters[filter].lessons.some((l) => l.id === id) && !id.includes('-')) select(-1)
       save(id, {})
     }
     window.scrollTo(0, 0)
   }
-  const units = lessons.slice((grade - 1) * 9, grade * 9)
+  const chapters = curriculum[grade - 1]
+  const units = chapters.flatMap((u) => u.lessons)
+  const gamesList = missions(chapters, school, grade)
+  const quiz = (i: number) => activityId(grade, 'quiz', i)
+  const mission = (i: number) => activityId(grade, 'mission', i)
+  const index = Number(active.split('-')[2])
+  const isQuiz = active.startsWith('quiz-')
+  const isMission = active.startsWith('mission-')
+  const chapter = chapters.find((u) => u.lessons.some((l) => l.id === active))
+  const previous = chapter?.lessons[(chapter?.lessons.findIndex((l) => l.id === active) ?? 0) - 1]
   const game = 'game' + grade
   const lesson = units.find((l) => l.id === active)
   const completed = units.filter((l) => card(l.id).step === 4).length
@@ -101,7 +124,14 @@ export function Lab({
           {school === '고' && <small>학년은 추천 순서예요. 수강 중인 과목에 맞춰 자유롭게 선택하세요.</small>}
           <div className="mathGrades">
             {grades.map((name, i) => (
-              <button key={name} aria-pressed={grade === i + 1} onClick={() => setGrade(i + 1)}>
+              <button
+                key={name}
+                aria-pressed={grade === i + 1}
+                onClick={() => {
+                  select(-1)
+                  setGrade(i + 1)
+                }}
+              >
                 {school}
                 {i + 1} <span>{name}</span>
               </button>
@@ -111,10 +141,10 @@ export function Lab({
             <div>
               <div className="mathLabel">
                 {school}
-                {grade} 수학 실험실　·　실험 9개 중 {completed}개 완료
+                {grade} 수학 실험실　·　실험 {units.length}개 중 {completed}개 완료
               </div>
               <h2>{resume === game ? games[grade - 1] : next?.title}</h2>
-              <p>{resume === game ? topics[grade - 1] : next?.explore}</p>
+              <p>{resume === game ? topics[grade - 1] : next?.model ? next.question : next?.explore}</p>
               <button className="primary" onClick={() => open(resume)}>
                 {card(resume).step === 4
                   ? '다시 도전'
@@ -128,7 +158,9 @@ export function Lab({
             </div>
             <div className="mathEmblem" aria-hidden="true">
               <Badge />
-              <span>{completed} / 9</span>
+              <span>
+                {completed} / {units.length}
+              </span>
             </div>
           </div>
           {refresh.length > 0 && (
@@ -145,23 +177,76 @@ export function Lab({
             <h2>주제별 실험</h2>
             <small>원하는 순서로 시작하세요</small>
           </div>
+          <div className="mathFilters">
+            {['전체', ...chapters.map((c) => c.title)].map((name, i) => (
+              <button key={name} aria-pressed={filter === i - 1} onClick={() => select(i - 1)}>
+                {name}
+              </button>
+            ))}
+          </div>
           <div className="mathUnits">
             {units.map((l, i) => {
+              if (filter >= 0 && !chapters[filter].lessons.includes(l)) return null
               const step = card(l.id).step
               return (
-                <button key={l.id} onClick={() => open(l.id)} data-done={step === 4}>
-                  <span className="mathIndex">{step === 4 ? <Check /> : '0' + (i + 1)}</span>
+                <button key={l.id} data-topic={l.id} onClick={() => open(l.id)} data-done={step === 4}>
+                  <span className="mathIndex">{step === 4 ? <Check /> : String(i + 1).padStart(2, '0')}</span>
                   <span>
                     {l.title}
                     <small>
                       {book.cards[l.id] ? stages[step] : '시작 전'}
-                      {card(l.id).reviewed ? ' · 복습 완료' : ''}
+                      {card(l.id).reviewed ? ' · 복습 ' + (card(l.id).reviews ?? 1) + '회' : ''}
+                      {card(l.id).score != null ? ' · 연습 ' + card(l.id).score + '%' : ''}
                     </small>
                   </span>
                   <ArrowRight className="push" />
                 </button>
               )
             })}
+          </div>
+          <div className="mathBetween">
+            <h2>실력 확인</h2>
+            <small>첫 시도 정답률을 기록해요</small>
+          </div>
+          <div className="mathUnits mathAssess">
+            {[...chapters.map((c) => c.title), '학년 종합'].map((name, i) => {
+              const c = card(quiz(i))
+              return (
+                <button key={name} data-quiz={i} onClick={() => open(quiz(i))}>
+                  <span>
+                    {name}
+                    <small>
+                      {i === chapters.length ? '단원별 두 문제' : chapters[i].lessons.length + '문제'}
+                      {c.score !== undefined ? ' · ' + c.score + '%' : ''}
+                    </small>
+                    {c.weak?.length ? (
+                      <small className="warning">
+                        보충 추천 · {c.weak.map((id) => units.find((l) => l.id === id)?.title).join(', ')}
+                      </small>
+                    ) : null}
+                  </span>
+                  <ArrowRight className="push" />
+                </button>
+              )
+            })}
+          </div>
+          <div className="mathBetween">
+            <h2>수학 게임</h2>
+            <small>게임마다 세 판에 도전하세요</small>
+          </div>
+          <div className="mathUnits mathMissions">
+            {gamesList.map((m, i) => (
+              <button key={m.name} data-mission={i} onClick={() => open(mission(i))}>
+                <Gamepad2 />
+                <span>
+                  {m.name}
+                  <small>
+                    {['크기 순서', '목표 찾기', '두 수의 합'][i]} ·{' '}
+                    {card(mission(i)).step === 4 ? '완료' : card(mission(i)).step + ' / 3'}
+                  </small>
+                </span>
+              </button>
+            ))}
           </div>
           <button className="mathGameEntry" onClick={() => open(game)}>
             <Gamepad2 />
@@ -182,20 +267,59 @@ export function Lab({
               {grade} 목록
             </button>
             <small>
-              {lesson ? '실험 ' + number + ' / 9' : '종합 게임'}　·　{grades[grade - 1]}
+              {practice
+                ? '집중 연습'
+                : isQuiz
+                  ? '실력 확인'
+                  : lesson
+                    ? '실험 ' + number + ' / ' + units.length
+                    : '수학 게임'}
+              　·　{grades[grade - 1]}
             </small>
           </div>
-          {lesson ? (
-            <Study
-              Diagram={Diagram}
+          {isQuiz || (lesson && practice) ? (
+            <Drill
               key={attempt}
-              lesson={lesson}
-              card={card(active)}
-              save={(patch) => save(active, patch)}
-              review={review}
-              next={() => open(units[number]?.id ?? game)}
-              restart={() => open(active, true)}
+              title={lesson?.title ?? chapters[index]?.title ?? '학년 종합'}
+              practice={practice}
+              lessons={
+                lesson
+                  ? [lesson]
+                  : (chapters[index]?.lessons ?? chapters.flatMap((u) => [u.lessons[0], u.lessons.at(-1)!]))
+              }
+              finish={({ score, weak }) => save(active, practice ? { score } : { score, weak, step: 4 })}
+              open={open}
+              back={() => open('')}
             />
+          ) : isMission ? (
+            <Mission
+              key={attempt}
+              mission={gamesList[index]}
+              mode={index}
+              step={card(active).step}
+              save={(step) => save(active, { step })}
+              back={() => open('')}
+            />
+          ) : lesson ? (
+            <>
+              <div className="mathBetween mathRelated">
+                <small>{chapter?.title}</small>
+                {previous && <button onClick={() => open(previous.id)}>앞 주제 · {previous.title}</button>}
+                <button onClick={() => open(active, false, true)}>
+                  집중 연습 {exercises(lesson).length}문제
+                </button>
+              </div>
+              <Study
+                Diagram={lesson.model ? ModelDiagram : Diagram}
+                key={attempt}
+                lesson={lesson}
+                card={card(active)}
+                save={(patch) => save(active, patch)}
+                review={review}
+                next={() => open(units[number]?.id ?? game)}
+                restart={() => open(active, true)}
+              />
+            </>
           ) : (
             <Feature>
               <Expedition
@@ -251,7 +375,7 @@ function Response({
         <input
           required
           aria-label="숫자 답"
-          placeholder="숫자만 입력"
+          placeholder="예) 1/2, √2"
           aria-describedby="answer-format"
           value={value}
           disabled={result === 'yes'}
@@ -268,15 +392,15 @@ function Response({
           힌트
         </button>
       </div>
-      <small id="answer-format">단위와 % 기호는 빼고 정수 또는 소수로 입력하세요.</small>
+      <small id="answer-format">{formatHelp}</small>
       {help && result !== 'no' && <p className="warning">{hint}</p>}
       <div role="status">
         {result === 'format' && (
           <p className="error">
-            입력 형식을 확인하세요. −2나 0.5처럼 숫자만 써 주세요. 오답으로 기록하지 않았어요.
+            입력 형식을 확인하세요. 예시와 같은 형식으로 써 주세요. 오답으로 기록하지 않았어요.
           </p>
         )}
-        {result === 'no' && <p className="error">다시 생각해 보세요. {hint}</p>}
+        {result === 'no' && <p className="error">{guidance(parseAnswer(value)!, answer, hint)}</p>}
         {result === 'yes' && solution && (
           <>
             <p className="green">정답이에요. {solution}</p>
@@ -314,9 +438,10 @@ function Study({
   const [feedback, tell] = useState('')
   const [predicted, predict] = useState(false)
   const [correctFirst] = useState(() => Math.random() < 0.5)
-  const [q, answer, hint, solution] = l.problems[review ? 1 : 0]
+  const [problem] = useState(() => (review ? exercises(l)[1 + (card.reviews ?? 0)] : l.problems[0]))
+  const [q, answer, hint, solution] = problem
   const value = l.value(a, b)
-  const miss = () => save({ mistakes: card.mistakes + 1, reviewed: false })
+  const miss = () => save({ mistakes: card.mistakes + 1, reviewed: false, reviews: 0 })
   const reset = () => {
     setA(l.dials[0][3])
     setB(l.dials[1][3])
@@ -329,7 +454,7 @@ function Study({
     predict(false)
     setStep(n)
     if (n > card.step) save({ step: n, ...(n === 4 ? { completed: Date.now() } : {}) })
-    else if (n === 4 && review) save({ reviewed: true })
+    else if (n === 4 && review) save(reviewed(card))
     window.scrollTo(0, 0)
   }
   const hit = Math.abs(value - l.goal) < 1e-8
@@ -446,6 +571,7 @@ function Study({
               <p>{l.example}</p>
               {!experiment && <p>{l.rule}</p>}
             </details>
+            {experiment && <Extra lesson={l} key={a + ',' + b} a={a} b={b} />}
           </div>
         </div>
       ) : (
@@ -463,8 +589,12 @@ function Study({
                     tell('')
                   }}
                 >
-                  {l.context}
-                  <br />
+                  {!l.model && (
+                    <>
+                      {l.context}
+                      <br />
+                    </>
+                  )}
                   {l.predict.map((n, i) => dialText(l.dials[i], n)).join('　·　')}
                   <br />
                   <strong>{l.question}</strong>
@@ -520,6 +650,11 @@ function Study({
                 <CircleCheck /> {review ? '복습' : '주제 학습'} 완료
               </h3>
               <p>{l.rule}</p>
+              <p>
+                {reviewDelay(card)
+                  ? '다음 복습 간격 · ' + reviewDelay(card) + '일'
+                  : '네 차례의 복습을 마쳤어요.'}
+              </p>
               <div className="mathInput">
                 <button className="primary" onClick={next}>
                   다음 학습

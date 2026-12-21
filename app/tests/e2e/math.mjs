@@ -6,7 +6,12 @@ import { lessons as middleLessons, display } from '../../src/math/middle/lessons
 import { lessons as highLessons } from '../../src/math/high/lessons.ts'
 import { dialText, resultText } from '../../src/math/lesson.ts'
 const high = process.argv.includes('--high')
-const lessons = high ? highLessons : middleLessons
+import { curriculum as middle } from '../../src/math/middle/curriculum.ts'
+import { curriculum as upper } from '../../src/math/high/curriculum.ts'
+import { missions } from '../../src/math/boards.ts'
+import { allLessons, exercises } from '../../src/math/course.ts'
+const curriculum = high ? upper : middle
+const lessons = process.argv.includes('--all') ? allLessons(curriculum) : high ? highLessons : middleLessons
 const school = high ? '고' : '중'
 const chunk = high ? 'math-high' : 'math-middle'
 const dir = 'test-output/' + chunk
@@ -30,7 +35,7 @@ const layout = async () =>
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 const grade = (i) => el('.mathGrades button').nth(i).click()
 const checkPlane = async (id) => {
-  const { dx, dy, clipped, slope } = await el('.mathDiagram').evaluate((svg) => {
+  const { dx, dy, clipped, slope } = await el('.mathPaper .mathDiagram').evaluate((svg) => {
     const rect = (selector) => svg.querySelector(selector).getBoundingClientRect()
     const bounds = rect('[data-plane]')
     const dx = rect('[data-x="1"]').x - rect('[data-x="0"]').x
@@ -62,196 +67,314 @@ try {
   await page.goto('http://127.0.0.1:' + server.httpServer.address().port + '/')
   assert.deepEqual(mathChunks(), [])
   await click(school + '등수학')
-  await el('.mathUnits').waitFor()
+  await el('.mathUnits:not(.mathAssess,.mathMissions)').waitFor()
   assert.deepEqual(mathChunks(), [chunk])
   assert.equal(new URL(page.url()).hash, high ? '#math-high' : '#math')
   await shot('home')
-  let planes = 0
-  for (const [i, l] of lessons.entries()) {
-    if (process.argv.includes('--games')) break
-    if (i % 9 === 0) await grade(i / 9)
-    await el('.mathUnits button')
-      .nth(i % 9)
-      .click()
-    await el('.mathDiagram').waitFor()
-    const graph = await el('[data-plane]').count()
-    if (graph) {
-      planes++
-      await checkPlane(l.id)
+  if (process.argv.includes('--assess')) {
+    for (const [g, units] of curriculum.entries()) {
+      await grade(g)
+      await page.setViewportSize({ width: 360, height: 780 })
+      for (let i = 0; i <= units.length; i++) {
+        const entry = el('[data-quiz="' + i + '"]')
+        const topics = units[i]?.lessons ?? units.flatMap((u) => [u.lessons[0], u.lessons.at(-1)])
+        if (i < units.length) {
+          await el('.mathFilters button')
+            .nth(i + 1)
+            .click()
+          assert.equal(await el('[data-topic]').count(), topics.length)
+        }
+        await entry.click()
+        let retry
+        for (const [j, l] of topics.entries()) {
+          const q = await el('.mathQuestion form p').first().textContent()
+          const task = exercises(l).find((p) => p[0] === q)
+          assert.ok(task, l.id)
+          if (!j) {
+            retry = task
+            await submit('1/0')
+            await page.getByText('입력 형식을 확인하세요.').waitFor()
+            await submit(display(task[1] + 1))
+          } else await submit(display(task[1]))
+          await click('다음으로')
+        }
+        const score = Math.round((100 * (topics.length - 1)) / topics.length) + '%'
+        assert.ok((await el('.mathQuestion h3').innerText()).includes(score))
+        await click('오답 1개 다시 풀기')
+        assert.equal(await el('.mathQuestion form p').first().textContent(), retry[0])
+        await submit(display(retry[1]))
+        await click('다음으로')
+        await page.getByText('오답 풀이 완료', { exact: true }).waitFor()
+        await click('목록으로')
+        await page.reload()
+        const record = await entry.innerText()
+        assert.ok(record.includes(score) && record.includes(topics[0].title), record)
+        await layout()
+        console.log('Passed assessment', g + 1, i)
+      }
     }
-    await shot(l.id)
-    await page.setViewportSize({ width: 360, height: 780 })
-    await layout()
-    const range = el('input[type=range]')
-    const [[, x0, x1, x], [, y0, y1, y]] = l.dials
-    if (graph) {
-      for (const [a, b] of [
-        [x0, y0],
-        [x0, y1],
-        [x1, y1],
-        [x1, y0],
-        [x, y],
-      ]) {
-        await range.first().fill(String(a))
-        await range.last().fill(String(b))
+    assert.deepEqual(errors, [])
+  } else {
+    let planes = 0
+    for (const [i, l] of lessons.entries()) {
+      if (process.argv.includes('--games')) break
+      const g = curriculum.findIndex((units) => units.some((u) => u.lessons.includes(l)))
+      await grade(g)
+      await el('[data-topic="' + l.id + '"]').click()
+      await el('.mathPaper .mathDiagram').waitFor()
+      const graph = !l.model && (await el('[data-plane]').count())
+      if (graph) {
+        planes++
         await checkPlane(l.id)
       }
-    }
-    assert.deepEqual(
-      await el('.mathPanel label').allTextContents(),
-      l.dials.map((d) => dialText(d, d[3])),
-    )
-    await click('현재 값을 기준으로 설정')
-    await range.first().fill(String(x === x0 ? x1 : x0))
-    assert.match(await el('.mathCompare').innerText(), /기준값/)
-    await layout()
-    await click('예측해 보기')
-    assert.equal(await el('.mathQuestion strong').innerText(), l.question)
-    const prompt = await el('.mathQuestion').innerText()
-    for (const [j, n] of l.predict.entries()) assert.ok(prompt.includes(dialText(l.dials[j], n)))
-    if (i === 0) {
-      const mistakes = () =>
-        page.evaluate(
-          (key) => {
-            const data = JSON.parse(localStorage.getItem(key))
-            return data.cards[data.last].mistakes
-          },
-          high ? 'full-in-love.math.high.v1' : 'full-in-love.math.v1',
-        )
-      await submit('4개')
-      assert.match(await el('.mathQuestion .error').innerText(), /입력 형식/)
-      assert.equal(await mistakes(), 0)
-      await submit(123)
-      await el('.mathQuestion .error').waitFor()
-      assert.equal(await mistakes(), 1)
-      await page.reload()
-      await click('이어서 학습')
-    }
-    await submit(display(l.value(...l.predict)))
-    assert.equal(await el('.mathQuestion strong').innerText(), resultText(l, l.value(...l.predict)))
-    await click(l.trap)
-    await el('.mathQuestion .warning').waitFor()
-    assert.ok((await el('.mathQuestion .warning').innerText()).includes(l.rule))
-    assert.match(await el('.mathOption:disabled').innerText(), /오답/)
-    if (i === 0) await shot('feedback')
-    await layout()
-    await click(l.rule)
-    assert.ok((await el('.mathPanel h3').innerText()).includes(resultText(l, l.goal)))
-    await click('목표 확인')
-    await el('.mathPanel .warning').waitFor()
-    let pair
-    for (let a = x0; a <= x1; a++)
-      for (let b = y0; b <= y1; b++) if (Math.abs(l.value(a, b) - l.goal) < 1e-8) pair = [a, b]
-    await range.first().fill(String(pair[0]))
-    await range.last().fill(String(pair[1]))
-    await click('목표 확인')
-    await click('혼자 풀기')
-    await submit(l.problems[0][1])
-    await click('풀이 마치기')
-    await click('복습 문제')
-    await submit(l.problems[1][1])
-    await click('풀이 마치기')
-    await layout()
-    await click(school + (1 + Math.floor(i / 9)) + ' 목록')
-    await page.setViewportSize({ width: 1280, height: 875 })
-    console.log('Passed', l.id)
-  }
-  // The three grades share one course chunk. The runtime stays out of the experiments.
-  if (!process.argv.includes('--games')) assert.equal(planes, high ? 14 : 5)
-  assert.deepEqual(mathChunks(), [chunk])
-  assert.ok(!scripts.has('game') && !scripts.has('codemirror'))
-  const answers = high
-    ? [
-        [
-          [4, 3],
-          [6, 8],
-          [7, 6],
-        ],
-        [
-          [2, 2],
-          [3, 2],
-          [3, 3],
-        ],
-        [
-          [2, 1],
-          [4, 3],
-          [6, 7],
-        ],
-      ]
-    : [
-        [
-          [3, 2],
-          [3, 4],
-          [6, 3],
-        ],
-        [
-          [1, 2],
-          [2, 2],
-          [-1, 8],
-        ],
-        [
-          [2, 4],
-          [4, 8],
-          [5, 9],
-        ],
-      ]
-  for (let i = 0; i < 3; i++) {
-    await grade(i)
-    await el('.mathGameEntry').click()
-    const running = () => el('.mathExpedition[data-state=Running] canvas').waitFor({ timeout: 20000 })
-    await running()
-    assert.deepEqual(mathChunks(), [chunk, chunk + '-game'])
-    const play = (high ? ['궤도 시험', '불 밝히기', '혜성 발사'] : ['출항', '열차 출발', '물 뿌리기'])[i]
-    await click(play)
-    await el('.mathExpedition .warning:not(:empty)').waitFor()
-    for (const [j, pair] of answers[i].entries()) {
-      await page.waitForFunction(
-        (round) =>
-          document.querySelector('.mathExpedition small')?.textContent.trim().startsWith(String(round)),
-        j + 1,
+      if (['quadrant', 'rational'].includes(l.id)) {
+        await el('.mathExample summary').filter({ hasText: '좌표 찍기' }).click()
+        await el('[aria-label="좌표 답"]').fill(l.id === 'quadrant' ? '(-1, -1)' : '(3,2)')
+        await click('좌표 확인')
+        await page.getByText('정확한 위치예요!').waitFor()
+      }
+      if (['chance', 'binDist'].includes(l.id)) {
+        await el('.mathExample summary').filter({ hasText: '확률 실험' }).click()
+        await click('1,000회 시행')
+        await page.getByText(/1000회 중/).waitFor()
+      }
+      await shot(l.id)
+      await page.setViewportSize({ width: 360, height: 780 })
+      await layout()
+      const range = el('input[type=range]')
+      const [[, x0, x1, x], [, y0, y1, y]] = l.dials
+      if (graph) {
+        for (const [a, b] of [
+          [x0, y0],
+          [x0, y1],
+          [x1, y1],
+          [x1, y0],
+          [x, y],
+        ]) {
+          await range.first().fill(String(a))
+          await range.last().fill(String(b))
+          await checkPlane(l.id)
+        }
+      }
+      assert.deepEqual(
+        await el('.mathPanel label').allTextContents(),
+        l.dials.map((d) => dialText(d, d[3])),
       )
-      if (j === 1) {
+      await click('현재 값을 기준으로 설정')
+      await range.first().fill(String(x === x0 ? x1 : x0))
+      assert.match(await el('.mathCompare').innerText(), /기준값/)
+      await layout()
+      await click('예측해 보기')
+      assert.equal(await el('.mathQuestion strong').innerText(), l.question)
+      const prompt = await el('.mathQuestion').innerText()
+      for (const [j, n] of l.predict.entries()) assert.ok(prompt.includes(dialText(l.dials[j], n)))
+      if (i === 0) {
+        const mistakes = () =>
+          page.evaluate(
+            (key) => {
+              const data = JSON.parse(localStorage.getItem(key))
+              return data.cards[data.last].mistakes
+            },
+            high ? 'full-in-love.math.high.v1' : 'full-in-love.math.v1',
+          )
+        await submit('4개')
+        assert.match(await el('.mathQuestion .error').innerText(), /입력 형식/)
+        assert.equal(await mistakes(), 0)
+        await submit(123)
+        await el('.mathQuestion .error').waitFor()
+        assert.equal(await mistakes(), 1)
         await page.reload()
         await click('이어서 학습')
-        await running()
       }
-      await page.setViewportSize(j === 1 ? { width: 360, height: 780 } : { width: 1280, height: 875 })
-      for (const [k, val] of pair.entries()) {
-        const buttons = el('.mathCounter').nth(k).locator('button')
-        for (let n = 0; n < Math.abs(val); n++) await buttons.nth(val < 0 ? 0 : 1).click()
-      }
-      await page.waitForFunction(
-        (pair) =>
-          [...document.querySelectorAll('.mathCounter output')].every(
-            (o, k) => Number(o.textContent) === pair[k],
-          ),
-        pair,
-      )
+      await submit(display(l.value(...l.predict)))
+      assert.equal(await el('.mathQuestion strong').innerText(), resultText(l, l.value(...l.predict)))
+      await click(l.trap)
+      await el('.mathQuestion .warning').waitFor()
+      assert.ok((await el('.mathQuestion .warning').innerText()).includes(l.rule))
+      assert.match(await el('.mathOption:disabled').innerText(), /오답/)
+      if (i === 0) await shot('feedback')
       await layout()
-      for (const [k, val] of pair.entries()) {
-        assert.ok((await el('.mathCounter span').nth(k).innerText()).endsWith(' = ' + val))
-      }
-      await click(play)
-      await el('.mathExpedition .green').waitFor()
-      if (j < 2) await shot('game' + i + '-' + j)
-      await click(j === 2 ? '목록으로' : '다음 판')
-      console.log('Game', i + 1, j + 1)
+      await click(l.rule)
+      assert.ok((await el('.mathPanel h3').innerText()).includes(resultText(l, l.goal)))
+      await click('목표 확인')
+      await el('.mathPanel .warning').waitFor()
+      let pair
+      for (let a = x0; a <= x1; a++)
+        for (let b = y0; b <= y1; b++) if (Math.abs(l.value(a, b) - l.goal) < 1e-8) pair = [a, b]
+      await range.first().fill(String(pair[0]))
+      await range.last().fill(String(pair[1]))
+      await click('목표 확인')
+      await click('혼자 풀기')
+      await submit(display(l.problems[0][1]))
+      await click('풀이 마치기')
+      await click('복습 문제')
+      await submit(display(l.problems[1][1]))
+      await click('풀이 마치기')
+      await layout()
+      await click(school + (g + 1) + ' 목록')
+      await page.setViewportSize({ width: 1280, height: 875 })
+      console.log('Passed', l.id)
     }
+    // The three grades share one course chunk. The runtime stays out of the experiments.
+    if (!process.argv.includes('--games')) assert.equal(planes, high ? 14 : 5)
+    assert.deepEqual(mathChunks(), [chunk])
+    assert.ok(!scripts.has('game') && !scripts.has('codemirror'))
+    if (!process.argv.includes('--games')) {
+      await grade(0)
+      const unit = curriculum[0][0]
+      const topic = unit.lessons.find((l) => l.model)
+      await el('[data-topic="' + topic.id + '"]').click()
+      const problems = exercises(topic)
+      await click('집중 연습 ' + problems.length + '문제')
+      for (const [, answer] of problems) {
+        await submit(display(answer))
+        await click('다음으로')
+      }
+      assert.match(await el('.mathQuestion').innerText(), /100%/)
+      await click('목록으로')
+      await el('[data-quiz="0"]').click()
+      for (const l of unit.lessons) {
+        const q = await el('.mathQuestion form p').first().textContent()
+        const task = exercises(l).find((p) => p[0] === q)
+        await submit(display(task[1]))
+        await click('다음으로')
+      }
+      await click('목록으로')
+      await page.reload()
+      assert.match(await el('[data-quiz="0"]').innerText(), /100%/)
+    }
+    const answers = high
+      ? [
+          [
+            [4, 3],
+            [6, 8],
+            [7, 6],
+          ],
+          [
+            [2, 2],
+            [3, 2],
+            [3, 3],
+          ],
+          [
+            [2, 1],
+            [4, 3],
+            [6, 7],
+          ],
+        ]
+      : [
+          [
+            [3, 2],
+            [3, 4],
+            [6, 3],
+          ],
+          [
+            [1, 2],
+            [2, 2],
+            [-1, 8],
+          ],
+          [
+            [2, 4],
+            [4, 8],
+            [5, 9],
+          ],
+        ]
+    for (let i = 0; i < 3; i++) {
+      await grade(i)
+      for (const [mode, mission] of missions(curriculum[i], school, i + 1).entries()) {
+        const entry = el('[data-mission="' + mode + '"]')
+        await entry.click()
+        for (const [r, l] of mission.levels.entries()) {
+          const buttons = el('.mathTiles button')
+          await buttons.first().waitFor()
+          if (!r) {
+            await page.setViewportSize({ width: 360, height: 780 })
+            await layout()
+          }
+          const values = (await buttons.allTextContents()).map((label) => {
+            const [a, b] = label.match(/-?\d+/g).map(Number)
+            return l.value(a, b)
+          })
+          const target = Number((await el('.mathQuestion p.mathLabel').innerText()).match(/-?\d+/)?.[0])
+          let picks = []
+          if (mode === 0) picks = values.map((_, k) => k).sort((x, y) => values[x] - values[y])
+          else if (mode === 1) picks = [values.indexOf(target)]
+          else {
+            for (let j = 0; j < values.length; j++) {
+              const k = values.findIndex((v, k) => k !== j && v + values[j] === target)
+              if (k >= 0) {
+                picks = [j, k]
+                break
+              }
+            }
+          }
+          assert.ok(picks.length && !picks.includes(-1), l.id)
+          for (const k of picks) await buttons.nth(k).click()
+          await click(r === 2 ? '목록으로' : '다음 판')
+          if (!r) {
+            await page.reload()
+            await entry.click()
+          }
+        }
+        assert.match(await entry.innerText(), /완료/)
+        console.log('Passed mission', mission.name)
+      }
+      await page.setViewportSize({ width: 1280, height: 875 })
+      await el('.mathGameEntry').click()
+      const running = () => el('.mathExpedition[data-state=Running] canvas').waitFor({ timeout: 20000 })
+      await running()
+      assert.deepEqual(mathChunks(), [chunk, chunk + '-game'])
+      const play = (high ? ['궤도 시험', '불 밝히기', '혜성 발사'] : ['출항', '열차 출발', '물 뿌리기'])[i]
+      await click(play)
+      await el('.mathExpedition .warning:not(:empty)').waitFor()
+      for (const [j, pair] of answers[i].entries()) {
+        await page.waitForFunction(
+          (round) =>
+            document.querySelector('.mathExpedition small')?.textContent.trim().startsWith(String(round)),
+          j + 1,
+        )
+        if (j === 1) {
+          await page.reload()
+          await click('이어서 학습')
+          await running()
+        }
+        await page.setViewportSize(j === 1 ? { width: 360, height: 780 } : { width: 1280, height: 875 })
+        for (const [k, val] of pair.entries()) {
+          const buttons = el('.mathCounter').nth(k).locator('button')
+          for (let n = 0; n < Math.abs(val); n++) await buttons.nth(val < 0 ? 0 : 1).click()
+        }
+        await page.waitForFunction(
+          (pair) =>
+            [...document.querySelectorAll('.mathCounter output')].every(
+              (o, k) => Number(o.textContent) === pair[k],
+            ),
+          pair,
+        )
+        await layout()
+        for (const [k, val] of pair.entries()) {
+          assert.ok((await el('.mathCounter span').nth(k).innerText()).endsWith(' = ' + val))
+        }
+        await click(play)
+        await el('.mathExpedition .green').waitFor()
+        if (j < 2) await shot('game' + i + '-' + j)
+        await click(j === 2 ? '목록으로' : '다음 판')
+        console.log('Game', i + 1, j + 1)
+      }
+      assert.match(await el('.mathGameEntry').innerText(), /완료/)
+    }
+    const other = high ? '중' : '고'
+    await click(other + '등수학')
+    await el('.mathLab[data-school="' + other + '"] .mathUnits:not(.mathAssess,.mathMissions)').waitFor()
+    assert.equal(new URL(page.url()).hash, high ? '#math' : '#math-high')
+    assert.equal(await el('.mathUnits [data-done=true]').count(), 0)
+    assert.match(await el('.mathGameEntry').innerText(), /0 \/ 3/)
+    await click(school + '등수학')
+    await el('.mathLab[data-school="' + school + '"] .mathUnits:not(.mathAssess,.mathMissions)').waitFor()
     assert.match(await el('.mathGameEntry').innerText(), /완료/)
+    await click('프로젝트')
+    await page.getByRole('heading', { name: '나만의 게임 만들기' }).waitFor()
+    assert.equal(new URL(page.url()).hash, '')
+    assert.deepEqual(errors, [])
   }
-  const other = high ? '중' : '고'
-  await click(other + '등수학')
-  await el('.mathLab[data-school="' + other + '"] .mathUnits').waitFor()
-  assert.equal(new URL(page.url()).hash, high ? '#math' : '#math-high')
-  assert.equal(await el('.mathUnits [data-done=true]').count(), 0)
-  assert.match(await el('.mathGameEntry').innerText(), /0 \/ 3/)
-  await click(school + '등수학')
-  await el('.mathLab[data-school="' + school + '"] .mathUnits').waitFor()
-  assert.match(await el('.mathGameEntry').innerText(), /완료/)
-  await click('프로젝트')
-  await page.getByRole('heading', { name: '나만의 게임 만들기' }).waitFor()
-  assert.equal(new URL(page.url()).hash, '')
-  assert.deepEqual(errors, [])
 } catch (e) {
   console.error(errors, await page.locator('body').innerText())
   await shot('failure')

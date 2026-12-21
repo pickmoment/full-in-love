@@ -1,0 +1,156 @@
+import { dialText, display, relation, resultText, type Lesson, type Problem } from './lesson.ts'
+
+type Range = [number, number]
+type Pair = [number, number]
+export type Chapter = [title: string, topics: (Lesson | string)[]]
+export type Unit = { title: string; lessons: Lesson[] }
+export function course(core: Lesson[], grades: Chapter[][]): Unit[][] {
+  const byId = new Map(core.map((l) => [l.id, l]))
+  return grades.map((units) =>
+    units.map(([title, topics]) => ({
+      title,
+      lessons: topics.map((t) => {
+        if (typeof t !== 'string') return t
+        const lesson = byId.get(t)
+        if (!lesson) throw Error(t)
+        return lesson
+      }),
+    })),
+  )
+}
+export const allLessons = (grades: Unit[][]) => grades.flat().flatMap((u) => u.lessons)
+
+type Model = Omit<Lesson, 'problems'>
+const conditions = (l: Model, p: Pair) => p.map((n, i) => dialText(l.dials[i], n)).join(', ')
+function direct(l: Model, p: Pair): Problem {
+  const y = l.value(...p)
+  return [
+    (l.model ? '' : l.context + ' ') + conditions(l, p) + '. ' + l.question,
+    y,
+    l.rule,
+    l.formula(...p) + ' → ' + resultText(l, y) + ' · ' + l.rule,
+  ]
+}
+function pairs(l: Pick<Lesson, 'dials'>) {
+  const [[, x, X], [, y, Y]] = l.dials
+  const points: Pair[] = []
+  for (let a = x; a <= X; a++) for (let b = y; b <= Y; b++) points.push([a, b])
+  return points
+}
+const same = (p: Pair, q: Pair) => p[0] === q[0] && p[1] === q[1]
+const start = (l: Model): Pair => [l.dials[0][3], l.dials[1][3]]
+// Keep prediction, worked example and independent questions on different inputs.
+function samples(l: Model) {
+  const pool = pairs(l).filter((p) => !same(p, l.predict) && !same(p, start(l)))
+  return Array.from(
+    { length: 10 },
+    (_, i) => pool[Math.floor(pool.length * [0.32, 0.76, 0.1, 0.45, 0.65, 0.9, 0.22, 0.55, 0.01, 0.99][i])],
+  )
+}
+export function topic(
+  id: string,
+  title: string,
+  question: string,
+  expression: string,
+  value: Lesson['value'],
+  rule: string,
+  trap: string,
+  x: Range = [1, 6],
+  y: Range = [1, 6],
+  metric = '결과',
+): Lesson {
+  const [a, b] = [x, y].map(([lo, hi]) => Math.floor((lo + hi) / 2))
+  const model = {
+    id,
+    title,
+    model: true,
+    context: title + ' · ' + question,
+    question,
+    metric,
+    rule,
+    trap,
+    value,
+    explore: 'b를 고정한 채 a를 바꿔 보세요. 다음에는 a를 고정하고 b를 바꾸면 어떤 차이가 있나요?',
+    dials: [
+      ['a', ...x, a],
+      ['b', ...y, b],
+    ],
+    formula: (m, n) =>
+      expression.replace(/[AB]/g, (s) => {
+        const v = s === 'A' ? m : n
+        return v < 0 ? '(' + v + ')' : String(v)
+      }),
+    predict: [x[0] + 1, y[1] - 1],
+  } satisfies Omit<Lesson, 'problems' | 'goal' | 'example'>
+  const pool = pairs(model)
+  const options = pool.filter((p) => Math.abs(value(...p) - value(a, b)) > 1e-6)
+  if (!options.length) throw Error('변화가 없는 실험 ' + id)
+  // Spread targets across the dial range, keeping the same challenge on reload.
+  const seed = Array.from(id).reduce((n, c) => n + c.charCodeAt(0), 0)
+  const target = options[seed % options.length]
+  const different = options.filter((p) => display(value(...p)) !== display(value(...target)))
+  if (different.length) model.predict = different[Math.floor(different.length * 0.34)]
+  else if (same(target, model.predict)) model.predict = options.find((p) => !same(p, target)) ?? model.predict
+  const example =
+    'a = ' + a + ', b = ' + b + '일 때 ' + model.formula(a, b) + ' → ' + display(value(a, b)) + '. ' + rule
+  const draft = { ...model, example, goal: value(...target) }
+  const [first, second] = samples(draft)
+  return { ...draft, problems: [direct(draft, first), direct(draft, second)] }
+}
+
+export function exercises(l: Lesson): Problem[] {
+  const points = samples(l)
+  const tasks = points.map((p, i): Problem => {
+    const base = direct(l, p)
+    if (i < 4) return base
+    const [a, b] = p,
+      v = l.value(a, b)
+    const d = l.dials[0]
+    const candidates = Array.from({ length: d[2] - d[1] + 1 }, (_, j) => j + d[1])
+    if (
+      i >= 7 &&
+      typeof d[4] !== 'function' &&
+      candidates.filter((n) => display(l.value(n, b)) === display(v)).length === 1
+    ) {
+      return [
+        '조건 찾기 · 다음 질문의 답이 주어졌어요. 「' +
+          (l.model ? l.question : l.context + ' ' + l.question) +
+          '」 ' +
+          dialText(l.dials[1], b) +
+          ', ' +
+          resultText(l, v) +
+          '입니다. ' +
+          d[0] +
+          '의 값은? (' +
+          d[1] +
+          '~' +
+          d[2] +
+          ' 사이의 정수)',
+        a,
+        l.rule,
+        conditions(l, p) + ' → ' + l.formula(a, b) + ' → ' + resultText(l, v),
+      ]
+    }
+    const other = candidates.find((n) => Math.abs(l.value(n, b) - v) > 0.0001)
+    if (other === undefined) return base
+    const before = l.value(other, b)
+    return [
+      '변화량 구하기 · 「' +
+        (l.model ? l.question : l.context + ' ' + l.question) +
+        '」 ' +
+        conditions(l, [other, b]) +
+        '에서 ' +
+        dialText(d, a) +
+        '로 바꾸면 결과의 변화량(나중 값 − 처음 값)은?',
+      v - before,
+      l.rule,
+      l.formula(a, b) +
+        ' ← 이전 계산 ' +
+        l.formula(other, b) +
+        '. 변화량 ' +
+        relation(v - before) +
+        '입니다.',
+    ]
+  })
+  return [...l.problems, ...tasks.slice(l.model ? 2 : 0)]
+}

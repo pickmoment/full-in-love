@@ -1,7 +1,7 @@
 import { lazy } from 'react'
 import { Compass, Triangle, Orbit } from 'lucide-react'
 import { Lab } from '../lab.tsx'
-import { lessons } from './lessons.ts'
+import { curriculum } from './curriculum.ts'
 import { Diagram } from './diagram.tsx'
 import { storageKey, unpack } from './progress.ts'
 const Expedition = lazy(() => import('./math-middle-game.tsx'))
@@ -14,7 +14,7 @@ export default function MiddleMath() {
   return (
     <Lab
       school="중"
-      {...{ grades, games, topics, badges, lessons, Diagram, Expedition, storageKey, unpack }}
+      {...{ grades, games, topics, badges, curriculum, Diagram, Expedition, storageKey, unpack }}
     />
   )
 }

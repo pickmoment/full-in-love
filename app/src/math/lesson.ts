@@ -5,9 +5,10 @@ export type Dial = [
   start: number,
   unit?: string | ((value: number) => string),
 ]
-type Problem = [question: string, answer: number, hint: string, solution: string]
+export type Problem = [question: string, answer: number, hint: string, solution: string]
 export type Lesson = {
   id: string
+  model?: boolean
   title: string
   explore: string
   context: string
@@ -35,7 +36,8 @@ export function dialText(dial: Dial, n: number) {
   const unit = dial[4]
   return dial[0] + ' = ' + (typeof unit === 'function' ? unit(n) : display(n) + (unit ?? ''))
 }
-export const resultText = (l: Lesson, n: number) => l.metric + ' ' + relation(n) + (l.unit ?? '')
+export const resultText = (l: Pick<Lesson, 'metric' | 'unit'>, n: number) =>
+  l.metric + ' ' + relation(n) + (l.unit ?? '')
 
 export type DiagramProps = { lesson: Lesson; a: number; b: number; reveal: boolean }
 export type GameProps = {

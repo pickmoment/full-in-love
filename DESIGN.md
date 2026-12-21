@@ -8,6 +8,12 @@
 
 Full in Love는 사용자가 **Lua를 수정하고, 실행 결과를 보고, 필요한 에셋을 그 자리에서 만들어 다시 실행하는** 브라우저 작업 공간이다. 개발자는 프로젝트 폴더를 꺼내 일반 LÖVE 환경에서 그대로 작업할 수 있다.
 
+### 독립 고등과학 과정
+
+`#science`에서 [실험 화면](app/src/science/science.tsx)을 동적으로 불러온다. 수학 실험실의 목록과 단계별 수업 스타일을 공유한다. [주제](app/src/science/topic.ts)의 조건과 결과 배열을 같은 인덱스로 연결해 [교구](app/src/science/instrument.tsx), [조건별 해설](app/src/science/reading.ts), 기록 표, 평가와 보고서에 사용한다. 주제 ID로 [수업과 응용 과제](app/src/science/activities.ts)를 연결한다.
+
+[과정과 진도](app/src/science/course.ts)는 `full-in-love.science.v1`에 마지막 주제 ID와 주제별 도달 단계, 관찰 인덱스, 서술 기록, 단원 평가 정오를 저장한다. 이전 버전의 예측과 완료 기록도 읽는다. 관찰 인덱스가 가리키는 조건의 의미가 바뀌면 새 주제 ID를 쓰거나 저장 기록을 이관한다.
+
 ### 독립 수학 과정
 
 홈에서 선택한 학교급의 진입점과 [공통 실험실](app/src/math/lab.tsx)을 동적으로 불러온다. [중등 90개](app/src/math/middle/curriculum.ts)와 [고등 120개](app/src/math/high/curriculum.ts)의 주제를 학년별 다섯 단원에 배치한다. 수업 순서와 무관하게 학교급 안에서 주제 ID로 진도를 복원한다. 기존 수업과 신규 수업은 [공통 수업 형식](app/src/math/lesson.ts)을 사용한다. [실험 교구](app/src/math/models.tsx)는 개념별 그림 또는 조절값에 따른 결과 비교 그래프를 제공한다. 종합 게임을 열 때만 해당 게임 모듈과 실행기를 불러온다.

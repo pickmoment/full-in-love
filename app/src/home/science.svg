@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 72" shape-rendering="crispEdges">
+  <defs>
+    <pattern id="tiles" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#163546" stroke="#21465b"/></pattern>
+    <path id="spark" d="M-4-1h3v-3h2v3h3v2H1v3h-2V1h-3z" fill="#fff2ba"/>
+  </defs>
+  <rect width="160" height="72" fill="url(#tiles)"/>
+  <path fill="#101e38" d="M0 60h160v12H0z"/>
+  <path fill="#254662" d="M25 57h111v4H25z"/>
+  <g stroke="#b5faff" stroke-width="2.5" fill="#386482">
+    <path d="M67 10h20v4h-3v13l17 25v5H53v-5l17-25V14h-3z"/>
+    <path d="M107 21h17v4h-2v28l-4 4h-5l-4-4V25h-2zM34 30h13v24l-3 3h-7l-3-3z"/>
+  </g>
+  <path fill="#4ae4b1" d="M66 37h22l11 16v2H55v-2z"/>
+  <path fill="#128f93" d="M65 44h28l6 9v2H55z"/>
+  <path fill="#ff89a9" d="M111 36h9v16l-3 3h-3l-3-3z"/>
+  <path fill="#ffc46f" d="M36 40h9v13l-2 2h-5l-2-2z"/>
+  <path fill="#defff9" d="M73 19h3v9h-3zM68 41h4v4h-4zM78 48h3v3h-3zM82 40h3v3h-3zM112 28h2v11h-2z"/>
+  <use href="#spark" x="52" y="20"/><use href="#spark" x="98" y="13"/><use href="#spark" x="137" y="42"/>
+  <g fill="#88dfba"><circle cx="34" cy="20" r="2"/><circle cx="43" cy="12" r="3"/><circle cx="117" cy="12" r="2"/></g>
+</svg>

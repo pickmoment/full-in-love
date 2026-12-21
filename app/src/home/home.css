@@ -173,10 +173,10 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .landingSections > section:first-child .landingTiles {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .landingSections {
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 28px;
 }
 .landingTiles,
@@ -333,6 +333,23 @@
 .welcome footer {
   padding-top: 32px;
   color: #9290a8;
+}
+@media (min-width: 801px) and (max-width: 1100px) {
+  .landingBar,
+  .landingBar nav {
+    gap: 12px;
+  }
+  .landingBar .push {
+    display: none;
+  }
+}
+@media (min-width: 881px) and (max-width: 1150px) {
+  .tileCaption svg {
+    display: none;
+  }
+  .tileCaption {
+    padding: 10px;
+  }
 }
 @media (max-width: 1030px) {
   .landingSections {
@@ -514,6 +531,14 @@
     font-size: 25px;
   }
 }
+@media (max-width: 700px) {
+  .landingSections > section:first-child .landingTiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .landingBar nav svg {
+    display: none;
+  }
+}
 @media (max-width: 570px) {
   .landingSections > section:first-child .landingTiles {
     grid-template-columns: 1fr;
@@ -532,10 +557,17 @@
     display: none;
   }
 }
+@media (max-width: 430px) {
+  .landingBar nav button {
+    font-size: 12px;
+    padding-inline: 1px;
+    white-space: normal;
+    word-break: keep-all;
+  }
+}
 @media (max-width: 375px) {
   .landingBar nav button {
-    font-size: 13px;
-    padding-inline: 3px;
+    flex: 1 1 auto;
   }
   .landingBar .push {
     font-size: 11px;

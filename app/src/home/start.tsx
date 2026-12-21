@@ -16,6 +16,7 @@ import { target } from '../runtime/integrity.ts'
 import launch from './launch.png'
 import geometry from './geometry.png'
 import orbit from './orbit.svg'
+import science from './science.svg'
 import jewel from './jewel.png'
 
 type Props = {
@@ -23,7 +24,7 @@ type Props = {
   ongoing?: CourseRecord
   busy: boolean
   open: (choice: 'blank' | 'walk' | 'workshop' | Head) => void
-  select: (section: '전체 과정' | '중등수학' | '고등수학') => void
+  select: (section: '전체 과정' | '중등수학' | '고등수학' | '고등과학') => void
   remove: (head: Head) => void
   restore: () => void
 }
@@ -159,6 +160,13 @@ export function Start(props: Props) {
               description="고1~3 실험과 응용 게임"
               disabled={busy}
               action={() => select('고등수학')}
+            />
+            <Tile
+              image={science}
+              title="고등과학 실험실"
+              description="통합과학과 탐구 실험"
+              disabled={busy}
+              action={() => select('고등과학')}
             />
           </div>
         </section>

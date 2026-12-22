@@ -1,15 +1,13 @@
 import { useState } from 'react'
 import { display, type Lesson } from './lesson.ts'
-import { board, type missions } from './boards.ts'
+import { board, type Mode, type missions } from './boards.ts'
 export function Mission({
   mission,
-  mode,
   step,
   save,
   back,
 }: {
   mission: ReturnType<typeof missions>[number]
-  mode: number
   step: number
   save: (step: number) => void
   back: () => void
@@ -25,7 +23,7 @@ export function Mission({
       <Puzzle
         key={round}
         l={l}
-        mode={mode}
+        mode={mission.mode}
         last={round === 2}
         clear={() => save(Math.max(step, round === 2 ? 4 : round + 1))}
         next={() => (round === 2 ? back() : setRound(round + 1))}
@@ -41,45 +39,64 @@ function Puzzle({
   last,
 }: {
   l: Lesson
-  mode: number
+  mode: Mode
   clear: () => void
   next: () => void
   last: boolean
 }) {
-  const [{ tiles, goal }] = useState(() => {
+  const [{ tiles, goal, sorted, low, high }] = useState(() => {
     const tiles = board(l)
+    const sorted = tiles.map((t) => t.v)
+    const start = Math.random() < 0.5 ? 0 : 1
     for (let i = tiles.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1))
       ;[tiles[i], tiles[j]] = [tiles[j], tiles[i]]
     }
     const k = Math.floor(Math.random() * 5)
-    return { tiles, goal: tiles[k].v + (mode === 2 ? tiles[(k + 2) % 5].v : 0) }
+    const a = tiles[k].v,
+      b = tiles[(k + 2) % 5].v
+    const goal = mode === 'sum' ? a + b : mode === 'gap' ? Math.abs(a - b) : a
+    return { tiles, goal, sorted, low: sorted[start], high: sorted[start + 3] }
   })
   const [chosen, setChosen] = useState<number[]>([])
   const [feedback, tell] = useState('')
   const [won, win] = useState(false)
-  const handlers = [
-    '결과가 작은 카드부터 순서대로 다섯 장을 눌러 다리를 놓으세요.',
-    '결과가 ' + display(goal) + '인 카드를 골라 신호를 보내세요.',
-    '결과의 합이 ' + display(goal) + '이 되도록 서로 다른 두 카드를 연결하세요.',
-  ]
+  const handlers = {
+    order: '결과가 작은 카드부터 순서대로 다섯 장을 고르세요.',
+    target: '결과가 ' + display(goal) + '인 카드를 고르세요.',
+    sum: '결과의 합이 ' + display(goal) + '이 되도록 서로 다른 두 카드를 연결하세요.',
+    gap: '두 결과의 차가 ' + display(goal) + '인 카드 한 쌍을 찾으세요. 큰 값에서 작은 값을 빼요.',
+    interval: low + '보다 크고 ' + high + '보다 작은 결과를 만드는 두 장을 모두 고르세요.',
+    median: '다섯 결과를 크기순으로 놓았을 때 가운데 오는 카드를 찾으세요.',
+  }
+  const pair = mode === 'sum' || mode === 'gap'
   function pick(i: number) {
     const ids = [...chosen, i]
     const n = tiles[i].v
-    const ok =
-      mode === 0
-        ? n === Math.min(...tiles.filter((_, j) => !chosen.includes(j)).map((t) => t.v))
-        : mode === 1
-          ? n === goal
-          : !chosen.length || tiles[chosen[0]].v + n === goal
-    if (!ok) {
-      tell(tiles[i].label + ' → ' + display(n) + '. ' + l.rule)
-      if (mode === 2) setChosen([])
+    const first = tiles[chosen[0]]?.v
+    const combined = mode === 'gap' ? Math.abs(first - n) : first + n
+    const ok = {
+      order: n === sorted[chosen.length],
+      target: n === goal,
+      median: n === sorted[2],
+      interval: n > low && n < high,
+      sum: !chosen.length || combined === goal,
+      gap: !chosen.length || combined === goal,
+    }
+    if (!ok[mode]) {
+      const note = pair
+        ? (mode === 'gap' ? Math.max(first, n) + ' − ' + Math.min(first, n) : first + ' + (' + n + ')') +
+          ' = ' +
+          combined +
+          '.'
+        : tiles[i].label + ' → ' + display(n) + '.'
+      tell(note + ' ' + l.rule)
+      if (pair) setChosen([])
       return
     }
     tell('')
     setChosen(ids)
-    if (ids.length === [5, 1, 2][mode]) {
+    if (ids.length === (mode === 'order' ? 5 : pair || mode === 'interval' ? 2 : 1)) {
       win(true)
       clear()
     }

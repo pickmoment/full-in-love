@@ -1,10 +1,11 @@
 import { course, topic as t } from '../course.ts'
+import { guides } from './guide.ts'
 import { lessons, choose } from './lessons.ts'
 const z: [number, number] = [-4, 4]
 const pos: [number, number] = [1, 6]
 const fact = (n: number): number => (n < 2 ? 1 : n * fact(n - 1))
 const sq = (n: number) => n * n
-export const curriculum = course(lessons, [
+export const curriculum = course({ lessons, guides }, [
   [
     [
       '공통수학1 · 다항식과 복소수',

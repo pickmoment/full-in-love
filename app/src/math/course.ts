@@ -1,26 +1,84 @@
-import { dialText, display, relation, resultText, type Lesson, type Problem } from './lesson.ts'
+import { dialText, display, relation, resultText, type Guide, type Lesson, type Problem } from './lesson.ts'
 
 type Range = [number, number]
 type Pair = [number, number]
-export type Chapter = [title: string, topics: (Lesson | string)[]]
-export type Unit = { title: string; lessons: Lesson[] }
-export function course(core: Lesson[], grades: Chapter[][]): Unit[][] {
-  const byId = new Map(core.map((l) => [l.id, l]))
+export type Chapter = [title: string, topics: (Model | string)[]]
+export type Activity = 'predict' | 'order' | 'repair' | 'match'
+// Select by the useful comparison: scale/order, common sign or operation errors,
+// or correspondence between two representations.
+const preferred = {
+  order: new Set(
+    'lcm absolute direct reciprocal polygon arc pyramid cone histogram exponent limit integerRange slope similar distance chance radicalProduct width vertex sinRatio chord spread compareBox permutation length range power expLess logLess arithmetic geoSum sumSquares seqGeo bounce expectation sample estimate area travel infiniteGeo'.split(
+      ' ',
+    ),
+  ),
+  repair: new Set(
+    'coprime minus times divide reverse eliminate parallelLines sumCases rationalize difference complete axisOfSymmetry touch polyProduct dividePoly complex vieta absIneq matrixOrder counter inverse logRule cosWave induction oneSided derivative tangent fundamental repComb complement binVar squeeze productDiff quotient chain subInt projection'.split(
+      ' ',
+    ),
+  ),
+  match: new Set(
+    'groups terms quadrant construct congruent sector cylinder repeat system intercept rhombus productCases zeros translate trig box paired factorRule discriminant combination matrixSize section normal circleLine reflection composition irrationalFn waveEq recursive stationary conditional binDist normalDist telescope vector ellipse'.split(
+      ' ',
+    ),
+  ),
+}
+function chooseActivity({ id, dials }: Model, previous?: Activity): Activity {
+  for (const kind of ['order', 'repair', 'match'] as const) {
+    if (preferred[kind].has(id) && previous !== kind) return kind
+  }
+  if (previous !== 'predict') return 'predict'
+  return dials.some((d) => d[1] < 0) ? 'repair' : 'match'
+}
+
+export type Guided = Lesson & Pick<Guide, 'why' | 'transfer'> & { activity: Activity }
+export type Unit = { title: string; lessons: Guided[] }
+export function course(
+  { lessons, guides }: { lessons: Lesson[]; guides: Record<string, Guide> },
+  grades: Chapter[][],
+): Unit[][] {
+  let previous: Activity | undefined
+  const byId = new Map(lessons.map((l) => [l.id, l]))
   return grades.map((units) =>
     units.map(([title, topics]) => ({
       title,
       lessons: topics.map((t) => {
-        if (typeof t !== 'string') return t
-        const lesson = byId.get(t)
-        if (!lesson) throw Error(t)
-        return lesson
+        const id = typeof t === 'string' ? t : t.id
+        const { explore, why, transfer, labels } = guides[id]
+        const core = byId.get(id)
+        const topic = typeof t === 'string' ? core : t
+        if (!topic) throw Error(id)
+        const activity = chooseActivity(topic, previous)
+        previous = activity
+        const guide = { explore, why, transfer, activity }
+        if (core) return { ...core, ...guide }
+        if (!labels) throw Error('조절값 이름이 없는 주제 ' + id)
+        const [[, ...a], [, ...b]] = topic.dials
+        const model: Model = {
+          ...topic,
+          dials: [
+            [labels[0], ...a],
+            [labels[1], ...b],
+          ],
+          metric: labels[2],
+        }
+        const initial = start(model)
+        const example =
+          conditions(model, initial) +
+          ' → ' +
+          model.formula(...initial) +
+          ' → ' +
+          resultText(model, model.value(...initial))
+        const [first, second] = samples(model)
+        const problems: [Problem, Problem] = [direct(model, first), direct(model, second)]
+        return { ...model, ...guide, example, problems }
       }),
     })),
   )
 }
 export const allLessons = (grades: Unit[][]) => grades.flat().flatMap((u) => u.lessons)
 
-type Model = Omit<Lesson, 'problems'>
+type Model = Omit<Lesson, 'problems' | 'explore' | 'example'>
 const conditions = (l: Model, p: Pair) => p.map((n, i) => dialText(l.dials[i], n)).join(', ')
 function direct(l: Model, p: Pair): Problem {
   const y = l.value(...p)
@@ -58,7 +116,7 @@ export function topic(
   x: Range = [1, 6],
   y: Range = [1, 6],
   metric = '결과',
-): Lesson {
+): Model {
   const [a, b] = [x, y].map(([lo, hi]) => Math.floor((lo + hi) / 2))
   const model = {
     id,
@@ -70,7 +128,6 @@ export function topic(
     rule,
     trap,
     value,
-    explore: 'b를 고정한 채 a를 바꿔 보세요. 다음에는 a를 고정하고 b를 바꾸면 어떤 차이가 있나요?',
     dials: [
       ['a', ...x, a],
       ['b', ...y, b],
@@ -81,7 +138,7 @@ export function topic(
         return v < 0 ? '(' + v + ')' : String(v)
       }),
     predict: [x[0] + 1, y[1] - 1],
-  } satisfies Omit<Lesson, 'problems' | 'goal' | 'example'>
+  } satisfies Omit<Model, 'goal'>
   const pool = pairs(model)
   const options = pool.filter((p) => Math.abs(value(...p) - value(a, b)) > 1e-6)
   if (!options.length) throw Error('변화가 없는 실험 ' + id)
@@ -91,11 +148,7 @@ export function topic(
   const different = options.filter((p) => display(value(...p)) !== display(value(...target)))
   if (different.length) model.predict = different[Math.floor(different.length * 0.34)]
   else if (same(target, model.predict)) model.predict = options.find((p) => !same(p, target)) ?? model.predict
-  const example =
-    'a = ' + a + ', b = ' + b + '일 때 ' + model.formula(a, b) + ' → ' + display(value(a, b)) + '. ' + rule
-  const draft = { ...model, example, goal: value(...target) }
-  const [first, second] = samples(draft)
-  return { ...draft, problems: [direct(draft, first), direct(draft, second)] }
+  return { ...model, goal: value(...target) }
 }
 
 export function exercises(l: Lesson): Problem[] {
@@ -152,5 +205,12 @@ export function exercises(l: Lesson): Problem[] {
         '입니다.',
     ]
   })
-  return [...l.problems, ...tasks.slice(l.model ? 2 : 0)]
+  // Interleave direct, change and inverse problems instead of blocks of near-identical prompts.
+  const order = [0, 4, 7, 1, 5, 8, 2, 6, 9, 3]
+  const mixed = order.map((i) => tasks[i])
+  if (!l.model) {
+    mixed.splice(5, 0, l.problems[1])
+    mixed.unshift(l.problems[0])
+  }
+  return mixed
 }

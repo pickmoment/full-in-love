@@ -18,13 +18,17 @@ export function Challenge({
   passed,
   finish,
   next,
+  assessment = false,
+  last = false,
 }: {
   task: Activity
   hint: string
   setup: string
   passed: boolean
-  finish: () => void
-  next: () => void
+  finish: (right: boolean) => void
+  next: (right: boolean) => void
+  assessment?: boolean
+  last?: boolean
 }) {
   const [items] = useState(() =>
     mixed(
@@ -40,71 +44,70 @@ export function Challenge({
   const [value, setValue] = useState('')
   const [chosen, setChosen] = useState<string[]>([])
   const [message, tell] = useState('')
-  const [right, setRight] = useState(false)
+  const [right, setRight] = useState<boolean>()
   const [help, setHelp] = useState(false)
   const sequence = task.kind === 'sequence'
-  function check() {
+  function mistake() {
     if (task.kind === 'calculate') {
       const n = parseAnswer(value)
       if (n === undefined) {
-        tell('숫자나 계산식을 입력하세요. 단위는 빼고 적어 주세요.')
-        return
+        return '숫자나 계산식을 입력하세요. 단위는 빼고 적어 주세요.'
       }
       if (!numericAnswer(value, task.answer)) {
-        tell(
-          n === -task.answer
-            ? '크기는 맞지만 부호를 확인하세요.'
-            : n > task.answer
-              ? '결과가 너무 커요. 단위와 계산 순서를 확인하세요.'
-              : '결과가 너무 작아요. 단위와 계산 순서를 확인하세요.',
-        )
-        return
+        return n === -task.answer
+          ? '크기는 맞지만 부호를 확인하세요.'
+          : n > task.answer
+            ? '결과가 너무 커요. 단위와 계산 순서를 확인하세요.'
+            : '결과가 너무 작아요. 단위와 계산 순서를 확인하세요.'
       }
     } else if (task.kind === 'sequence') {
       const wrong = task.steps.findIndex((s, i) => chosen[i] !== s)
       if (wrong >= 0) {
-        tell(wrong + 1 + '번째부터 다시 살펴보세요. 앞에서 일어난 일이 다음에 어떤 영향을 주나요?')
-        return
+        return wrong + 1 + '번째부터 다시 살펴보세요. 앞에서 일어난 일이 다음에 어떤 영향을 주나요?'
       }
     } else if (task.kind === 'match') {
       const wrong = task.pairs.findIndex(([, s], i) => chosen[i] !== s)
       if (wrong >= 0) {
-        tell('‘' + task.pairs[wrong][0] + '’에 연결한 설명을 다시 확인하세요.')
-        return
+        return '‘' + task.pairs[wrong][0] + '’에 연결한 설명을 다시 확인하세요.'
       }
     } else {
       const count = task.correct.filter((a) => chosen.includes(a)).length
       if (count !== task.correct.length || chosen.length !== count) {
-        tell(
-          task.correct.length === 1
-            ? '다른 설명도 검토해 보세요.'
-            : '맞게 고른 근거는 ' + count + '개예요. 빠졌거나 불필요한 항목을 확인하세요.',
-        )
-        return
+        return task.correct.length === 1
+          ? '다른 설명도 검토해 보세요.'
+          : '맞게 고른 근거는 ' + count + '개예요. 빠졌거나 불필요한 항목을 확인하세요.'
       }
     }
-    setRight(true)
-    tell('')
-    finish()
+  }
+  function check() {
+    if (right !== undefined) return
+    const feedback = mistake()
+    tell(feedback ?? '')
+    if (feedback && !assessment) return
+    const correct = !feedback
+    setRight(correct)
+    finish(correct)
   }
   return (
     <section className="mathPanel mathQuestion scChallenge">
       <div className="mathLabel">
-        {passed && !right ? '복습 · ' : ''}
+        {passed && right === undefined ? '복습 · ' : ''}
         {activityName(task)}
       </div>
       <h3>{task.prompt}</h3>
-      <details className="mathExample">
-        <summary>이전 실험 조건 보기</summary>
-        <p>{setup}</p>
-      </details>
+      {!assessment && (
+        <details className="mathExample">
+          <summary>이전 실험 조건 보기</summary>
+          <p>{setup}</p>
+        </details>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault()
           check()
         }}
       >
-        <fieldset disabled={right}>
+        <fieldset disabled={right !== undefined}>
           {task.kind === 'calculate' ? (
             <label className="mathInput">
               <input
@@ -180,20 +183,26 @@ export function Challenge({
             </>
           )}
         </fieldset>
-        {!right && (
+        {right === undefined && (
           <div className="mathInput">
             <button
               className="primary"
               disabled={
-                sequence ? chosen.length !== task.steps.length : task.kind === 'select' && !chosen.length
+                sequence
+                  ? chosen.length !== task.steps.length
+                  : task.kind === 'calculate'
+                    ? parseAnswer(value) === undefined && assessment
+                    : task.kind === 'select' && !chosen.length
               }
             >
               답 확인
             </button>
-            <button type="button" aria-expanded={help} onClick={() => setHelp(!help)}>
-              <Lightbulb />
-              힌트
-            </button>
+            {!assessment && (
+              <button type="button" aria-expanded={help} onClick={() => setHelp(!help)}>
+                <Lightbulb />
+                힌트
+              </button>
+            )}
             {sequence && (
               <button
                 type="button"
@@ -209,14 +218,17 @@ export function Challenge({
           </div>
         )}
       </form>
-      {help && !right && <p>{hint}</p>}
+      {help && right === undefined && <p>{hint}</p>}
       <div role="status">
         {message && <p className="warning">{message}</p>}
-        {right && (
+        {right !== undefined && (
           <>
-            <p className="green">정답이에요. {task.solution}</p>
-            <button className="primary" onClick={next}>
-              탐구 정리
+            <p className={right ? 'green' : 'scFeedback'}>
+              {right ? '정답이에요. ' : '풀이　'}
+              {task.solution}
+            </p>
+            <button className="primary" onClick={() => next(right)}>
+              {assessment ? (last ? '평가 결과' : '다음 문항') : '탐구 정리'}
               <ArrowRight />
             </button>
           </>

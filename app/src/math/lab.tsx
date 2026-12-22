@@ -11,12 +11,15 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { Feature } from '../feature.tsx'
-import { dialText, relation, resultText, type Lesson, type DiagramProps, type GameProps } from './lesson.ts'
+import { dialText, relation, resultText, type DiagramProps, type GameProps } from './lesson.ts'
 import { stages, empty, parseAnswer, numericAnswer, due, type RecordCard, type Book } from './progress.ts'
-import { type Unit, exercises } from './course.ts'
+import { Challenge } from './challenge.tsx'
+import { TargetGrid } from './grid.tsx'
+import { names, observation, hasGrid, reviewProblem } from './inquiry.ts'
+import { type Guided, type Unit, exercises } from './course.ts'
 import { Drill, formatHelp, guidance } from './drill.tsx'
 import { Mission } from './missions.tsx'
-import { missions } from './boards.ts'
+import { gameNames, missions } from './boards.ts'
 import { Extra } from './extra.tsx'
 import { ModelDiagram } from './models.tsx'
 import { activityId, reviewed, reviewDelay } from './progress.ts'
@@ -144,7 +147,7 @@ export function Lab({
                 {grade} 수학 실험실　·　실험 {units.length}개 중 {completed}개 완료
               </div>
               <h2>{resume === game ? games[grade - 1] : next?.title}</h2>
-              <p>{resume === game ? topics[grade - 1] : next?.model ? next.question : next?.explore}</p>
+              <p>{resume === game ? topics[grade - 1] : next?.explore}</p>
               <button className="primary" onClick={() => open(resume)}>
                 {card(resume).step === 4
                   ? '다시 도전'
@@ -194,7 +197,7 @@ export function Lab({
                   <span>
                     {l.title}
                     <small>
-                      {book.cards[l.id] ? stages[step] : '시작 전'}
+                      {step === 1 ? names[l.activity] : book.cards[l.id] ? stages[step] : names[l.activity]}
                       {card(l.id).reviewed ? ' · 복습 ' + (card(l.id).reviews ?? 1) + '회' : ''}
                       {card(l.id).score != null ? ' · 연습 ' + card(l.id).score + '%' : ''}
                     </small>
@@ -241,7 +244,7 @@ export function Lab({
                 <span>
                   {m.name}
                   <small>
-                    {['크기 순서', '목표 찾기', '두 수의 합'][i]} ·{' '}
+                    {gameNames[m.mode]} ·{' '}
                     {card(mission(i)).step === 4 ? '완료' : card(mission(i)).step + ' / 3'}
                   </small>
                 </span>
@@ -295,7 +298,6 @@ export function Lab({
             <Mission
               key={attempt}
               mission={gamesList[index]}
-              mode={index}
               step={card(active).step}
               save={(step) => save(active, { step })}
               back={() => open('')}
@@ -317,6 +319,7 @@ export function Lab({
                 save={(patch) => save(active, patch)}
                 review={review}
                 next={() => open(units[number]?.id ?? game)}
+                nextTitle={units[number]?.title ?? games[grade - 1]}
                 restart={() => open(active, true)}
               />
             </>
@@ -419,33 +422,38 @@ function Study({
   card,
   save,
   next,
+  nextTitle,
   restart,
   review,
 }: {
   Diagram: ComponentType<DiagramProps>
-  lesson: Lesson
+  lesson: Guided
   card: RecordCard
   save: Update
   next: () => void
+  nextTitle: string
   restart: () => void
   review: boolean
 }) {
   const [step, setStep] = useState(review ? 3 : card.step === 4 ? 0 : card.step)
   const [a, setA] = useState(l.dials[0][3]),
     [b, setB] = useState(l.dials[1][3])
-  const [moved, move] = useState(false)
+  const [attempts, record] = useState<Record<string, string>>({})
+  const grid = step === 2 && hasGrid(l)
+  const [observed, observe] = useState(false)
   const [pinned, pin] = useState<[number, number]>()
   const [feedback, tell] = useState('')
   const [predicted, predict] = useState(false)
   const [correctFirst] = useState(() => Math.random() < 0.5)
-  const [problem] = useState(() => (review ? exercises(l)[1 + (card.reviews ?? 0)] : l.problems[0]))
+  const [problem] = useState(() => (review ? reviewProblem(l, card.reviews ?? 0) : l.transfer))
   const [q, answer, hint, solution] = problem
   const value = l.value(a, b)
   const miss = () => save({ mistakes: card.mistakes + 1, reviewed: false, reviews: 0 })
   const reset = () => {
     setA(l.dials[0][3])
     setB(l.dials[1][3])
-    move(false)
+    observe(false)
+    record({})
     pin(undefined)
     tell('')
   }
@@ -456,6 +464,14 @@ function Study({
     if (n > card.step) save({ step: n, ...(n === 4 ? { completed: Date.now() } : {}) })
     else if (n === 4 && review) save(reviewed(card))
     window.scrollTo(0, 0)
+  }
+  const baseline: [number, number] = pinned ?? [l.dials[0][3], l.dials[1][3]]
+  const comparison = observation(l, a, b, baseline)
+  function change(x: number, y: number) {
+    setA(x)
+    setB(y)
+    if (step === 0 && observation(l, x, y, baseline).changed) observe(true)
+    tell('')
   }
   const hit = Math.abs(value - l.goal) < 1e-8
   const experiment = step === 0
@@ -476,107 +492,141 @@ function Study({
             disabled={i > card.step}
             onClick={() => go(i)}
           >
-            {i + 1} {i === 3 && review ? '복습' : name}
+            {i + 1} {i === 3 && review ? '복습' : i === 1 ? names[l.activity] : name}
           </button>
         ))}
       </div>
       {experiment || step === 2 ? (
-        <div className="mathPair">
-          <div className="mathPaper">
-            <Diagram lesson={l} a={a} b={b} reveal={experiment || !!feedback} />
-            <div className="mathFormula" aria-live="polite">
-              {experiment || feedback
-                ? l.formula(a, b)
-                : '슬라이더를 조절한 다음 ‘목표 확인’을 누르면 계산 결과가 보여요.'}
-              {(experiment || feedback) && <strong>{resultText(l, value)}</strong>}
+        <>
+          {experiment && (
+            <div className="mathExplore">
+              <span className="mathLabel">탐구 질문</span>
+              {l.explore}
             </div>
-            {experiment && (
-              <div className="mathCompare">
-                <button onClick={() => pin([a, b])}>
-                  {pinned ? '현재 값으로 기준 바꾸기' : '현재 값을 기준으로 설정'}
-                </button>
-                {pinned && (
+          )}
+          <div className="mathPair">
+            <div className="mathPaper">
+              <Diagram lesson={l} a={a} b={b} reveal={experiment || !!feedback} />
+              <div className="mathFormula" aria-live="polite">
+                {experiment || feedback
+                  ? l.formula(a, b)
+                  : '조건을 고른 다음 ‘목표 확인’을 누르면 계산 결과가 보여요.'}
+                {(experiment || feedback) && <strong>{resultText(l, value)}</strong>}
+              </div>
+              {experiment && (
+                <div className="mathCompare">
+                  <button onClick={() => pin([a, b])}>
+                    {pinned ? '현재 값으로 기준 바꾸기' : '현재 값을 기준으로 설정'}
+                  </button>
                   <span>
-                    {pinned.map((n, i) => dialText(l.dials[i], n)).join(' · ')}
+                    {baseline.map((n, i) => dialText(l.dials[i], n)).join(' · ')}
                     <br />
-                    {l.metric}
-                    <br />
-                    기준값 {relation(l.value(...pinned))}
+                    기준값 {relation(l.value(...baseline))}
                     {l.unit} → 현재 값 {relation(value)}
                     {l.unit}
                   </span>
-                )}
-              </div>
-            )}
-          </div>
-          <div className="mathPanel">
-            <h3>{experiment ? '무엇이 달라질까요?' : '목표 · ' + resultText(l, l.goal)}</h3>
-            <p>{l.context}</p>
-            <p>{experiment ? l.explore : '슬라이더를 움직여 위의 목표를 만족하는 조건을 찾으세요.'}</p>
-            {l.dials.map((d, i) => (
-              <label key={d[0]}>
-                {dialText(d, i ? b : a)}
-                <input
-                  type="range"
-                  aria-label={d[0]}
-                  aria-valuetext={dialText(d, i ? b : a)}
-                  min={d[1]}
-                  max={d[2]}
-                  value={i ? b : a}
-                  onChange={(e) => {
-                    if (i) setB(e.target.valueAsNumber)
-                    else setA(e.target.valueAsNumber)
-                    move(true)
-                    tell('')
-                  }}
-                />
-              </label>
-            ))}
-            <div className="mathInput">
-              {experiment ? (
-                <button className="primary" disabled={!moved} onClick={() => go(1)}>
-                  예측해 보기 <ArrowRight />
-                </button>
-              ) : feedback && hit ? (
-                <button className="primary" onClick={() => go(3)}>
-                  {review ? '복습 문제 풀기' : '혼자 풀기'} <ArrowRight />
-                </button>
-              ) : (
-                <button
-                  className="primary"
-                  onClick={() => {
-                    if (!hit) miss()
-                    tell(
-                      hit
-                        ? '목표 달성!'
-                        : value > l.goal
-                          ? '결과가 목표보다 커요. 다른 조건으로 다시 시도하세요.'
-                          : '결과가 목표보다 작아요. 다른 조건으로 다시 시도하세요.',
-                    )
-                  }}
-                >
-                  목표 확인
-                </button>
+                </div>
               )}
-              <button onClick={reset}>
-                <RotateCcw />
-                초기화
-              </button>
             </div>
-            <p role="status" className={hit ? 'green' : 'warning'}>
-              {feedback || (!moved && experiment ? '슬라이더를 움직이면 예측 문제를 풀 수 있어요.' : '')}
-            </p>
-            <details key={step} className="mathExample">
-              <summary>{experiment ? '예시로 이해하기' : '원리 다시 보기'}</summary>
-              <p>{l.example}</p>
-              {!experiment && <p>{l.rule}</p>}
-            </details>
-            {experiment && <Extra lesson={l} key={a + ',' + b} a={a} b={b} />}
+            <div className="mathPanel">
+              <h3>{experiment ? l.question : '목표 · ' + resultText(l, l.goal)}</h3>
+              {!l.model && <p>{l.context}</p>}
+              {!experiment && <p>{l.question} 목표에 맞는 조건을 찾아보세요.</p>}
+              {grid ? (
+                <TargetGrid lesson={l} a={a} b={b} change={change} attempts={attempts} />
+              ) : (
+                l.dials.map((d, i) => (
+                  <label key={d[0]}>
+                    {dialText(d, i ? b : a)}
+                    <input
+                      type="range"
+                      aria-label={d[0]}
+                      aria-valuetext={dialText(d, i ? b : a)}
+                      min={d[1]}
+                      max={d[2]}
+                      value={i ? b : a}
+                      onChange={(e) =>
+                        i ? change(a, e.target.valueAsNumber) : change(e.target.valueAsNumber, b)
+                      }
+                    />
+                  </label>
+                ))
+              )}
+              <div className="mathInput">
+                {experiment ? (
+                  <button className="primary" disabled={!observed} onClick={() => go(1)}>
+                    {names[l.activity]} <ArrowRight />
+                  </button>
+                ) : feedback && hit ? (
+                  <button className="primary" onClick={() => go(3)}>
+                    {review ? '복습 문제 풀기' : '혼자 풀기'} <ArrowRight />
+                  </button>
+                ) : (
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      if (!hit) miss()
+                      if (grid)
+                        record({ ...attempts, [a + ',' + b]: hit ? '정답' : value > l.goal ? '큼' : '작음' })
+                      tell(
+                        hit
+                          ? '목표 달성!'
+                          : value > l.goal
+                            ? '결과가 목표보다 커요. 다른 조건으로 다시 시도하세요.'
+                            : '결과가 목표보다 작아요. 다른 조건으로 다시 시도하세요.',
+                      )
+                    }}
+                  >
+                    목표 확인
+                  </button>
+                )}
+                <button onClick={reset}>
+                  <RotateCcw />
+                  초기화
+                </button>
+              </div>
+              <p role="status" className={(experiment ? comparison.changed : hit) ? 'green' : 'warning'}>
+                {experiment ? comparison.text : feedback}
+              </p>
+              {experiment && (
+                <div className="mathWhy">
+                  <h3>
+                    <Lightbulb />왜 그럴까요?
+                  </h3>
+                  {l.why}
+                </div>
+              )}
+              <details key={step} className="mathExample">
+                <summary>{experiment ? '예시로 이해하기' : '원리 다시 보기'}</summary>
+                <p>{l.example}</p>
+                <p>{l.rule}</p>
+              </details>
+              {experiment && <Extra lesson={l} key={a + ',' + b} a={a} b={b} />}
+            </div>
           </div>
-        </div>
+        </>
       ) : (
         <div className="mathPanel mathQuestion">
+          {step === 1 && l.activity !== 'predict' && (
+            <Challenge
+              lesson={l}
+              miss={miss}
+              pass={() => go(2)}
+              correction={(answer, solution) => (
+                <Response
+                  answer={answer}
+                  hint={l.rule}
+                  solution={solution}
+                  onWrong={miss}
+                  onPass={() => go(2)}
+                >
+                  오류를 찾았어요. 이 조건에서 올바른 값을 입력하세요.
+                </Response>
+              )}
+            />
+          )}
           {step === 1 &&
+            l.activity === 'predict' &&
             (!predicted ? (
               <>
                 <h3>새 조건에서 결과를 예측해 보세요</h3>
@@ -623,7 +673,7 @@ function Study({
                       if (s === l.rule) go(2)
                       else {
                         miss()
-                        tell('다음 원리를 확인하고 다시 골라 보세요. ' + l.rule)
+                        tell(l.why + ' ' + l.rule)
                       }
                     }}
                   >
@@ -657,7 +707,7 @@ function Study({
               </p>
               <div className="mathInput">
                 <button className="primary" onClick={next}>
-                  다음 학습
+                  다음 학습 · {nextTitle}
                   <ArrowRight />
                 </button>
                 <button onClick={restart}>

@@ -110,9 +110,6 @@
   accent-color: var(--accent);
   cursor: pointer;
 }
-.science .mathCompare .scMark {
-  width: 100%;
-}
 .science .mathOption[aria-pressed='true'],
 .scChart button[aria-pressed='true'] {
   border-color: var(--accent);
@@ -190,12 +187,6 @@
   font-size: 18px;
   color: var(--accent);
 }
-.scReading {
-  font-size: 14px;
-  color: var(--fg);
-  margin: 12px 18px 0;
-  line-height: 1.75;
-}
 .scPlot:after {
   content: '';
   position: absolute;
@@ -227,6 +218,94 @@
   color: var(--aqua);
   padding-left: 0;
 }
+.scInvestigation {
+  max-width: 850px;
+  margin-inline: auto;
+}
+.scInvestigation .mathOption,
+.scChoices .mathOption {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 44px;
+}
+.scChoices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  gap: 6px;
+  margin: 16px 0;
+}
+.scChoices legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--sub);
+}
+.scComparePair {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: 12px;
+}
+.scPredictionModels:empty {
+  display: none;
+}
+.scCondition,
+.scProbe {
+  border: 1px solid var(--edge);
+  background: var(--wash);
+  border-radius: 12px;
+  padding: clamp(8px, 2vw, 16px);
+}
+.scCondition label,
+.scProbe label {
+  display: grid;
+  gap: 8px;
+}
+.scCondition select {
+  min-width: 0;
+  min-height: 44px;
+  width: 100%;
+  padding: 8px;
+  font: inherit;
+  color: var(--fg);
+  background: #171b28;
+  border: 1px solid #565f78;
+  border-radius: 8px;
+}
+.scProbe input,
+.scEvidence input {
+  accent-color: var(--aqua);
+}
+.scProbe input {
+  min-height: 34px;
+  width: 100%;
+}
+.scProbe .scScene {
+  margin-bottom: 14px;
+}
+.scProbe p {
+  margin-bottom: 0;
+}
+.scEvidence label {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+}
+.scEvidence input {
+  width: 19px;
+  height: 19px;
+}
+.scEvidence tr[data-selected='true'] {
+  background: var(--wash);
+}
+.scAssessment > div:first-child {
+  margin-block: 10px;
+}
 .science table {
   width: 100%;
   border-collapse: collapse;
@@ -238,6 +317,7 @@
 .science td {
   padding: 4px;
   border-bottom: 1px solid #ffffff20;
+  overflow-wrap: anywhere;
 }
 .science th {
   color: var(--aqua);
@@ -285,6 +365,12 @@
     grid-template-columns: 1fr;
     gap: 4px;
   }
+  .scComparePair {
+    gap: 6px;
+  }
+  .scCondition p {
+    font-size: 13px;
+  }
   .scChart button {
     font-size: 11px;
     grid-template-rows: auto 82px 1fr;
@@ -320,6 +406,11 @@
   .scReport th {
     color: black;
     white-space: pre-wrap;
+  }
+  .scReport .scFeedback {
+    color: black;
+    background: none;
+    padding: 0;
   }
   .scReport th,
   .scReport td {

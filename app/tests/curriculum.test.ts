@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { curriculum as middle } from '../src/math/middle/curriculum.ts'
 import { curriculum as high } from '../src/math/high/curriculum.ts'
 import { allLessons, exercises } from '../src/math/course.ts'
+import { cases, hasGrid, observation, reviewProblem } from '../src/math/inquiry.ts'
 import { display } from '../src/math/lesson.ts'
 import { missions, board } from '../src/math/boards.ts'
 import { due, reviewed, readBook, empty, numericAnswer, parseAnswer } from '../src/math/progress.ts'
@@ -21,13 +22,61 @@ for (const [school, grades, original, total] of [
     )
     assert.equal(lessons.length, total)
     assert.equal(new Set(lessons.map((l) => l.id)).size, total)
-    for (const l of original) assert.ok(lessons.includes(l))
+    for (const l of original) {
+      const linked = lessons.find((t) => t.id === l.id)!
+      assert.equal(linked.value, l.value)
+      assert.deepEqual(linked.dials, l.dials)
+      assert.equal(linked.goal, l.goal)
+    }
     const record = { ...empty, step: 4, completed: 5, score: 70, weak: [lessons[0].id] }
     const cards = Object.fromEntries(
       [...lessons.map((l) => l.id), 'quiz-1-0', 'mission-3-2'].map((id) => [id, record]),
     )
     const data = { last: 'quiz-1-0', cards }
     assert.deepEqual(readBook(JSON.stringify(data), lessons), data)
+  })
+  test(school + ' guided inquiry, varied activities, and independent application', () => {
+    for (const g of grades) {
+      const sequence = g.flatMap((unit) => unit.lessons.map((l) => l.activity))
+      assert.equal(new Set(sequence).size, 4)
+      assert.ok(sequence.every((s, i) => s !== sequence[i - 1]))
+    }
+    for (const get of [
+      (l: (typeof lessons)[number]) => l.explore,
+      (l: (typeof lessons)[number]) => l.why,
+      (l: (typeof lessons)[number]) => l.transfer[0],
+    ]) {
+      const texts = lessons.map(get)
+      assert.equal(new Set(texts).size, lessons.length)
+      assert.ok(texts.every((s) => s.length >= 15))
+    }
+    assert.ok(lessons.some(hasGrid) && lessons.some((l) => !hasGrid(l)))
+    for (const l of lessons) {
+      const [q, answer, hint, solution] = l.transfer
+      assert.ok(hint && solution && numericAnswer(display(answer), answer), l.id)
+      assert.ok(!exercises(l).some((p) => p[0] === q), l.id)
+      assert.equal(new Set([0, 1, 2, 3].map((i) => reviewProblem(l, i)[0])).size, 4, l.id)
+      if (l.model) {
+        assert.notEqual(l.metric, '결과', l.id)
+        assert.ok(
+          l.dials.every((d) => d[0].length > 1),
+          l.id,
+        )
+      }
+      const rows = cases(l)
+      assert.ok(rows.length >= 2, l.id)
+      assert.equal(new Set(rows.map((r) => r.shown)).size, rows.length, l.id)
+      const baseline: [number, number] = [l.dials[0][3], l.dials[1][3]]
+      assert.equal(observation(l, ...baseline, baseline).changed, false)
+      assert.ok(
+        rows.some((r) => observation(l, ...r.point, baseline).changed),
+        l.id,
+      )
+      for (const r of rows) {
+        assert.equal(display(l.value(...r.point)), r.shown)
+        r.point.forEach((n, i) => assert.ok(l.dials[i][1] <= n && n <= l.dials[i][2], l.id))
+      }
+    }
   })
   test(school + ' tasks have reachable targets and separate, gradable exercises', () => {
     for (const l of lessons) {

@@ -6,6 +6,12 @@ export type Dial = [
   unit?: string | ((value: number) => string),
 ]
 export type Problem = [question: string, answer: number, hint: string, solution: string]
+export type Guide = {
+  explore: string
+  why: string
+  transfer: Problem
+  labels?: [string, string, string]
+}
 export type Lesson = {
   id: string
   model?: boolean

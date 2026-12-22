@@ -10,20 +10,20 @@ Full in Love는 사용자가 **Lua를 수정하고, 실행 결과를 보고, 필
 
 ### 독립 고등과학 과정
 
-`#science`에서 [실험 화면](app/src/science/science.tsx)을 동적으로 불러온다. 수학 실험실의 목록과 단계별 수업 스타일을 공유한다. [주제](app/src/science/topic.ts)의 조건과 결과 배열을 같은 인덱스로 연결해 [교구](app/src/science/instrument.tsx), [조건별 해설](app/src/science/reading.ts), 기록 표, 평가와 보고서에 사용한다. 주제 ID로 [수업과 응용 과제](app/src/science/activities.ts)를 연결한다.
+`#science`에서 [실험 화면](app/src/science/science.tsx)을 동적으로 불러온다. 수학 실험실의 목록과 단계별 수업 스타일을 공유한다. [주제](app/src/science/topic.ts)의 조건과 결과 배열을 같은 인덱스로 연결해 [교구](app/src/science/instrument.tsx), [조건별 해설](app/src/science/reading.ts), 기록 표, 평가와 보고서에 사용한다. 주제 ID로 [수업과 응용 과제](app/src/science/activities.ts), [다섯 가지 탐구 방식](app/src/science/investigations.ts), [별도 평가](app/src/science/assessment.ts)를 연결한다.
 
 [과정과 진도](app/src/science/course.ts)는 `full-in-love.science.v1`에 마지막 주제 ID와 주제별 도달 단계, 관찰 인덱스, 서술 기록, 단원 평가 정오를 저장한다. 이전 버전의 예측과 완료 기록도 읽는다. 관찰 인덱스가 가리키는 조건의 의미가 바뀌면 새 주제 ID를 쓰거나 저장 기록을 이관한다.
 
 ### 독립 수학 과정
 
-홈에서 선택한 학교급의 진입점과 [공통 실험실](app/src/math/lab.tsx)을 동적으로 불러온다. [중등 90개](app/src/math/middle/curriculum.ts)와 [고등 120개](app/src/math/high/curriculum.ts)의 주제를 학년별 다섯 단원에 배치한다. 수업 순서와 무관하게 학교급 안에서 주제 ID로 진도를 복원한다. 기존 수업과 신규 수업은 [공통 수업 형식](app/src/math/lesson.ts)을 사용한다. [실험 교구](app/src/math/models.tsx)는 개념별 그림 또는 조절값에 따른 결과 비교 그래프를 제공한다. 종합 게임을 열 때만 해당 게임 모듈과 실행기를 불러온다.
+홈에서 선택한 학교급의 진입점과 [공통 실험실](app/src/math/lab.tsx)을 동적으로 불러온다. [중등 90개](app/src/math/middle/curriculum.ts)와 [고등 120개](app/src/math/high/curriculum.ts)의 주제를 학년별 다섯 단원에 배치한다. 수업 순서와 무관하게 학교급 안에서 주제 ID로 진도를 복원한다. 주제 ID로 [중등 안내](app/src/math/middle/guide.ts)와 [고등 안내](app/src/math/high/guide.ts)의 질문, 원리 설명, 응용 문제를 각 수업에 연결한다. [비교 활동](app/src/math/inquiry.ts)은 화면에 표시되는 정밀도로 결과를 구분하고, 가능한 경우 한 조건을 고정한다. 두 조절값이 각각 6가지 이하이고 별도 변환이 없으면 [목표 격자판](app/src/math/grid.tsx)을 사용한다. [실험 교구](app/src/math/models.tsx)는 개념별 그림 또는 조절값에 따른 결과 비교 그래프를 제공한다. 종합 게임을 열 때만 해당 게임 모듈과 실행기를 불러온다.
 
 | 진입점 | 주소 | 수업과 교구 | localStorage 키 |
 |---|---|---|---|
 | [중등수학](app/src/math/middle/math-middle.tsx) | `#math` | [수업](app/src/math/middle/lessons.ts) · [교구](app/src/math/middle/diagram.tsx) | `full-in-love.math.v1` |
 | [고등수학](app/src/math/high/math-high.tsx) | `#math-high` | [수업](app/src/math/high/lessons.ts) · [교구](app/src/math/high/diagram.tsx) | `full-in-love.math.high.v1` |
 
-[수업 형식](app/src/math/lesson.ts)은 두 조절값의 범위와 결과 함수, 예측 조건, 규칙과 오개념, 목표값, 독립 문제와 복습 문제를 정의한다. [진도](app/src/math/progress.ts)는 선택한 학교급의 수업과 게임에 한해 마지막 주제와 주제별 도달 단계, 오답 횟수, 완료 시각, 복습 횟수와 시각, 최근 정답률을 복원한다. 단원 및 학년 평가는 `quiz-학년-번호`, 카드 게임은 `mission-학년-번호`로 구분한다. 평가는 보충할 주제 ID도 저장한다. 기존 복습 완료 기록은 1회로 해석한다. 저장소를 쓰지 못하면 메모리에 유지하고 안내를 표시한다.
+[수업 형식](app/src/math/lesson.ts)은 두 조절값의 범위와 결과 함수, 예측 조건, 규칙과 오개념, 목표값, 응용 문제와 연습 문제를 정의한다. [진도](app/src/math/progress.ts)는 선택한 학교급의 수업과 게임에 한해 마지막 주제와 주제별 도달 단계, 오답 횟수, 완료 시각, 복습 횟수와 시각, 최근 정답률을 복원한다. 단원 및 학년 평가는 `quiz-학년-번호`, 카드 게임은 `mission-학년-번호`로 구분한다. 평가는 보충할 주제 ID도 저장한다. 기존 복습 완료 기록은 1회로 해석한다. 저장소를 쓰지 못하면 메모리에 유지하고 안내를 표시한다.
 
 [연습 문제 생성](app/src/math/course.ts)은 실험의 조절 범위에서 예제와 예측 조건을 제외하고 직접 계산, 결과의 변화량과 조건 찾기를 구성한다. 조건 찾기는 표시된 결과에 대응하는 첫 변수가 유일할 때만 낸다. [집중 연습과 평가](app/src/math/drill.tsx)는 문제별 첫 시도 결과를 모아 완료할 때 저장한다. [카드 게임](app/src/math/missions.tsx)은 수업의 계산식을 재사용해 값이 서로 다른 카드 다섯 장을 고른다.
 

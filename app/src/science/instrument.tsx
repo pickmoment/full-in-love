@@ -1,5 +1,4 @@
 import type { Topic } from './topic.ts'
-import { reading } from './reading.ts'
 import type { Notes } from './course.ts'
 
 function Scene({ t, i }: { t: Topic; i: number }) {
@@ -373,30 +372,31 @@ function Scene({ t, i }: { t: Topic; i: number }) {
   }
 }
 
+export function ModelScene({ t, i }: { t: Topic; i: number }) {
+  const scene = Scene({ t, i })
+  return scene ? (
+    <svg className="scScene" viewBox="0 0 360 146" aria-hidden="true">
+      {scene}
+    </svg>
+  ) : null
+}
+
 export function Instrument({
   t,
   n,
   update,
-  collect = false,
 }: {
   t: Topic
   n: Notes
   update: (patch: Partial<Notes>) => void
-  collect?: boolean
 }) {
   const i = n.position
   const max = Math.max(0, ...t.values),
     min = Math.min(0, ...t.values)
-  const scene = Scene({ t, i })
   const category = typeof t.settings[0] === 'string'
-  const pinned = n.observations.includes(i)
   return (
     <div className="mathPaper">
-      {scene && (
-        <svg className="scScene" viewBox="0 0 360 146" aria-hidden="true">
-          {scene}
-        </svg>
-      )}
+      <ModelScene t={t} i={i} />
       <div className="scReadings mathFormula" aria-live="polite">
         <div>
           {t.x}
@@ -436,19 +436,11 @@ export function Instrument({
                   />
                 </span>
               )}
-              <span>
-                {collect && n.observations.includes(j) ? '✓ ' : ''}
-                {setting}
-              </span>
+              <span>{setting}</span>
             </button>
           )
         })}
       </div>
-      {collect && (
-        <p className="scReading" aria-live="polite">
-          {reading(t, i)}
-        </p>
-      )}
       <div className="mathCompare">
         <label>
           {t.x}　{t.settings[i]}
@@ -464,20 +456,6 @@ export function Instrument({
             value={i}
             onChange={(e) => update({ position: e.target.valueAsNumber })}
           />
-        )}
-        {collect && n.step < 2 && (
-          <button
-            className="scMark"
-            onClick={() =>
-              update({
-                observations: pinned
-                  ? n.observations.filter((k) => k !== i)
-                  : [...n.observations, i].sort((a, b) => a - b),
-              })
-            }
-          >
-            {pinned ? '기록에서 빼기' : '관찰값 기록'}
-          </button>
         )}
       </div>
     </div>

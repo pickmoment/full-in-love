@@ -199,6 +199,28 @@
   font: 20px var(--mono);
   color: var(--accent);
 }
+.mathGrid {
+  display: grid;
+  text-align: center;
+  align-items: center;
+  gap: 4px;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.mathLab .mathGrid button {
+  padding: 0;
+  background: var(--raised);
+  font-size: 12px;
+  border: 1px solid var(--line);
+}
+.mathGrid button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--bg);
+}
+.mathGrid + small {
+  display: block;
+  margin: 8px 0 16px;
+}
 .mathQuestion progress {
   accent-color: var(--accent);
   width: 100%;
@@ -284,6 +306,12 @@
   stroke: none;
   padding: 8px;
 }
+.mathLegend {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 8px 12px;
+}
 .mathFormula {
   display: grid;
   text-align: center;
@@ -299,6 +327,50 @@
 }
 .mathPanel {
   padding: 24px;
+}
+.mathExplore,
+.mathTarget,
+.mathWhy {
+  background: var(--wash);
+  border-radius: 12px;
+  padding: 14px 16px;
+  line-height: 1.65;
+}
+.mathExplore {
+  margin-bottom: 16px;
+  border-left: 3px solid var(--accent);
+  font-size: 16px;
+}
+.mathExplore span {
+  margin-right: 12px;
+  font-weight: 700;
+}
+.mathWhy {
+  margin-top: 12px;
+}
+.mathWhy h3 {
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+.mathWhy h3,
+.mathTarget,
+.mathCases small {
+  color: var(--accent);
+}
+.mathCases button > span {
+  flex: none;
+  background: var(--raised);
+  color: var(--accent);
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+.mathCases small {
+  display: block;
+  font-size: 15px;
+  margin-top: 6px;
+}
+.mathPanel h3 + label {
+  margin-top: 18px;
 }
 .mathPanel label {
   display: block;

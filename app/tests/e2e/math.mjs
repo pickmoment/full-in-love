@@ -2,16 +2,31 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { mkdirSync } from 'node:fs'
 import assert from 'node:assert/strict'
-import { lessons as middleLessons, display } from '../../src/math/middle/lessons.ts'
-import { lessons as highLessons } from '../../src/math/high/lessons.ts'
-import { dialText, resultText } from '../../src/math/lesson.ts'
+import { cases, names, hasGrid } from '../../src/math/inquiry.ts'
+import { display, dialText, resultText } from '../../src/math/lesson.ts'
 const high = process.argv.includes('--high')
 import { curriculum as middle } from '../../src/math/middle/curriculum.ts'
 import { curriculum as upper } from '../../src/math/high/curriculum.ts'
 import { missions } from '../../src/math/boards.ts'
 import { allLessons, exercises } from '../../src/math/course.ts'
 const curriculum = high ? upper : middle
-const lessons = process.argv.includes('--all') ? allLessons(curriculum) : high ? highLessons : middleLessons
+const lessons = allLessons(curriculum).filter(
+  (l) =>
+    process.argv.includes('--all') ||
+    !l.model ||
+    [
+      'prime',
+      'polySum',
+      'times',
+      'polyProduct',
+      'lcm',
+      'coprime',
+      'induction',
+      'binDist',
+      'rational',
+      'quadrant',
+    ].includes(l.id),
+)
 const school = high ? '고' : '중'
 const chunk = high ? 'math-high' : 'math-middle'
 const dir = 'test-output/' + chunk
@@ -62,6 +77,41 @@ const checkPlane = async (id) => {
 const submit = async (n) => {
   await el('.mathInput input').fill(String(n))
   await click('답 확인')
+}
+async function playCards(l) {
+  const options = el('.mathCases button')
+  const bank = cases(l)
+  const rows = (
+    await options.locator('div').evaluateAll((ds) => ds.map((d) => d.firstChild.textContent))
+  ).map((label) => bank.find((r) => r.label === label))
+  assert.equal(rows.length, bank.length)
+  assert.ok(rows.every(Boolean))
+  if (l.activity === 'repair') {
+    const records = await options.locator('small').allTextContents()
+    const wrong = rows.findIndex((r, i) => records[i] !== resultText(l, r.value))
+    assert.notEqual(wrong, -1)
+    await options.nth((wrong + 1) % rows.length).click()
+    await el('.mathQuestion .warning').waitFor()
+    await options.nth(wrong).click()
+    await submit(display(rows[wrong].value))
+    await click('풀이 마치기')
+    return
+  }
+  const sorted = [...rows].sort((a, b) => a.value - b.value)
+  for (const [i, r] of sorted.entries()) {
+    const prompt = l.activity === 'match' ? await el('.mathTarget').innerText() : ''
+    const wanted = l.activity === 'match' ? rows.find((row) => prompt.endsWith(resultText(l, row.value))) : r
+    const k = rows.indexOf(wanted)
+    assert.notEqual(k, -1)
+    if (!i) {
+      await options.nth((k + 1) % rows.length).click()
+      await el('.mathQuestion .warning').waitFor()
+      await layout()
+    }
+    await options.nth(k).click()
+    assert.ok(await options.nth(k).isDisabled())
+  }
+  await click('목표에 도전하기')
 }
 try {
   await page.goto('http://127.0.0.1:' + server.httpServer.address().port + '/')
@@ -160,52 +210,78 @@ try {
         await el('.mathPanel label').allTextContents(),
         l.dials.map((d) => dialText(d, d[3])),
       )
+      assert.equal(
+        await el('.mathExplore')
+          .innerText()
+          .then((s) => s.endsWith(l.explore)),
+        true,
+      )
+      assert.ok((await el('.mathWhy').innerText()).includes(l.why))
+      const advance = page.getByRole('button', { name: names[l.activity], exact: true })
+      await click('초기화')
+      assert.ok(await advance.isDisabled())
       await click('현재 값을 기준으로 설정')
       await range.first().fill(String(x === x0 ? x1 : x0))
       assert.match(await el('.mathCompare').innerText(), /기준값/)
       await layout()
-      await click('예측해 보기')
-      assert.equal(await el('.mathQuestion strong').innerText(), l.question)
-      const prompt = await el('.mathQuestion').innerText()
-      for (const [j, n] of l.predict.entries()) assert.ok(prompt.includes(dialText(l.dials[j], n)))
-      if (i === 0) {
-        const mistakes = () =>
-          page.evaluate(
-            (key) => {
-              const data = JSON.parse(localStorage.getItem(key))
-              return data.cards[data.last].mistakes
-            },
-            high ? 'full-in-love.math.high.v1' : 'full-in-love.math.v1',
-          )
-        await submit('4개')
-        assert.match(await el('.mathQuestion .error').innerText(), /입력 형식/)
-        assert.equal(await mistakes(), 0)
-        await submit(123)
-        await el('.mathQuestion .error').waitFor()
-        assert.equal(await mistakes(), 1)
-        await page.reload()
-        await click('이어서 학습')
+      if (display(l.value(x === x0 ? x1 : x0, y)) === display(l.value(x, y))) {
+        assert.ok(await advance.isDisabled())
+        const other = cases(l).find((r) => r.shown !== display(l.value(x, y)))
+        await range.first().fill(String(other.point[0]))
+        await range.last().fill(String(other.point[1]))
       }
-      await submit(display(l.value(...l.predict)))
-      assert.equal(await el('.mathQuestion strong').innerText(), resultText(l, l.value(...l.predict)))
-      await click(l.trap)
-      await el('.mathQuestion .warning').waitFor()
-      assert.ok((await el('.mathQuestion .warning').innerText()).includes(l.rule))
-      assert.match(await el('.mathOption:disabled').innerText(), /오답/)
-      if (i === 0) await shot('feedback')
-      await layout()
-      await click(l.rule)
+      await advance.click()
+      if (l.activity !== 'predict') await playCards(l)
+      else {
+        assert.equal(await el('.mathQuestion strong').innerText(), l.question)
+        const prompt = await el('.mathQuestion').innerText()
+        for (const [j, n] of l.predict.entries()) assert.ok(prompt.includes(dialText(l.dials[j], n)))
+        if (i === 0) {
+          const mistakes = () =>
+            page.evaluate(
+              (key) => {
+                const data = JSON.parse(localStorage.getItem(key))
+                return data.cards[data.last].mistakes
+              },
+              high ? 'full-in-love.math.high.v1' : 'full-in-love.math.v1',
+            )
+          await submit('4개')
+          assert.match(await el('.mathQuestion .error').innerText(), /입력 형식/)
+          assert.equal(await mistakes(), 0)
+          await submit(123)
+          await el('.mathQuestion .error').waitFor()
+          assert.equal(await mistakes(), 1)
+          await page.reload()
+          await click('이어서 학습')
+        }
+        await submit(display(l.value(...l.predict)))
+        assert.equal(await el('.mathQuestion strong').innerText(), resultText(l, l.value(...l.predict)))
+        await click(l.trap)
+        await el('.mathQuestion .warning').waitFor()
+        assert.ok((await el('.mathQuestion .warning').innerText()).includes(l.rule))
+        assert.match(await el('.mathOption:disabled').innerText(), /오답/)
+        if (i === 0) await shot('feedback')
+        await layout()
+        await click(l.rule)
+      }
       assert.ok((await el('.mathPanel h3').innerText()).includes(resultText(l, l.goal)))
       await click('목표 확인')
       await el('.mathPanel .warning').waitFor()
       let pair
       for (let a = x0; a <= x1; a++)
         for (let b = y0; b <= y1; b++) if (Math.abs(l.value(a, b) - l.goal) < 1e-8) pair = [a, b]
-      await range.first().fill(String(pair[0]))
-      await range.last().fill(String(pair[1]))
+      if (hasGrid(l)) {
+        assert.ok((await el('.mathGrid').innerText()).match(/큼|작음/))
+        await layout()
+        await click(pair.map((n, i) => dialText(l.dials[i], n)).join(', '))
+      } else {
+        await range.first().fill(String(pair[0]))
+        await range.last().fill(String(pair[1]))
+      }
       await click('목표 확인')
       await click('혼자 풀기')
-      await submit(display(l.problems[0][1]))
+      assert.equal(await el('.mathQuestion form p').first().textContent(), l.transfer[0])
+      await submit(display(l.transfer[1]))
       await click('풀이 마치기')
       await click('복습 문제')
       await submit(display(l.problems[1][1]))
@@ -291,16 +367,25 @@ try {
             await layout()
           }
           const values = (await buttons.allTextContents()).map((label) => {
-            const [a, b] = label.match(/-?\d+/g).map(Number)
+            const [a, b] = [...label.matchAll(/= (-?\d+)/g)].map((m) => Number(m[1]))
             return l.value(a, b)
           })
-          const target = Number((await el('.mathQuestion p.mathLabel').innerText()).match(/-?\d+/)?.[0])
+          const [target, high] = [
+            ...(await el('.mathQuestion p.mathLabel').innerText()).matchAll(/-?\d+/g),
+          ].map((m) => Number(m[0]))
           let picks = []
-          if (mode === 0) picks = values.map((_, k) => k).sort((x, y) => values[x] - values[y])
-          else if (mode === 1) picks = [values.indexOf(target)]
+          const sorted = values.map((_, k) => k).sort((x, y) => values[x] - values[y])
+          if (mission.mode === 'order') picks = sorted
+          else if (mission.mode === 'target') picks = [values.indexOf(target)]
+          else if (mission.mode === 'median') picks = [sorted[2]]
+          else if (mission.mode === 'interval')
+            picks = sorted.filter((k) => values[k] > target && values[k] < high)
           else {
             for (let j = 0; j < values.length; j++) {
-              const k = values.findIndex((v, k) => k !== j && v + values[j] === target)
+              const k = values.findIndex(
+                (v, k) =>
+                  k !== j && (mission.mode === 'gap' ? Math.abs(v - values[j]) : v + values[j]) === target,
+              )
               if (k >= 0) {
                 picks = [j, k]
                 break

@@ -1,10 +1,11 @@
 import { course, topic as t } from '../course.ts'
+import { guides } from './guide.ts'
 import { lessons, gcd } from './lessons.ts'
 const z: [number, number] = [-5, 5]
 const angle: [number, number] = [20, 70]
 const prime = (n: number) =>
   n >= 2 && Array.from({ length: Math.floor(Math.sqrt(n)) - 1 }, (_, i) => i + 2).every((i) => n % i !== 0)
-export const curriculum = course(lessons, [
+export const curriculum = course({ lessons, guides }, [
   [
     [
       '수의 구조',

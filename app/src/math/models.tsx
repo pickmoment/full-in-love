@@ -21,9 +21,10 @@ const box = (x: number, y: number, w: number, h: number, c = blue) => (
 )
 const many = (n: number, draw: (i: number) => ReactNode) =>
   Array.from({ length: n }, (_, i) => <g key={i}>{draw(i)}</g>)
-function illustration({ lesson: l, a, b }: DiagramProps) {
+function illustration({ lesson: l, a, b, reveal }: DiagramProps) {
   const { id } = l
   const extent: Record<string, number> = {
+    quadratic: b,
     width: Math.abs(l.value(a, b)),
     direct: Math.abs(a * b),
     reciprocal: a / b,
@@ -79,6 +80,242 @@ function illustration({ lesson: l, a, b }: DiagramProps) {
               {label(210, 100, l.formula(a, b))}
             </>
           )}
+        </>
+      )
+    }
+    case 'chord': {
+      const r = 10 * a,
+        half = 10 * Math.sqrt(a * a - b * b),
+        y = 165 + 10 * b
+      return (
+        <>
+          <circle cx={210} cy={165} r={r} fill="none" stroke={blue} strokeWidth={2} />
+          {line(210, 165, 210, y, gold)}
+          {line(210, 165, 210 + half, y, blue)}
+          {line(210 - half, y, 210 + half, y, mint)}
+          {dot(210, 165)}
+          {dot(210, y, mint)}
+          {label(210, 319, '반지름 ' + a + ' · 중심에서 현까지 ' + b)}
+        </>
+      )
+    }
+    case 'touch': {
+      const x = 130 + (19 * b * b) / a,
+        y = 166 - 19 * b * Math.sqrt(1 - (b / a) ** 2),
+        end = 130 + 19 * a
+      return (
+        <>
+          <circle cx={130} cy={166} r={19 * b} fill="none" stroke={blue} strokeWidth={2} />
+          {line(130, 166, end, 166)}
+          {line(130, 166, x, y, gold)}
+          {line(x, y, end, 166, mint)}
+          {dot(130, 166)}
+          {dot(x, y, mint)}
+          {dot(end, 166)}
+          {label(x, y - 15, '접점', mint)}
+          {label(210, 315, '반지름과 접선은 접점에서 수직이에요.')}
+        </>
+      )
+    }
+    case 'trapezoid':
+    case 'rhombus': {
+      const rhombus = id === 'rhombus',
+        u = a * 26,
+        v = b * 26
+      return rhombus ? (
+        <>
+          {box(210 - u, 170 - v, 2 * u, 2 * v, gray)}
+          <polygon
+            points={`210,${170 - v} ${210 + u},170 210,${170 + v} ${210 - u},170`}
+            stroke={mint}
+            fill={mint}
+            fillOpacity=".15"
+          />
+          {line(210 - u, 170, 210 + u, 170, blue)}
+          {line(210, 170 - v, 210, 170 + v, gold)}
+          {label(210 - u / 2, 160, a, blue)}
+          {label(226, 170 + v / 2, b, gold)}
+        </>
+      ) : (
+        <>
+          {line(210 - u, 70, 210 + u, 70, blue)}
+          {line(210 - v, 270, 210 + v, 270, blue)}
+          {line(210 - u, 70, 210 - v, 270)}
+          {line(210 + u, 70, 210 + v, 270)}
+          {line(210 - u, 70, 210 + v, 270)}
+          {line(210 - (u + v) / 2, 170, 210 + (u + v) / 2, 170, mint)}
+          {dot(210 + (v - u) / 2, 170)}
+          {label(210, 54, a, blue)}
+          {label(210, 299, b, blue)}
+          {label(210 - u / 2, 154, 'b/2')}
+          {label(210 + v / 2, 154, 'a/2')}
+        </>
+      )
+    }
+    case 'induction':
+    case 'difference': {
+      const end = id === 'induction' ? a + b : Math.max(a, b),
+        d = 244 / end
+      return (
+        <>
+          {label(
+            210,
+            30,
+            id === 'induction' ? '한 겹씩 더해 정사각형 키우기' : '두 정사각형을 겹쳐 차이 보기',
+          )}
+          {many(end, (i) =>
+            many(end, (j) => {
+              const k = Math.max(i, j)
+              const c =
+                id === 'induction'
+                  ? k < a
+                    ? gray
+                    : k % 2
+                      ? mint
+                      : gold
+                  : k < Math.min(a, b)
+                    ? gray
+                    : a > b
+                      ? mint
+                      : gold
+              return box(88 + i * d, 48 + j * d, d - 2, d - 2, c)
+            }),
+          )}
+          {label(210, 322, id === 'induction' ? a + '² 에서 ' + end + '² 까지' : a + '² − ' + b + '²')}
+        </>
+      )
+    }
+    case 'matrixSize':
+    case 'productCases': {
+      const clothing = id === 'productCases'
+      const start = 210 - b * 22,
+        top = 176 - a * 19
+      return (
+        <>
+          {label(210, 26, clothing ? '열마다 다른 바지 한 벌' : '결과 행렬의 열은 ' + b + '개', gold)}
+          {many(b, (j) => label(start + 22 + 44 * j, top - 6, j + 1, gold))}
+          {many(a, (i) => (
+            <>
+              {label(start - 18, top + 24 + i * 38, i + 1, blue)}
+              {many(b, (j) => box(start + 44 * j + 3, top + 38 * i + 3, 38, 32, mint))}
+            </>
+          ))}
+          {label(210, 327, clothing ? '행마다 다른 윗옷 한 벌' : '결과 행렬의 행은 ' + a + '개', blue)}
+        </>
+      )
+    }
+    case 'normal':
+      return graph(
+        <>
+          {curve((x) => a * (x - b), blue)}
+          {curve((x) => (b - x) / a, mint)}
+          {mark(b, 0)}
+          {mark(0, b / a)}
+        </>,
+      )
+    case 'reflection':
+      return graph(
+        <>
+          {curve((x) => x, gray)}
+          {line(X(a), Y(b), X(b), Y(a), blue)}
+          {line(X(b), Y(a), X(a + b), Y(a), mint)}
+          {dot(X(a), Y(b), blue)}
+          {dot(X(b), Y(a))}
+          {dot(X(a + b), Y(a), mint)}
+        </>,
+      )
+    case 'quadratic':
+      return graph(
+        <>
+          {curve((x) => (x - a) ** 2 - b, mint)}
+          {mark(a + Math.sqrt(b), 0)}
+          {mark(a - Math.sqrt(b), 0)}
+        </>,
+      )
+    case 'polySum': {
+      const g = plane([-4, 4, -5, 5])
+      return (
+        <Plane view={g}>
+          {g.curve((x) => a * x * x + 3 * x, blue)}
+          {g.curve((x) => b * x * x - x, gold)}
+          {g.curve((x) => (a + b) * x * x + 2 * x, mint)}
+        </Plane>
+      )
+    }
+    case 'polyProduct': {
+      const cells = [
+        ['×', 'x²', b + 'x', '1'],
+        ['x', 'x³', b + 'x²', 'x'],
+        [a, a + 'x²', a * b + 'x', a],
+      ]
+      return (
+        <>
+          {label(210, 42, '한 행과 한 열에서 한 항씩 골라 곱해요.')}
+          {cells.map((row, i) =>
+            row.map((s, j) => {
+              const x = 46 + 84 * j,
+                y = 68 + 64 * i
+              const c = (i === 1 && j === 3) || (i === 2 && j === 2) ? mint : i && j ? blue : gray
+              return (
+                <g key={i + ',' + j}>
+                  {box(x, y, 76, 56, c)}
+                  {label(x + 38, y + 33, s, c === gray ? ink : c)}
+                </g>
+              )
+            }),
+          )}
+          {label(210, 300, '초록 두 칸의 일차항을 모아 보세요.', mint)}
+        </>
+      )
+    }
+    case 'lcm': {
+      const end = l.value(a, b),
+        x = (t: number) => 48 + (324 * t) / end
+      return (
+        <>
+          {label(210, 44, '두 종이 동시에 울리는 첫 순간')}
+          {[a, b].map((period, i) => {
+            const y = 120 + 100 * i,
+              c = i ? gold : blue
+            return (
+              <g key={i}>
+                {label(82, y - 27, period + '분 간격', c)}
+                {line(48, y, 372, y)}
+                {many(end / period + 1, (j) => dot(x(period * j), y, c))}
+                {many(end / period, (j) => label(x(period * j), y + 30, period * j, c))}
+              </g>
+            )
+          })}
+          {line(372, 101, 372, 239, mint)}
+          {dot(372, 120, mint)}
+          {dot(372, 220, mint)}
+          {label(372, 262, reveal ? end + '분' : '?', mint)}
+          {label(210, 310, '출발 시각은 0분이에요.')}
+        </>
+      )
+    }
+    case 'coprime': {
+      return (
+        <>
+          {label(210, 44, '두 줄에서 겹치는 약수를 찾아보세요.')}
+          {[a, b].map((n, i) => (
+            <g key={i}>
+              {label(75, 98 + 100 * i, n + '의 약수')}
+              {many(12, (j) => {
+                const x = 34 + 32 * j,
+                  y = 136 + 100 * i
+                const on = n % (j + 1) === 0
+                const c = on ? (a % (j + 1) || b % (j + 1) ? blue : mint) : gray
+                return (
+                  <>
+                    {on && box(x - 14, y - 20, 28, 40, c)}
+                    {label(x, y + 5, j + 1, c)}
+                  </>
+                )
+              })}
+            </g>
+          ))}
+          {label(210, 303, '초록은 두 수를 모두 나누는 수예요.', mint)}
         </>
       )
     }
@@ -596,11 +833,11 @@ export function ModelDiagram(props: DiagramProps) {
         className="mathDiagram"
         viewBox="0 0 420 340"
         role="img"
-        aria-label={l.title + ' · a = ' + a + ', b = ' + b}
+        aria-label={l.title + ' · ' + l.dials[0][0] + ' = ' + a + ', ' + l.dials[1][0] + ' = ' + b}
       >
         {art ?? (
           <>
-            {label(210, 30, (axis ? 'a = ' + a : 'b = ' + b) + ' 고정 · ' + d[0] + '에 따른 결과')}
+            {label(210, 30, (axis ? 'a = ' + a : 'b = ' + b) + ' 고정 · ' + l.metric)}
             {line(41, y(0), 379, y(0))}
             {many(values.length, (i) => {
               const v = values[i],
@@ -628,9 +865,16 @@ export function ModelDiagram(props: DiagramProps) {
           </>
         )}
       </svg>
+      {l.id === 'polySum' && (
+        <div className="mathLegend">
+          <span style={{ color: blue }}>ax² + 3x</span>
+          <span style={{ color: gold }}>bx² − x</span>
+          <span style={{ color: mint }}>두 식의 합</span>
+        </div>
+      )}
       {!art && (
         <div className="mathFilters" style={{ justifyContent: 'center' }}>
-          {['a', 'b'].map((key, i) => (
+          {l.dials.map(([key], i) => (
             <button key={key} aria-pressed={axis === i} onClick={() => change(i)}>
               {key} 변화 보기
             </button>

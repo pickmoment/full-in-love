@@ -41,11 +41,29 @@ const names = [
   ['로그 계단', '수열 관측소', '미분 발전소'],
   ['배열의 탑', '변화율 신호소', '공간 연구소'],
 ]
+export const gameNames = {
+  order: '크기 순서',
+  target: '목표 찾기',
+  sum: '두 수의 합',
+  gap: '두 수의 차',
+  median: '중앙값',
+  interval: '구간 찾기',
+}
+export type Mode = keyof typeof gameNames
+const modes: Mode[][] = [
+  ['order', 'target', 'sum'],
+  ['interval', 'gap', 'order'],
+  ['gap', 'target', 'median'],
+  ['order', 'interval', 'sum'],
+  ['median', 'target', 'gap'],
+  ['interval', 'median', 'sum'],
+]
 export function missions(units: Unit[], school: string, grade: number) {
   const row = (school === '중' ? 0 : 3) + grade - 1
   const topics = units.flatMap((u) => u.lessons)
   return routes[row].map((ids, i) => ({
     name: names[row][i],
+    mode: modes[row][i],
     levels: ids.map((id) => topics.find((l) => l.id === id)!),
   }))
 }

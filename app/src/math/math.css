@@ -312,6 +312,32 @@
   gap: 16px;
   padding: 0 8px 12px;
 }
+.mathPolySum {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 14px 8px 0;
+  text-align: center;
+  line-height: 1.6;
+}
+.mathPolySum strong {
+  display: block;
+  font-size: 16px;
+}
+.mathPolySum > div + div {
+  border-left: 1px solid var(--line);
+}
+.mathPolyValues {
+  padding: 0 16px 14px;
+  text-align: center;
+  color: var(--sub);
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+}
+.mathPolyValues > div {
+  color: var(--fg);
+  font-size: 17px;
+  margin-top: 4px;
+}
 .mathFormula {
   display: grid;
   text-align: center;
@@ -327,6 +353,39 @@
 }
 .mathPanel {
   padding: 24px;
+}
+.mathConcept {
+  margin-bottom: 16px;
+  line-height: 1.65;
+}
+.mathConcept summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 700;
+  width: fit-content;
+  padding: 4px 0;
+}
+.mathConcept dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 14px;
+  margin: 6px 0 0;
+  font-size: 15px;
+}
+.mathConcept dt {
+  color: var(--sub);
+}
+.mathConcept dd {
+  margin: 0;
+}
+.mathPrediction {
+  border-top: 1px solid var(--line);
+  margin-bottom: 12px;
+  padding-top: 12px;
+  line-height: 1.65;
+}
+.mathPrediction + .mathInput button {
+  max-width: 100%;
 }
 .mathExplore,
 .mathTarget,
@@ -516,6 +575,21 @@
   }
 }
 @media (max-width: 540px) {
+  .mathPolySum {
+    grid-template-columns: 1fr;
+    padding: 12px 20px 0;
+  }
+  .mathPolySum > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .mathPolySum > div + div {
+    border-left: none;
+  }
+  .mathPolySum > div:last-child {
+    border-top: 1px solid var(--line);
+  }
   .mathUnits {
     grid-template-columns: 1fr;
   }

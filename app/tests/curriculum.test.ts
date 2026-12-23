@@ -15,6 +15,17 @@ for (const [school, grades, original, total] of [
   ['고', high, oldHigh, 120],
 ] as const) {
   const lessons = allLessons(grades)
+  test(school + ' experiments introduce the concept and its background before the activity', () => {
+    for (const l of lessons) {
+      assert.equal(l.concept?.length, 2, l.id)
+      for (const text of l.concept) {
+        assert.ok(text.trim().length > 0, l.id)
+        assert.notEqual(text, l.why, l.id)
+        assert.notEqual(text, l.explore, l.id)
+      }
+      if (l.activity === 'predict') assert.ok(l.metric && l.metric !== '결과', l.id)
+    }
+  })
   test(school + ' curriculum retains old topics and supplies five units per grade', () => {
     assert.deepEqual(
       grades.map((g) => g.length),

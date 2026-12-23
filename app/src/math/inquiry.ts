@@ -47,7 +47,7 @@ export function cases(l: Lesson) {
   }))
 }
 
-export const names = { predict: '값 예측', order: '순서 찾기', repair: '오류 수정', match: '짝 맞추기' }
+export const names = { predict: '예측 문제', order: '순서 찾기', repair: '오류 수정', match: '짝 맞추기' }
 
 export function hasGrid(l: Lesson) {
   return l.dials.every((d) => d[2] - d[1] < 6 && typeof d[4] !== 'function')

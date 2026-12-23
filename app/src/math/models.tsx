@@ -232,16 +232,6 @@ function illustration({ lesson: l, a, b, reveal }: DiagramProps) {
           {mark(a - Math.sqrt(b), 0)}
         </>,
       )
-    case 'polySum': {
-      const g = plane([-4, 4, -5, 5])
-      return (
-        <Plane view={g}>
-          {g.curve((x) => a * x * x + 3 * x, blue)}
-          {g.curve((x) => b * x * x - x, gold)}
-          {g.curve((x) => (a + b) * x * x + 2 * x, mint)}
-        </Plane>
-      )
-    }
     case 'polyProduct': {
       const cells = [
         ['×', 'x²', b + 'x', '1'],
@@ -814,9 +804,93 @@ function illustration({ lesson: l, a, b, reveal }: DiagramProps) {
       )
   }
 }
+function polynomial(q: number, m: number) {
+  const term = (n: number) => (Math.abs(n) === 1 ? '' : Math.abs(n)) + 'x'
+  const linear = term(m)
+  if (!q) return (m < 0 ? '−' : '') + linear
+  return (q < 0 ? '−' : '') + term(q) + '²' + (m < 0 ? ' − ' : ' + ') + linear
+}
+
+function PolynomialSum({ a, b, reveal }: DiagramProps) {
+  const curves = [
+    { name: '첫째 식', color: blue, q: a, m: 3 },
+    { name: '둘째 식', color: gold, q: b, m: -1 },
+    { name: '두 식의 합', color: mint, q: a + b, m: 2 },
+  ]
+  const values = curves.map(({ q, m }) => q + m)
+  // Keep the axes fixed while the dials move. At x = 1 the sum ranges from −6 to 10.
+  const g = plane([-4, 4, -6, 10])
+  const number = (n: number) => String(n).replace('-', '−')
+  return (
+    <>
+      {reveal && (
+        <div className="mathPolySum">
+          {curves.map(({ name, color, q, m }) => (
+            <div key={name} style={{ color }}>
+              {name}
+              <strong>y = {polynomial(q, m)}</strong>
+            </div>
+          ))}
+        </div>
+      )}
+      <svg
+        className="mathDiagram"
+        viewBox="0 0 420 340"
+        role="img"
+        aria-label={`다항식의 덧셈 · a = ${a}, b = ${b}. 파란 선과 노란 선을 더한 그래프가 민트색 선이에요.`}
+      >
+        <Plane view={g}>
+          {curves.map(({ color, q, m }) => (
+            <g key={color}>{g.curve((x) => q * x * x + m * x, color)}</g>
+          ))}
+          {reveal && (
+            <g stroke="#151624" strokeWidth={1.5}>
+              <line
+                x1={g.X(1)}
+                x2={g.X(1)}
+                y1={g.Y(g.yMax)}
+                y2={g.Y(g.yMin)}
+                stroke={ink}
+                strokeDasharray="4 4"
+              />
+              {curves.map(({ color }, i) => {
+                // Use concentric markers when two or three values coincide.
+                const overlaps = values.slice(i + 1).filter((v) => v === values[i]).length
+                return (
+                  <circle key={color} cx={g.X(1)} cy={g.Y(values[i])} r={5 + overlaps * 4} fill={color} />
+                )
+              })}
+            </g>
+          )}
+        </Plane>
+        {reveal && label(g.X(1), 335, '1')}
+      </svg>
+      {reveal ? (
+        <div className="mathPolyValues">
+          같은 x에서 파란 선과 노란 선의 y값을 더하면 민트색 선의 y값이 돼요.
+          <div>
+            x = 1일 때　<span style={{ color: blue }}>{number(values[0])}</span>
+            {' + '}
+            <span style={{ color: gold }}>{values[1] < 0 ? '(' + number(values[1]) + ')' : values[1]}</span>
+            {' = '}
+            <span style={{ color: mint }}>{number(values[2])}</span>
+          </div>
+        </div>
+      ) : (
+        <div className="mathLegend">
+          <span style={{ color: blue }}>ax² + 3x</span>
+          <span style={{ color: gold }}>bx² − x</span>
+          <span style={{ color: mint }}>두 식의 합</span>
+        </div>
+      )}
+    </>
+  )
+}
+
 export function ModelDiagram(props: DiagramProps) {
   const { a, b, lesson: l, reveal } = props
   const [axis, change] = useState(0)
+  if (l.id === 'polySum') return <PolynomialSum {...props} />
   const art = illustration(props)
   const d = l.dials[axis]
   const values = Array.from({ length: d[2] - d[1] + 1 }, (_, i) =>
@@ -865,13 +939,6 @@ export function ModelDiagram(props: DiagramProps) {
           </>
         )}
       </svg>
-      {l.id === 'polySum' && (
-        <div className="mathLegend">
-          <span style={{ color: blue }}>ax² + 3x</span>
-          <span style={{ color: gold }}>bx² − x</span>
-          <span style={{ color: mint }}>두 식의 합</span>
-        </div>
-      )}
       {!art && (
         <div className="mathFilters" style={{ justifyContent: 'center' }}>
           {l.dials.map(([key], i) => (

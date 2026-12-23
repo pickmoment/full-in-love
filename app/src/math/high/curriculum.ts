@@ -1,11 +1,12 @@
 import { course, topic as t } from '../course.ts'
 import { guides } from './guide.ts'
+import { concepts } from './concepts.ts'
 import { lessons, choose } from './lessons.ts'
 const z: [number, number] = [-4, 4]
 const pos: [number, number] = [1, 6]
 const fact = (n: number): number => (n < 2 ? 1 : n * fact(n - 1))
 const sq = (n: number) => n * n
-export const curriculum = course({ lessons, guides }, [
+export const curriculum = course({ lessons, guides, concepts }, [
   [
     [
       '공통수학1 · 다항식과 복소수',
@@ -14,12 +15,12 @@ export const curriculum = course({ lessons, guides }, [
           'polySum',
           '다항식의 덧셈',
           '(ax²+3x)+(bx²−x)에서 이차항의 계수는?',
-          'A + B',
+          'a + b = A + B',
           (a, b) => a + b,
           '같은 차수끼리 더해요. 계수 합이 0이면 그 항은 사라져요.',
           '동류항의 지수도 더해요.',
-          z,
-          z,
+          [-4, 4, 3],
+          [-4, 4, -2],
         ),
         t(
           'polyProduct',

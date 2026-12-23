@@ -1,6 +1,6 @@
 import { dialText, display, relation, resultText, type Guide, type Lesson, type Problem } from './lesson.ts'
 
-type Range = [number, number]
+type Range = [min: number, max: number, initial?: number]
 type Pair = [number, number]
 export type Chapter = [title: string, topics: (Model | string)[]]
 export type Activity = 'predict' | 'order' | 'repair' | 'match'
@@ -31,10 +31,15 @@ function chooseActivity({ id, dials }: Model, previous?: Activity): Activity {
   return dials.some((d) => d[1] < 0) ? 'repair' : 'match'
 }
 
-export type Guided = Lesson & Pick<Guide, 'why' | 'transfer'> & { activity: Activity }
+export type Concept = [definition: string, background: string]
+export type Guided = Lesson & Pick<Guide, 'why' | 'transfer'> & { activity: Activity; concept: Concept }
 export type Unit = { title: string; lessons: Guided[] }
 export function course(
-  { lessons, guides }: { lessons: Lesson[]; guides: Record<string, Guide> },
+  {
+    lessons,
+    guides,
+    concepts,
+  }: { lessons: Lesson[]; guides: Record<string, Guide>; concepts: Record<string, Concept> },
   grades: Chapter[][],
 ): Unit[][] {
   let previous: Activity | undefined
@@ -50,7 +55,7 @@ export function course(
         if (!topic) throw Error(id)
         const activity = chooseActivity(topic, previous)
         previous = activity
-        const guide = { explore, why, transfer, activity }
+        const guide = { explore, why, transfer, activity, concept: concepts[id] }
         if (core) return { ...core, ...guide }
         if (!labels) throw Error('조절값 이름이 없는 주제 ' + id)
         const [[, ...a], [, ...b]] = topic.dials
@@ -117,7 +122,7 @@ export function topic(
   y: Range = [1, 6],
   metric = '결과',
 ): Model {
-  const [a, b] = [x, y].map(([lo, hi]) => Math.floor((lo + hi) / 2))
+  const [a, b] = [x, y].map(([lo, hi, initial]) => initial ?? Math.floor((lo + hi) / 2))
   const model = {
     id,
     title,
@@ -129,8 +134,8 @@ export function topic(
     trap,
     value,
     dials: [
-      ['a', ...x, a],
-      ['b', ...y, b],
+      ['a', x[0], x[1], a],
+      ['b', y[0], y[1], b],
     ],
     formula: (m, n) =>
       expression.replace(/[AB]/g, (s) => {

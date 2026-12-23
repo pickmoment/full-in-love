@@ -172,6 +172,9 @@ try {
       await grade(g)
       await el('[data-topic="' + l.id + '"]').click()
       await el('.mathPaper .mathDiagram').waitFor()
+      const concept = el('.mathConcept')
+      assert.deepEqual(await concept.locator('dd').allTextContents(), l.concept)
+      assert.ok(await concept.locator('dl').isVisible())
       const graph = !l.model && (await el('[data-plane]').count())
       if (graph) {
         planes++
@@ -193,6 +196,27 @@ try {
       await layout()
       const range = el('input[type=range]')
       const [[, x0, x1, x], [, y0, y1, y]] = l.dials
+      if (l.id === 'polySum') {
+        const equations = el('.mathPolySum strong')
+        assert.deepEqual(await equations.allTextContents(), ['y = 3x² + 3x', 'y = −2x² − x', 'y = x² + 2x'])
+        assert.equal(await el('[data-plot] circle').count(), 3)
+        await range.last().fill('-3')
+        assert.equal(await equations.last().textContent(), 'y = 2x')
+        assert.match(await el('.mathPolyValues').textContent(), /6 \+ \(−4\) = 2/)
+        await layout()
+        await shot('polySum-line')
+        await range.last().fill('-4')
+        assert.equal(await equations.last().textContent(), 'y = −x² + 2x')
+        await range.first().fill('0')
+        await range.last().fill('0')
+        assert.deepEqual(await equations.allTextContents(), ['y = 3x', 'y = −x', 'y = 2x'])
+        for (const n of [-4, 4]) {
+          await range.first().fill(String(n))
+          await range.last().fill(String(n))
+          await checkPlane(l.id)
+        }
+        await click('초기화')
+      }
       if (graph) {
         for (const [a, b] of [
           [x0, y0],
@@ -217,7 +241,12 @@ try {
         true,
       )
       assert.ok((await el('.mathWhy').innerText()).includes(l.why))
-      const advance = page.getByRole('button', { name: names[l.activity], exact: true })
+      const action = l.activity === 'predict' ? l.metric + ' 예측하기' : names[l.activity]
+      const advance = page.getByRole('button', { name: action, exact: true })
+      const conditions = l.predict.map((n, i) => dialText(l.dials[i], n)).join(' · ')
+      if (l.activity === 'predict') {
+        assert.ok((await el('.mathPrediction').innerText()).endsWith(conditions))
+      } else assert.equal(await el('.mathPrediction').count(), 0)
       await click('초기화')
       assert.ok(await advance.isDisabled())
       await click('현재 값을 기준으로 설정')
@@ -231,8 +260,16 @@ try {
         await range.last().fill(String(other.point[1]))
       }
       await advance.click()
+      assert.ok(await concept.locator('dl').isHidden())
+      if (!i) {
+        await concept.locator('summary').click()
+        assert.ok(await concept.locator('dl').isVisible())
+        await concept.locator('summary').click()
+      }
       if (l.activity !== 'predict') await playCards(l)
       else {
+        assert.equal(await el('.mathQuestion h3').innerText(), action)
+        assert.ok((await el('.mathQuestion form').innerText()).includes(conditions))
         assert.equal(await el('.mathQuestion strong').innerText(), l.question)
         const prompt = await el('.mathQuestion').innerText()
         for (const [j, n] of l.predict.entries()) assert.ok(prompt.includes(dialText(l.dials[j], n)))
@@ -265,6 +302,7 @@ try {
         await click(l.rule)
       }
       assert.ok((await el('.mathPanel h3').innerText()).includes(resultText(l, l.goal)))
+      if (l.id === 'polySum') assert.equal(await el('.mathPolySum').count(), 0)
       await click('목표 확인')
       await el('.mathPanel .warning').waitFor()
       let pair

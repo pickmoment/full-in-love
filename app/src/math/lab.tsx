@@ -475,6 +475,7 @@ function Study({
   }
   const hit = Math.abs(value - l.goal) < 1e-8
   const experiment = step === 0
+  const prediction = l.predict.map((n, i) => dialText(l.dials[i], n)).join(' · ')
   return (
     <>
       <h2>{l.title}</h2>
@@ -496,6 +497,17 @@ function Study({
           </button>
         ))}
       </div>
+      {step < 4 && (
+        <details className="mathConcept" key={step} open={experiment}>
+          <summary>용어와 배경</summary>
+          <dl>
+            <dt>뜻</dt>
+            <dd>{l.concept[0]}</dd>
+            <dt>배경</dt>
+            <dd>{l.concept[1]}</dd>
+          </dl>
+        </details>
+      )}
       {experiment || step === 2 ? (
         <>
           {experiment && (
@@ -552,10 +564,21 @@ function Study({
                   </label>
                 ))
               )}
+              {experiment && l.activity === 'predict' && (
+                <div className="mathPrediction" id="prediction-conditions">
+                  <div className="mathLabel">다음 문제의 조건</div>
+                  {prediction}
+                </div>
+              )}
               <div className="mathInput">
                 {experiment ? (
-                  <button className="primary" disabled={!observed} onClick={() => go(1)}>
-                    {names[l.activity]} <ArrowRight />
+                  <button
+                    className="primary"
+                    disabled={!observed}
+                    onClick={() => go(1)}
+                    aria-describedby={l.activity === 'predict' ? 'prediction-conditions' : undefined}
+                  >
+                    {l.activity === 'predict' ? l.metric + ' 예측하기' : names[l.activity]} <ArrowRight />
                   </button>
                 ) : feedback && hit ? (
                   <button className="primary" onClick={() => go(3)}>
@@ -629,7 +652,7 @@ function Study({
             l.activity === 'predict' &&
             (!predicted ? (
               <>
-                <h3>새 조건에서 결과를 예측해 보세요</h3>
+                <h3>{l.metric} 예측하기</h3>
                 <Response
                   answer={l.value(...l.predict)}
                   hint={l.rule}
@@ -645,7 +668,7 @@ function Study({
                       <br />
                     </>
                   )}
-                  {l.predict.map((n, i) => dialText(l.dials[i], n)).join('　·　')}
+                  {prediction}
                   <br />
                   <strong>{l.question}</strong>
                 </Response>
@@ -658,7 +681,7 @@ function Study({
               <>
                 <h3>두 설명 중 수학적으로 옳은 것을 고르세요.</h3>
                 <p>
-                  {l.predict.map((n, i) => dialText(l.dials[i], n)).join('　·　')}
+                  {prediction}
                   <br />
                   {l.formula(...l.predict)}
                   <br />

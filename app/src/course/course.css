@@ -561,6 +561,20 @@
   padding: 10px;
   text-align: center;
 }
+.ruleTrial label {
+  display: grid;
+  gap: 5px;
+  margin: 8px 0;
+}
+.ruleTrial input,
+.ruleTrial textarea {
+  width: 100%;
+  min-width: 0;
+  font: inherit;
+}
+.ruleTrial textarea {
+  min-height: 90px;
+}
 .releaseChecks {
   padding: 8px 10px;
   margin: 12px 0 0;
@@ -590,54 +604,4 @@
 .legacyCourses > summary {
   cursor: pointer;
   font-size: 14px;
-}
-.genreRelease {
-  display: grid;
-  gap: 8px;
-}
-.genreRelease label {
-  display: grid;
-  gap: 3px;
-  color: #ddd9ea;
-}
-.genreRelease input:not([type='checkbox']),
-.genreRelease textarea {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 7px;
-  border: 1px solid #565976;
-  border-radius: 6px;
-  background: #181827;
-  color: var(--fg);
-  font: inherit;
-}
-.genreRelease textarea {
-  resize: vertical;
-}
-.genreRelease .rights {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-}
-
-.releaseShots > div {
-  display: flex;
-  gap: 5px;
-}
-.courseBody .releaseShots > div button {
-  position: relative;
-  padding: 0;
-  margin-bottom: 6px;
-}
-.releaseShots img {
-  width: 100%;
-  display: block;
-  border-radius: 4px;
-}
-.releaseShots svg {
-  position: absolute;
-  right: 0;
-  top: 0;
-  background: #12141fd9;
-  border-radius: 50%;
 }

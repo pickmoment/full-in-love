@@ -56,6 +56,7 @@ import { Outline } from './outline.tsx'
 import { containingItem } from '../analysis/outline.ts'
 import { callbacks, propose, references, type Callback } from '../analysis/lua.ts'
 import { game } from '../build/game.ts'
+import { markImport } from '../project/release.ts'
 import { clearGameSaves, read, restartStep } from '../storage/database.ts'
 import { Session } from '../storage/session.ts'
 import { Editors, type Position } from '../editor/code.ts'
@@ -75,6 +76,7 @@ import { retryGroup, supportsGeneration } from '../project/generation.ts'
 import { proposeEffectUsage } from '../recipes/effect-usage.ts'
 import type { EffectCreation, EffectHistory } from './effect-studio.tsx'
 
+const ReleasePanel = lazy(() => import('./release-panel.tsx'))
 const ExampleBar = lazy(() => import('./m2.tsx').then((m) => ({ default: m.ExampleBar })))
 const Packages = lazy(() => import('./m2.tsx').then((m) => ({ default: m.Packages })))
 const RecipeList = lazy(() => import('./m2.tsx').then((m) => ({ default: m.RecipeList })))
@@ -100,6 +102,7 @@ type DialogState =
   | { kind: 'links'; initial?: string }
   | KitCreation
   | 'export'
+  | 'release'
   | 'recipes'
   | 'packages'
   | 'recipeExport'
@@ -484,7 +487,7 @@ export function Workspace({
         editors.drop(f.id)
         setMount((n) => n + 1)
       }
-      s.update(changed)
+      s.update(op.data ? markImport(changed, path) : changed)
       if (next) open(changed.files.find((item) => item.path === path)!)
       else {
         close(f!.id)
@@ -735,6 +738,7 @@ export function Workspace({
           }}
         />
       )
+    if (modal === 'release') return <ReleasePanel session={s} preview={preview} />
     if (modal === 'export')
       return (
         <>
@@ -753,6 +757,9 @@ export function Workspace({
           </button>
           <button className="choice" onClick={() => download('love')}>
             실행용 .love<small>LÖVE로 바로 실행 · 프로젝트 ZIP과 같은 게임 파일</small>
+          </button>
+          <button className="choice" onClick={() => show('release')}>
+            출시 패키지<small>웹 게임과 .love · 상점 자료 · 이전 출시본 업데이트</small>
           </button>
         </>
       )
@@ -1633,6 +1640,7 @@ export function Workspace({
             wide={
               modal === 'library' ||
               modal === 'atlas' ||
+              modal === 'release' ||
               modal === 'recipes' ||
               modal === 'recipeUse' ||
               (typeof modal === 'object' && ['compare', 'insert', 'links'].includes(modal.kind))

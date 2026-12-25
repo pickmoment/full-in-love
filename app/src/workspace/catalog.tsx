@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { columns, type Catalog, type CatalogRow } from '../project/catalog.ts'
+import { BalancePreview } from './balance-preview.tsx'
+import { columns, isWaveTable, type Catalog, type CatalogRow } from '../project/catalog.ts'
 import { ReelLayout } from './reel-layout.tsx'
 import { NumberField } from './number.tsx'
 import './catalog.css'
@@ -9,6 +10,7 @@ export function CatalogEditor({ data, change }: { data: Catalog; change: (d: Cat
   const [filter, setFilter] = useState('')
   const [sample, setSample] = useState(false)
   const { rows, labels } = data
+  const waves = isWaveTable(data)
   const index = Math.min(focus, rows.length - 1)
   const current = rows[index]
   function patch(part: Partial<CatalogRow>) {
@@ -58,17 +60,20 @@ export function CatalogEditor({ data, change }: { data: Catalog; change: (d: Cat
           행 복제
         </button>
         <button aria-pressed={sample} onClick={() => setSample(!sample)}>
-          가중치 분포
+          {waves ? '웨이브 시간표' : '가중치 분포'}
         </button>
       </div>
+      {sample && <BalancePreview data={data} />}
       {data.reels && <ReelLayout data={data} change={change} />}
       <div className="catalogScroll">
         <table>
           <thead>
             <tr>
-              {['ID', '이름', '분류', ...labels, ...(sample ? ['비율'] : [])].map((x, i) => (
-                <th key={i}>{x}</th>
-              ))}
+              {['ID', '이름', '분류', ...labels, ...(sample && !waves ? ['검색 내 비율'] : [])].map(
+                (x, i) => (
+                  <th key={i}>{x}</th>
+                ),
+              )}
             </tr>
           </thead>
           <tbody>
@@ -82,7 +87,7 @@ export function CatalogEditor({ data, change }: { data: Catalog; change: (d: Cat
                 {columns.map((k) => (
                   <td key={k}>{r[k]}</td>
                 ))}
-                {sample && (
+                {sample && !waves && (
                   <td>
                     <meter value={r.weight} max={sum || 1} />{' '}
                     {sum ? ((r.weight * 100) / sum).toFixed(1) + '%' : '—'}
@@ -93,7 +98,7 @@ export function CatalogEditor({ data, change }: { data: Catalog; change: (d: Cat
           </tbody>
         </table>
       </div>
-      {sample && (
+      {sample && !waves && (
         <p className="readout">
           검색된 {visible.length}행의 {labels[2]} 합계 {sum} · 마지막 열을 가중치로 가정한 비율이에요.{' '}
           {sum === 0 ? '추첨하려면 양수를 입력하세요.' : ''}
@@ -165,6 +170,18 @@ export function CatalogEditor({ data, change }: { data: Catalog; change: (d: Cat
       <details>
         <summary>열 이름과 Lua 연결</summary>
         <div className="artRow">
+          {!data.reels && (
+            <label>
+              표 역할
+              <select
+                value={waves ? 'waves' : 'weights'}
+                onChange={(e) => change({ ...data, role: e.target.value === 'waves' ? 'waves' : 'weights' })}
+              >
+                <option value="weights">추첨 가중치</option>
+                <option value="waves">웨이브 · 시작 초 / 적 수 / 간격(ms)</option>
+              </select>
+            </label>
+          )}
           {columns.map((k, i) => (
             <label key={k}>
               {k}

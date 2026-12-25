@@ -379,36 +379,6 @@ function illustration({ lesson: l, a, b, reveal }: DiagramProps) {
         </>
       )
     }
-    case 'chord':
-    case 'touch': {
-      const r = a * 10,
-        s = b * 10
-      if (id === 'chord') {
-        const w = Math.sqrt(r * r - s * s)
-        return (
-          <>
-            <circle cx="210" cy="160" r={r} fill="none" stroke={blue} strokeWidth={2} />
-            {line(210 - w, 160 - s, 210 + w, 160 - s, mint)}
-            {line(210, 160, 210, 160 - s, gold)}
-            {line(210, 160, 210 + w, 160 - s, blue)}
-            {dot(210, 160)}
-            {label(210, 314, '중심에서 현까지 ' + b)}
-          </>
-        )
-      }
-      const x = (s * s) / r,
-        y = Math.sqrt(s * s - x * x)
-      return (
-        <>
-          <circle cx="165" cy="165" r={s} fill="none" stroke={blue} strokeWidth={2} />
-          {line(165, 165, 165 + r, 165)}
-          {line(165, 165, 165 + x, 165 - y, blue)}
-          {line(165 + x, 165 - y, 165 + r, 165, mint)}
-          {dot(165 + x, 165 - y)}
-          {label(210, 292, '접점에서 반지름과 접선은 수직이에요.')}
-        </>
-      )
-    }
     case 'area':
     case 'fundamental': {
       const scale = 220 / (b * b)

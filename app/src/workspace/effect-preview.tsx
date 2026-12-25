@@ -1,3 +1,5 @@
+import { withClicks } from '../project/rhythm-check.ts'
+import { decode, type Bytes } from '../project/model.ts'
 import { EffectShelf } from './preset-shelf.tsx'
 import { lazy, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Play, RotateCcw, Square } from 'lucide-react'
@@ -17,6 +19,7 @@ const SoundIntro = lazy(() => import('./sound-editor.tsx').then((m) => ({ defaul
 type Waveform = { doc: AudioEffect; pcm: PCM } | { doc: AudioEffect; error: string }
 
 export function AudioPreview({
+  score,
   doc,
   previous,
   stopRef,
@@ -27,6 +30,7 @@ export function AudioPreview({
   musicView,
   gesture,
 }: {
+  score?: Bytes
   doc: AudioEffect
   previous?: AudioEffect
   stopRef?: { current: (() => void) | undefined }
@@ -108,7 +112,8 @@ export function AudioPreview({
     )
     void player.play(async (signal) => {
       try {
-        return rendered ?? (await requestPCM(target, signal))
+        const pcm = rendered ?? (await requestPCM(target, signal))
+        return scope?.clicks ? withClicks(pcm, scope.clicks) : pcm
       } catch (e) {
         throw Error(`미리 듣기 합성 실패 · ${e instanceof Error ? e.message : e}`)
       }
@@ -197,6 +202,7 @@ export function AudioPreview({
       {doc.kind === 'music' &&
         (editMusic && gesture && musicView ? (
           <MusicEditor
+            score={score ? decode(score) : undefined}
             doc={doc}
             apply={editMusic}
             gesture={gesture}

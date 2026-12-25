@@ -10,6 +10,7 @@ import {
   type Files,
   type Entry,
 } from './model.ts'
+import { luaValue } from './kit-utils.ts'
 import { blank, dimensions, png, raster, type Point } from './png.ts'
 import { checkDesign, type Design } from './illustration.ts'
 import { assetSourceRoot as base, putGroup, sourceFiles } from './asset.ts'
@@ -17,7 +18,17 @@ export { sourceFiles } from './asset.ts'
 export { buildGroup, built, publish } from './generation.ts'
 export const version = 'fullinlove-rgba-1/fast-png-8.0.0'
 export { scenePath }
-export type FrameInfo = { pivot?: Point; hitbox?: Point & { w: number; h: number } }
+export const actions = { idle: '대기', attack: '공격', hurt: '피격', jump: '점프', move: '이동' }
+export type Action = keyof typeof actions
+type Box = Point & { w: number; h: number }
+export type FrameInfo = {
+  pivot?: Point
+  hitbox?: Box
+  attackBox?: Box
+  durationMs?: number
+  action?: Action
+  sound?: string
+}
 export type Frame = FrameInfo & { id: string; bytes: Bytes }
 export type Strip = {
   id: string
@@ -58,10 +69,25 @@ export function outputs(d: Strip) {
   if (stem.includes('.')) throw Error('Lua 모듈 경로에는 확장자 외에 점을 쓸 수 없습니다.')
   return [d.path, stem + '_frames.lua']
 }
-export function indexAt(d: Strip, seconds: number) {
-  const i = Math.floor(seconds * d.fps),
-    n = d.frames.length
-  return d.loop ? i % n : Math.min(n - 1, i)
+export const durationOf = (d: Strip, i: number) =>
+  d.frames[i].durationMs === undefined ? 1 / d.fps : d.frames[i].durationMs! / 1000
+export function timeline(d: Strip, action?: Action) {
+  const frames = d.frames.flatMap((f, i) => (!action || f.action === action ? [i] : []))
+  const length = frames.reduce((s, i) => s + durationOf(d, i), 0)
+  return { frames, length }
+}
+export function indexAt(d: Strip, seconds: number, action?: Action) {
+  if (!action && !d.frames.some((f) => f.durationMs)) {
+    const i = Math.floor(seconds * d.fps)
+    return d.loop ? i % d.frames.length : Math.min(d.frames.length - 1, i)
+  }
+  const { frames, length } = timeline(d, action)
+  let t = d.loop ? (seconds + 1e-10) % length : seconds + 1e-10
+  for (const i of frames) {
+    t -= durationOf(d, i)
+    if (t < 0) return i
+  }
+  return frames.at(-1) ?? 0
 }
 export function reorder(d: Strip, id: string, to: number) {
   const frames = d.frames.slice(),
@@ -86,21 +112,30 @@ export function validateStrip(d: Strip) {
     throw Error('프레임 ID 또는 FPS 오류 · FPS는 유한한 양수여야 합니다.')
   if (d.design !== undefined) checkDesign(d.design)
   for (const f of d.frames) {
-    const { pivot, hitbox } = f
+    const { pivot, durationMs, action, sound } = f
+    if (durationMs !== undefined && (!Number.isInteger(durationMs) || durationMs < 1 || durationMs > 60000))
+      throw Error('프레임 시간은 1~60000ms 정수로 지정하세요.')
+    if (action !== undefined && (typeof action !== 'string' || !Object.hasOwn(actions, action)))
+      throw Error('동작 이름 오류')
+    if (sound !== undefined) {
+      if (typeof sound !== 'string' || !/\.(wav|ogg)$/i.test(sound)) throw Error('프레임 소리 오류')
+      checkUserPath(sound)
+    }
     const inside = (p: Point) =>
       p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.y >= 0 && p.x <= d.w && p.y <= d.h
     if (pivot !== undefined && !inside(pivot)) throw Error('기준점을 프레임 안에 지정하세요.')
-    if (
-      hitbox !== undefined &&
-      (!inside(hitbox) ||
-        !Number.isFinite(hitbox.w) ||
-        !Number.isFinite(hitbox.h) ||
-        hitbox.w <= 0 ||
-        hitbox.h <= 0 ||
-        hitbox.x + hitbox.w > d.w + 1e-8 ||
-        hitbox.y + hitbox.h > d.h + 1e-8)
-    )
-      throw Error('판정 영역이 프레임을 벗어났습니다.')
+    for (const hitbox of [f.hitbox, f.attackBox])
+      if (
+        hitbox !== undefined &&
+        (!inside(hitbox) ||
+          !Number.isFinite(hitbox.w) ||
+          !Number.isFinite(hitbox.h) ||
+          hitbox.w <= 0 ||
+          hitbox.h <= 0 ||
+          hitbox.x + hitbox.w > d.w + 1e-8 ||
+          hitbox.y + hitbox.h > d.h + 1e-8)
+      )
+        throw Error('판정 영역이 프레임을 벗어났습니다.')
     const { width, height } = validated.get(f.bytes) ?? raster(f.bytes)
     validated.set(f.bytes, { width, height })
     if (width !== d.w || height !== d.h) throw Error(`필요한 크기 ${d.w}×${d.h} · 실제 ${width}×${height}`)
@@ -160,6 +195,10 @@ function sources(d: Strip): Files {
     pngPath: root + f.id + '.png',
     pivot: f.pivot,
     hitbox: f.hitbox,
+    attackBox: f.attackBox,
+    durationMs: f.durationMs,
+    action: f.action,
+    sound: f.sound,
   }))
   return {
     [root + 'animation.json']: encode(
@@ -199,6 +238,10 @@ export function readStrip(a: Asset, files: Files, verify = true): Strip {
             bytes: files[f.pngPath],
             ...(f.pivot !== undefined ? { pivot: f.pivot } : {}),
             ...(f.hitbox !== undefined ? { hitbox: f.hitbox } : {}),
+            ...(f.attackBox !== undefined ? { attackBox: f.attackBox } : {}),
+            ...(f.durationMs !== undefined ? { durationMs: f.durationMs } : {}),
+            ...(f.action !== undefined ? { action: f.action } : {}),
+            ...(f.sound !== undefined ? { sound: f.sound } : {}),
           })),
     }
     if (verify) {
@@ -273,14 +316,43 @@ export function putArt(p: Project, d: Art, convert?: Entry): Project {
 }
 export function tableLua(d: Strip) {
   const { w, h } = d
+  const extended = d.frames.some((f) => f.action || f.durationMs || f.attackBox || f.sound)
+  const clip = (action?: Action) => {
+    const { frames, length } = timeline(d, action)
+    if (!frames.length) return ''
+    return `${action ?? 'walk'} = { loop = ${d.loop}, fps = ${d.fps}, ${extended ? 'length = ' + length + ', ' : ''}frames = {
+${frames.map((i) => `    { frame = ${i + 1}, duration = ${durationOf(d, i)} },`).join('\n')}
+  } }`
+  }
+  const extra = extended
+    ? `  sample = function(clip, elapsed)
+    local t = elapsed + 1e-10
+    if clip.loop then t = t % clip.length end
+    for i, entry in ipairs(clip.frames) do
+      t = t - entry.duration
+      if t < 0 or i == #clip.frames then return entry.frame end
+    end
+  end,
+  events = function(clip, before, elapsed, emit)
+    before, elapsed = before + 1e-10, elapsed + 1e-10
+    local first = clip.loop and math.max(0, math.floor(before/clip.length)) or 0
+    local last = clip.loop and math.floor(elapsed/clip.length) or 0
+    for cycle=first,last do
+      local at = cycle * clip.length
+      for _, entry in ipairs(clip.frames) do
+        if before < at and at <= elapsed then emit(entry.frame) end
+        at = at + entry.duration
+      end
+    end
+  end,
+`
+    : ''
   return `return {
   pages = { ${JSON.stringify(d.path)} },
   frames = {
-${d.frames.map((frame, i) => `    { page = 1, x = ${i * w}, y = 0, w = ${w}, h = ${h}, originalW = ${w}, originalH = ${h}, trimX = 0, trimY = 0, pivotX = ${frame.pivot?.x ?? w / 2}, pivotY = ${frame.pivot?.y ?? h}${frame.hitbox ? `, hitbox = { x = ${frame.hitbox.x}, y = ${frame.hitbox.y}, w = ${frame.hitbox.w}, h = ${frame.hitbox.h} }` : ''} },`).join('\n')}
+${d.frames.map((frame, i) => `    { page = 1, x = ${i * w}, y = 0, w = ${w}, h = ${h}, originalW = ${w}, originalH = ${h}, trimX = 0, trimY = 0, pivotX = ${frame.pivot?.x ?? w / 2}, pivotY = ${frame.pivot?.y ?? h}${frame.hitbox ? `, hitbox = { x = ${frame.hitbox.x}, y = ${frame.hitbox.y}, w = ${frame.hitbox.w}, h = ${frame.hitbox.h} }` : ''}${frame.attackBox ? ', attackBox = ' + luaValue(frame.attackBox) : ''}${frame.sound ? ', sound = ' + luaValue(frame.sound) : ''} },`).join('\n')}
   },
-  clips = { walk = { loop = ${d.loop}, fps = ${d.fps}, frames = {
-${d.frames.map((_, i) => `    { frame = ${i + 1}, duration = ${1 / d.fps} },`).join('\n')}
-  } } }
+${extra}  clips = { ${[clip(), ...(Object.keys(actions) as Action[]).map(clip)].filter(Boolean).join(', ')} }
 }
 `
 }
@@ -326,17 +398,18 @@ export function recolor(doc: Strip, selected: number, all: boolean, from: number
 export function mapFrameInfo(f: FrameInfo, map: (x: number, y: number) => Point) {
   const result: FrameInfo = {}
   if (f.pivot) result.pivot = map(f.pivot.x, f.pivot.y)
-  if (f.hitbox) {
-    const { x, y, w, h } = f.hitbox
-    const a = map(x, y),
-      b = map(x + w, y + h)
-    result.hitbox = {
-      x: Math.min(a.x, b.x),
-      y: Math.min(a.y, b.y),
-      w: Math.abs(a.x - b.x),
-      h: Math.abs(a.y - b.y),
+  for (const key of ['hitbox', 'attackBox'] as const)
+    if (f[key]) {
+      const { x, y, w, h } = f[key]
+      const a = map(x, y),
+        b = map(x + w, y + h)
+      result[key] = {
+        x: Math.min(a.x, b.x),
+        y: Math.min(a.y, b.y),
+        w: Math.abs(a.x - b.x),
+        h: Math.abs(a.y - b.y),
+      }
     }
-  }
   return result
 }
 export const transforms = {

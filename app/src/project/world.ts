@@ -24,7 +24,7 @@ export type World = {
   camera: Point
   tiles: Tile[]
   objects: Placement[]
-  exits: (Point & { target: string })[]
+  exits: (Point & { target: string; destination?: string; arrival?: Point })[]
 }
 type Stamp = [number, number, number, number, string]
 type Swatch = { id: string; name: string; color: string; wall: boolean; marks: Stamp[] }
@@ -264,7 +264,18 @@ export function validateWorld(d: World) {
         (!o.animated || !o.path.slice(0, -4).includes('.')),
     ) ||
     !Array.isArray(d.exits) ||
-    !d.exits.every((e) => point(e) && typeof e.target === 'string' && e.target.length <= 128)
+    !d.exits.every((e) => {
+      if (!point(e) || typeof e.target !== 'string' || e.target.length > 128) return false
+      if (e.destination === undefined) return e.arrival === undefined
+      if (typeof e.destination !== 'string' || !/^[^.]+\.lua$/.test(e.destination)) return false
+      checkUserPath(e.destination)
+      return (
+        e.arrival === undefined ||
+        (!!e.arrival &&
+          int(e.arrival.x, 0, limits.maxCols * cell - 1) &&
+          int(e.arrival.y, 0, limits.maxRows * cell - 1))
+      )
+    })
   )
     throw Error('월드 크기, 지형, 충돌 또는 배치 데이터를 확인하세요.')
 }
@@ -372,7 +383,7 @@ ${animations}
       for i, f in ipairs(strip.frames) do
         quads[i] = love.graphics.newQuad(f.x, f.y, f.w, f.h, sheet:getDimensions())
       end
-      self.animations[path] = { quads = quads, frames = strip.frames, clip = strip.clips.walk }
+      self.animations[path] = { quads = quads, frames = strip.frames, clip = strip.clips.walk, sample = strip.sample }
     end
   end
   for _, obj in ipairs(self.objects) do
@@ -392,7 +403,7 @@ function world:update(dt)
     local clip = animation.clip
     local n, tick = #clip.frames, math.floor(self.elapsed * clip.fps)
     local index = (clip.loop and tick % n or math.min(tick, n - 1)) + 1
-    local id = clip.frames[index].frame
+    local id = animation.sample and animation.sample(clip, self.elapsed) or clip.frames[index].frame
     animation.frame, animation.quad = animation.frames[id], animation.quads[id]
   end
 end
@@ -404,9 +415,9 @@ local function pivot(obj)
   return obj.pivotX, obj.pivotY
 end
 
-function world:hitbox(index)
+function world:hitbox(index, attack)
   local obj = self.objects[index]
-  local box = obj and obj.animation and obj.animation.frame.hitbox
+  local box = obj and obj.animation and obj.animation.frame[attack and "attackBox" or "hitbox"]
   if not box then return end
   local px, py = pivot(obj)
   return {x = obj.x + (box.x - px) * obj.scale, y = obj.y + (box.y - py) * obj.scale,
@@ -432,6 +443,20 @@ function world:exitAt(x, y)
   for _, exit in ipairs(self.exits) do
     if math.floor(x / cell) == math.floor(exit.x / cell)
       and math.floor(y / cell) == math.floor(exit.y / cell) then return exit.target end
+  end
+end
+
+function world:travel(x, y)
+  for _, door in ipairs(self.exits) do
+    if door.destination and math.floor(x / cell) == math.floor(door.x / cell)
+      and math.floor(y / cell) == math.floor(door.y / cell) then
+      local room = require((door.destination:sub(1,-5):gsub("/", ".")))
+      local spawn = door.arrival or room.start
+      if self:isBlocked(x,y) or room:isBlocked(spawn.x, spawn.y) then return nil end
+      if not room.animations then room:load() end
+      room:lookAt(spawn.x,spawn.y)
+      return room, spawn.x, spawn.y
+    end
   end
 end
 
@@ -491,5 +516,6 @@ return world
 export function worldDependencies(data: World): string[] {
   const paths = new Set([...data.tiles, ...data.objects].map((entry) => entry.path).filter(Boolean))
   for (const obj of data.objects) if (obj.animated) paths.add(framePath(obj.path))
+  for (const e of data.exits) if (e.destination) paths.add(e.destination)
   return [...paths]
 }

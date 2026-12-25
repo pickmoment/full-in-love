@@ -3,6 +3,8 @@ import { preview } from 'vite'
 import { mkdirSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { cases, names, hasGrid } from '../../src/math/inquiry.ts'
+import { direction } from '../../src/math/comparisons.ts'
+import { assessment } from '../../src/math/assessment.ts'
 import { display, dialText, resultText } from '../../src/math/lesson.ts'
 const high = process.argv.includes('--high')
 import { curriculum as middle } from '../../src/math/middle/curriculum.ts'
@@ -10,28 +12,32 @@ import { curriculum as upper } from '../../src/math/high/curriculum.ts'
 import { missions } from '../../src/math/boards.ts'
 import { allLessons, exercises } from '../../src/math/course.ts'
 const curriculum = high ? upper : middle
-const lessons = allLessons(curriculum).filter(
-  (l) =>
-    process.argv.includes('--all') ||
-    !l.model ||
-    [
-      'prime',
-      'polySum',
-      'times',
-      'polyProduct',
-      'lcm',
-      'coprime',
-      'induction',
-      'binDist',
-      'rational',
-      'quadrant',
-    ].includes(l.id),
+const lessons = allLessons(curriculum).filter((l) =>
+  process.argv.includes('--pilot')
+    ? ['lcm', 'limit', 'tangent', 'induction', 'conditional', 'expectation'].includes(l.id)
+    : process.argv.includes('--all') ||
+      !l.model ||
+      [
+        'prime',
+        'polySum',
+        'times',
+        'polyProduct',
+        'lcm',
+        'coprime',
+        'induction',
+        'binDist',
+        'rational',
+        'quadrant',
+      ].includes(l.id),
 )
 const school = high ? '고' : '중'
 const chunk = high ? 'math-high' : 'math-middle'
 const dir = 'test-output/' + chunk
 mkdirSync(dir, { recursive: true })
-const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
+const server = await preview({
+  build: { outDir: process.env.MATH_DIST ?? 'dist' },
+  preview: { host: '127.0.0.1', port: 0 },
+})
 const browser = await chromium.launch({ channel: 'chrome' })
 const page = await browser.newPage({ viewport: { width: 1280, height: 875 } })
 page.setDefaultTimeout(7500)
@@ -121,13 +127,54 @@ try {
   assert.deepEqual(mathChunks(), [chunk])
   assert.equal(new URL(page.url()).hash, high ? '#math-high' : '#math')
   await shot('home')
-  if (process.argv.includes('--assess')) {
+  if (process.argv.includes('--design')) {
+    for (const [g, id, values, action] of high
+      ? [
+          [1, 'tangent', [[4, -1]], '혜성 발사'],
+          [2, 'expectation', [[5, 20]], '100번 뽑고 평가하기'],
+        ]
+      : [
+          [
+            0,
+            'lcm',
+            [
+              [3, 8],
+              [6, 8],
+            ],
+            '종 울리기',
+          ],
+          [1, 'limit', [[3, 3]], '공원 출발'],
+        ]) {
+      await grade(g)
+      const entry = el('[data-design="' + id + '"]')
+      await entry.click()
+      await page.setViewportSize({ width: 360, height: 780 })
+      await click(action)
+      const range = el('.mathQuestion > label input[type=range]')
+      for (const pair of values) {
+        await range.first().fill(String(pair[0]))
+        await range.last().fill(String(pair[1]))
+        await click(action)
+      }
+      await el('[aria-label="적용 답"]').fill('0')
+      await click('답 확정')
+      await el('.mathWhy .mathFilters button').first().click()
+      await click('첫 답 기록')
+      await page.getByText(/직후 · 오답/).waitFor()
+      await layout()
+      await page.reload()
+      await entry.click()
+      await page.getByText(/직후 · 오답/).waitFor()
+      await click(school + (g + 1) + ' 목록')
+    }
+    assert.deepEqual(errors, [])
+  } else if (process.argv.includes('--assess')) {
     for (const [g, units] of curriculum.entries()) {
       await grade(g)
       await page.setViewportSize({ width: 360, height: 780 })
       for (let i = 0; i <= units.length; i++) {
         const entry = el('[data-quiz="' + i + '"]')
-        const topics = units[i]?.lessons ?? units.flatMap((u) => [u.lessons[0], u.lessons.at(-1)])
+        const topics = units[i]?.lessons ?? units.flatMap((u) => u.lessons.slice(0, 2))
         if (i < units.length) {
           await el('.mathFilters button')
             .nth(i + 1)
@@ -138,8 +185,8 @@ try {
         let retry
         for (const [j, l] of topics.entries()) {
           const q = await el('.mathQuestion form p').first().textContent()
-          const task = exercises(l).find((p) => p[0] === q)
-          assert.ok(task, l.id)
+          const task = assessment(l, i === units.length ? 2 : 0)
+          assert.equal(task[0], q, l.id)
           if (!j) {
             retry = task
             await submit('1/0')
@@ -155,10 +202,21 @@ try {
         await submit(display(retry[1]))
         await click('다음으로')
         await page.getByText('오답 풀이 완료', { exact: true }).waitFor()
+        await click('다른 상황 1문제 풀기')
+        const other = assessment(topics[0], i === units.length ? 3 : 1)
+        assert.equal(await el('.mathQuestion form p').first().textContent(), other[0])
+        await submit(display(other[1]))
+        await click('다음으로')
+        await page.getByText('다른 상황 풀이 완료', { exact: true }).waitFor()
         await click('목록으로')
         await page.reload()
         const record = await entry.innerText()
-        assert.ok(record.includes(score) && record.includes(topics[0].title), record)
+        assert.ok(
+          record.includes(score) &&
+            record.includes(topics[0].title) &&
+            record.includes('다른 상황에서 해결 1/1'),
+          record,
+        )
         await layout()
         console.log('Passed assessment', g + 1, i)
       }
@@ -194,7 +252,7 @@ try {
       await shot(l.id)
       await page.setViewportSize({ width: 360, height: 780 })
       await layout()
-      const range = el('input[type=range]')
+      const range = el('.mathPair input[type=range]')
       const [[, x0, x1, x], [, y0, y1, y]] = l.dials
       if (l.id === 'polySum') {
         const equations = el('.mathPolySum strong')
@@ -259,6 +317,12 @@ try {
         await range.first().fill(String(other.point[0]))
         await range.last().fill(String(other.point[1]))
       }
+      assert.ok(await advance.isDisabled())
+      if (l.id === 'lcm') await click('더 빨리 열린다')
+      if (l.id === 'tangent') await click('기울기의 부호만 다르고 절편은 같다')
+      await el('[data-record="0"]').click()
+      await el('[data-record="1"]').click()
+      await el('[data-change="' + direction(l) + '"]').click()
       await advance.click()
       assert.ok(await concept.locator('dl').isHidden())
       if (!i) {
@@ -318,11 +382,16 @@ try {
       }
       await click('목표 확인')
       await click('혼자 풀기')
+      if (l.id === 'induction') {
+        await click('n=1이면 2=1×2이다.')
+        await click('k(k+1)+2(k+1)=(k+1)(k+2)를 보인다.')
+        await click('임의의 k에서 k+1로 넘어가는 근거가 빠졌다.')
+      }
       assert.equal(await el('.mathQuestion form p').first().textContent(), l.transfer[0])
       await submit(display(l.transfer[1]))
       await click('풀이 마치기')
       await click('복습 문제')
-      await submit(display(l.problems[1][1]))
+      await submit(display(l.id === 'lcm' ? 36 : l.problems[1][1]))
       await click('풀이 마치기')
       await layout()
       await click(school + (g + 1) + ' 목록')
@@ -330,10 +399,11 @@ try {
       console.log('Passed', l.id)
     }
     // The three grades share one course chunk. The runtime stays out of the experiments.
-    if (!process.argv.includes('--games')) assert.equal(planes, high ? 14 : 5)
+    if (!process.argv.includes('--games') && !process.argv.includes('--pilot'))
+      assert.equal(planes, high ? 14 : 5)
     assert.deepEqual(mathChunks(), [chunk])
     assert.ok(!scripts.has('game') && !scripts.has('codemirror'))
-    if (!process.argv.includes('--games')) {
+    if (!process.argv.includes('--games') && !process.argv.includes('--pilot')) {
       await grade(0)
       const unit = curriculum[0][0]
       const topic = unit.lessons.find((l) => l.model)
@@ -349,7 +419,8 @@ try {
       await el('[data-quiz="0"]').click()
       for (const l of unit.lessons) {
         const q = await el('.mathQuestion form p').first().textContent()
-        const task = exercises(l).find((p) => p[0] === q)
+        const task = assessment(l)
+        assert.equal(task[0], q)
         await submit(display(task[1]))
         await click('다음으로')
       }
@@ -392,7 +463,7 @@ try {
             [5, 9],
           ],
         ]
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 3 && !process.argv.includes('--pilot'); i++) {
       await grade(i)
       for (const [mode, mission] of missions(curriculum[i], school, i + 1).entries()) {
         const entry = el('[data-mission="' + mode + '"]')
@@ -492,7 +563,7 @@ try {
     assert.match(await el('.mathGameEntry').innerText(), /0 \/ 3/)
     await click(school + '등수학')
     await el('.mathLab[data-school="' + school + '"] .mathUnits:not(.mathAssess,.mathMissions)').waitFor()
-    assert.match(await el('.mathGameEntry').innerText(), /완료/)
+    if (!process.argv.includes('--pilot')) assert.match(await el('.mathGameEntry').innerText(), /완료/)
     await click('프로젝트')
     await page.getByRole('heading', { name: '나만의 게임 만들기' }).waitFor()
     assert.equal(new URL(page.url()).hash, '')

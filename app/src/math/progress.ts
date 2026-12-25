@@ -1,3 +1,5 @@
+import type { Result } from './assessment.ts'
+import { readLog, type Log } from './design.ts'
 export const stages = ['자유 실험', '예측과 원리', '목표 도전', '혼자 풀기', '완료']
 export type RecordCard = {
   step: number
@@ -8,6 +10,10 @@ export type RecordCard = {
   lastReview?: number
   score?: number
   weak?: string[]
+  seen?: Record<string, number>
+  pending?: string[]
+  results?: Result
+  log?: Log
 }
 export const empty: RecordCard = { step: 0, mistakes: 0, completed: 0, reviewed: false }
 const intervals = [1, 3, 7, 30]
@@ -52,11 +58,26 @@ export function readBook(raw: string | null, lessons: { id: string }[]): Book {
       continue
     book.cards[id] = { step: c.step, mistakes: c.mistakes, completed: c.completed, reviewed: c.reviewed }
     const card = book.cards[id]
+    if (c.log && typeof c.log === 'object') card.log = readLog(c.log)
     if (Number.isInteger(c.reviews) && c.reviews >= 0 && c.reviews <= 4) card.reviews = c.reviews
     if (Number.isFinite(c.lastReview) && c.lastReview >= 0) card.lastReview = c.lastReview
     if (Number.isInteger(c.score) && c.score >= 0 && c.score <= 100) card.score = c.score
     if (Array.isArray(c.weak))
       card.weak = c.weak.filter((k: unknown) => lessons.some((l) => l.id === k)).slice(0, 12)
+    if (Array.isArray(c.pending)) card.pending = lessons.map((l) => l.id).filter((k) => c.pending.includes(k))
+    if (c.seen && typeof c.seen === 'object') {
+      card.seen = {}
+      for (const { id: key } of lessons)
+        if (Number.isSafeInteger(c.seen[key]) && c.seen[key] > 0) card.seen[key] = c.seen[key]
+    }
+    if (c.results) {
+      const { first, fixed, attempted, applied } = c.results
+      if (
+        [first, fixed, attempted, applied].every((n) => Number.isInteger(n) && n >= 0 && n <= 12) &&
+        applied <= attempted
+      )
+        card.results = { first, fixed, attempted, applied }
+    }
     if (data.last === id) book.last = id
   }
   return book

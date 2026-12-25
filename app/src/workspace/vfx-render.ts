@@ -2,9 +2,9 @@ import { pose, visual, rgb, type Layer } from '../project/vfx.ts'
 import { outlines } from '../project/vfx-runtime.ts'
 import type { Project, Bytes } from '../project/model.ts'
 import { raster } from '../project/png.ts'
-import { readArt } from '../project/art.ts'
+import { readArt, indexAt, type Strip } from '../project/art.ts'
 
-type Sprite = { image: HTMLCanvasElement; frames: number; fps: number; loop: boolean }
+type Sprite = { image: HTMLCanvasElement; frames: number; strip?: Strip }
 const cache = new WeakMap<Bytes, HTMLCanvasElement>()
 export function imagesFor(p: Project, paths: string[]) {
   const images = new Map<string, Sprite>()
@@ -41,8 +41,7 @@ export function imagesFor(p: Project, paths: string[]) {
     images.set(path, {
       image,
       frames: art?.kind === 'animation' ? art.frames.length : 1,
-      fps: art?.kind === 'animation' ? art.fps : 1,
-      loop: art?.kind === 'animation' ? art.loop : false,
+      strip: art?.kind === 'animation' ? art : undefined,
     })
   }
   return images
@@ -85,9 +84,8 @@ function picture(ctx: Ctx, l: Layer, t: number, s: number, sprite?: Sprite) {
       polygon(ctx, outlines.glyph, s, true)
     }
   } else if (shape === 'sprite' && sprite) {
-    const { image, frames, fps, loop } = sprite
-    const i = Math.floor(t * fps),
-      f = loop ? i % frames : Math.min(i, frames - 1)
+    const { image, frames, strip } = sprite
+    const f = strip ? indexAt(strip, t) : 0
     const w = image.width / frames,
       h = image.height,
       scale = s / Math.max(w, h)

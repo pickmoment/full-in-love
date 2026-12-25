@@ -7,6 +7,8 @@ import { references } from '../analysis/lua.ts'
 import { checkPaths, encode, paths, sha, type Project, type Files } from '../project/model.ts'
 import { describe } from '../project/manifest.ts'
 
+import { worlds, doorIssue } from '../project/routes.ts'
+import { readStrip } from '../project/art.ts'
 import { built } from '../project/generation.ts'
 export function missingMessage(path: string, all: string[]) {
   const leaf = path.split('/').at(-1)!.toLowerCase()
@@ -32,6 +34,13 @@ export async function game(p: Project, signal?: AbortSignal): Promise<Files> {
       if (!p.packages.some((item) => item.name === dep)) throw Error('패키지 누락 · ' + dep)
   }
   for (const a of p.assets) {
+    if (a.sourcePaths[0].endsWith('/animation.json')) {
+      const strip = readStrip(a, bytes)
+      for (const frame of strip.frames)
+        if (frame.sound && !all.includes(frame.sound))
+          throw Error(strip.path + ' · ' + missingMessage(frame.sound, all))
+      continue
+    }
     if (isKitAsset(a)) {
       const doc = readKitSource(a, bytes)
       for (const path of kitDependencies(doc.data)) {
@@ -59,6 +68,12 @@ export async function game(p: Project, signal?: AbortSignal): Promise<Files> {
             )
         }
   }
+  const rooms = worlds(p)
+  for (const [name, room] of rooms)
+    for (const [index, door] of room.exits.entries()) {
+      const issue = doorIssue(rooms, room, door)
+      if (issue) throw Error(name + ' · 문 ' + (index + 1) + ' → ' + door.destination + ' · ' + issue)
+    }
   const missing = references(p).filter((r) => r.state === 'missing')
   if (missing.length)
     throw Error(missing.map((r) => r.path + ':' + r.line + ': ' + missingMessage(r.target!, all)).join('\n'))

@@ -1,7 +1,7 @@
 import { type FrameInfo, type Strip } from '../project/art.ts'
 import { NumberField } from './number.tsx'
 
-export type Mark = 'pivot' | 'hitbox'
+export type Mark = 'pivot' | 'hitbox' | 'attackBox'
 export function FrameGeometry({
   doc,
   selected,
@@ -15,7 +15,7 @@ export function FrameGeometry({
   choose: (mark?: Mark) => void
   apply: (info: FrameInfo, all?: boolean) => void
 }) {
-  const { pivot, hitbox } = doc.frames[selected]
+  const { pivot, hitbox, attackBox } = doc.frames[selected]
   const anchor = pivot ?? { x: doc.w / 2, y: doc.h }
   return (
     <div className="frameGeometry">
@@ -37,7 +37,7 @@ export function FrameGeometry({
         <button disabled={!pivot} onClick={() => apply({ pivot: undefined })}>
           발 중앙으로
         </button>
-        <button onClick={() => apply({ pivot, hitbox }, true)}>모든 프레임에 복사</button>
+        <button onClick={() => apply({ pivot, hitbox, attackBox }, true)}>모든 프레임에 복사</button>
       </div>
       <div className="artRow">
         <button
@@ -56,12 +56,19 @@ export function FrameGeometry({
             />
           ))}
         {hitbox && <button onClick={() => apply({ hitbox: undefined })}>영역 지우기</button>}
+        <button
+          aria-pressed={mark === 'attackBox'}
+          onClick={() => choose(mark === 'attackBox' ? undefined : 'attackBox')}
+        >
+          공격 영역 그리기
+        </button>
+        {attackBox && <button onClick={() => apply({ attackBox: undefined })}>공격 영역 지우기</button>}
         <small>
           {mark === 'pivot'
             ? '그림에서 기준점을 클릭하세요.'
-            : mark === 'hitbox'
+            : mark === 'hitbox' || mark === 'attackBox'
               ? '캔버스에서 사각형을 드래그하세요.'
-              : '판정 영역은 Lua 프레임 표의 hitbox에 저장돼요.'}
+              : '민트 · 피격 hitbox, 주황 · 공격 attackBox'}
         </small>
       </div>
     </div>

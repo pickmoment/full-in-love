@@ -1,0 +1,115 @@
+.releasePanel {
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.releasePanel * {
+  min-width: 0;
+}
+.releasePanel h3,
+.releasePanel p {
+  margin: 6px 0;
+}
+.releasePanel p {
+  color: var(--sub);
+}
+.releasePanel .warning {
+  color: #ffc781;
+  white-space: pre-wrap;
+}
+.releasePanel section,
+.releasePanel details {
+  background: #ffffff04;
+  border: 1px solid #424257;
+  border-radius: 10px;
+  padding: 12px;
+}
+.releasePanel details details {
+  margin: 6px 0;
+}
+.releasePanel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.releasePanel button {
+  height: auto;
+  white-space: normal;
+  padding: 7px 10px;
+  margin: 3px 0;
+}
+.releasePanel button + button {
+  margin-left: 4px;
+}
+.releasePanel label {
+  display: grid;
+  gap: 4px;
+  margin: 9px 0;
+  color: #ddd9ea;
+}
+.releasePanel label.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 4px 0;
+  cursor: pointer;
+}
+.releasePanel label input,
+.releasePanel textarea,
+.releasePanel select {
+  display: block;
+  width: 100%;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  background: #151523;
+  border-radius: 6px;
+  border: 1px solid #55556e;
+  padding: 7px;
+  box-sizing: border-box;
+}
+.releasePanel textarea {
+  resize: vertical;
+}
+.releasePanel label.check input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: #fea7c9;
+}
+.releasePanel img {
+  width: 100%;
+  max-height: 150px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+.releasePanel pre {
+  background: #12121d;
+  border-radius: 6px;
+  padding: 10px;
+  white-space: pre-wrap;
+  max-height: 270px;
+  overflow: auto;
+}
+.releaseGallery {
+  display: flex;
+  gap: 6px;
+}
+.releaseGallery button {
+  width: 32%;
+}
+.releaseColumns {
+  display: grid;
+  gap: 12px;
+}
+.releasePanel.compact section,
+.releasePanel.compact details {
+  padding: 8px;
+}
+@media (min-width: 700px) {
+  .releasePanel:not(.compact) .releaseColumns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

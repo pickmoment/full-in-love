@@ -357,7 +357,12 @@ export function KitStudio({
       ) : d.kind === 'side' ? (
         <SideEditor target={mapTarget} data={d} change={change} stopRef={stopRef} />
       ) : d.kind === 'world' ? (
-        <WorldEditor data={d.world} change={(world) => change({ kind: 'world', world })} project={p} />
+        <WorldEditor
+          pathName={doc.path}
+          data={d.world}
+          change={(world) => change({ kind: 'world', world })}
+          project={p}
+        />
       ) : d.kind === 'cue' || d.kind === 'light' ? (
         <CueEditor data={d} change={change} project={p} stopRef={stopRef} />
       ) : (

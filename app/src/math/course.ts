@@ -219,3 +219,9 @@ export function exercises(l: Lesson): Problem[] {
   }
   return mixed
 }
+
+// Keep the assessment inputs outside the guided examples and the practice bank.
+export function assessmentInputs(l: Lesson) {
+  const used = [start(l), l.predict, ...samples(l)]
+  return pairs(l).filter((p) => !used.some((q) => same(p, q)))
+}

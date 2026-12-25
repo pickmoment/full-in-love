@@ -117,6 +117,7 @@ local function prepare(l)
     l.w,l.h=l.image:getDimensions()
     if l.animation then
       l.clip=anim.clips.walk
+      l.sample=anim.sample
       l.quads={}
       for i,f in ipairs(anim.frames) do
         l.quads[i]=g.newQuad(f.x,f.y,f.w,f.h,l.w,l.h)
@@ -223,7 +224,7 @@ local function picture(l,t,u,s,alpha)
     local scale=s/math.max(l.w,l.h)
     if l.clip then
       local frame=math.floor(t*l.clip.fps)
-      local i=l.clip.loop and frame%#l.quads+1 or math.min(frame+1,#l.quads)
+      local i=l.sample and l.sample(l.clip,t) or (l.clip.loop and frame%#l.quads+1 or math.min(frame+1,#l.quads))
       g.draw(l.image,l.quads[i],0,0,0,scale,scale,l.w/2,l.h/2)
     else g.draw(l.image,0,0,0,scale,scale,l.w/2,l.h/2) end
   elseif triangles[shape] then

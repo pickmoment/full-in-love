@@ -34,6 +34,7 @@ async function play() {
 }
 try {
   for (const id of genreIds) {
+    if (process.argv.includes('--trial') && id !== 'breaker') continue
     console.log(genres[id].genre, genres[id].title)
     await page.goto(base)
     await click('게임 제작 과정')
@@ -176,6 +177,29 @@ try {
       love['assets/theme.ogg'] && love['assets/object.png'] && packaged['STORE.txt'] && packaged['cover.png'],
     )
     await course.getByRole('heading', { name: /과정 완료/ }).waitFor()
+    if (id === 'breaker') {
+      const trial = course.locator('.ruleTrial')
+      await trial.locator('summary').click()
+      await trial.getByLabel('두 판에서 시도할 조작').fill('첫 판에서 오른쪽 이동')
+      await click('현재 게임을 기준으로')
+      for (const version of ['기준판 시험', '수정판 시험']) {
+        await page.locator('#stop').click()
+        await page.locator('.workspace[data-state=Idle]').waitFor()
+        if (version === '수정판 시험') {
+          await page.locator('.cm-content:visible').first().click()
+          await page.keyboard.press('Control+Home')
+          await page.keyboard.insertText('print("trial version")\n')
+          await trial.getByText(/변경한 원본 1개/).waitFor()
+        }
+        await click(version)
+        await page.locator('.workspace[data-state=Running]').waitFor()
+        await page.locator('.game .screen').press('Enter')
+        await page.locator('.game .screen').press('ArrowRight')
+      }
+      await trial.locator('textarea').fill('화면 오른쪽에서 공을 놓쳤다')
+      await click('비교 기록 남기기')
+      await trial.locator('p').filter({ hasText: '화면 오른쪽에서 공을 놓쳤다' }).waitFor()
+    }
     const web = unzipSync(packaged['web.zip'])
     assert.deepEqual(web['game.love'], packaged[id + '-1.0.0.love'])
     const site = await browser.newPage({ viewport: { width: 960, height: 540 }, hasTouch: true })

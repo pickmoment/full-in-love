@@ -349,6 +349,183 @@
   margin: 16px 0;
   gap: 6px;
 }
+.scCitations {
+  min-width: 0;
+  border: none;
+  padding: 8px 0;
+  margin: 16px 0 0;
+}
+.scCitations legend,
+.scGameControls legend {
+  color: var(--accent);
+  font-weight: 700;
+}
+.scCitations label,
+.scGameControls label {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  padding-block: 5px;
+}
+.scGame input[type='checkbox'],
+.scCitations input[type='checkbox'] {
+  flex: 0 0 auto;
+  margin: 4px 0 0;
+  accent-color: var(--accent);
+}
+.scGame h3 {
+  margin: 0 0 8px;
+}
+.scGameHead,
+.scCityReadings,
+.scRoadLegend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  margin-block: 14px;
+}
+.scGameControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0;
+  padding: 6px 0 0;
+  border: none;
+  min-width: 0;
+}
+.scGameControls input[type='range'] {
+  width: min(30vw, 160px);
+  accent-color: var(--accent);
+}
+.scGameControls button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--wash);
+}
+.scGameActions {
+  margin-block: 16px;
+}
+.scRoad {
+  position: relative;
+  height: 86px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: repeating-linear-gradient(90deg, #162941 0 32px, #21384d 32px 34px);
+}
+.scRoadLine {
+  position: absolute;
+  inset-block: 0;
+  left: var(--line);
+  width: 4px;
+  background: repeating-linear-gradient(white 0 7px, #253247 7px 14px);
+  z-index: 1;
+}
+.scRoadDistances {
+  display: flex;
+  position: absolute;
+  inset: auto 0 11px;
+  height: 8px;
+}
+.scReaction {
+  background: #ffc26c;
+}
+.scBraking {
+  background: #7adfc7;
+}
+.scRoadLegend {
+  justify-content: flex-start;
+  color: var(--sub);
+  font-size: 0.85rem;
+}
+.scRoadLegend i {
+  display: inline-block;
+  width: 12px;
+  height: 6px;
+  vertical-align: middle;
+}
+.scBike {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  top: 26px;
+  left: clamp(16px, var(--stop), calc(100% - 16px));
+  transform: translateX(-50%);
+  color: #fff;
+  z-index: 2;
+}
+.scBikeRide {
+  animation: scRide 800ms ease-out both;
+}
+@keyframes scRide {
+  from {
+    left: 16px;
+  }
+  to {
+    left: clamp(16px, var(--stop), calc(100% - 16px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scBikeRide {
+    animation: none;
+  }
+}
+.scModelNote {
+  font-size: 0.85rem;
+}
+.scCity {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  border-radius: 12px;
+  padding: 14px;
+  min-height: 88px;
+  background: linear-gradient(#142244 10%, #283957 89%, #1a282e 90%);
+}
+.scCityPower,
+.scCityLights {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+}
+.scCityPower {
+  color: #8bdbc3;
+}
+.scCityLights {
+  color: #ffda8e;
+}
+.scCityLights svg {
+  height: 30px;
+  width: 30px;
+}
+.scCityLights svg:nth-child(2) {
+  height: 48px;
+  width: 48px;
+}
+.scCity[data-blackout='true'] .scCityLights {
+  color: #8791a1;
+}
+.scCityReadings label {
+  display: grid;
+  gap: 4px;
+}
+.scCityReadings meter {
+  width: 100%;
+}
+.scGame caption {
+  text-align: left;
+  margin-bottom: 6px;
+  color: var(--sub);
+}
+.scGame tr[data-current='true'] :is(th, td) {
+  background: var(--wash);
+  color: var(--accent);
+}
+.scGameTransfer {
+  margin-top: 16px;
+}
 @media (max-width: 600px) {
   .science .mathGrades {
     display: grid;

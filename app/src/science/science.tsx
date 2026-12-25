@@ -18,6 +18,7 @@ import {
   lessons,
   planned,
   readBook,
+  reportReady,
   stages,
   storageKey,
   subjects,
@@ -28,6 +29,8 @@ import { Instrument } from './instrument.tsx'
 import { InvestigationPanel, PredictionResult, Results } from './investigation.tsx'
 import { investigation, investigationNames, verdicts, type Verdict } from './investigations.ts'
 import { assessment } from './assessment.ts'
+import { ScienceGame, ScienceGameImmediate, ScienceGameLog, ScienceGameTransfer } from './games.tsx'
+import { transferDelay } from './game-model.ts'
 import { reading } from './reading.ts'
 import { Challenge } from './challenge.tsx'
 import type { Subject, Topic, Unit } from './topic.ts'
@@ -51,6 +54,7 @@ function Assessment({
 }) {
   const [questions, setQuestions] = useState(unit.topics)
   const [answers, setAnswers] = useState<boolean[]>([])
+  const [firstScore, setFirstScore] = useState<number>()
   const t = questions[answers.length]
   const item = t ? assessment(t, guides[t.id]) : null
   const missed = questions.filter((_, i) => answers[i] === false)
@@ -66,8 +70,12 @@ function Assessment({
             {answers.length + 1} / {questions.length}
           </small>
           <h2>{t.title}</h2>
-          <p>{t.setup}</p>
-          {item.rows && <Results t={t} rows={item.rows} />}
+          {item.rows && (
+            <>
+              <p>{t.setup}</p>
+              <Results t={t} rows={item.rows} />
+            </>
+          )}
           <Challenge
             assessment
             last={answers.length + 1 === questions.length}
@@ -84,8 +92,14 @@ function Assessment({
       ) : (
         <>
           <h2>
-            정답 {answers.length - missed.length} / {answers.length}
+            {firstScore === undefined ? '정답' : '재도전 정답'} {answers.length - missed.length} /{' '}
+            {answers.length}
           </h2>
+          {firstScore !== undefined && (
+            <p>
+              첫 시도 정답 {firstScore} / {unit.topics.length}
+            </p>
+          )}
           {missed.length ? (
             <>
               <p>틀린 주제의 원리를 확인한 뒤 다시 풀어 보세요.</p>
@@ -101,6 +115,7 @@ function Assessment({
               <button
                 className="primary"
                 onClick={() => {
+                  if (firstScore === undefined) setFirstScore(answers.length - missed.length)
                   setQuestions(missed)
                   setAnswers([])
                 }}
@@ -182,7 +197,14 @@ function Report({ t, n, name }: { t: Topic; n: Notes; name: string }) {
       {task.kind === 'design' && n.trial && n.step >= 2 && <p>{task.plan.choices[0]}</p>}
       {!n.prediction && !n.guess && (task.kind !== 'design' || !n.trial) && <p>{guides[t.id].investigate}</p>}
       <Results t={t} rows={n.observations} />
+      {n.citations.length > 0 && (
+        <>
+          <h3>결론에 인용한 관찰</h3>
+          <Results t={t} rows={n.citations} />
+        </>
+      )}
       <h3>결론</h3>
+      {n.reportWritten && <p>작성 완료 · {n.reportReviewed ? '자기 검토 기록' : '근거 검토 대기'}</p>}
       {n.verdict && <p>가설과 관찰 비교　{verdicts[n.verdict]}</p>}
       <p>{n.conclusion || '미작성'}</p>
       {n.limits && (
@@ -192,6 +214,87 @@ function Report({ t, n, name }: { t: Topic; n: Notes; name: string }) {
         </>
       )}
     </article>
+  )
+}
+
+function InquiryConclusion({ t, n, update }: { t: Topic; n: Notes; update: Update }) {
+  const edit: Update = (patch) => update({ ...patch, reportWritten: false, reportReviewed: false })
+  return (
+    <>
+      <fieldset className="scChoices">
+        <legend>관찰 결과를 내 가설과 비교하세요.</legend>
+        {Object.entries(verdicts).map(([key, label]) => (
+          <button
+            key={key}
+            className="mathOption"
+            aria-pressed={n.verdict === key}
+            onClick={() => edit({ verdict: key as Verdict })}
+          >
+            {label}
+          </button>
+        ))}
+      </fieldset>
+      <fieldset className="scCitations">
+        <legend>결론에 인용할 관찰 행</legend>
+        {n.observations.length > 1 && <p>조건을 비교할 수 있도록 두 행 이상을 고르세요.</p>}
+        {n.observations.map((row) => (
+          <label key={row}>
+            <input
+              type="checkbox"
+              checked={n.citations.includes(row)}
+              onChange={(event) =>
+                edit({
+                  citations: n.observations.filter((i) =>
+                    i === row ? event.target.checked : n.citations.includes(i),
+                  ),
+                })
+              }
+            />
+            <span>
+              인용 · {t.x} {t.settings[row]} → {t.y} {t.values[row]}
+            </span>
+          </label>
+        ))}
+      </fieldset>
+      <Writing
+        n={n}
+        update={edit}
+        label="결론"
+        field="conclusion"
+        example="인용한 관찰과 가설을 연결해 그렇게 판단한 이유를 적으세요."
+      />
+      <Writing
+        n={n}
+        update={edit}
+        label="한계와 오차"
+        field="limits"
+        example="모형이 제외한 조건이나 판단에 필요한 추가 측정을 적으세요."
+      />
+      {n.legacyCredit && !n.reportWritten && (
+        <p>이전 완료 기록을 보존했어요. 인용과 한계를 추가해 다시 작성할 수 있어요.</p>
+      )}
+      <button
+        className="primary"
+        disabled={n.reportWritten || !reportReady(n)}
+        onClick={() => update({ reportWritten: true })}
+      >
+        {n.reportWritten ? '작성 완료' : '보고서 작성 완료'}
+      </button>
+      {n.reportWritten && (
+        <fieldset className="scCitations">
+          <legend>{n.reportReviewed ? '근거 자기 검토 기록' : '근거 검토 대기'}</legend>
+          <label>
+            <input
+              type="checkbox"
+              checked={n.reportReviewed}
+              onChange={(event) => update({ reportReviewed: event.target.checked })}
+            />
+            <span>인용한 값이 결론을 뒷받침하는지, 한계가 어떤 판단을 제한하는지 대조했어요.</span>
+          </label>
+          <p>동료나 교사에게도 보고서를 보여 주고 판단에 대한 의견을 받을 수 있어요.</p>
+        </fieldset>
+      )}
+    </>
   )
 }
 
@@ -212,6 +315,7 @@ function Experiment({
 }) {
   const { topic: t, subject } = lesson
   const guide = guides[t.id]
+  const game = t.id === 'brake' || t.id === 'battery' ? t.id : undefined
   const [step, setStep] = useState(n.step)
   const [reset, setReset] = useState(false)
   const inquiry = subject.inquiry
@@ -322,7 +426,8 @@ function Experiment({
         </div>
       )}
       {step === 1 && <InvestigationPanel t={t} guide={guide} n={n} update={update} next={() => setStep(2)} />}
-      {step === 2 && (
+      {step === 2 && game && <ScienceGame id={game} n={n} update={update} next={() => setStep(3)} />}
+      {step === 2 && !game && (
         <Challenge
           task={guide.activity}
           hint={guide.concept + ' ' + t.why}
@@ -341,11 +446,17 @@ function Experiment({
             <h4>흔한 오해</h4>
             <p>“{t.misconception}”</p>
             <p>{t.why}</p>
-            <details>
-              <summary>도전 문제와 풀이</summary>
-              <p>{guide.activity.prompt}</p>
-              <p>{guide.activity.solution}</p>
-            </details>
+            {game ? (
+              <button onClick={() => setStep(2)}>
+                {n.gamePassedAt ? '다른 조건에서 다시 도전' : '모형 게임 도전'}
+              </button>
+            ) : (
+              <details>
+                <summary>도전 문제와 풀이</summary>
+                <p>{guide.activity.prompt}</p>
+                <p>{guide.activity.solution}</p>
+              </details>
+            )}
           </div>
           <div className="mathPanel">
             <h3>탐구 보고서</h3>
@@ -360,37 +471,24 @@ function Experiment({
               </div>
             )}
             <Results t={t} rows={n.observations} />
-            {inquiry && !n.legacyCredit && (
-              <fieldset className="scChoices">
-                <legend>관찰 결과를 내 가설과 비교하세요.</legend>
-                {Object.entries(verdicts).map(([key, label]) => (
-                  <button
-                    key={key}
-                    className="mathOption"
-                    aria-pressed={n.verdict === key}
-                    onClick={() => update({ verdict: key as Verdict })}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </fieldset>
+            {inquiry ? (
+              <InquiryConclusion t={t} n={n} update={update} />
+            ) : (
+              <>
+                <Writing
+                  {...writing}
+                  label="결론 (선택)"
+                  field="conclusion"
+                  example="기록한 값으로 어떤 사실을 알 수 있나요?"
+                />
+                <Writing
+                  {...writing}
+                  label="한계와 오차 (선택)"
+                  field="limits"
+                  example="이 모형에서 고려하지 않은 조건은 무엇일까요?"
+                />
+              </>
             )}
-            <Writing
-              {...writing}
-              label={inquiry ? '결론' : '결론 (선택)'}
-              field="conclusion"
-              example={
-                inquiry
-                  ? '어떤 조건에서 어떤 값이 나왔나요? 그 결과가 내 가설과 어떻게 연결되는지 적으세요.'
-                  : '기록한 값으로 어떤 사실을 알 수 있나요?'
-              }
-            />
-            <Writing
-              {...writing}
-              label="한계와 오차 (선택)"
-              field="limits"
-              example="이 모형에서 고려하지 않은 조건은 무엇일까요?"
-            />
             <div className="mathBetween scReportActions">
               {done ? (
                 <span className="green">
@@ -398,7 +496,7 @@ function Experiment({
                   주제 완료
                 </span>
               ) : (
-                <small>가설과 결과를 대조하고, 수치와 해석을 문장으로 적으세요 (글자와 숫자 8개 이상).</small>
+                <small>판단과 인용할 행을 고르고 결론과 한계를 적으세요.</small>
               )}
               <button onClick={() => window.print()}>
                 <Printer />
@@ -408,6 +506,8 @@ function Experiment({
           </div>
         </div>
       )}
+      {step === 3 && game && <ScienceGameImmediate id={game} n={n} update={update} />}
+      {step === 3 && game && n.gameStudy && <ScienceGameLog n={n} update={update} />}
       {step === 3 && done && (
         <button className="scNext" onClick={() => (next ? select(next) : back())}>
           <span>
@@ -418,6 +518,7 @@ function Experiment({
           <ArrowRight aria-hidden="true" />
         </button>
       )}
+      {step === 3 && game && <ScienceGameTransfer id={game} n={n} update={update} />}
       <Report t={t} n={n} name={subject.name} />
     </>
   )
@@ -447,6 +548,10 @@ function Overview({
   const last = topics.find((t) => t.id === book.active && !done(t))
   const next = last ?? topics.find((t) => !done(t)) ?? topics[0]
   const missed = topics.filter((t) => book.wrong[t.id])
+  const ready = topics.filter(({ id }) => {
+    const n = book.notes[id]
+    return n?.gamePassedAt && !n.transferPassed && Date.now() - n.gamePassedAt >= transferDelay
+  })
   const Badge = emblems[subjects.indexOf(subject)]
   return (
     <>
@@ -481,6 +586,16 @@ function Overview({
         <div className="mathReview">
           <strong>오답과 복습</strong>
           {missed.map((t) => (
+            <button key={t.id} onClick={() => select(t)}>
+              {t.title}
+            </button>
+          ))}
+        </div>
+      )}
+      {ready.length > 0 && (
+        <div className="mathReview">
+          <strong>7일 뒤 새 상황에 적용</strong>
+          {ready.map((t) => (
             <button key={t.id} onClick={() => select(t)}>
               {t.title}
             </button>

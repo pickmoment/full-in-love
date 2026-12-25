@@ -6,6 +6,7 @@ export type Bytes = Uint8Array<ArrayBuffer>
 export type Files = Record<string, Bytes>
 export type Entry = {
   id: string
+  imported?: true
   path: string
   owner: 'user' | 'package' | 'generated' | 'source'
   data: Bytes
@@ -36,6 +37,27 @@ export type ReleaseInfo = {
   description: string
   credits: string
 }
+export type AssetRights = {
+  fileId: string
+  author: string
+  source: string
+  commercial: string
+  redistribution: string
+  noticeId: string
+  confirmed: boolean
+}
+export type ReleaseDraft = ReleaseInfo & {
+  controls: string
+  coverId: string
+  screenshots: string[]
+  rights: AssetRights[]
+  checks: string[]
+  trial: string
+  issues: { version: string; inputs: string; result: string }[]
+}
+export const validReleaseId = (id: unknown): id is string =>
+  typeof id === 'string' && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(id)
+export const releaseMediaRoot = '.fullinlove/sources/release/'
 export type CourseProgress = {
   foundationVersion?: 2
   basicsCourse?: number
@@ -49,6 +71,8 @@ export type CourseProgress = {
   genreCourse?: { curriculum?: 2 | 3; id: GenreId; completed: number; release?: ReleaseInfo }
 }
 export type Project = CourseProgress & {
+  releaseId?: string
+  release?: ReleaseDraft
   practiceNotes?: Record<string, string>
   projectId: string
   name: string
@@ -110,8 +134,10 @@ export function file(path: string, data: Bytes, owner: Entry['owner'] = 'user'):
 }
 export function project(name: string, files: Entry[]): Project {
   checkPaths(files.map((f) => f.path))
+  const projectId = crypto.randomUUID()
   return {
-    projectId: crypto.randomUUID(),
+    projectId,
+    releaseId: projectId,
     name,
     revision: 1,
     pathsVersion: 1,
@@ -120,6 +146,25 @@ export function project(name: string, files: Entry[]): Project {
     packages: [],
     licenses: [],
   }
+}
+// A newly registered or graduation project starts a separate release and test history.
+export function copyProject(source: Project, name: string): Project {
+  const { files, assets, packages, licenses, release } = source
+  const old = source.masterCourse?.release ?? source.genreCourse?.release
+  const copy = project(name, files)
+  if (release) copy.release = { ...release, checks: [], issues: [] }
+  else if (old)
+    copy.release = {
+      ...old,
+      controls: '',
+      coverId: '',
+      screenshots: [],
+      rights: [],
+      checks: [],
+      trial: '',
+      issues: [],
+    }
+  return { ...copy, assets, packages, licenses }
 }
 // Commands never write into previous entries or byte buffers. A shallow project
 // snapshot can therefore safely outlive an asynchronous save, export or run.

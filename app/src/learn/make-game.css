@@ -1,0 +1,38 @@
+.makeGame {
+  background: #182238;
+  border: 1px solid #354960;
+  border-radius: 14px;
+  padding: 1em;
+  margin: 1em 0;
+  text-align: left;
+  line-height: 1.6;
+  break-inside: avoid;
+}
+.makeGame summary {
+  color: #8debd2;
+  cursor: pointer;
+  font-weight: 700;
+}
+.makeGame summary svg {
+  vertical-align: middle;
+}
+.makeGame label {
+  display: grid;
+  grid-template-columns: minmax(95px, auto) minmax(50px, 1fr) 40px;
+  gap: 0.6em;
+  align-items: center;
+}
+.makeGame input {
+  accent-color: #82e3c1;
+  min-width: 0;
+  width: 100%;
+}
+.makeGame output {
+  text-align: right;
+  color: #ffe890;
+}
+@media print {
+  .makeGame {
+    display: none;
+  }
+}

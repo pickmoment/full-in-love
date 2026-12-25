@@ -1,6 +1,7 @@
 import { calculate, match, select, sequence, type Activity, type Guide } from './activities.ts'
-import { investigation, measuredChange } from './investigations.ts'
+import { investigation } from './investigations.ts'
 import type { Topic } from './topic.ts'
+import { reasoning } from './assessment-reasoning.ts'
 
 const transfer: Record<string, Activity> = {
   storage: match(
@@ -198,23 +199,9 @@ const transfer: Record<string, Activity> = {
 }
 
 export function assessment(t: Topic, guide: Guide): { task: Activity; rows?: readonly number[] } {
-  const alternate = transfer[t.id]
+  const alternate = reasoning[t.id] ?? transfer[t.id]
   if (alternate) return { task: alternate }
   const experiment = investigation(t, guide)
-  if (experiment.kind === 'predict') {
-    const rows = experiment.rows
-    const [first, last] = rows.map((i) => t.values[i])
-    const difference = measuredChange(t, rows)
-    return {
-      rows,
-      task: calculate(
-        `표의 두 번째 ${t.y} 값에서 첫 번째 값을 빼세요. 감소했다면 음수로 답하세요.`,
-        difference,
-        '',
-        `두 번째 값에서 첫 번째 값을 빼면 ${last} − (${first}) = ${difference}입니다. ${t.why}`,
-      ),
-    }
-  }
   const anchor = experiment.rows[0]
   const distinct = t.values.map((_, i) => i).filter((i) => t.values.indexOf(t.values[i]) === i)
   if (
@@ -242,19 +229,6 @@ export function assessment(t: Topic, guide: Guide): { task: Activity; rows?: rea
         `표의 ${t.x} 조건을 ${t.y} 관찰값과 연결하세요.`,
         rows.map((i) => [String(t.settings[i]), String(t.values[i])]),
         rows.map((i) => `${t.settings[i]}에서 ${t.y} 값은 ${t.values[i]}입니다.`).join(' ') + ' ' + t.why,
-      ),
-    }
-  }
-  if (guide.activity.kind !== 'calculate' && contrast !== undefined && experiment.kind !== 'design') {
-    const rows: [number, number] = anchor < contrast ? [anchor, contrast] : [contrast, anchor]
-    const difference = Math.abs(measuredChange(t, rows))
-    return {
-      rows,
-      task: calculate(
-        `두 조건에서 ${t.y} 관찰값의 차이의 크기는 얼마인가요?`,
-        difference,
-        '',
-        `큰 값과 작은 값의 차이는 ${difference}예요. ${t.why}`,
       ),
     }
   }

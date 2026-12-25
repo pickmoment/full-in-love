@@ -34,6 +34,10 @@ import { Modal } from '../modal.tsx'
 import {
   frame,
   indexAt,
+  timeline,
+  actions,
+  durationOf,
+  type Action,
   reorder,
   recolor,
   transformStrip,
@@ -52,7 +56,7 @@ import {
   type Raster,
   type Point,
 } from '../project/png.ts'
-import type { Bytes } from '../project/model.ts'
+import type { Bytes, Project } from '../project/model.ts'
 import type { Controls } from './studio.tsx'
 import { NumberField } from './number.tsx'
 import { draw, Picture } from './picture.tsx'
@@ -225,7 +229,15 @@ function Recolor({
     </Modal>
   )
 }
-export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Controls & { doc: Strip }) {
+export function Paint({
+  doc: d,
+  tools: t,
+  refresh,
+  commit,
+  gesture,
+  error,
+  project,
+}: Controls & { doc: Strip; project: Project }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const stroke = useRef<Stroke | undefined>(undefined)
   const [cursor, setCursor] = useState<Point>()
@@ -235,6 +247,14 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
   const [inspecting, setInspecting] = useState(false)
   const [mark, setMark] = useState<Mark>()
   const [playing, setPlaying] = useState(false)
+  const [speed, rate] = useState(1)
+  const [filter, filterBy] = useState<Action>()
+  const action = d.frames.some((f) => f.action === filter) ? filter : undefined
+  const track = useMemo(() => timeline(d, action), [d, action])
+  const sounds = useMemo(
+    () => project.files.filter((f) => f.owner !== 'source' && /\.(wav|ogg)$/i.test(f.path)),
+    [project.files],
+  )
   const [preview, setPreview] = useState<number>()
   const selected = Math.max(
     0,
@@ -293,16 +313,54 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
   useEffect(() => {
     if (!playing) return
     const start = performance.now()
+    const sources = new Map<string, HTMLAudioElement>()
+    for (const f of sounds)
+      if (d.frames.some((frame) => frame.sound === f.path)) {
+        sources.set(
+          f.path,
+          new Audio(
+            URL.createObjectURL(
+              new Blob([f.data], { type: /\.ogg$/i.test(f.path) ? 'audio/ogg' : 'audio/wav' }),
+            ),
+          ),
+        )
+      }
     let id = 0
+    let at = 0
+    const cues = track.frames.flatMap((i) => {
+      const audio = sources.get(d.frames[i].sound ?? '')
+      const start = at
+      at += durationOf(d, i)
+      return audio ? [{ start, audio }] : []
+    })
+    let last = -1
     function tick(now: number) {
-      const elapsed = Math.max(0, (now - start) / 1000)
-      setPreview(indexAt(d, elapsed))
-      if (!d.loop && elapsed * d.fps >= d.frames.length) setPlaying(false)
+      const elapsed = Math.max(0, (now - start) / 1000) * speed
+      const i = indexAt(d, elapsed, action)
+      // Check frame starts crossed since the last paint, including very short frames.
+      // Resume at the latest occurrence after a background tab pause.
+      for (const { start, audio } of cues) {
+        const cycle = d.loop ? Math.floor((elapsed - start) / track.length) : 0
+        const when = cycle * track.length + start
+        if (cycle >= 0 && last < when && when <= elapsed) {
+          audio.currentTime = 0
+          void audio.play().catch(() => error('프레임 소리를 재생하지 못했어요.'))
+        }
+      }
+      last = elapsed
+      setPreview(i)
+      if (!d.loop && elapsed >= track.length) setPlaying(false)
       else id = requestAnimationFrame(tick)
     }
     tick(start)
-    return () => cancelAnimationFrame(id)
-  }, [playing, d])
+    return () => {
+      cancelAnimationFrame(id)
+      for (const audio of sources.values()) {
+        audio.pause()
+        URL.revokeObjectURL(audio.src)
+      }
+    }
+  }, [playing, d, action, speed, track, sounds])
   function add(bytes?: Bytes) {
     const next = bytes ? { ...current, ...frame(bytes) } : frame(png(blank(d.w, d.h)))
     const frames = d.frames.slice()
@@ -455,7 +513,7 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
       setMark(undefined)
       return
     }
-    if (mark === 'hitbox') {
+    if (mark === 'hitbox' || mark === 'attackBox') {
       boxStart.current = { at: p, pointer: e.pointerId }
       e.currentTarget.setPointerCapture(e.pointerId)
       gesture.current = cancel
@@ -492,7 +550,7 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
     if (boxStart.current?.pointer === e.pointerId) {
       const hitbox = boxAt(e) ?? boxDraft
       cancel()
-      if (hitbox) geometry({ hitbox })
+      if (hitbox) geometry(mark === 'attackBox' ? { attackBox: hitbox } : { hitbox })
       setMark(undefined)
       return
     }
@@ -518,7 +576,8 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
     cursor && !mark && isBrush(t.tool) && preview === undefined
       ? brushBounds(frameImage, cursor, stroke.current?.size ?? t.brushSize)
       : undefined
-  const box = boxDraft ?? shown.hitbox
+  const box = (mark === 'hitbox' ? boxDraft : undefined) ?? shown.hitbox
+  const attack = (mark === 'attackBox' ? boxDraft : undefined) ?? shown.attackBox
   const anchor = shown.pivot ?? { x: d.w / 2, y: d.h }
   return (
     <>
@@ -797,6 +856,20 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
             )}
             {animation && inspecting && (
               <>
+                {attack && (
+                  <div
+                    className="frameBox"
+                    aria-hidden
+                    style={{
+                      left: attack.x * zoom,
+                      top: attack.y * zoom,
+                      width: attack.w * zoom,
+                      height: attack.h * zoom,
+                      background: '#ffa53645',
+                      boxShadow: 'inset 0 0 0 1px #ff904c',
+                    }}
+                  />
+                )}
                 {box && (
                   <div
                     className="frameBox"
@@ -833,8 +906,14 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
         {large && overview && <ImageMap image={image} canvas={canvas} paper={paper} zoom={zoom} />}
       </div>
       <div className="readout">
-        {mark === 'pivot' ? '기준점' : mark === 'hitbox' ? '판정 영역' : drawingTools[t.tool].label} ·{' '}
-        {readout}
+        {mark === 'pivot'
+          ? '기준점'
+          : mark === 'hitbox'
+            ? '판정 영역'
+            : mark === 'attackBox'
+              ? '공격 영역'
+              : drawingTools[t.tool].label}{' '}
+        · {readout}
       </div>
       {animation && (
         <>
@@ -867,10 +946,99 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
               이전 그림 겹치기
             </label>
             <span className="push">
-              {d.loop ? '한 바퀴' : '전체'} {Number((d.frames.length / d.fps).toFixed(3))}초 ·{' '}
-              {(preview ?? selected) + 1} / {d.frames.length}
+              {d.loop ? '한 바퀴' : '전체'} {Number(track.length.toFixed(3))}초 · {(preview ?? selected) + 1}{' '}
+              / {d.frames.length}
             </span>
           </div>
+          <details className="motionTools">
+            <summary>
+              동작 · 시간 · 소리　{current.action ? actions[current.action] : '전체'} ·{' '}
+              {+(durationOf(d, selected) * 1000).toFixed(1)}ms
+            </summary>
+            <div className="artRow">
+              <label>
+                이 프레임의 동작
+                <select
+                  value={current.action ?? ''}
+                  onChange={(e) => geometry({ action: (e.target.value || undefined) as Action | undefined })}
+                >
+                  <option value="">미지정</option>
+                  {Object.entries(actions).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <NumberField
+                key={current.id}
+                label="시간(ms)"
+                value={current.durationMs ?? Math.round(1000 / d.fps)}
+                rule={{
+                  accepts: (n) => Number.isInteger(n) && n >= 1 && n <= 60000,
+                  min: 1,
+                  max: 60000,
+                  message: '1~60000 정수',
+                }}
+                save={(durationMs) => geometry({ durationMs })}
+              />
+              <button
+                disabled={current.durationMs === undefined}
+                onClick={() => geometry({ durationMs: undefined })}
+              >
+                FPS 따르기
+              </button>
+              <label>
+                시작 소리
+                <select
+                  value={current.sound ?? ''}
+                  onChange={(e) => geometry({ sound: e.target.value || undefined })}
+                >
+                  <option value="">없음</option>
+                  {current.sound && !sounds.some((f) => f.path === current.sound) && (
+                    <option value={current.sound}>누락 · {current.sound}</option>
+                  )}
+                  {sounds.map((f) => (
+                    <option key={f.id} value={f.path}>
+                      {f.path}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="artRow">
+              <label>
+                미리 볼 동작
+                <select
+                  value={action ?? ''}
+                  onChange={(e) => {
+                    stop()
+                    filterBy((e.target.value || undefined) as Action | undefined)
+                  }}
+                >
+                  <option value="">전체 · walk</option>
+                  {Object.entries(actions)
+                    .filter(([k]) => d.frames.some((f) => f.action === k))
+                    .map(([k, v]) => (
+                      <option key={k} value={k}>
+                        {v} · {k}
+                      </option>
+                    ))}
+                </select>
+              </label>
+              <label>
+                재생 속도
+                <select value={speed} onChange={(e) => rate(+e.target.value)}>
+                  {[1, 0.5, 0.25].map((n) => (
+                    <option key={n} value={n}>
+                      {n}배
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <small>전체는 모든 프레임을 순서대로 재생해요. 동작 이름은 Lua의 clips에서 선택하세요.</small>
+            </div>
+          </details>
           <div className="timeline">
             {d.frames.map((f, i) => (
               <button
@@ -890,6 +1058,9 @@ export function Paint({ doc: d, tools: t, refresh, commit, gesture, error }: Con
               >
                 <Picture bytes={f.bytes} />
                 {i + 1}
+                {f.action ? ' ' + actions[f.action] : ''}
+                {f.sound ? ' ♪' : ''}
+                {f.durationMs ? ' ' + f.durationMs + 'ms' : ''}
               </button>
             ))}
           </div>

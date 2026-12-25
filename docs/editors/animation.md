@@ -29,7 +29,7 @@ M3 · P0-07, P0-13 · T4, T7
 - **모든 프레임에 복사**는 현재 기준점과 영역 설정을 함께 복사한다. 영역이 없는 프레임에서 복사하면 다른 프레임의 판정 영역도 지워진다. 한 번에 실행 취소할 수 있다.
 - 위치는 그림 왼쪽 위에서부터 픽셀 단위로 센다. 이미지를 회전하거나 크기를 조절하면 지정한 기준점과 사각형도 같은 변환을 거친다. 기본 발 중앙은 새 크기에서 다시 계산한다.
 
-판정 영역은 프레임당 선택 사항인 사각형 한 개다. 기준점과 영역은 PNG에 그려지지 않는다. 충돌 처리는 게임 규칙에 맞게 Lua에서 작성한다. 회전과 확대가 없는 캐릭터가 (100, 100)에 있다면 다음처럼 영역을 확인할 수 있다.
+프레임마다 **판정 영역 그리기**로 피격 영역(`hitbox`, 민트색)을, **공격 영역 그리기**로 공격 영역(`attackBox`, 주황색)을 한 개씩 지정할 수 있다. 기준점과 영역은 PNG에 그려지지 않는다. 충돌 처리는 게임 규칙에 맞게 Lua에서 작성한다. 회전과 확대가 없는 캐릭터가 (100, 100)에 있다면 다음처럼 영역을 확인할 수 있다.
 
 ```lua
 local f = data.frames[frame]
@@ -41,16 +41,18 @@ end
 
 ## 재생과 출력
 
-재생은 첫 장에서 시작한다. 경과 시간에 FPS를 곱해 내림한 값을 0부터 세는 순번으로 쓴다. 반복하면 프레임 수로 나눈 나머지를 사용하고, 한 번 재생하면 마지막 장의 표시 시간이 끝날 때 정지한다. 빈 그림도 시간을 차지한다.
+**동작 · 시간 · 소리**에서 프레임마다 대기·공격·피격·점프·이동을 지정한다. **미리 볼 동작**과 재생 속도를 골라 공격과 피격 영역이 맞물리는지 본다. 시간은 기본 FPS를 따르며 **시간(ms)**에 1~60000의 정수를 넣어 장면마다 바꿀 수 있다. 빈 그림도 시간을 차지한다. **시작 소리**는 해당 장에 진입할 때 재생할 프로젝트 WAV·OGG 파일이다.
 
-[프레임 계약](../DATA_MODEL.md) 2장에 맞춰 시트와 Lua 표를 함께 생성한다. P0의 한 동작은 예시에서 `walk`라 부른다. 아래는 균일 셀 전용 코드 조각이다. 실제 경로와 동작 이름을 사용하며 선언과 초기화는 [Lua 편집기](lua.md)에서 나눠 적용한다.
+기본 `walk`에는 모든 프레임을 순서대로 넣는다. 지정한 동작에는 그 동작의 프레임만 담는다. **Lua로 사용**은 프레임 진입 소리를 처리한다. 공격만 재생하려면 생성 코드의 `a.data.clips.walk`를 `a.data.clips.attack`으로 바꾸고 반복 여부를 확인한다. 재생 중 동작을 다시 시작할 때는 `a.time, a.started = 0, false`로 초기화한다.
+
+[프레임 계약](../DATA_MODEL.md) 2장에 맞춰 시트와 Lua 표를 함께 생성한다. 아래는 새 표와 기존 고정 FPS 표를 모두 읽는 예시다. 실제 경로와 동작 이름을 사용하며 선언과 초기화는 [Lua 편집기](lua.md)에서 나눠 적용한다.
 
 ```lua
 -- 공통 선언
-local sheet, clip, quads, elapsed
+local sheet, data, clip, quads, elapsed
 
 -- love.load 내부
-local data = require("assets.hero_frames")
+data = require("assets.hero_frames")
 sheet = love.graphics.newImage(data.pages[1])
 clip, quads, elapsed = data.clips.walk, {}, 0
 for i, f in ipairs(data.frames) do
@@ -64,12 +66,12 @@ elapsed = elapsed + dt
 local n = #clip.frames
 local k = math.floor(elapsed / clip.frames[1].duration)
 local index = (clip.loop and k % n or math.min(k, n - 1)) + 1
-local frame = clip.frames[index].frame
+local frame = data.sample and data.sample(clip, elapsed) or clip.frames[index].frame
 local f = data.frames[frame]
 love.graphics.draw(sheet, quads[frame], 100, 100, 0, 1, 1, f.pivotX, f.pivotY)
 ```
 
-그리기 예시는 32×32 캐릭터의 발을 (100, 100)에 둔다. 실제 코드에는 선택한 기준점을 반영한다. 변환 실패 시 이전 PNG와 새 표를 조합하지 않는다. P1의 가변 표시 시간과 잘린 아틀라스에는 별도 재생 코드를 제안한다.
+그리기 예시는 32×32 캐릭터의 발을 (100, 100)에 둔다. 실제 코드에는 선택한 기준점을 반영한다. 변환 실패 시 이전 PNG와 새 표를 조합하지 않는다. 확장 표의 `data.events(clip, before, elapsed, emit)`는 직전 시간 초과, 현재 시간 이하에 시작한 프레임 번호를 `emit`에 전달한다. 처음에는 `before`에 `-1e-8`을 넣어 0초의 소리도 포함한다.
 
 ## 확인 사례
 

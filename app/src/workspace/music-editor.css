@@ -107,6 +107,46 @@
 .songLine[data-muted='true'] .trackName button:last-child {
   text-decoration: line-through;
 }
+.beatCheck {
+  padding: 8px 12px;
+  background: var(--surface);
+  font-size: 13px;
+}
+.beatCheck summary {
+  color: var(--mint);
+  cursor: pointer;
+}
+.beatCells {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 2px;
+  position: relative;
+  overflow: hidden;
+}
+.beatCells::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: var(--step-head, -100%);
+  width: 6.25%;
+  background: #fff3;
+  pointer-events: none;
+}
+.beatCells button {
+  display: grid;
+  min-width: 0;
+  justify-content: center;
+  background: #214139;
+  color: #88eccb;
+  padding: 6px 0;
+}
+.beatCells button:disabled {
+  opacity: 1;
+}
+.beatCells button[data-off='true'] {
+  background: #523735;
+  color: #ffbf85;
+}
 .songBars::after,
 .musicGridSteps::after {
   content: '';

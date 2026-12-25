@@ -30,6 +30,7 @@ import {
   type Tile,
 } from '../project/world.ts'
 import { NumberField } from './number.tsx'
+import { DoorRoutes } from './door-routes.tsx'
 import './world.css'
 
 const modes = {
@@ -60,7 +61,7 @@ const hint: Record<Mode, string> = {
   block: '지형은 그대로 두고 빨간 칸을 통행 금지로 만듭니다.',
   clear: '드래그한 칸을 지나갈 수 있게 합니다.',
   object: '그림을 추가한 뒤 캔버스에서 끌어 옮기세요. 배경은 지형 아래에 놓입니다.',
-  exit: '칸을 눌러 출입구를 만들고 도착지 이름을 입력하세요. 장면 전환은 Lua에서 처리해요.',
+  exit: '칸을 눌러 출입구를 만들고 월드를 연결하거나 Lua에서 읽을 도착지 이름을 입력하세요.',
   camera: '누른 곳을 중심으로 게임에 처음 보일 영역을 정합니다.',
   start: '첫 위치로 쓸 칸을 누르세요. Lua에서 world.start.x와 world.start.y를 읽을 수 있어요.',
   move: '확대한 지도를 드래그해 둘러보세요. 마우스 가운데 버튼으로도 이동합니다.',
@@ -222,10 +223,12 @@ function draw(
 }
 
 export function WorldEditor({
+  pathName,
   data,
   change,
   project,
 }: {
+  pathName: string
   data: World
   change: (next: World) => void
   project: Project
@@ -674,6 +677,16 @@ export function WorldEditor({
             <Trash2 />
           </button>
         </div>
+      )}
+      {mode === 'exit' && data.exits[exitIndex] && (
+        <DoorRoutes
+          key={project.revision + ':' + exitIndex}
+          project={project}
+          world={data}
+          path={pathName}
+          index={exitIndex}
+          change={change}
+        />
       )}
       <div className="readout">{hint[mode]}</div>
       <div className="worldPaper" ref={paper}>

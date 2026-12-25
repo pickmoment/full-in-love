@@ -467,6 +467,7 @@ export function EffectStudio({
       )}
       {doc.kind !== 'spark' && (
         <AudioPreview
+          score={doc.kind === 'music' ? p.files.find((f) => f.path === 'score.lua')?.data : undefined}
           doc={doc}
           previous={previous?.kind === doc.kind ? previous : undefined}
           stopRef={previewStop}

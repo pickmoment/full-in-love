@@ -12,6 +12,7 @@ import {
   decode,
   encode,
   extension,
+  validReleaseId,
   sha,
   target,
   type Project,
@@ -19,6 +20,7 @@ import {
   type Bytes,
   type Entry,
   type ReleaseInfo,
+  type ReleaseDraft,
 } from './model.ts'
 import { scene, scenePath } from './art.ts'
 import { isEffectAsset } from './effects.ts'
@@ -43,6 +45,40 @@ export type Manifest = Omit<Project, 'packages' | 'files'> & {
 const hashPattern = /^[a-f0-9]{64}$/
 const name = (v: unknown): v is string => typeof v === 'string' && !!v.trim()
 const count = (v: number) => Number.isSafeInteger(v) && v >= 0
+const field = (v: unknown, max: number) => typeof v === 'string' && v.length <= max
+const strings = (v: unknown) => Array.isArray(v) && v.every(name) && new Set(v).size === v.length
+// Incomplete drafts must survive autosave and backup while a creator is typing.
+function validDraft(d: ReleaseDraft) {
+  return (
+    !!d &&
+    field(d.title, 60) &&
+    field(d.creator, 60) &&
+    field(d.version, 24) &&
+    field(d.description, 600) &&
+    field(d.credits, 800) &&
+    field(d.controls, 1200) &&
+    typeof d.coverId === 'string' &&
+    strings(d.screenshots) &&
+    d.screenshots.length <= 3 &&
+    strings(d.checks) &&
+    field(d.trial, 600) &&
+    Array.isArray(d.issues) &&
+    d.issues.every((i) => i && field(i.version, 24) && field(i.inputs, 600) && field(i.result, 600)) &&
+    Array.isArray(d.rights) &&
+    d.rights.every(
+      (r) =>
+        r &&
+        name(r.fileId) &&
+        field(r.author, 120) &&
+        field(r.source, 600) &&
+        field(r.commercial, 300) &&
+        field(r.redistribution, 300) &&
+        typeof r.noticeId === 'string' &&
+        typeof r.confirmed === 'boolean',
+    ) &&
+    strings(d.rights.map((r) => r.fileId))
+  )
+}
 export function validRelease(data: unknown): data is ReleaseInfo {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return false
   const { title, creator, version, description, credits } = data as ReleaseInfo
@@ -107,6 +143,8 @@ export async function describe(p: Project) {
 }
 function validate(m: Manifest, packages: Project['packages'], fromBackup: boolean) {
   if (!m || m.schemaVersion !== 1) throw Error('지원하지 않는 프로젝트 형식입니다.')
+  if (m.releaseId !== undefined && !validReleaseId(m.releaseId)) throw Error('출시 ID 오류')
+  if (m.release !== undefined && !validDraft(m.release)) throw Error('출시 정보 오류')
   const { loveVersion, webRuntimeId } = m.target ?? {}
   const currentTarget = loveVersion === target.loveVersion && webRuntimeId === target.webRuntimeId
   // Local projects can be reopened after the upgrade. Imported backups use the current target.
@@ -127,6 +165,7 @@ function validate(m: Manifest, packages: Project['packages'], fromBackup: boolea
   for (const f of m.files) {
     if (
       !name(f.id) ||
+      (f.imported !== undefined && f.imported !== true) ||
       ids.has(f.id) ||
       !name(f.path) ||
       f.path.endsWith('/') ||
@@ -433,6 +472,7 @@ export async function hydrate(
       m.starCourse !== undefined)
   )
     throw Error('심화 과정 진도 오류')
+  const projectId = restore ? crypto.randomUUID() : m.projectId
   const project = {
     ...(lab ? { assetLab: { id: lab.id, completed: lab.completed } } : {}),
     ...(master ? { masterCourse: master } : {}),
@@ -454,7 +494,9 @@ export async function hydrate(
     ...(progress ? { advancedCourse: { id: progress.id, completed: progress.completed } } : {}),
     ...(m.rainCourse !== undefined && count(m.rainCourse) ? { rainCourse: m.rainCourse } : {}),
     ...(m.starCourse !== undefined && count(m.starCourse) ? { starCourse: m.starCourse } : {}),
-    projectId: restore ? crypto.randomUUID() : m.projectId,
+    projectId,
+    releaseId: m.releaseId ?? (validReleaseId(m.projectId) ? m.projectId : projectId),
+    ...(m.release ? { release: m.release } : {}),
     name: m.name,
     revision: m.revision,
     pathsVersion: m.pathsVersion,

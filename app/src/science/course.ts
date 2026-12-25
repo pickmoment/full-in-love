@@ -8,6 +8,7 @@ import { guides2 } from './guides2.ts'
 import { inquiryGuides } from './guides-inquiry.ts'
 import type { Guide } from './activities.ts'
 import { investigation, predictions, verdicts, type Prediction, type Verdict } from './investigations.ts'
+import { readStudy, type Study } from './game-study.ts'
 
 export const guides: Record<string, Guide> = { ...guides1, ...guides2, ...inquiryGuides }
 export const subjects = [first, second, inquiry1, inquiry2]
@@ -29,6 +30,15 @@ export type Notes = {
   comparison: [number, number]
   guess: Prediction | ''
   verdict: Verdict | ''
+  citations: number[]
+  reportWritten: boolean
+  reportReviewed: boolean
+  gamePassedAt?: number
+  gameReplays?: number
+  gameStudy?: Study
+  transferAttempts?: number
+  transferFirstRight?: boolean
+  transferPassed?: boolean
   legacyCredit: boolean
   prediction?: string
 }
@@ -45,6 +55,15 @@ export const blank: Notes = {
   comparison: [-1, -1],
   guess: '',
   verdict: '',
+  citations: [],
+  reportWritten: false,
+  reportReviewed: false,
+  gamePassedAt: undefined,
+  gameReplays: undefined,
+  gameStudy: undefined,
+  transferAttempts: undefined,
+  transferFirstRight: undefined,
+  transferPassed: undefined,
   legacyCredit: false,
   prediction: undefined,
 }
@@ -55,12 +74,21 @@ export function evidenceFits(t: Topic, rows: number[]) {
     required.every((setting) => rows.some((i) => t.settings[i] === setting))
   )
 }
-export const planned = (n: Notes) => !!(n.hypothesis.trim() && n.control.trim())
+const hasText = (value: string) => (value.match(/\p{L}/gu)?.length ?? 0) >= 2
+export const planned = (n: Notes) => hasText(n.hypothesis) && hasText(n.control)
+export function reportReady(n: Notes) {
+  return (
+    n.step === 3 &&
+    planned(n) &&
+    !!n.verdict &&
+    n.citations.length >= Math.max(1, Math.min(2, n.observations.length)) &&
+    n.citations.every((row) => n.observations.includes(row)) &&
+    hasText(n.conclusion) &&
+    hasText(n.limits)
+  )
+}
 export function complete(n: Notes = blank, inquiry = false) {
-  if (n.step !== 3) return false
-  if (!inquiry) return true
-  if (!planned(n)) return false
-  return n.legacyCredit || (!!n.verdict && (n.conclusion.match(/[\p{L}\p{N}]/gu)?.length ?? 0) >= 8)
+  return n.step === 3 && (!inquiry || n.legacyCredit || (n.reportWritten && reportReady(n)))
 }
 export type Book = { active: string; notes: Record<string, Notes>; wrong: Record<string, boolean> }
 
@@ -108,7 +136,13 @@ export function readBook(raw: string | null): Book {
     if (typeof saved.verdict === 'string' && Object.hasOwn(verdicts, saved.verdict))
       n.verdict = saved.verdict as Verdict
     if (['커진다', '작아진다', '같다'].includes(saved.prediction)) n.prediction = saved.prediction
-    if (!subject.inquiry || planned(n)) {
+    const previousReport = !Object.hasOwn(saved, 'reportWritten')
+    const previousPlan = !!(n.hypothesis.trim() && n.control.trim())
+    if (
+      !subject.inquiry ||
+      planned(n) ||
+      (subject.inquiry && previousPlan && (previousReport || saved.legacyCredit === true))
+    ) {
       if (n.prediction && saved.step === undefined) n.step = oldStep(t, n, saved.answer)
       else if ([1, 2, 3].includes(saved.step)) {
         const legacy = n.prediction && oldStep(t, n, t.principle) === 3
@@ -123,8 +157,36 @@ export function readBook(raw: string | null): Book {
     n.legacyCredit =
       subject.inquiry &&
       n.step === 3 &&
-      !n.trial &&
-      (saved.legacyCredit === true || (saved.legacyCredit === undefined && !!n.conclusion.trim()))
+      (saved.legacyCredit === true ||
+        (previousReport &&
+          ((!n.trial && saved.legacyCredit === undefined && !!n.conclusion.trim()) ||
+            (!!n.verdict && (n.conclusion.match(/[\p{L}\p{N}]/gu)?.length ?? 0) >= 8))))
+    if (Array.isArray(saved.citations))
+      n.citations = n.observations.filter((i) => saved.citations.includes(i))
+    n.reportWritten = subject.inquiry && saved.reportWritten === true && reportReady(n)
+    n.reportReviewed = n.reportWritten && saved.reportReviewed === true
+    if (t.id === 'brake' || t.id === 'battery') {
+      if (n.step === 3 && Number.isSafeInteger(saved.gamePassedAt) && saved.gamePassedAt > 0) {
+        n.gamePassedAt = saved.gamePassedAt
+        if (Number.isSafeInteger(saved.gameReplays) && saved.gameReplays > 0)
+          n.gameReplays = saved.gameReplays
+        if (
+          Number.isSafeInteger(saved.transferAttempts) &&
+          saved.transferAttempts > 0 &&
+          typeof saved.transferFirstRight === 'boolean'
+        ) {
+          n.transferAttempts = saved.transferAttempts
+          n.transferFirstRight = saved.transferFirstRight
+          n.transferPassed = saved.transferPassed === true
+        }
+      }
+      if (n.step >= 2 && saved.gameStudy && typeof saved.gameStudy === 'object') {
+        const study = readStudy(saved.gameStudy)
+        if (!n.gamePassedAt) delete study.immediate
+        if (!n.transferAttempts) delete study.delayedReason
+        if (Object.keys(study).length) n.gameStudy = study
+      }
+    }
     book.notes[t.id] = n
   }
   return book

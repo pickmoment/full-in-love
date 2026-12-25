@@ -194,6 +194,11 @@ export function propose(p: Project, f: Entry, kind: Callback, asset?: Entry): Pr
       `do
     local a = ${v}
     a.data = require(${JSON.stringify(module)})
+    a.clip = a.data.clips.walk
+    a.sounds = {}
+    for _, f in ipairs(a.data.frames) do
+      if f.sound and not a.sounds[f.sound] then a.sounds[f.sound] = love.audio.newSource(f.sound, "static") end
+    end
     a.image = love.graphics.newImage(a.data.pages[1])
     a.image:setFilter("nearest", "nearest")
     for i, f in ipairs(a.data.frames) do
@@ -201,14 +206,28 @@ export function propose(p: Project, f: Entry, kind: Callback, asset?: Entry): Pr
     end
   end`,
     )
-    code.set('update', v + '.time = ' + v + '.time + dt')
+    code.set(
+      'update',
+      `do
+    local a = ${v}
+    local before = a.time
+    a.time = a.time + dt
+    if a.data.events then
+      a.data.events(a.clip, a.started and before or -1e-8, a.time, function(id)
+        local sound = a.sounds[a.data.frames[id].sound]
+        if sound then sound:stop(); sound:play() end
+      end)
+      a.started = true
+    end
+  end`,
+    )
     code.set(
       'draw',
       `do
     local a = ${v}
-    local clip = a.data.clips.walk
+    local clip = a.clip
     local n, k = #clip.frames, math.floor(a.time * clip.fps)
-    local id = clip.frames[(clip.loop and k % n or math.min(k, n - 1)) + 1].frame
+    local id = a.data.sample and a.data.sample(clip, a.time) or clip.frames[(clip.loop and k % n or math.min(k, n - 1)) + 1].frame
     local f = a.data.frames[id]
     love.graphics.draw(a.image, a.quads[id], 320, 180, 0, 1, 1, f.pivotX, f.pivotY)
   end`,

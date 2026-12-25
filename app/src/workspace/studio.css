@@ -533,6 +533,14 @@ dialog:has(.imageSizing) {
   transform: translate(-50%, -50%);
   box-shadow: 0 0 0 1px #34142d;
 }
+.motionTools summary {
+  cursor: pointer;
+  color: var(--mint);
+  padding: 5px 12px;
+}
+.motionTools select {
+  max-width: 180px;
+}
 .frameGeometry {
   background: var(--surface);
 }

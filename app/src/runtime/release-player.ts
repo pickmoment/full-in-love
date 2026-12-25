@@ -26,7 +26,12 @@ function fail(message: string) {
   link.terminate()
   canvas.hidden = true
   document.querySelector('main')!.hidden = false
-  status.textContent = message
+  status.textContent =
+    'v' +
+    document.body.dataset.version +
+    ' · ' +
+    message +
+    ' · 오류를 알릴 때 버전과 직전에 한 조작을 함께 적어 주세요.'
   status.hidden = false
   start.hidden = false
   start.textContent = '새로고침'

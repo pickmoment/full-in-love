@@ -6,6 +6,7 @@ import {
   decode,
   isAcademyId,
   file,
+  copyProject,
   project,
   template,
   loadTemplate,
@@ -53,8 +54,7 @@ export async function advancedProject(id: PracticeId, previous?: Project) {
         previous.genreCourse ||
         isAcademyId(previous.advancedCourse?.id ?? ''))
     ) {
-      const { files, assets, packages, licenses } = previous
-      return { ...project(name, files), assets, packages, licenses, advancedCourse: progress }
+      return { ...copyProject(previous, name), advancedCourse: progress }
     }
     return { ...(await template('blank')), name, advancedCourse: progress }
   }

@@ -1,3 +1,4 @@
+import { BeatCheck } from './beat-check.tsx'
 import { SongForm, type BarRange } from './song-form.tsx'
 import { memo, type CSSProperties, useLayoutEffect, useEffect, useMemo, useRef, useState } from 'react'
 import { Volume2, VolumeX, Play } from 'lucide-react'
@@ -57,7 +58,7 @@ const trackColors = [
   '#ee958e',
 ]
 const voiceStyle = (i: number) => ({ '--voice': trackColors[i % trackColors.length] }) as CSSProperties
-export type MusicPreview = { label: string; track?: number; bar?: number }
+export type MusicPreview = { clicks?: number[]; label: string; track?: number; bar?: number }
 type PlaySong = (song: Music, scope?: MusicPreview) => void
 const stages = [
   ['드럼', '킥으로 1·3박을 짚고 스네어로 2·4박에 답해요. 사이에 짧은 하이햇을 넣으면 발걸음처럼 들려요.'],
@@ -331,6 +332,7 @@ function usePlayhead(playing: Music | undefined, player: EffectAudio, bar: numbe
 }
 
 export function MusicEditor({
+  score,
   doc,
   apply,
   gesture,
@@ -340,6 +342,7 @@ export function MusicEditor({
   scope,
   player,
 }: {
+  score?: string
   doc: Music
   apply: (song: Music) => void
   gesture: { current: (() => void) | undefined }
@@ -861,6 +864,13 @@ export function MusicEditor({
           </small>
         </div>
       </section>
+      <BeatCheck
+        doc={doc}
+        score={score}
+        bar={bar}
+        jump={(n) => select(row, n)}
+        listen={(clicks) => play(slice, { bar, clicks, label: bar + 1 + '마디 · 판정음과 합주' })}
+      />
       <section className="barScope" tabIndex={-1} aria-label="마디 설정">
         <div className="artRow scopeTitle">
           <strong>{bar + 1}마디 · 합주</strong>

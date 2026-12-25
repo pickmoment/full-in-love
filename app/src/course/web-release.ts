@@ -34,9 +34,9 @@ main{max-width:620px;padding:1rem}img{width:min(42vh,90%);border-radius:16px}h1{
 button{font:inherit;font-weight:bold;padding:.75em 2em;border-radius:2em;color:#131221;background:#ffacc7;border:none;cursor:pointer}
 p{color:#b9c6df;overflow-wrap:anywhere}canvas{width:min(100vw,177.77778dvh);aspect-ratio:16/9;touch-action:none;outline:none;image-rendering:pixelated}
 iframe{display:none}small{position:fixed;bottom:0;background:#48232c;padding:.3em}
-</style></head><body data-game="${escape(id)}"><main><img src="./cover.png" alt=""><h1>${title}</h1>
+</style></head><body data-game="${escape(id)}" data-version="${escape(details.version)}"><main><img src="./cover.png" alt=""><h1>${title}</h1>
 <div>${escape(details.creator)} · v${escape(details.version)}</div><p>${escape(controls)}</p>
-<button>게임 열기</button></main><canvas hidden tabindex="0" width="640" height="360" aria-label="게임 화면"></canvas><small hidden>브라우저에서 기록을 저장할 수 없어요.</small>
+<button>게임 열기</button></main><canvas hidden tabindex="0" width="640" height="360" aria-label="게임 화면"></canvas><small hidden>v${escape(details.version)} · 브라우저에서 기록을 저장할 수 없어요. 저장 공간과 사이트 권한을 확인하세요.</small>
 <script type="module" src="./runner/player.js"></script></body></html>`),
   })
 }

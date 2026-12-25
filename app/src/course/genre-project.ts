@@ -2,7 +2,9 @@ import { masters } from './master/index.ts'
 import { masterAssets, masterEdition } from './master/project.ts'
 import { isMasterId, type MasterId } from '../project/model.ts'
 import { stations, stationLanes, stationPitch } from '../project/music-scores.ts'
-import { sceneSounds, courseAssetPath, stationMusicGuide, stationMusicReady } from './asset-practice.ts'
+import { sceneSounds, courseAssetPath, stationMusicReady } from './asset-practice.ts'
+import { releaseChanges } from '../build/release-lua.ts'
+import { rightsReview, storeImage } from '../project/release.ts'
 import { game } from '../build/game.ts'
 import { frame, putArt, strip } from '../project/art.ts'
 import { artPresetFrames, artPresets, musicPresets } from '../project/asset-presets.ts'
@@ -22,6 +24,9 @@ import {
   type GenreId,
   type Project,
   type ReleaseInfo,
+  type ReleaseDraft,
+  validReleaseId,
+  checkPaths,
 } from '../project/model.ts'
 import { blank, png, raster } from '../project/png.ts'
 import { substitute } from '../recipes/merge.ts'
@@ -219,65 +224,184 @@ function cover(sprite: Uint8Array, accent: readonly number[]) {
   return png(image)
 }
 
+export function releaseDraft(p: Project, reset = false): ReleaseDraft {
+  if (p.release && !reset) return p.release
+  const id = (p.masterCourse ?? p.genreCourse)?.id
+  const spec = id ? (isMasterId(id) ? masters[id] : genres[id]) : undefined
+  const base = id
+    ? draftFor(p, id, reset)
+    : { title: p.name, creator: '', version: '1.0.0', description: '', credits: '' }
+  return {
+    ...base,
+    title: base.title.slice(0, 60),
+    controls: spec
+      ? spec.controls + '\nEnter 또는 터치로 시작 · P 일시정지/계속 · M 음소거 · C 이어하기 · T 제목으로'
+      : '',
+    coverId: '',
+    screenshots: [],
+    rights: [],
+    checks: [],
+    trial: '',
+    issues: [],
+  }
+}
+
 export async function genreRelease(
   p: Project,
-  details: ReleaseInfo,
+  details: ReleaseInfo & Partial<ReleaseDraft>,
   includeWeb = false,
-  screenshots: Bytes[] = [],
+  screenshots?: Bytes[],
+  acceptManual = false,
+  windowsRuntime?: Bytes,
 ) {
   const id = (p.masterCourse ?? p.genreCourse)?.id
-  if (!id || !validRelease(details)) throw Error('제목, 제작자, 버전, 소개, 에셋 출처를 확인하세요.')
-  if (!genreMusicReady(p)) throw Error(stationMusicGuide)
-  const spec = isMasterId(id) ? masters[id] : genres[id]
+  const spec = id ? (isMasterId(id) ? masters[id] : genres[id]) : undefined
+  const draft = { ...releaseDraft(p), ...details }
+  if (!validRelease(draft)) throw Error('제목, 제작자, 버전, 소개, 에셋 출처를 확인하세요.')
+  const controls = draft.controls.trim()
+  if (!controls) throw Error('조작법을 입력하세요.')
+  const releaseId = p.releaseId ?? p.projectId
+  if (!validReleaseId(releaseId)) throw Error('출시 ID를 확인하세요.')
+  const plan = releaseChanges(p, draft)
+  const warnings = plan.flatMap((c) => (c.manual ? [c.manual] : []))
+  if (warnings.length && !acceptManual) throw Error(warnings.join('\n'))
   const files = await game(p)
-  // Older projects predate their game's optional audio module and cue files.
-  files['edition.lua'] =
-    id === 'expedition' || id === 'reels'
-      ? masterEdition(id, details, !!files[id === 'reels' ? 'post_fx.lua' : 'ocean_fx.lua'])
-      : edition(id, details)
-  files['conf.lua'] = configuration(p, details.title)
-  const stem = id + '-' + details.version
-  const controls =
-    spec.controls + '\nEnter 또는 터치로 시작 · P 일시정지/계속 · M 음소거' + ' · C 이어하기 · T 제목으로'
-  const instructions = `${details.title} ${details.version}\n제작 ${details.creator}\n\n${details.description}\n\n조작\n${controls}\n\n플레이 방법\n${spec.play.join('\n')}\n\nLÖVE ${target.loveVersion}에서 ${stem}.love를 열어 실행하세요. 실행기가 별도로 필요합니다.\n`
+  for (const c of plan) {
+    if (c.manual) continue
+    if (!files[c.path]) checkPaths([...Object.keys(files), c.path])
+    files[c.path] = encode(c.after)
+  }
+  const stem = (id ?? 'game') + '-' + details.version
+  const play =
+    spec && controls === releaseDraft(p, true).controls ? '\n플레이 방법\n' + spec.play.join('\n') + '\n' : ''
+  const instructions =
+    details.title +
+    ' ' +
+    details.version +
+    '\n제작 ' +
+    details.creator +
+    '\n\n' +
+    details.description +
+    '\n\n조작\n' +
+    controls +
+    '\n' +
+    play +
+    '\nLÖVE ' +
+    target.loveVersion +
+    '에서 ' +
+    stem +
+    '.love를 열어 실행하세요. 실행기가 별도로 필요합니다.\n'
+  const review = rightsReview(p, draft)
+  if (review.some((r) => r.rights.noticeId && !r.notice))
+    throw Error('연결한 고지 파일이 없습니다. 출처 검토에서 다시 선택하세요.')
   const notices = [
-    ...p.licenses,
-    ...Object.keys(files).filter(
-      (path) => /^FluidR3-LICENSE(-[0-9]+)?\.txt$/.test(path) && !p.files.some((f) => f.path === path),
-    ),
+    ...new Set([
+      ...p.licenses,
+      ...p.packages.map((pkg) => pkg.license),
+      ...review.flatMap((r) => (r.notice ? [r.notice.path] : [])),
+      ...Object.keys(files).filter(
+        (path) => /^FluidR3-LICENSE(-[0-9]+)?\.txt$/.test(path) && !p.files.some((f) => f.path === path),
+      ),
+    ]),
   ]
-  const credits = `${details.title} · 에셋 출처\n${details.credits}\n\n라이선스 원문\n${notices.join('\n')}\n`
+  const credits = [
+    details.title + ' · 에셋 출처',
+    details.credits,
+    ...review
+      .filter((r) => r.verified)
+      .map(
+        ({ label, rights: r, notice }) =>
+          '\n' +
+          label +
+          ' · ' +
+          r.author +
+          ' · ' +
+          r.source +
+          '\n상업 이용 · ' +
+          r.commercial +
+          '\n재배포 · ' +
+          r.redistribution +
+          (notice ? '\n고지 · ' + notice.path : ''),
+      ),
+    '\n라이선스 원문',
+    ...notices,
+    ...(windowsRuntime ? ['\nWindows 실행기 고지 · windows.zip 안의 license.txt'] : []),
+    ...(includeWeb
+      ? [
+          '\n웹 실행기 고지 · web.zip 안의 runner/fflate.LICENSE, runner/runtime/love.LICENSE, runner/runtime/love.js.LICENSE',
+        ]
+      : []),
+    '',
+  ].join('\n')
+  checkPaths([...Object.keys(files), 'PLAY.txt', 'CREDITS.txt'])
   files['PLAY.txt'] = encode(instructions)
   files['CREDITS.txt'] = encode(credits)
   const { zip } = await import('../archive/backup.ts')
   const love = zip(files)
-  const artwork = cover(files[heroPath], spec.accent)
+  const shots = screenshots ?? draft.screenshots.map((id) => storeImage(p, id))
+  if (shots.length > 3) throw Error('플레이 화면은 세 장까지 추가할 수 있습니다.')
+  for (const shot of shots) raster(shot)
+  const artwork = draft.coverId
+    ? storeImage(p, draft.coverId)
+    : files[heroPath]
+      ? cover(files[heroPath], spec?.accent ?? [0.4, 0.8, 1])
+      : shots[0]
+  if (!artwork) throw Error('커버 PNG를 선택하거나 플레이 화면을 추가하세요.')
   const web = includeWeb
-    ? await (await import('./web-release.ts')).webRelease(love, details, p.projectId, controls, artwork)
+    ? await (await import('./web-release.ts')).webRelease(love, details, releaseId, controls, artwork)
     : undefined
   const licenses = Object.fromEntries(notices.map((path) => [path, files[path]]))
-  return {
-    filename: stem + '-release.zip',
-    bytes: zip({
-      [stem + '.love']: love,
-      ...(web
-        ? {
-            'web.zip': web,
-            'WEB.txt': encode(
-              'web.zip을 HTML 게임으로 올리거나 압축을 풀고 index.html과 runner 폴더 등 전체 내용을 같은 HTTPS 경로에 게시하세요. 로컬 시험에는 localhost 정적 서버가 필요합니다. 파일을 더블클릭해서 실행할 수 없습니다. WebAssembly, OffscreenCanvas와 WebGL을 지원하는 최신 브라우저에서 확인하세요. 기록은 브라우저별로 보관합니다.',
-            ),
-          }
-        : {}),
-      'PLAY.txt': files['PLAY.txt'],
-      'CREDITS.txt': files['CREDITS.txt'],
-      'STORE.txt': encode(
-        `${details.title}\n${spec.genre} · 싱글 플레이 · ${details.version}\n제작 ${details.creator}\n\n${details.description}\n\n지원 실행기 LÖVE ${target.loveVersion}\n조작 ${spec.controls}\n\n동봉 이미지는 프리셋 그림을 바탕으로 만든 커버입니다.\n상점 제출 전에 실제 플레이 화면과 지원 운영체제, 가격을 등록하세요.\n`,
-      ),
-      'cover.png': artwork,
-      ...Object.fromEntries(screenshots.map((bytes, i) => ['screenshots/play-' + (i + 1) + '.png', bytes])),
-      ...licenses,
-    }),
+  const outer = {
+    [stem + '.love']: love,
+    ...(windowsRuntime
+      ? {
+          'windows.zip': await (
+            await import('../build/windows-release.ts')
+          ).windowsRelease(windowsRuntime, love, stem, {
+            'PLAY.txt': files['PLAY.txt'],
+            'CREDITS.txt': files['CREDITS.txt'],
+            ...licenses,
+          }),
+        }
+      : {}),
+    ...(web
+      ? {
+          'web.zip': web,
+          'WEB.txt': encode(
+            'web.zip을 HTML 게임으로 올리거나 전체 내용을 같은 HTTPS 경로에 게시하세요. 로컬 시험에는 localhost 정적 서버가 필요합니다. WebAssembly, OffscreenCanvas와 WebGL을 지원하는 최신 브라우저에서 확인하세요. 업데이트 시험은 같은 출처와 브라우저에서 하세요. 캐시를 갱신하고 저장과 재실행을 확인하세요.',
+          ),
+        }
+      : {}),
+    'PLAY.txt': files['PLAY.txt'],
+    'CREDITS.txt': files['CREDITS.txt'],
+    'STORE.txt': encode(
+      details.title +
+        '\n' +
+        (spec ? spec.genre + ' · ' : '') +
+        details.version +
+        '\n제작 ' +
+        details.creator +
+        '\n\n' +
+        details.description +
+        '\n\n지원 실행기 LÖVE ' +
+        target.loveVersion +
+        '\n조작 ' +
+        controls +
+        '\n',
+    ),
+    'RELEASE.txt': encode(
+      '출시 ID · ' +
+        releaseId +
+        '\n버전 · ' +
+        details.version +
+        '\n이 작품의 패치에는 같은 출시 ID를 사용하세요.\n' +
+        warnings.join('\n'),
+    ),
+    'cover.png': artwork,
+    ...Object.fromEntries(shots.map((bytes, i) => ['screenshots/play-' + (i + 1) + '.png', bytes])),
   }
+  checkPaths([...Object.keys(outer), ...notices])
+  return { filename: stem + '-release.zip', bytes: zip({ ...outer, ...licenses }) }
 }
 
 export const genreFlowTest = `

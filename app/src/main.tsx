@@ -8,6 +8,7 @@ import { courseStatus, splitLibrary, type CourseId } from './course/records.ts'
 import { target } from './runtime/integrity.ts'
 import { Feature } from './feature.tsx'
 import { Modal } from './modal.tsx'
+import { GameWorkshop } from './learn/make-game.tsx'
 import './style.css'
 import { Start } from './home/start.tsx'
 import './home/home.css'
@@ -132,42 +133,53 @@ function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSe
             {error}
           </p>
         )}
-        {section === '고등과학' ? (
-          <Feature>
-            <Science />
-          </Feature>
-        ) : section === '고등수학' ? (
-          <Feature>
-            <HighMath />
-          </Feature>
-        ) : section === '중등수학' ? (
-          <Feature>
-            <MiddleMath />
-          </Feature>
-        ) : section !== '프로젝트' ? (
-          <Feature>
-            <Roadmap
-              records={records}
-              open={open}
+        <GameWorkshop.Provider
+          value={async (design) => {
+            const [{ Session }, { gameProject }] = await Promise.all([
+              import('./storage/session.ts'),
+              import('./learn/game-project.ts'),
+            ])
+            const p = await gameProject(design)
+            enter(new Session(p, await write(p)))
+          }}
+        >
+          {section === '고등과학' ? (
+            <Feature>
+              <Science />
+            </Feature>
+          ) : section === '고등수학' ? (
+            <Feature>
+              <HighMath />
+            </Feature>
+          ) : section === '중등수학' ? (
+            <Feature>
+              <MiddleMath />
+            </Feature>
+          ) : section !== '프로젝트' ? (
+            <Feature>
+              <Roadmap
+                records={records}
+                open={open}
+                busy={busy}
+                tab={section}
+                select={setSection}
+                register={setRegistering}
+                remove={setDeleting}
+                restore={() => input.current!.click()}
+              />
+            </Feature>
+          ) : (
+            <Start
+              projects={projects}
+              ongoing={records.find((r) => !r.done)}
               busy={busy}
-              tab={section}
+              open={open}
               select={setSection}
-              register={setRegistering}
               remove={setDeleting}
               restore={() => input.current!.click()}
             />
-          </Feature>
-        ) : (
-          <Start
-            projects={projects}
-            ongoing={records.find((r) => !r.done)}
-            busy={busy}
-            open={open}
-            select={setSection}
-            remove={setDeleting}
-            restore={() => input.current!.click()}
-          />
-        )}
+          )}
+        </GameWorkshop.Provider>
         <input
           ref={input}
           type="file"

@@ -101,6 +101,41 @@ export function proposeKitUsage(p: Project, target: Entry, doc: Kit): RecipeProp
       target: 'selection',
       text: 'local first = ' + v + ':get(' + v + '.rows[1].id)\n' + v + ':draw(first.id, 320, 180)',
     })
+  if (d.kind === 'world' && d.world.exits.some((e) => e.destination)) {
+    let actor = v + 'Player'
+    while (before.includes(actor)) actor += '_'
+    fragments[0].text += '\nlocal ' + actor + ' = {}'
+    fragments[1].text += '\n' + actor + '.x, ' + actor + '.y = ' + v + '.start.x, ' + v + '.start.y'
+    const draw = fragments.find((f) => f.target === 'draw')!
+    draw.text += `\ndo
+  local px,py = ${v}:toScreen(${actor}.x, ${actor}.y)
+  love.graphics.push("all")
+  love.graphics.setColor(1,0.8,0.35)
+  for _,door in ipairs(${v}.exits) do
+    if door.destination then\n      local x,y = ${v}:toScreen(door.x,door.y)\n      love.graphics.circle("line",x,y,8)\n    end
+  end
+  love.graphics.setColor(0.3,1,0.9)
+  love.graphics.circle("fill",px,py,7)
+  love.graphics.pop()
+end`
+    fragments.push({
+      target: 'keypressed',
+      text: `do
+  local actor = ${actor}
+  if key == "return" then
+    local room,x,y = ${v}:travel(actor.x,actor.y)
+    if room then ${v},actor.x,actor.y = room,x,y end
+  else
+    local dx = key=="right" and 20 or key=="left" and -20 or 0
+    local dy = key=="down" and 20 or key=="up" and -20 or 0
+    if not ${v}:isBlocked(actor.x+dx,actor.y+dy) then
+      actor.x,actor.y = actor.x+dx,actor.y+dy
+    end
+  end
+  ${v}:lookAt(actor.x,actor.y)
+end`,
+    })
+  }
   const proposal = {
     before,
     id: target.id,

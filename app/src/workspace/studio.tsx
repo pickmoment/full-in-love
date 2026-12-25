@@ -406,7 +406,7 @@ export function Studio({
       {doc.kind === 'scene' ? (
         <Stage {...controls} doc={doc} p={p} display={display} />
       ) : (
-        <Paint {...controls} doc={doc} />
+        <Paint {...controls} doc={doc} project={p} />
       )}
     </div>
   )

@@ -10,6 +10,7 @@ export type CatalogRow = {
 }
 export type Catalog = {
   kind: 'catalog'
+  role?: 'waves' | 'weights'
   labels: [string, string, string]
   rows: CatalogRow[]
   reels?: string[][][]
@@ -54,6 +55,7 @@ export function makeCatalog(preset?: string): Catalog {
   const waves = preset === 'waves'
   return {
     kind: 'catalog',
+    ...(waves ? { role: 'waves' as const } : {}),
     labels: cards
       ? ['효과량', '에너지', '등장 가중치']
       : waves
@@ -70,7 +72,11 @@ export function makeCatalog(preset?: string): Catalog {
         ],
   }
 }
+export const isWaveTable = (d: Catalog) =>
+  d.role ? d.role === 'waves' : d.labels.join('|') === '시작 초|적 수|간격(ms)'
 export function validateCatalog(d: Catalog) {
+  if (d.role !== undefined && d.role !== 'waves' && d.role !== 'weights')
+    throw Error('표의 역할을 확인하세요.')
   if (
     !Array.isArray(d.labels) ||
     d.labels.length !== 3 ||
@@ -112,7 +118,7 @@ export function validateCatalog(d: Catalog) {
     throw Error('시작 릴은 장비 3종마다 릴 4개, 릴마다 표에 있는 심볼 6개가 필요해요.')
 }
 export function catalogLua(d: Catalog) {
-  return `local catalog = {rows = ${luaValue(d.rows)}, labels = ${luaValue(d.labels)}${d.reels ? ', reels = ' + luaValue(d.reels) : ''}}
+  return `local catalog = {${isWaveTable(d) ? 'role = "waves", ' : ''}rows = ${luaValue(d.rows)}, labels = ${luaValue(d.labels)}${d.reels ? ', reels = ' + luaValue(d.reels) : ''}}
 function catalog:load()
   self.byId = {}
   for _, row in ipairs(self.rows) do self.byId[row.id] = row end

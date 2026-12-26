@@ -1,6 +1,6 @@
 import { lazy, useEffect, useReducer, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BookOpen, FolderOpen, HardDrive, Sigma, ChartSpline, FlaskConical } from 'lucide-react'
+import { BookOpen, FolderOpen, HardDrive, Sigma, ChartSpline, FlaskConical, Download } from 'lucide-react'
 import type { Session } from './storage/session.ts'
 import { Conflict, read, recent, removeProject, write, type Head } from './storage/database.ts'
 import type { LearningTab } from './course/roadmap.tsx'
@@ -39,7 +39,41 @@ async function newProject(choice: Choice) {
   return (await import('./course/start.ts')).courseProject(choice)
 }
 
-function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSection }) {
+type InstallPrompt = Event & { prompt(): Promise<unknown> }
+
+// Keep the one-use Chrome prompt available while the workspace replaces Home.
+function useInstallPrompt() {
+  const [pending, setPending] = useState<InstallPrompt>()
+  useEffect(() => {
+    if (matchMedia('(display-mode: standalone)').matches) return
+    const clear = () => setPending(undefined)
+    const ready = (event: Event) => {
+      event.preventDefault()
+      setPending(event as InstallPrompt)
+    }
+    window.addEventListener('beforeinstallprompt', ready)
+    window.addEventListener('appinstalled', clear)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', ready)
+      window.removeEventListener('appinstalled', clear)
+    }
+  }, [])
+  if (!pending) return
+  return async () => {
+    setPending(undefined)
+    await pending.prompt()
+  }
+}
+
+function Home({
+  enter,
+  initial,
+  install,
+}: {
+  enter: (s: Session) => void
+  initial: HomeSection
+  install?: () => Promise<void>
+}) {
   const [list, setList] = useState<Head[]>([])
   const [section, setSection] = useState<HomeSection>(initial)
   const subjectHash = section in subjects ? subjects[section as keyof typeof subjects] : ''
@@ -121,9 +155,23 @@ function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSe
               <FlaskConical /> 고등과학
             </button>
           </nav>
-          <span className="push">
-            <HardDrive />이 브라우저에 저장
-          </span>
+          <div className="landingTools">
+            <span className="push">
+              <HardDrive />이 브라우저에 저장
+            </span>
+            {install && (
+              <button
+                className="installApp"
+                onClick={() =>
+                  install().catch(() =>
+                    setError('설치 창을 열지 못했습니다. 브라우저 메뉴에서 앱 설치를 선택하세요.'),
+                  )
+                }
+              >
+                <Download /> 앱 설치
+              </button>
+            )}
+          </div>
         </div>
       </header>
       <div className={section === '프로젝트' ? 'welcome landing' : 'welcome'}>
@@ -232,6 +280,7 @@ function Home({ enter, initial }: { enter: (s: Session) => void; initial: HomeSe
   )
 }
 function App() {
+  const install = useInstallPrompt()
   const [home, setHome] = useState<HomeSection>(
     () =>
       (Object.keys(subjects) as (keyof typeof subjects)[]).find((key) => subjects[key] === location.hash) ??
@@ -269,7 +318,7 @@ function App() {
       <Workspace key={generation} session={session} switchTo={enter} />
     </Feature>
   ) : (
-    <Home enter={enter} initial={home} />
+    <Home enter={enter} initial={home} install={install} />
   )
 }
 createRoot(document.getElementById('root')!).render(<App />)

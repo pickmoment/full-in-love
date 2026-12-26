@@ -26,6 +26,7 @@
     "test:bundles": "node tests/e2e/bundles.mjs",
     "test:fonts": "node tests/e2e/fonts.mjs",
     "test:home": "node tests/e2e/home.mjs",
+    "test:install": "node tests/e2e/install.mjs",
     "test:library": "node tests/e2e/library.mjs",
     "test:layout": "node tests/e2e/layout.mjs",
     "test:outline": "node tests/e2e/outline.mjs",

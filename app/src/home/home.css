@@ -10,6 +10,7 @@
   border-color: #292936;
 }
 .landingBar,
+.landingTools,
 .landingBar .push,
 .landingTitle,
 .landingTitle h2,
@@ -62,6 +63,21 @@
   height: 3px;
   border-radius: 4px 4px 0 0;
   background: var(--pink);
+}
+.landingTools {
+  margin-left: auto;
+  gap: 16px;
+  flex: none;
+}
+.installApp {
+  color: var(--pink);
+  border: 1px solid #ff95b74d;
+  background: #ff95b70d;
+  font-size: 13px;
+  padding: 8px 12px;
+}
+.installApp:hover {
+  background: #ff95b724;
 }
 .landingBar .push {
   color: var(--sub);
@@ -407,6 +423,11 @@
     font-size: 13px;
   }
 }
+@media (min-width: 801px) and (max-width: 900px) {
+  .landingBar:has(.installApp) nav svg {
+    display: none;
+  }
+}
 @media (max-width: 980px) {
   .landingBar .push {
     display: none;
@@ -592,5 +613,10 @@
   .landingBar .brand {
     font-size: 17px;
     gap: 6px;
+  }
+}
+@media (max-width: 480px), (min-width: 801px) and (max-width: 1200px) {
+  .landingTools:has(.installApp) .push {
+    display: none;
   }
 }
